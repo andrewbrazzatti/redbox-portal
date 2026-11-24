@@ -53,20 +53,20 @@ describe('Branding typeface lifecycle (mounted)', function () {
   }
 
   it('runs the typeface backfill migration idempotently against legacy-shaped data', async function () {
-    const loaded = require('../../../api/migrations/20260904000000-branding-typeface-backfill.js');
-    const backfill = Array.isArray(loaded) ? loaded[0] : loaded;
+    const backfill = fixture.migrations.find(({ name }) => name === '20260904000000-branding-typeface-backfill');
+    expect(backfill?.source).to.equal('core');
     const brand = await fixtureRow("BrandingConfig", { name: 'default' });
     // Realistic legacy state: active version/hash/css matching history v2,
     // with typeface fields absent everywhere.
     await fixturePatch("BrandingConfig", { id: brand.id }, { version: 2, hash: 'h2', css: 'c2', variables: {} });
     await fixtureCreate("BrandingConfigHistory", { branding: brand.id, version: 1, hash: 'h1', css: 'c1', variables: {} });
     await fixtureCreate("BrandingConfigHistory", { branding: brand.id, version: 2, hash: 'h2', css: 'c2', variables: {} });
-    await backfill.up({ context: fixture.owner });
+    await backfill.up();
     const histories = await fixtureRows("BrandingConfigHistory", { branding: brand.id }, {sort: 'version ASC'});
     expect(histories.map(h => h.version)).to.deep.equal([1, 2]);
     expect(histories.every(h => h.typeface === null)).to.equal(true);
     const before = JSON.stringify(histories.map(h => ({ version: h.version, typeface: h.typeface })));
-    await backfill.up({ context: fixture.owner });
+    await backfill.up();
     const after = await fixtureRows("BrandingConfigHistory", { branding: brand.id }, {sort: 'version ASC'});
     expect(JSON.stringify(after.map(h => ({ version: h.version, typeface: h.typeface })))).to.equal(before);
   });

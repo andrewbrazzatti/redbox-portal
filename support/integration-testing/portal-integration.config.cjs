@@ -1,7 +1,7 @@
 'use strict';
 // Explicit v6 inputs for the existing integration profiles. These fixtures use
 // the providers, databases and bundled development extension.
-const fixtures = require('../../config/env/integrationtest.js');
+const fixtures = require('./integration-fixtures.cjs');
 const profile = process.env.RBPORTAL_TEST_PROFILE || 'general';
 if (!['general', 'oidc', 's3', 'mocha'].includes(profile)) throw new Error('Unknown integration profile: ' + profile);
 const s3 = profile === 's3';
@@ -36,7 +36,7 @@ module.exports = {
   bootstrap: { bootstrapDataPath: 'bootstrap-data' },
   brandingConfigurationDefaults: {
     auth: {
-      ...fixtures.brandingConfigurationDefaults.auth,
+      ...fixtures.auth,
       local: { default: { token: 'd077835a-696b-4728-85cf-3ffd57152b1e' } },
     },
   },

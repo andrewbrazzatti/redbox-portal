@@ -31,7 +31,14 @@ before acquisition. Views/assets search highest precedence first. Only selected
 factories construct instances. The application owns migrations, activation,
 quiesce, drain and close.
 
-Remove generated model/controller/service shims when converting. Bind named
-Fastify actions and scoped hooks with the [API2 migration guide](../specs/fastify-migration/extension-api2.md)
+To retire shims in an upgraded checkout, run the offline tool with a trusted manifest from the original generated output.
+
+```sh
+node support/migrations/retire-v5-shims.cjs /path/to/checkout /path/to/trusted-manifest.json
+```
+
+Review the dry-run results and rerun with `--apply` to delete exact digest matches. The tool preserves edited or custom files for conversion.
+
+Bind named Fastify actions and scoped hooks with the [API2 migration guide](../specs/fastify-migration/extension-api2.md)
 and [v6 generator](Redbox-Hook-Kit.md). See [controllers](Controllers-Architecture.md)
 and [services](Services-Architecture.md) for supported application wiring.

@@ -1,4 +1,4 @@
-import * as sinon from 'sinon';
+import { BRANDING_TYPEFACE_MIGRATION_NAME, migrateBrandingTypefaces } from '../../src/branding/typefaceMigration';
 import { brandingFixtures } from '../helpers/serviceRepositories';
 import { repositoryFixtures } from '../helpers/repositoryFixtures';
 let expect: Chai.ExpectStatic;
@@ -109,29 +109,22 @@ class FakeCollection {
   }
 }
 
-function buildOwner() {
+function buildFixtures() {
   const brandingconfig = new FakeCollection();
   const brandingconfighistory = new FakeCollection(row => `${String(row.branding)}:${String(row.version)}`);
+  repositoryFixtures.BrandingConfig = brandingconfig;
+  repositoryFixtures.BrandingConfigHistory = brandingconfighistory;
   const infos: string[] = [];
-  const owner = {
-    fixtures: { brandingconfig, brandingconfighistory },
-    config: { branding: { historyMaxVersions: 3 } },
+  const input = {
+    repository: brandingFixtures(),
+    historyMaxVersions: 3,
     log: {
       info: (message: string) => infos.push(message),
       verbose: (message: string) => infos.push(message),
     },
   };
-  return { owner, brandingconfig, brandingconfighistory, infos };
+  return { input, brandingconfig, brandingconfighistory, infos };
 }
-
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const loadedMigration = require('../../../../api/migrations/20260904000000-branding-typeface-backfill.js') as
-  | { name: string; up: (params: { context: unknown }) => Promise<void>; down?: unknown }
-  | Array<{ name: string; up: (params: { context: unknown }) => Promise<void>; down?: unknown }>;
-let migration = (Array.isArray(loadedMigration) ? loadedMigration : [loadedMigration]) as Array<{
-  name: string;
-  up: (params: { context: unknown }) => Promise<void>;
-}>;
 
 function brand(overrides: Record<string, unknown> = {}): FakeRow {
   return {
@@ -158,48 +151,40 @@ function history(brandId: string, version: number, overrides: Record<string, unk
 }
 
 describe('Branding typeface backfill migration', function () {
-  let repositoryStub:sinon.SinonStub;
-  beforeEach(()=>{
-    const runtime=require('@researchdatabox/redbox-core/dist/persistence/branding/runtime');
-    repositoryStub=sinon.stub(runtime,'getBrandingRepository').callsFake((...args:unknown[])=>{
-      const app=args[0] as ReturnType<typeof buildOwner>['owner'];
-      repositoryFixtures.BrandingConfig = (app as any).fixtures.brandingconfig;
-      repositoryFixtures.BrandingConfigHistory = (app as any).fixtures.brandingconfighistory;
-      return brandingFixtures();
-    });
-    const file = require.resolve('../../../../api/migrations/20260904000000-branding-typeface-backfill.js');
-    delete require.cache[file];
-    const loaded = require(file) as typeof loadedMigration;
-    migration = Array.isArray(loaded) ? loaded : [loaded];
+  let previousBrandingFixtures: unknown[];
+  beforeEach(() => {
+    previousBrandingFixtures = [repositoryFixtures.BrandingConfig, repositoryFixtures.BrandingConfigHistory];
   });
-  afterEach(()=>repositoryStub.restore());
+  afterEach(() => {
+    [repositoryFixtures.BrandingConfig, repositoryFixtures.BrandingConfigHistory] = previousBrandingFixtures;
+  });
 
   it('keeps an independent blue draft out of published red history', async function () {
-    const { owner, brandingconfig, brandingconfighistory } = buildOwner();
+    const { input, brandingconfig, brandingconfighistory } = buildFixtures();
     brandingconfig.seed([brand({ version: 2, variables: { primary: '#0000ff' } })]);
     brandingconfighistory.seed([history('brand-1', 1), history('brand-1', 2)]);
-    await migration[0].up({ context: owner });
+    await migrateBrandingTypefaces(input);
     expect(brandingconfig.rows[0].version).to.equal(2);
     expect(brandingconfig.rows[0].variables).to.deep.equal({ primary: '#0000ff' });
     expect(brandingconfighistory.rows).to.have.lengthOf(2);
   });
 
   it('preserves published colours on rollback without copying the draft', async function () {
-    const { owner, brandingconfig, brandingconfighistory } = buildOwner();
+    const { input, brandingconfig, brandingconfighistory } = buildFixtures();
     brandingconfig.seed([brand({ version: 1, variables: { primary: '#0000ff' } })]);
     brandingconfighistory.seed([history('brand-1', 1), history('brand-1', 2)]);
-    await migration[0].up({ context: owner });
+    await migrateBrandingTypefaces(input);
     expect(brandingconfighistory.rows.find(row => row.version === 3)?.variables).to.deep.equal({ primary: '#112233' });
     expect(brandingconfig.rows[0].variables).to.deep.equal({ primary: '#0000ff' });
   });
 
   for (const limit of [0.5, 1.5, NaN, Infinity, 0, -1]) {
     it(`uses a logged safe retention default for ${limit}`, async function () {
-      const { owner, brandingconfig, brandingconfighistory, infos } = buildOwner();
-      owner.config.branding.historyMaxVersions = limit;
+      const { input, brandingconfig, brandingconfighistory, infos } = buildFixtures();
+      input.historyMaxVersions = limit;
       brandingconfig.seed([brand({ version: 4 })]);
       brandingconfighistory.seed([1, 2, 3, 4].map(version => history('brand-1', version)));
-      await migration[0].up({ context: owner });
+      await migrateBrandingTypefaces(input);
       expect(brandingconfighistory.rows.map(row => row.version)).to.deep.equal([2, 3, 4]);
       expect(infos.some(message => message.includes('Invalid historyMaxVersions'))).to.equal(true);
     });
@@ -209,21 +194,21 @@ describe('Branding typeface backfill migration', function () {
     const { Services } = require('../../src/services/BrandingThemeCssService');
     const theme = new Services.BrandingThemeCss();
     const published = theme.generate({ primary: '#ff0000' });
-    const { owner, brandingconfig, brandingconfighistory } = buildOwner();
+    const { input, brandingconfig, brandingconfighistory } = buildFixtures();
     brandingconfig.seed([brand({ version: 5, ...published, variables: { primary: '#0000ff' } })]);
-    await migration[0].up({ context: owner });
+    await migrateBrandingTypefaces(input);
     const variables = brandingconfighistory.rows[0].variables;
     expect(theme.generate(theme.validateVariables(variables)).css).to.equal(published.css);
     expect(brandingconfig.rows[0].variables).to.deep.equal({ primary: '#0000ff' });
   });
 
   it('fails before pruning unrecoverable published colours', async function () {
-    const { owner, brandingconfig, brandingconfighistory } = buildOwner();
+    const { input, brandingconfig, brandingconfighistory } = buildFixtures();
     brandingconfig.seed([brand({ version: 5, css: 'unrecoverable', hash: 'different' })]);
     brandingconfighistory.seed([1, 2, 3, 4].map(version => history('brand-1', version)));
     let error: unknown;
     try {
-      await migration[0].up({ context: owner });
+      await migrateBrandingTypefaces(input);
     } catch (caught) {
       error = caught;
     }
@@ -231,17 +216,14 @@ describe('Branding typeface backfill migration', function () {
     expect(brandingconfighistory.rows).to.have.lengthOf(4);
   });
 
-  it('exports a single named migration with up and no destructive down', function () {
-    expect(migration).to.be.an('array').with.lengthOf(1);
-    expect(migration[0].name).to.equal('20260904000000-branding-typeface-backfill');
-    expect(migration[0].up).to.be.a('function');
-    expect((migration[0] as { down?: unknown }).down).to.equal(undefined);
+  it('preserves the historical ledger name', function () {
+    expect(BRANDING_TYPEFACE_MIGRATION_NAME).to.equal('20260904000000-branding-typeface-backfill');
   });
 
   it('backfills a fresh brand with no history', async function () {
-    const { owner, brandingconfig, brandingconfighistory } = buildOwner();
+    const { input, brandingconfig, brandingconfighistory } = buildFixtures();
     brandingconfig.seed([brand({ typeface: undefined, draftTypeface: undefined, draftRevision: undefined })]);
-    await migration[0].up({ context: owner });
+    await migrateBrandingTypefaces(input);
     const updated = await brandingconfig.findOne({ id: 'brand-1' });
     expect(updated?.typeface).to.equal(null);
     expect(updated?.draftTypeface).to.equal(null);
@@ -250,11 +232,11 @@ describe('Branding typeface backfill migration', function () {
   });
 
   it('leaves a normal brand untouched apart from backfill', async function () {
-    const { owner, brandingconfig, brandingconfighistory } = buildOwner();
+    const { input, brandingconfig, brandingconfighistory } = buildFixtures();
     brandingconfig.seed([brand({ version: 2 })]);
     brandingconfighistory.seed([history('brand-1', 1), history('brand-1', 2)]);
     const writesBefore = brandingconfig.writes + brandingconfighistory.writes;
-    await migration[0].up({ context: owner });
+    await migrateBrandingTypefaces(input);
     expect(brandingconfighistory.rows.map(row => row.version).sort()).to.deep.equal([1, 2]);
     const updated = await brandingconfig.findOne({ id: 'brand-1' });
     expect(updated?.version).to.equal(2);
@@ -262,30 +244,30 @@ describe('Branding typeface backfill migration', function () {
   });
 
   it('preserves rewound active state before pruning', async function () {
-    const { owner, brandingconfig, brandingconfighistory } = buildOwner();
+    const { input, brandingconfig, brandingconfighistory } = buildFixtures();
     brandingconfig.seed([brand({ version: 1 })]);
     brandingconfighistory.seed([history('brand-1', 1), history('brand-1', 2), history('brand-1', 3)]);
-    await migration[0].up({ context: owner });
+    await migrateBrandingTypefaces(input);
     const updated = await brandingconfig.findOne({ id: 'brand-1' });
     expect(updated?.version).to.equal(4);
     expect(brandingconfighistory.rows.map(row => row.version).sort()).to.deep.equal([2, 3, 4]);
   });
 
   it('snapshots active state with no matching history without moving the version backwards', async function () {
-    const { owner, brandingconfig, brandingconfighistory } = buildOwner();
+    const { input, brandingconfig, brandingconfighistory } = buildFixtures();
     brandingconfig.seed([brand({ version: 5 })]);
     brandingconfighistory.seed([history('brand-1', 1), history('brand-1', 2)]);
-    await migration[0].up({ context: owner });
+    await migrateBrandingTypefaces(input);
     const updated = await brandingconfig.findOne({ id: 'brand-1' });
     expect(updated?.version).to.equal(6);
     expect(brandingconfighistory.rows.map(row => row.version).sort()).to.deep.equal([1, 2, 6]);
   });
 
   it('preserves divergent active colours over a same-number history', async function () {
-    const { owner, brandingconfig, brandingconfighistory } = buildOwner();
+    const { input, brandingconfig, brandingconfighistory } = buildFixtures();
     brandingconfig.seed([brand({ version: 2, css: ':root { --rb-primary: #ff0000; }', hash: 'hash-diverged' })]);
     brandingconfighistory.seed([history('brand-1', 1), history('brand-1', 2)]);
-    await migration[0].up({ context: owner });
+    await migrateBrandingTypefaces(input);
     const updated = await brandingconfig.findOne({ id: 'brand-1' });
     expect(updated?.version).to.equal(3);
     const preserved = await brandingconfighistory.findOne({ branding: 'brand-1', version: 3 });
@@ -294,7 +276,7 @@ describe('Branding typeface backfill migration', function () {
   });
 
   it('prunes over-retained history to the newest three', async function () {
-    const { owner, brandingconfig, brandingconfighistory } = buildOwner();
+    const { input, brandingconfig, brandingconfighistory } = buildFixtures();
     brandingconfig.seed([brand({ version: 5 })]);
     brandingconfighistory.seed([
       history('brand-1', 1),
@@ -303,16 +285,16 @@ describe('Branding typeface backfill migration', function () {
       history('brand-1', 4),
       { ...history('brand-1', 5), id: 'history-5' },
     ]);
-    await migration[0].up({ context: owner });
+    await migrateBrandingTypefaces(input);
     expect(brandingconfighistory.rows.map(row => row.version).sort()).to.deep.equal([3, 4, 5]);
   });
 
   it('converges when a concurrent runner wins the preservation insert', async function () {
-    const { owner, brandingconfig, brandingconfighistory } = buildOwner();
+    const { input, brandingconfig, brandingconfighistory } = buildFixtures();
     brandingconfig.seed([brand({ version: 1 })]);
     brandingconfighistory.seed([history('brand-1', 1), history('brand-1', 2), history('brand-1', 3)]);
     brandingconfighistory.conflictOnce = true;
-    await migration[0].up({ context: owner });
+    await migrateBrandingTypefaces(input);
     const updated = await brandingconfig.findOne({ id: 'brand-1' });
     expect(updated?.version).to.equal(4);
     expect(brandingconfighistory.rows.filter(row => row.version === 4)).to.have.lengthOf(1);
@@ -320,13 +302,13 @@ describe('Branding typeface backfill migration', function () {
   });
 
   it('performs zero writes on rerun', async function () {
-    const { owner, brandingconfig, brandingconfighistory } = buildOwner();
+    const { input, brandingconfig, brandingconfighistory } = buildFixtures();
     brandingconfig.seed([brand({ version: 2 })]);
     brandingconfighistory.seed([history('brand-1', 1), history('brand-1', 2)]);
-    await migration[0].up({ context: owner });
+    await migrateBrandingTypefaces(input);
     brandingconfig.writes = 0;
     brandingconfighistory.writes = 0;
-    await migration[0].up({ context: owner });
+    await migrateBrandingTypefaces(input);
     expect(brandingconfig.writes).to.equal(0);
     expect(brandingconfighistory.writes).to.equal(0);
   });

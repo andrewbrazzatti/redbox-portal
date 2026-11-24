@@ -1,9 +1,14 @@
+import assert from 'node:assert/strict';
+import { nothingLogger } from '@researchdatabox/sails-ng-common';
+import type { ApplicationMigration } from '../../src/application/migrations';
 import { migrateBrandingSidebar } from '../../src/persistence/branding/sidebarMigration';
+import * as brandingPersistence from '../../src/persistence/branding/runtime';
 import type { CorePrismaClient, StoragePrismaClient } from '../../src/persistence/prisma/client';
 import * as sinon from 'sinon';
+import { nativeBindingFixture } from '../application/nativeBindingFixture';
 
 let expect: Chai.ExpectStatic;
-const migration = require('../../../../api/migrations/20261014T000000-admin-sidebar-text-color.js');
+const sidebarLedgerName = '20261014T000000-admin-sidebar-text-color';
 
 interface BrandingRow {
   _id: string;
@@ -32,29 +37,59 @@ function contextFor(brands: BrandingRow[] = [], histories: BrandingRow[] = []) {
       brandingconfig: modelFor(brands),
       brandingconfighistory: modelFor(histories),
     },
-    log: { info: sinon.stub() },
   };
 }
 
 describe('Admin sidebar text colour migration', function () {
+  this.timeout(30000);
+
+  let fixture: Awaited<ReturnType<typeof nativeBindingFixture>>;
+  let migration: ApplicationMigration;
   let repositoryStub: sinon.SinonStub;
-  beforeEach(() => {
-    const runtime = require('@researchdatabox/redbox-core/dist/persistence/branding/runtime');
-    repositoryStub = sinon.stub(runtime, 'getBrandingRepository').callsFake((...args: unknown[]) => {
-      const app = args[0] as ReturnType<typeof contextFor>;
-      return {
-        migrateAdminSidebarTextColor: () =>
-          migrateBrandingSidebar(
-            { orm: { brandingconfig: app.ormFixtures.brandingconfig } } as unknown as CorePrismaClient,
-            { orm: { brandingconfighistory: app.ormFixtures.brandingconfighistory } } as unknown as StoragePrismaClient
-          ),
-      };
-    });
-  });
-  afterEach(() => repositoryStub.restore());
+  let info: sinon.SinonSpy;
 
   before(async function () {
     ({ expect } = await import('chai'));
+    fixture = await nativeBindingFixture();
+    const registration = fixture.portal.data.reference.migrations.find(entry => entry.name === sidebarLedgerName);
+    assert(registration, `Expected core migration ${sidebarLedgerName}`);
+    migration = registration;
+  });
+  after(async () => fixture?.close());
+
+  beforeEach(() => {
+    repositoryStub = sinon.stub(brandingPersistence, 'getBrandingRepository');
+    info = sinon.spy(nothingLogger, 'info');
+  });
+  afterEach(() => {
+    repositoryStub.restore();
+    info.restore();
+  });
+
+  function runMigration({ ormFixtures }: ReturnType<typeof contextFor>) {
+    repositoryStub.withArgs(fixture.portal.owner).returns({
+      migrateAdminSidebarTextColor: () =>
+        migrateBrandingSidebar(
+          { orm: { brandingconfig: ormFixtures.brandingconfig } } as unknown as CorePrismaClient,
+          { orm: { brandingconfighistory: ormFixtures.brandingconfighistory } } as unknown as StoragePrismaClient
+        ),
+    });
+    return migration.up();
+  }
+
+  it('registers all three historical ledger names once as core migrations', function () {
+    const registrations = fixture.portal.data.reference.migrations;
+    for (const name of [
+      '20260904000000-branding-typeface-backfill',
+      '20260925T000000-dashboard-stage-configuration',
+      sidebarLedgerName,
+    ]) {
+      const matches = registrations.filter(entry => entry.name === name);
+      expect(matches, name).to.have.lengthOf(1);
+      expect(matches[0].source).to.equal('core');
+      expect(matches[0].up).to.be.a('function');
+      expect(matches[0].down).to.equal(undefined);
+    }
   });
 
   it('preserves custom colours for drafts and each rollback snapshot without publishing drafts', async function () {
@@ -80,7 +115,7 @@ describe('Admin sidebar text colour migration', function () {
     const beforeHistory = structuredClone(histories[0]);
     const context = contextFor(brands, histories);
 
-    await migration.up({ context });
+    await runMigration(context);
 
     expect(brands[0]).to.deep.equal({
       ...beforeBrand,
@@ -90,7 +125,7 @@ describe('Admin sidebar text colour migration', function () {
       ...beforeHistory,
       variables: { ...beforeHistory.variables, 'admin-sidebar-text-color': '#654321' },
     });
-    expect(context.log.info.calledWithMatch('migrated 2')).to.equal(true);
+    expect(info.calledWithMatch('migrated 2')).to.equal(true);
   });
 
   it('uses the readable legacy default for absent, empty and invalid settings', async function () {
@@ -101,7 +136,7 @@ describe('Admin sidebar text colour migration', function () {
       { _id: 'invalid', variables: { 'panel-branding-background-color': 'url(bad)' } },
     ];
 
-    await migration.up({ context: contextFor(brands) });
+    await runMigration(contextFor(brands));
 
     for (const row of brands) {
       expect(row.variables?.['admin-sidebar-text-color']).to.equal('#b1101a');
@@ -121,7 +156,7 @@ describe('Admin sidebar text colour migration', function () {
       },
     ];
 
-    await migration.up({ context: contextFor(brands) });
+    await runMigration(contextFor(brands));
 
     expect(brands.map(row => row.variables?.['admin-sidebar-text-color'])).to.deep.equal([
       '#aabbcc',
@@ -138,7 +173,7 @@ describe('Admin sidebar text colour migration', function () {
       },
     ];
 
-    await migration.up({ context: contextFor(brands) });
+    await runMigration(contextFor(brands));
 
     expect(brands[0].variables).to.deep.equal({
       'panel-branding-background-color': '#123456',
@@ -155,17 +190,17 @@ describe('Admin sidebar text colour migration', function () {
     ];
     const context = contextFor(brands);
 
-    await migration.up({ context });
+    await runMigration(context);
     expect(context.ormFixtures.brandingconfig.updateOne.callCount).to.equal(1);
     expect(brands[0].variables).to.deep.equal({ 'admin-sidebar-text-color': '#112233' });
     expect(brands[1].variables).to.deep.equal({ '$admin-sidebar-text-colour': '#334455' });
     const after = structuredClone(brands);
 
-    await migration.up({ context });
+    await runMigration(context);
 
     expect(brands).to.deep.equal(after);
     expect(context.ormFixtures.brandingconfig.updateOne.callCount).to.equal(1);
-    expect(context.log.info.calledWithMatch('migrated 0')).to.equal(true);
+    expect(info.calledWithMatch('migrated 0')).to.equal(true);
   });
 
   it('can resume after a history write fails without repeating completed writes', async function () {
@@ -175,12 +210,12 @@ describe('Admin sidebar text colour migration', function () {
     context.ormFixtures.brandingconfighistory.updateOne.onFirstCall().rejects(new Error('database unavailable'));
 
     try {
-      await migration.up({ context });
+      await runMigration(context);
       expect.fail('migration should stop on a database error');
     } catch (error) {
       expect((error as Error).message).to.equal('database unavailable');
     }
-    await migration.up({ context });
+    await runMigration(context);
 
     expect(context.ormFixtures.brandingconfig.updateOne.callCount).to.equal(1);
     expect(histories[0].variables?.['admin-sidebar-text-color']).to.equal('#654321');
@@ -189,7 +224,7 @@ describe('Admin sidebar text colour migration', function () {
   it('does nothing on a fresh installation', async function () {
     const context = contextFor();
 
-    await migration.up({ context });
+    await runMigration(context);
 
     expect(context.ormFixtures.brandingconfig.updateOne.called).to.equal(false);
     expect(context.ormFixtures.brandingconfighistory.updateOne.called).to.equal(false);

@@ -165,7 +165,7 @@ Targets are `{ "kind": "workflow", "recordType": "rdmp", "stage": "draft" }` or 
 
 ### Upgrading from v5.0.1
 
-The migration `20260925T000000-dashboard-stage-configuration` (in `api/migrations/`) runs before bootstrap. It does **not** flatten the old merged-config API. It reconstructs what the v5.0.1 dashboards actually rendered, including:
+The core migration `20260925T000000-dashboard-stage-configuration` runs before bootstrap. It reconstructs the configuration rendered by v5.0.1 dashboards, including:
 
 - columns and headings from the raw workflow/view table (or the built-in columns), with the templates the old client actually executed from the compiled merged configuration — cells that rendered blank because of index/variable mismatches are kept as explicit empty templates;
 - the stage-order leakage of format rules (a stage without its own rules used the previous stage's), materialised as independent settings, and search controls from the final shared rules;

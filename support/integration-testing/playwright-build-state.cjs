@@ -13,8 +13,6 @@ const excluded = new Set(['node_modules', 'dist', 'coverage', '.angular', '.tmp'
 const roots = [
   'packages',
   'angular',
-  'config',
-  'api',
   'tasks',
   'scripts',
   'views',

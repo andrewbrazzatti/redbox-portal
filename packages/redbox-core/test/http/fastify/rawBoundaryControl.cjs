@@ -10,6 +10,9 @@ const { inventory, checkInventory } = require(path.join(directory, 'reconcile-FM
 const baseline = () => readFileSync(path.join(directory, 'FM-036.raw-boundaries.json'), 'utf8');
 
 switch (process.argv[2]) {
+  case 'inventory':
+    process.stdout.write(JSON.stringify(inventory()));
+    break;
   case 'headers-fixture':
     assert.throws(() => checkInventory('', { omitFixtureOperation: 'setHeader' }), /Missing raw fixture boundary/);
     break;

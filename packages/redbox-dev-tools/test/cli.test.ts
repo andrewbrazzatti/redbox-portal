@@ -112,6 +112,66 @@ describe('cli smoke test', function () {
     expect(result.stdout).to.contain('complete -F _redbox_dev_tools_completion redbox-dev-tools');
   });
 
+  for (const type of ['commonjs', 'module']) {
+    it(`compiles and loads the printed migration wiring in a NodeNext ${type} hook`, () => {
+      const root: string = fs.mkdtempSync(path.join(os.tmpdir(), 'redbox-v6-migration-'));
+      tempRoot = root;
+      const result = runCli(['--root', root, 'generate', 'migration', 'Demo backfill'], root);
+      expect(result.status).to.equal(0, result.stdout + result.stderr);
+      const [filename] = fs.readdirSync(path.join(root, 'src', 'migrations'));
+      expect(filename).to.match(/^\d{8}T\d{6}-demo-backfill\.ts$/);
+      const ledgerName = path.basename(filename, '.ts');
+      const binding = `migration${ledgerName.replace(/-/g, '_')}`;
+      const wiring = result.stdout.split(/\r?\n/).filter((line: string) => /^  (?:import|export) /.test(line));
+      expect(wiring).to.have.lengthOf(2);
+      expect(result.stdout).to.contain(`Add ${binding} to the migrations array returned by registerRedboxExtension()`);
+      expect(result.stdout).to.contain('createPortalFastifyApplication bindings.work');
+
+      const name = 'redbox-hook-migration-fixture';
+      const manifest = path.join(root, 'package.json');
+      fs.writeFileSync(manifest, JSON.stringify({ name, type, exports: { '.': './dist/index.js' } }));
+      const core = path.join(root, 'node_modules', '@researchdatabox', 'redbox-core');
+      fs.mkdirSync(path.dirname(core), { recursive: true });
+      fs.symlinkSync(path.dirname(require.resolve('@researchdatabox/redbox-core/package.json')), core, 'dir');
+      fs.writeFileSync(
+        path.join(root, 'src', 'index.ts'),
+        [
+          ...wiring,
+          "import type { RedboxExtensionV2 } from '@researchdatabox/redbox-core/extensions';",
+          `export const registerRedboxExtension = (): RedboxExtensionV2 => ({ apiVersion: 2, migrations: [${binding}] });`,
+        ].join('\n')
+      );
+      fs.writeFileSync(
+        path.join(root, 'tsconfig.json'),
+        JSON.stringify({
+          compilerOptions: {
+            target: 'ES2022',
+            module: 'NodeNext',
+            moduleResolution: 'NodeNext',
+            strict: true,
+            skipLibCheck: true,
+            declaration: true,
+            outDir: 'dist',
+          },
+          include: ['src/**/*.ts'],
+        })
+      );
+      const compile = spawnSync(
+        process.execPath,
+        [require.resolve('typescript/bin/tsc'), '-p', 'tsconfig.json'],
+        { cwd: root, encoding: 'utf8' }
+      );
+      expect(compile.status).to.equal(0, compile.stdout + compile.stderr);
+
+      const hook = require('node:module').createRequire(manifest)(name);
+      const declaration = hook.registerRedboxExtension();
+      expect(declaration.apiVersion).to.equal(2);
+      expect(declaration.migrations).to.have.lengthOf(1);
+      expect(declaration.migrations[0]).to.equal(hook[binding]);
+      expect(hook[binding].name).to.equal(ledgerName);
+    });
+  }
+
   it('should reject an unknown command with a non-zero exit code', () => {
     const result = runCli(['not-a-real-command']);
     expect(result.status).to.not.equal(0);

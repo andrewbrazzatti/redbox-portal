@@ -465,7 +465,7 @@ generate
 
 generate
   .command('migration <description>')
-  .description('Generate an app-local data migration in api/migrations/ (runs at lift, before coreBootstrap)')
+  .description('Generate a TypeScript data migration for a v6 extension in src/migrations/')
   .action(async (description: string) => {
     try {
       const globalOptions = program.opts();
@@ -480,13 +480,18 @@ generate
 
       console.log(`\n🛠️  Generating data migration: ${description}...\n`);
       await generator.generate();
-      console.log(`\n✅ Done! Created migration '${generator.migrationName}'.\n`);
-      console.log('Next steps:');
+      const binding = `migration${generator.migrationName.replace(/-/g, '_')}`;
+      console.log(`\nImplement idempotent run() in ${path.relative(paths.root, generator.migrationPath)}.`);
+      console.log('Add these lines to the public extension entry point (src/index.ts in the v6 scaffold).');
+      console.log(`  import { migration as ${binding} } from './migrations/${generator.migrationName}.js';`);
+      console.log(`  export { ${binding} };`);
+      console.log(`  Add ${binding} to the migrations array returned by registerRedboxExtension().`);
+      console.log(`In the deployment, import ${binding} from the installed hook.`);
       console.log(
-        `  1. Implement up() in ${path.relative(paths.root, generator.migrationPath)} (remove the placeholder throw)`
+        'Add its binding by name to the existing createPortalFastifyApplication bindings.work callback. ' +
+          'See the Data Migrations wiki page.'
       );
-      console.log('  2. Make sure up() is idempotent - it can run more than once');
-      console.log('  3. Test by lifting the app, then verify the Migration table contains the new name\n');
+      console.log('Verify startup records the migration name in the migration ledger.\n');
     } catch (error: any) {
       console.error(`\n❌ Error: ${error.message}\n`);
       process.exit(1);

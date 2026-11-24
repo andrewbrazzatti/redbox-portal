@@ -1,14 +1,4 @@
-/**
- * Development environment settings
- *
- * This file can include shared settings for a development team,
- * such as API keys or remote database passwords.  If you're using
- * a version control solution for your Sails app, this file will
- * be committed to your repository unless you add it to your .gitignore
- * file.  If your repository will be publicly viewable, don't add
- * any private information to this file!
- *
- */
+'use strict';
 
 const integrationTestAuthDefaults = {
   active: ['aaf', 'local', 'oidc'],
@@ -100,81 +90,7 @@ function isCompanionEnabledWithValidCredentials() {
 }
 
 module.exports = {
-  http: {
-    rootContext: '',
-  },
-  csp: {
-    // The Playwright integration stack runs over plain HTTP inside Docker.
-    // Leaving upgrade-insecure-requests enabled causes Chromium to rewrite
-    // same-origin asset URLs to https://redboxportal:1500/... and the
-    // embedded Angular apps never hydrate.
-    extras: [],
-  },
-  /***************************************************************************
-   * Set the default database connection for models in the development       *
-   * environment (see config/connections.js and config/models.js )           *
-   ***************************************************************************/
-
-  // models: {
-  //   connection: 'someMongodbServer'
-  // }
-  bootstrapTimeout: 480000,
-  pubsub: {
-    _hookTimeout: 480000,
-  },
-  log: {
-    level: 'verbose',
-  },
-  appUrl: 'http://redboxportal:1500',
-  redboxSession: {
-    cookie: {
-      secure: 'auto',
-    },
-  },
-  record: {
-    baseUrl: {
-      redbox: 'http://redbox:9000/redbox',
-      mint: 'https://demo.redboxresearchdata.com.au/mint',
-    },
-    attachments: {
-      stageDir: '/opt/redbox-portal/attachments',
-    },
-  },
-  redbox: {
-    apiKey: 'c8e844fc-8550-497f-b970-7900ec8741ca',
-  },
-  mint: {
-    apiKey: '3a86f185-8305-478a-a3dc-9e8481d49712',
-    api: {
-      search: {
-        method: 'get',
-        url: '/api/v1/search',
-      },
-    },
-  },
-  // added for TUS server, only set if there's a reverse proxy infront, otherwise, TUS needs this so it can return the correct host name and port
-  //appPort: 1500,
-  db: {
-    waitRetries: 5,
-    waitSleep: 10000,
-  },
-  figshareDev: {
-    enabled: false,
-    mode: 'live',
-  },
-  brandingConfigurationDefaults: {
-    auth: integrationTestAuthDefaults,
-  },
-  datastores: {
-    mongodb: {
-      url: 'mongodb://mongodb:27017/redbox-portal',
-    },
-  },
-  services: {
-    email: {
-      disabled: true,
-    },
-  },
+  auth: integrationTestAuthDefaults,
   companion: {
     enabled: isCompanionEnabledWithValidCredentials(),
     route: '/companion',

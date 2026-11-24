@@ -6,20 +6,20 @@ import path from 'node:path';
 const directory = path.resolve(__dirname, '../../../../../support/specs/fastify-migration/evidence');
 const { inventory, profiles } = require(path.join(directory, 'reconcile-FM-036.cjs'));
 const evidence = () => JSON.parse(readFileSync(path.join(directory, 'FM-036.raw-boundaries.json'), 'utf8'));
-// All assertions inspect the same source snapshot. Mutation controls run in
-// isolated child processes; rereading every source for each fixture adds no
-// coverage and retains large temporary strings during the complete core run.
+// Cache the inventory for the assertions. Build each TypeScript program in a
+// child process so its compiler heap is released before the next control.
 let suiteInventory: ReturnType<typeof inventory> | undefined;
-const currentInventory = () => (suiteInventory ??= inventory());
+const currentInventory = () => (suiteInventory ??= JSON.parse(runControl('inventory', 32 * 1024 * 1024)));
 
-function runControl(name: string): void {
+function runControl(name: string, maxBuffer = 4 * 1024 * 1024): string {
   const result = spawnSync(
     'timeout',
     ['--signal=TERM', '--kill-after=15', '110', process.execPath, path.join(__dirname, 'rawBoundaryControl.cjs'), name],
-    { encoding: 'utf8', timeout: 130000, maxBuffer: 4 * 1024 * 1024 }
+    { encoding: 'utf8', timeout: 130000, maxBuffer }
   );
   assert.equal(result.error, undefined, String(result.error));
   assert.equal(result.status, 0, `${name}: ${result.signal ?? ''}\n${result.stdout}\n${result.stderr}`);
+  return result.stdout;
 }
 
 describe('FM-036 type-checked raw boundaries', function () {

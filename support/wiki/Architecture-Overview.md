@@ -34,8 +34,8 @@ retry. The optional Companion adapter shares the same listener and has
 | `packages/redbox-core/src/configuration/` | Explicit, validated deployment configuration |
 | `packages/redbox-core/src/persistence/` | Repository contracts, clients, native resources and draining |
 | `packages/redbox-core/src/records/`, `forms/`, `identity/`, `integrations/` | Explicitly constructed business domains |
-| `api/migrations/` | Retained application-owned migration history; core conversions are bound in application composition |
-| `config/env/` | Retained legacy deployment inputs for deliberate conversion, never implicit discovery |
+| `packages/redbox-core/src/application/portal/reference.ts` | Core data migrations registered under their historical ledger names |
+| `language-defaults/` | Shipped translation resources |
 | `angular/`, `assets/`, `views/` | Embedded Angular projects, static assets and EJS pages |
 | `test/`, `support/integration-testing/` | Existing regression suites and real-service qualification |
 

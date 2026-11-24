@@ -189,6 +189,7 @@ before(async function () {
   const { FormProjection } = require(path.join(coreRoot, 'forms/FormProjection.js'));
   Object.assign(fixture, {
     services: names,
+    migrations: ref.migrations,
     owner: portal.owner,
     config: fixtureConfig,
     log,
