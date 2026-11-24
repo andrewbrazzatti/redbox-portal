@@ -8,7 +8,7 @@ module.exports = {
     timeout: "30s",
     ui: "bdd",
     exit: true,
-    global: ["luxon", "moment", "_"],
+    global: ["luxon", "_"],
 };
 
 if (process.env.CI === "true") {

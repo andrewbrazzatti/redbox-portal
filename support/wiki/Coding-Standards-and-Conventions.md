@@ -5,7 +5,7 @@
 - **TypeScript**: The primary language for both backend and frontend.
   - **Config**: Root `tsconfig.json` extends `packages/redbox-dev-tools/config/tsconfig.base.json`, which retains the conservative `@tsconfig/node24` base and ES2024 output with TypeScript `5.9.3`. This compiler target does not select the executing Node version; development/CI/runtime use Node `26.12.1` and npm `11.20.0`.
   - **Strictness**: `strict: false` is currently set, suggesting a gradual migration or legacy support.
-  - **Decorators**: `experimentalDecorators: true` is enabled.
+  - **Decorators**: The shared server config uses TypeScript's standard decorator mode. The Angular workspace enables legacy decorators in its own config.
 
 ## Code Style
 

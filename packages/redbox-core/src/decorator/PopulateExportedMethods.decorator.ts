@@ -1,3 +1,4 @@
+/** @deprecated List exported methods explicitly in the service's `_exportedMethods` property. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- required for mixin pattern per TS handbook
 export function PopulateExportedMethods<T extends { new (...args: any[]): {} }>(constructor: T) {
   const ExtendedClass = class extends constructor {

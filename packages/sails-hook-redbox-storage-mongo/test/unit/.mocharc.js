@@ -6,7 +6,7 @@ module.exports = {
     slow: 2000,
     timeout: "20s",
     ui: "bdd",
-    global: ["sails", "moment", "_", "expect"],
+    global: ["sails", "_", "expect"],
 };
 
 if (process.env.CI === "true") {

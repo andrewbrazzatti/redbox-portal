@@ -9,7 +9,6 @@
     "outDir": "./dist",
     "rootDir": "./src",
     "strict": true,
-    "allowUmdGlobalAccess": true,
     "types": ["node", "lodash"]
   },
   "include": ["src/**/*.ts", "src/**/*.d.ts"],

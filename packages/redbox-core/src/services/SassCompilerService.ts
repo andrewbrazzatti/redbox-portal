@@ -1,4 +1,3 @@
-import { PopulateExportedMethods } from '../decorator/PopulateExportedMethods.decorator';
 import { Services as services } from '../CoreService';
 import * as BrandingThemeCssServiceModule from './BrandingThemeCssService';
 
@@ -7,8 +6,9 @@ import * as BrandingThemeCssServiceModule from './BrandingThemeCssService';
  * Deprecated compatibility wrapper for variable CSS generation.
  */
 export namespace Services {
-  @PopulateExportedMethods
   export class SassCompiler extends services.Core.Service {
+    protected override _exportedMethods = ['getAllowedVariableKeys', 'normalizeHex', 'validateVariables', 'compile'];
+
     constructor(private readonly theme: BrandingThemeCssServiceModule.Services.BrandingThemeCss) {
       super();
     }

@@ -2,11 +2,11 @@
 import * as Effect from 'effect/Effect';
 import * as Layer from 'effect/Layer';
 import Handlebars from 'handlebars';
-import moment from 'moment';
 import numeral from 'numeral';
 import type { RaidCreateRequest } from '@researchdatabox/raido-openapi-generated-node';
 import type { RaidMappingField, RaidPublishingConfigData } from '../../configmodels/RaidPublishing';
 import { RaidMappingError } from './errors';
+import { formatRaidDate } from './formatRaidDate';
 import { RaidConfigTag, RaidMappingTag, RaidRunContextTag } from './tags';
 import type { RaidOptions, RaidRecord } from './types';
 import {
@@ -141,7 +141,7 @@ export function makeMappingLayer() {
                   const handlebars = Handlebars.create();
                   handlebars.registerHelper('json', (item: unknown) => JSON.stringify(item));
                   handlebars.registerHelper('lookupPath', (item: unknown, path: string) => getPath(item, path));
-                  handlebars.registerHelper('date', (item: unknown, format: string) => moment(item as any).format(format));
+                  handlebars.registerHelper('date', formatRaidDate);
                   handlebars.registerHelper('number', (item: unknown, format: string) => numeral(item as any).format(format));
                   const rendered = handlebars.compile(field.template!, { strict: true })(context);
                   return field.parseJson ? JSON.parse(rendered) : rendered;

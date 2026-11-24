@@ -4,6 +4,8 @@ import fs from 'fs';
 import path from 'path';
 import { createDomainFixture } from './testHelper';
 import type { BrandingTypefaceFace, BrandingTypefaceState } from '../../src/model/BrandingTypeface';
+import { Services as SassCompilerServices } from '../../src/services/SassCompilerService';
+import { Services as BrandingThemeServices } from '../../src/services/BrandingThemeCssService';
 
 const FACE_SHA = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
 
@@ -28,6 +30,19 @@ function customState(
   });
   return { mode: 'custom', faces };
 }
+
+describe('SassCompiler compatibility', () => {
+  it('exports the existing utility methods in order and binds them to the service', () => {
+    const service = new SassCompilerServices.SassCompiler(new BrandingThemeServices.BrandingThemeCss());
+    const exports = service.exports();
+
+    expect(Object.keys(exports)).to.deep.equal([
+      'convertToType', 'getAllowedVariableKeys', 'normalizeHex', 'validateVariables', 'compile',
+    ]);
+    expect(exports.normalizeHex).to.be.a('function');
+    expect((exports.normalizeHex as (hex: string) => string)('#ABC')).to.equal('#aabbcc');
+  });
+});
 
 describe('BrandingThemeCssService', function () {
   beforeEach(function () {
