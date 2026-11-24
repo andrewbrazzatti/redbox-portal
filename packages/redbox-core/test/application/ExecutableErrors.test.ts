@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { runInNewContext } from 'node:vm';
+import { Writable } from 'node:stream';
+import pino from 'pino';
+import sinon from 'sinon';
+import { runPortalCli } from '../../src/application/portal';
+import * as defaults from '../../src/application/portal/defaults';
 import { ConfigurationError } from '../../src/configuration/resolution';
 import { ExtensionError } from '../../src/extensions/loading';
 
@@ -12,41 +15,35 @@ describe('executable startup diagnostics', () => {
     new Error('mongodb://admin:disposable-secret@database/portal'),
   ]) {
     it(`reports safe ${error.name} diagnostics without exposing provider credentials`, async () => {
-      const completed = Promise.withResolvers<void>();
-      const entries: unknown[] = [];
-      let exitCode: number | undefined;
-      const logger = { error: (...args: unknown[]) => entries.push(args) };
-      runInNewContext(readFileSync(path.resolve(__dirname, '../../../../app.js'), 'utf8'), {
-        __dirname: path.resolve(__dirname, '../../../..'),
-        require: (name: string) => {
-          if (name === 'node:path') return path;
-          if (name.endsWith('/utilities/PinoLoggerUtils')) return { rememberPinoLoggerDestination() {} };
-          if (name === 'pino') return Object.assign(() => logger, { destination: () => ({}) });
-          if (name.endsWith('/configuration')) return { ConfigurationError };
-          if (name.endsWith('/extensions')) return { ExtensionError };
-          if (name.endsWith('/portal') || name.endsWith('/host')) return {};
-          if (name === './portal.cjs')
-            return {
-              createApplication: async () => {
-                throw error;
-              },
-            };
-          throw new Error('Unexpected executable dependency: ' + name);
-        },
-        process: {
-          env: {},
-          argv: ['node', 'app.js', '--maintenance=indexes:ensure'],
-          chdir() {},
-          exit(code: number) {
-            exitCode = code;
-            completed.resolve();
-          },
+      const entries: Record<string, unknown>[] = [];
+      const destination = new Writable({
+        write(chunk, _encoding, done) {
+          entries.push(JSON.parse(chunk.toString()));
+          done();
         },
       });
-      await completed.promise;
-      assert.equal(exitCode, 1);
-      const [diagnostic, summary] = entries[0] as [Record<string, unknown>, string];
-      assert.equal(summary, 'Fastify startup or maintenance failed.');
+      const sandbox = sinon.createSandbox();
+      const exited = new Error('Exit requested');
+      try {
+        sandbox.stub(process, 'chdir');
+        const exit = sandbox.stub(process, 'exit').throws(exited);
+        sandbox.stub(pino, 'destination').returns(destination as ReturnType<typeof pino.destination>);
+        sandbox.stub(defaults, 'createDefaultPortalApplication').rejects(error);
+        await assert.rejects(
+          runPortalCli({
+            appPath: path.resolve(__dirname, '../../../..'),
+            argv: ['--maintenance=indexes:ensure'],
+            env: {},
+          }),
+          exited
+        );
+        sinon.assert.calledOnceWithExactly(exit, 1);
+      } finally {
+        sandbox.restore();
+      }
+      assert.equal(entries.length, 1);
+      const [diagnostic] = entries;
+      assert.equal(diagnostic.msg, 'Fastify startup or maintenance failed.');
       assert.equal(diagnostic.name, error.name);
       assert.equal(
         diagnostic.message,

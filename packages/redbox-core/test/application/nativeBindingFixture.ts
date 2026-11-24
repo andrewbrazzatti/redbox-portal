@@ -3,7 +3,7 @@ import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { nothingLogger } from '@researchdatabox/sails-ng-common';
-import { sourcePortal } from './sourcePortal';
+import { createDefaultPortalApplication } from '../../src/application/portal';
 
 /** Actual executable bootstrap with an offline API2 storage declaration. This
  * fixture is for input-binding checks; it never initializes business modules. */
@@ -21,7 +21,12 @@ export async function nativeBindingFixture(config: Record<string, unknown> = {})
     `);
     const file = path.join(directory, 'config.cjs');
     await writeFile(file, 'module.exports=' + JSON.stringify(config));
-    const portal = await sourcePortal.createApplication({ appPath: directory, files: { application: file }, env: { REDBOX_SESSION_SECRET: 'fm042-binding-synthetic-secret-at-least-32-characters' }, log: nothingLogger } as never);
+    const portal = await createDefaultPortalApplication({
+      appPath: directory,
+      files: { application: file },
+      env: { REDBOX_SESSION_SECRET: 'fm042-binding-synthetic-secret-at-least-32-characters' },
+      log: nothingLogger,
+    });
     assert(portal.installation, 'Production API2 installation must be selected');
     return { portal, directory, async close() { await portal.application.stop(); await rm(directory, { recursive: true, force: true }); } };
   } catch (error) {

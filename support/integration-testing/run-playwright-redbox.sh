@@ -128,4 +128,4 @@ exec node_modules/.bin/nyc --no-clean \
   --temp-dir "$NYC_OUTPUT" \
   --report-dir "$RBPORTAL_COVERAGE_DIR" \
   --reporter=lcov --exclude-after-remap=false \
-  node app.integrationtest.js
+  node app.js

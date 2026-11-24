@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import sinon from 'sinon';
 import * as brandingPersistence from '../../src/persistence/branding/runtime';
 import { nativeBindingFixture } from './nativeBindingFixture';
-import { sourcePortal } from './sourcePortal';
+import { createDefaultPortalHost } from '../../src/application/portal';
 import { resolveCompanionConfiguration } from '../../src/config/companionDefaults';
 import { portalCompanion } from '../../src/application/portal/rawHttp';
 
@@ -19,7 +19,7 @@ describe('production Companion configuration binding', function () {
       const f = await nativeBindingFixture({ companion });
       const sandbox = sinon.createSandbox();
       const raw = f.portal.installation.raw!;
-      let host: Awaited<ReturnType<typeof sourcePortal.createHost>> | undefined;
+      let host: Awaited<ReturnType<typeof createDefaultPortalHost>> | undefined;
       try {
         // Input-binding test: real production owner, with uninitialized domain ports.
         sandbox.stub(brandingPersistence, 'getBrandingRepository').returns({} as never);
@@ -27,7 +27,7 @@ describe('production Companion configuration binding', function () {
           getStagingDiskConfig: () => ({ driver: 's3' }) } as never);
         sandbox.stub(f.portal.data.records, 'get').returns({} as never);
         sandbox.stub(f.portal.data.progress, 'get').returns({} as never);
-        host = await sourcePortal.createHost(f.portal);
+        host = await createDefaultPortalHost(f.portal);
         assert.equal(host.host.constructor.name, 'FastifyHost');
         await raw.initialize();
         const provider = portalCompanion(raw);

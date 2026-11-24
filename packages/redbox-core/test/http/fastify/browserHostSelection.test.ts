@@ -4,12 +4,20 @@ import path from 'node:path';
 import { runInNewContext } from 'node:vm';
 const root = path.resolve(__dirname, '../../../../..');
 const { assertStartedHost } = require(path.join(root, 'support/integration-testing/playwright-host.cjs'));
-const executable = readFileSync(path.join(root, 'app.integrationtest.js'), 'utf8');
+const executable = readFileSync(path.join(root, 'app.js'), 'utf8');
 describe('tested-image Fastify executable', () => {
-  it('loads the production executable directly', () => {
+  it('launches the production CLI through the public package entry point', () => {
     const loaded: string[] = [];
-    runInNewContext(executable, { require: (name: string) => loaded.push(name) });
-    assert.deepEqual(loaded, ['./app.js']);
+    const paths: string[] = [];
+    runInNewContext(executable, {
+      __dirname: root,
+      require: (name: string) => {
+        loaded.push(name);
+        return { runPortalCli: ({ appPath }: { appPath: string }) => paths.push(appPath) };
+      },
+    });
+    assert.deepEqual(loaded, ['@researchdatabox/redbox-core/portal']);
+    assert.deepEqual(paths, [root]);
   });
   const ready = JSON.stringify({ msg: 'Fastify host ready.', pid: 17, time: 123 });
   it('proves activation from the current portal log', () => {

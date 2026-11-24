@@ -6113,14 +6113,16 @@
     "packages/redbox-core/src/application/index.ts": "b7db592fab351a154318f6662f1d8fec4a048f0fa66861a75bcfedc766db3159",
     "packages/redbox-core/src/application/migrations.ts": "19686a9c2f901177692bbde516d3a74429fdf3f4149b0d8d8c18a32fa16d7221",
     "packages/redbox-core/src/application/portal/application.ts": "b093eea06e8a2908de59b6884c6ef2f9c49a0eee27c9727339596c0bc2021ba2",
+    "packages/redbox-core/src/application/portal/cli.ts": "9c8aa8a639082e91a6142316ede01a283138d6153ef860b6f6943054614ca548",
     "packages/redbox-core/src/application/portal/compositionInputs.ts": "bd847e1dc558a06da58149f0b266dbd280857b963387dd90dffb86fb8a411769",
     "packages/redbox-core/src/application/portal/data.ts": "1c483815d77e522a0154db5dae47746cdfd40ad9ebec9c21ac61069de17bbb82",
+    "packages/redbox-core/src/application/portal/defaults.ts": "84cb855b504d249c55ce05cedaeb57b53443a4d9524c9398115b06783510856a",
     "packages/redbox-core/src/application/portal/domain.ts": "da897dd73bbd95355192ec2e9bd25372d5495ed066ea6f79ba8aeba20809fa4c",
     "packages/redbox-core/src/application/portal/host.ts": "288f06bb9f2d1d804a9edaadc11a1d6ca9fcec5ee0ec48bdd6fe25904a203cc9",
     "packages/redbox-core/src/application/portal/httpPlan.ts": "a9223c45b6de5b950eb0e3beb686217a8b87de00ab3412480a85a011197438f1",
     "packages/redbox-core/src/application/portal/httpPolicies.ts": "27d1faf3294ec969b7cd890123addef1d98af5c54d055c29c2b875ec19b7ca0e",
     "packages/redbox-core/src/application/portal/identityHttpPlan.ts": "761d10210d97f1f932e959ca81e63ad2f54d86f2774955e88c972261ce8b126b",
-    "packages/redbox-core/src/application/portal/index.ts": "0382e6cdbea08293d12e0691a1b33d3ad18e51f1a155a36ba15bccccdce7546f",
+    "packages/redbox-core/src/application/portal/index.ts": "215a983c3cb2a2b2f98be188eb8b018107f17369d69fcbd9a60aa0abfb983ff1",
     "packages/redbox-core/src/application/portal/installation.ts": "5a1ff6136358248f525b60a3b8cc7ed6bbde2b82cca52a8a4e2ca4c3cd6bee51",
     "packages/redbox-core/src/application/portal/integrationHttpPlan.ts": "c39a2e343feb74b735c2f7214b3a16c28fa3cea449a93bee5b0238012378524c",
     "packages/redbox-core/src/application/portal/mutationHttpPlan.ts": "ab10714e86594737893a7969e7acd78c32db22ac1c26b85f00adef72c387bda0",
@@ -35220,6 +35222,1290 @@
       },
       "tests": [
         "packages/redbox-core/test/http/fastify/FastifyClose.test.ts",
+        "packages/redbox-core/test/http/fastify/RawShutdownMongo.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/cli.ts",
+      "kind": "typed-construction",
+      "line": 39,
+      "call": "pino.destination({ dest: 1, sync: true })",
+      "scopes": [
+        "runPortalCli"
+      ],
+      "iterations": [],
+      "syntaxSha256": "5699b46a980f0cc933fe9e780f915993b1ddad019ffa580a6acc4d08287dc4f0",
+      "operation": "destination",
+      "profile": "cli",
+      "owner": "Portal CLI process and stdout destination",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "CLI startup delegates HTTP initialization and activation to the default host.",
+        "session": "Session preparation and request admission stay with the HTTP host.",
+        "observation": "Pino emits startup and shutdown diagnostics. Maintenance writes its report and cleanup status to stdout.",
+        "drain": "The CLI delegates signal handling and drain to the host. Maintenance awaits persistence cleanup before exit.",
+        "security": "Startup diagnostics include messages from controlled configuration and extension errors.",
+        "upgrade": "The HTTP host owns protocol upgrades."
+      },
+      "tests": [
+        "packages/redbox-core/test/application/ExecutableErrors.test.ts",
+        "packages/redbox-core/test/application/ExecutableMaintenance.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/cli.ts",
+      "kind": "typed-construction",
+      "line": 40,
+      "call": "pino({ level: 'info' }, destination)",
+      "scopes": [
+        "runPortalCli"
+      ],
+      "iterations": [],
+      "syntaxSha256": "dca6193eebd4dc282b3966d7b4989955d9caa030afc11d9648c3c1523a74d3c6",
+      "operation": "pino",
+      "profile": "cli",
+      "owner": "Portal CLI process and stdout destination",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "CLI startup delegates HTTP initialization and activation to the default host.",
+        "session": "Session preparation and request admission stay with the HTTP host.",
+        "observation": "Pino emits startup and shutdown diagnostics. Maintenance writes its report and cleanup status to stdout.",
+        "drain": "The CLI delegates signal handling and drain to the host. Maintenance awaits persistence cleanup before exit.",
+        "security": "Startup diagnostics include messages from controlled configuration and extension errors.",
+        "upgrade": "The HTTP host owns protocol upgrades."
+      },
+      "tests": [
+        "packages/redbox-core/test/application/ExecutableErrors.test.ts",
+        "packages/redbox-core/test/application/ExecutableMaintenance.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/cli.ts",
+      "kind": "typed-handoff",
+      "line": 40,
+      "call": "pino({ level: 'info' }, destination)",
+      "scopes": [
+        "runPortalCli"
+      ],
+      "iterations": [],
+      "syntaxSha256": "dca6193eebd4dc282b3966d7b4989955d9caa030afc11d9648c3c1523a74d3c6",
+      "operation": "pino",
+      "receiverType": "SonicBoom",
+      "receiver": "destination",
+      "argumentIndex": 1,
+      "profile": "cli",
+      "owner": "Portal CLI process and stdout destination",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "CLI startup delegates HTTP initialization and activation to the default host.",
+        "session": "Session preparation and request admission stay with the HTTP host.",
+        "observation": "Pino emits startup and shutdown diagnostics. Maintenance writes its report and cleanup status to stdout.",
+        "drain": "The CLI delegates signal handling and drain to the host. Maintenance awaits persistence cleanup before exit.",
+        "security": "Startup diagnostics include messages from controlled configuration and extension errors.",
+        "upgrade": "The HTTP host owns protocol upgrades."
+      },
+      "tests": [
+        "packages/redbox-core/test/application/ExecutableErrors.test.ts",
+        "packages/redbox-core/test/application/ExecutableMaintenance.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/cli.ts",
+      "kind": "typed-handoff",
+      "line": 45,
+      "call": "Reflect.apply(logger[level], logger, args)",
+      "scopes": [
+        "runPortalCli"
+      ],
+      "iterations": [],
+      "syntaxSha256": "5ccc170930b9916f01ee842df1c6daa1f44a12ae5c1f1edb338efacad79de168",
+      "operation": "apply",
+      "receiverType": "LogFn",
+      "receiver": "logger[level]",
+      "argumentIndex": 0,
+      "profile": "cli",
+      "owner": "Portal CLI process and stdout destination",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "CLI startup delegates HTTP initialization and activation to the default host.",
+        "session": "Session preparation and request admission stay with the HTTP host.",
+        "observation": "Pino emits startup and shutdown diagnostics. Maintenance writes its report and cleanup status to stdout.",
+        "drain": "The CLI delegates signal handling and drain to the host. Maintenance awaits persistence cleanup before exit.",
+        "security": "Startup diagnostics include messages from controlled configuration and extension errors.",
+        "upgrade": "The HTTP host owns protocol upgrades."
+      },
+      "tests": [
+        "packages/redbox-core/test/application/ExecutableErrors.test.ts",
+        "packages/redbox-core/test/application/ExecutableMaintenance.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/cli.ts",
+      "kind": "typed-handoff",
+      "line": 45,
+      "call": "Reflect.apply(logger[level], logger, args)",
+      "scopes": [
+        "runPortalCli"
+      ],
+      "iterations": [],
+      "syntaxSha256": "5ccc170930b9916f01ee842df1c6daa1f44a12ae5c1f1edb338efacad79de168",
+      "operation": "apply",
+      "receiverType": "Logger<never, boolean>",
+      "receiver": "logger",
+      "argumentIndex": 1,
+      "profile": "cli",
+      "owner": "Portal CLI process and stdout destination",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "CLI startup delegates HTTP initialization and activation to the default host.",
+        "session": "Session preparation and request admission stay with the HTTP host.",
+        "observation": "Pino emits startup and shutdown diagnostics. Maintenance writes its report and cleanup status to stdout.",
+        "drain": "The CLI delegates signal handling and drain to the host. Maintenance awaits persistence cleanup before exit.",
+        "security": "Startup diagnostics include messages from controlled configuration and extension errors.",
+        "upgrade": "The HTTP host owns protocol upgrades."
+      },
+      "tests": [
+        "packages/redbox-core/test/application/ExecutableErrors.test.ts",
+        "packages/redbox-core/test/application/ExecutableMaintenance.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/cli.ts",
+      "kind": "typed-reference",
+      "line": 45,
+      "call": "logger[level]",
+      "scopes": [
+        "runPortalCli"
+      ],
+      "iterations": [],
+      "syntaxSha256": "245ee04c66c5e85966f5a69e1375efe18f264b39c99470f48ef7bd8ccf325f63",
+      "operation": "<computed>",
+      "receiverType": "Logger<never, boolean>",
+      "receiver": "logger",
+      "profile": "cli",
+      "owner": "Portal CLI process and stdout destination",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "CLI startup delegates HTTP initialization and activation to the default host.",
+        "session": "Session preparation and request admission stay with the HTTP host.",
+        "observation": "Pino emits startup and shutdown diagnostics. Maintenance writes its report and cleanup status to stdout.",
+        "drain": "The CLI delegates signal handling and drain to the host. Maintenance awaits persistence cleanup before exit.",
+        "security": "Startup diagnostics include messages from controlled configuration and extension errors.",
+        "upgrade": "The HTTP host owns protocol upgrades."
+      },
+      "tests": [
+        "packages/redbox-core/test/application/ExecutableErrors.test.ts",
+        "packages/redbox-core/test/application/ExecutableMaintenance.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/cli.ts",
+      "kind": "typed-handoff",
+      "line": 61,
+      "call": "rememberPinoLoggerDestination(log, destination)",
+      "scopes": [
+        "runPortalCli"
+      ],
+      "iterations": [],
+      "syntaxSha256": "32ced37c20fdc7a769d6aed1df01e78c346b21bf005c2b1025dc202f2a4fd2c0",
+      "operation": "rememberPinoLoggerDestination",
+      "receiverType": "SonicBoom",
+      "receiver": "destination",
+      "argumentIndex": 1,
+      "profile": "cli",
+      "owner": "Portal CLI process and stdout destination",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "CLI startup delegates HTTP initialization and activation to the default host.",
+        "session": "Session preparation and request admission stay with the HTTP host.",
+        "observation": "Pino emits startup and shutdown diagnostics. Maintenance writes its report and cleanup status to stdout.",
+        "drain": "The CLI delegates signal handling and drain to the host. Maintenance awaits persistence cleanup before exit.",
+        "security": "Startup diagnostics include messages from controlled configuration and extension errors.",
+        "upgrade": "The HTTP host owns protocol upgrades."
+      },
+      "tests": [
+        "packages/redbox-core/test/application/ExecutableErrors.test.ts",
+        "packages/redbox-core/test/application/ExecutableMaintenance.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/cli.ts",
+      "kind": "typed-return",
+      "line": 64,
+      "call": "return startPortal( { env: domainEnvironment, appPath: directory, log, environment: env.NODE_ENV || 'development', includeDevDependencies: env.NODE_ENV !== 'production', files: { application: REDBOX_APPLICATION_CONFIG, environment: REDBOX_ENVIRONMENT_CONFIG, local: REDBOX_LOCAL_CONFIG, }, localesDir",
+      "scopes": [
+        "runPortalCli"
+      ],
+      "iterations": [],
+      "syntaxSha256": "9b9a03d9082e1e0d02f9a739e759c5fec2eb8d7025685a82f0ec5d0f895f6be9",
+      "operation": "return",
+      "receiverType": "Promise<void>",
+      "receiver": "startPortal(\n    {\n      env: domainEnvironment,\n      appPath: directory,\n      log,\n      environment: env.NODE_ENV || 'development',\n      includeDevDependencies: env.NODE_ENV !== 'production',\n      files: {\n        application: REDBOX_APPLICATION_CONFIG,\n        environment: REDBOX_ENVIRONMENT_CONFIG,\n        local: REDBOX_LOCAL_CONFIG,\n      },\n      localesDirectory: path.resolve(directory, 'language-defaults'),\n      argv: argv.filter(arg => arg !== mode),\n    },\n    logger,\n    mode\n  )",
+      "profile": "cli",
+      "owner": "Portal CLI process and stdout destination",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "CLI startup delegates HTTP initialization and activation to the default host.",
+        "session": "Session preparation and request admission stay with the HTTP host.",
+        "observation": "Pino emits startup and shutdown diagnostics. Maintenance writes its report and cleanup status to stdout.",
+        "drain": "The CLI delegates signal handling and drain to the host. Maintenance awaits persistence cleanup before exit.",
+        "security": "Startup diagnostics include messages from controlled configuration and extension errors.",
+        "upgrade": "The HTTP host owns protocol upgrades."
+      },
+      "tests": [
+        "packages/redbox-core/test/application/ExecutableErrors.test.ts",
+        "packages/redbox-core/test/application/ExecutableMaintenance.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/cli.ts",
+      "kind": "typed-handoff",
+      "line": 64,
+      "call": "startPortal( { env: domainEnvironment, appPath: directory, log, environment: env.NODE_ENV || 'development', includeDevDependencies: env.NODE_ENV !== 'production', files: { application: REDBOX_APPLICATION_CONFIG, environment: REDBOX_ENVIRONMENT_CONFIG, local: REDBOX_LOCAL_CONFIG, }, localesDirectory:",
+      "scopes": [
+        "runPortalCli"
+      ],
+      "iterations": [],
+      "syntaxSha256": "47b49c96d55c90aacd5fcd617d3f14709767bbc6a7105f02ade887402211420f",
+      "operation": "startPortal",
+      "receiverType": "Logger<never, boolean>",
+      "receiver": "logger",
+      "argumentIndex": 1,
+      "profile": "cli",
+      "owner": "Portal CLI process and stdout destination",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "CLI startup delegates HTTP initialization and activation to the default host.",
+        "session": "Session preparation and request admission stay with the HTTP host.",
+        "observation": "Pino emits startup and shutdown diagnostics. Maintenance writes its report and cleanup status to stdout.",
+        "drain": "The CLI delegates signal handling and drain to the host. Maintenance awaits persistence cleanup before exit.",
+        "security": "Startup diagnostics include messages from controlled configuration and extension errors.",
+        "upgrade": "The HTTP host owns protocol upgrades."
+      },
+      "tests": [
+        "packages/redbox-core/test/application/ExecutableErrors.test.ts",
+        "packages/redbox-core/test/application/ExecutableMaintenance.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/cli.ts",
+      "kind": "typed-property-write",
+      "line": 91,
+      "call": "logger.level",
+      "scopes": [
+        "startPortal"
+      ],
+      "iterations": [],
+      "syntaxSha256": "46cd37bc646e84ee47f24f02d731316c908399e7d60c4981b0379414d51fd6e9",
+      "operation": "level",
+      "receiverType": "Logger",
+      "receiver": "logger",
+      "profile": "cli",
+      "owner": "Portal CLI process and stdout destination",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "CLI startup delegates HTTP initialization and activation to the default host.",
+        "session": "Session preparation and request admission stay with the HTTP host.",
+        "observation": "Pino emits startup and shutdown diagnostics. Maintenance writes its report and cleanup status to stdout.",
+        "drain": "The CLI delegates signal handling and drain to the host. Maintenance awaits persistence cleanup before exit.",
+        "security": "Startup diagnostics include messages from controlled configuration and extension errors.",
+        "upgrade": "The HTTP host owns protocol upgrades."
+      },
+      "tests": [
+        "packages/redbox-core/test/application/ExecutableErrors.test.ts",
+        "packages/redbox-core/test/application/ExecutableMaintenance.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/cli.ts",
+      "kind": "typed-reference",
+      "line": 91,
+      "call": "logger.level",
+      "scopes": [
+        "startPortal"
+      ],
+      "iterations": [],
+      "syntaxSha256": "46cd37bc646e84ee47f24f02d731316c908399e7d60c4981b0379414d51fd6e9",
+      "operation": "level",
+      "receiverType": "Logger",
+      "receiver": "logger",
+      "profile": "cli",
+      "owner": "Portal CLI process and stdout destination",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "CLI startup delegates HTTP initialization and activation to the default host.",
+        "session": "Session preparation and request admission stay with the HTTP host.",
+        "observation": "Pino emits startup and shutdown diagnostics. Maintenance writes its report and cleanup status to stdout.",
+        "drain": "The CLI delegates signal handling and drain to the host. Maintenance awaits persistence cleanup before exit.",
+        "security": "Startup diagnostics include messages from controlled configuration and extension errors.",
+        "upgrade": "The HTTP host owns protocol upgrades."
+      },
+      "tests": [
+        "packages/redbox-core/test/application/ExecutableErrors.test.ts",
+        "packages/redbox-core/test/application/ExecutableMaintenance.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/cli.ts",
+      "kind": "typed-call",
+      "line": 104,
+      "call": "process.stdout.write(JSON.stringify(report) + '\\n')",
+      "scopes": [
+        "startPortal"
+      ],
+      "iterations": [],
+      "syntaxSha256": "26ca2ee233591471d4d01ccd69d3ca5bf6414e70c232b251e61026ef48cd6adb",
+      "operation": "write",
+      "receiverType": "WriteStream & { fd: 1; }",
+      "receiver": "process.stdout",
+      "profile": "cli",
+      "owner": "Portal CLI process and stdout destination",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "CLI startup delegates HTTP initialization and activation to the default host.",
+        "session": "Session preparation and request admission stay with the HTTP host.",
+        "observation": "Pino emits startup and shutdown diagnostics. Maintenance writes its report and cleanup status to stdout.",
+        "drain": "The CLI delegates signal handling and drain to the host. Maintenance awaits persistence cleanup before exit.",
+        "security": "Startup diagnostics include messages from controlled configuration and extension errors.",
+        "upgrade": "The HTTP host owns protocol upgrades."
+      },
+      "tests": [
+        "packages/redbox-core/test/application/ExecutableErrors.test.ts",
+        "packages/redbox-core/test/application/ExecutableMaintenance.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/cli.ts",
+      "kind": "typed-reference",
+      "line": 104,
+      "call": "process.stdout.write",
+      "scopes": [
+        "startPortal"
+      ],
+      "iterations": [],
+      "syntaxSha256": "ee34ea520c31f623b96d6ef7dac5573d8c4108e6238ef012a4707323352f0200",
+      "operation": "write",
+      "receiverType": "WriteStream & { fd: 1; }",
+      "receiver": "process.stdout",
+      "profile": "cli",
+      "owner": "Portal CLI process and stdout destination",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "CLI startup delegates HTTP initialization and activation to the default host.",
+        "session": "Session preparation and request admission stay with the HTTP host.",
+        "observation": "Pino emits startup and shutdown diagnostics. Maintenance writes its report and cleanup status to stdout.",
+        "drain": "The CLI delegates signal handling and drain to the host. Maintenance awaits persistence cleanup before exit.",
+        "security": "Startup diagnostics include messages from controlled configuration and extension errors.",
+        "upgrade": "The HTTP host owns protocol upgrades."
+      },
+      "tests": [
+        "packages/redbox-core/test/application/ExecutableErrors.test.ts",
+        "packages/redbox-core/test/application/ExecutableMaintenance.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/cli.ts",
+      "kind": "typed-reference",
+      "line": 104,
+      "call": "process.stdout",
+      "scopes": [
+        "startPortal"
+      ],
+      "iterations": [],
+      "syntaxSha256": "8735d517b70785ebd49ae122e1108a3d4c56ecd37591e91d3f507739eace5596",
+      "operation": "stdout",
+      "receiverType": "Process",
+      "receiver": "process",
+      "profile": "cli",
+      "owner": "Portal CLI process and stdout destination",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "CLI startup delegates HTTP initialization and activation to the default host.",
+        "session": "Session preparation and request admission stay with the HTTP host.",
+        "observation": "Pino emits startup and shutdown diagnostics. Maintenance writes its report and cleanup status to stdout.",
+        "drain": "The CLI delegates signal handling and drain to the host. Maintenance awaits persistence cleanup before exit.",
+        "security": "Startup diagnostics include messages from controlled configuration and extension errors.",
+        "upgrade": "The HTTP host owns protocol upgrades."
+      },
+      "tests": [
+        "packages/redbox-core/test/application/ExecutableErrors.test.ts",
+        "packages/redbox-core/test/application/ExecutableMaintenance.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/cli.ts",
+      "kind": "typed-call",
+      "line": 108,
+      "call": "process.stdout.write(JSON.stringify({ persistence: persistenceStatus(portal.owner) }) + '\\n')",
+      "scopes": [
+        "startPortal"
+      ],
+      "iterations": [],
+      "syntaxSha256": "52ed872a20b1033ba4c2faca066e26e8cbb5f0458fd195da332d81aca1529cdc",
+      "operation": "write",
+      "receiverType": "WriteStream & { fd: 1; }",
+      "receiver": "process.stdout",
+      "profile": "cli",
+      "owner": "Portal CLI process and stdout destination",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "CLI startup delegates HTTP initialization and activation to the default host.",
+        "session": "Session preparation and request admission stay with the HTTP host.",
+        "observation": "Pino emits startup and shutdown diagnostics. Maintenance writes its report and cleanup status to stdout.",
+        "drain": "The CLI delegates signal handling and drain to the host. Maintenance awaits persistence cleanup before exit.",
+        "security": "Startup diagnostics include messages from controlled configuration and extension errors.",
+        "upgrade": "The HTTP host owns protocol upgrades."
+      },
+      "tests": [
+        "packages/redbox-core/test/application/ExecutableErrors.test.ts",
+        "packages/redbox-core/test/application/ExecutableMaintenance.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/cli.ts",
+      "kind": "typed-reference",
+      "line": 108,
+      "call": "process.stdout.write",
+      "scopes": [
+        "startPortal"
+      ],
+      "iterations": [],
+      "syntaxSha256": "ee34ea520c31f623b96d6ef7dac5573d8c4108e6238ef012a4707323352f0200",
+      "operation": "write",
+      "receiverType": "WriteStream & { fd: 1; }",
+      "receiver": "process.stdout",
+      "profile": "cli",
+      "owner": "Portal CLI process and stdout destination",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "CLI startup delegates HTTP initialization and activation to the default host.",
+        "session": "Session preparation and request admission stay with the HTTP host.",
+        "observation": "Pino emits startup and shutdown diagnostics. Maintenance writes its report and cleanup status to stdout.",
+        "drain": "The CLI delegates signal handling and drain to the host. Maintenance awaits persistence cleanup before exit.",
+        "security": "Startup diagnostics include messages from controlled configuration and extension errors.",
+        "upgrade": "The HTTP host owns protocol upgrades."
+      },
+      "tests": [
+        "packages/redbox-core/test/application/ExecutableErrors.test.ts",
+        "packages/redbox-core/test/application/ExecutableMaintenance.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/cli.ts",
+      "kind": "typed-reference",
+      "line": 108,
+      "call": "process.stdout",
+      "scopes": [
+        "startPortal"
+      ],
+      "iterations": [],
+      "syntaxSha256": "8735d517b70785ebd49ae122e1108a3d4c56ecd37591e91d3f507739eace5596",
+      "operation": "stdout",
+      "receiverType": "Process",
+      "receiver": "process",
+      "profile": "cli",
+      "owner": "Portal CLI process and stdout destination",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "CLI startup delegates HTTP initialization and activation to the default host.",
+        "session": "Session preparation and request admission stay with the HTTP host.",
+        "observation": "Pino emits startup and shutdown diagnostics. Maintenance writes its report and cleanup status to stdout.",
+        "drain": "The CLI delegates signal handling and drain to the host. Maintenance awaits persistence cleanup before exit.",
+        "security": "Startup diagnostics include messages from controlled configuration and extension errors.",
+        "upgrade": "The HTTP host owns protocol upgrades."
+      },
+      "tests": [
+        "packages/redbox-core/test/application/ExecutableErrors.test.ts",
+        "packages/redbox-core/test/application/ExecutableMaintenance.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/defaults.ts",
+      "kind": "typed-reference",
+      "line": 47,
+      "call": "request.params",
+      "scopes": [
+        "createDefaultPortalHost"
+      ],
+      "iterations": [],
+      "syntaxSha256": "c63bf28ba13c200c7a60142fb027f3a584046a87e1aec299e6d4c8fc06a4b3a5",
+      "operation": "params",
+      "receiverType": "FastifyRequest<RouteGenericInterface, RawServerDefault, IncomingMessage, FastifySchema, FastifyTypeProviderDefault, unknown, FastifyBaseLogger, ResolveFastifyRequestType<...>>",
+      "receiver": "request",
+      "profile": "native",
+      "owner": "Native HTTP action/context facade; host owns accepted request and terminal publication",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "Request context access/delegation and facade end retain the ordinary native lifecycle. This conservative candidate is not a hijack.",
+        "session": "Native session send/save remains in its normal phase; request-derived facade data never becomes a second session store.",
+        "observation": "Native response/error observation once through the existing host boundary; facade delegation does not add a response writer.",
+        "drain": "Accepted action, callback and session work remains inside the host request lease through response completion or disconnect.",
+        "security": "Existing native route admission, policies, validation and prepared security headers remain in force.",
+        "upgrade": "No upgrade dispatch; protocol integrations have their separate explicit owner profiles."
+      },
+      "tests": [
+        "packages/redbox-core/test/http/fastify/FastifyHost.test.ts",
+        "packages/redbox-core/test/http/fastify/securityFailures.test.ts",
+        "packages/redbox-core/test/http/fastify/RawShutdownMongo.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/defaults.ts",
+      "kind": "typed-reference",
+      "line": 48,
+      "call": "request.session",
+      "scopes": [
+        "createDefaultPortalHost"
+      ],
+      "iterations": [],
+      "syntaxSha256": "6b94d27d306a9def256ab547de1247f014b9c92efbf1318c9d87f3a56d66f30e",
+      "operation": "session",
+      "receiverType": "FastifyRequest<RouteGenericInterface, RawServerDefault, IncomingMessage, FastifySchema, FastifyTypeProviderDefault, unknown, FastifyBaseLogger, ResolveFastifyRequestType<...>>",
+      "receiver": "request",
+      "profile": "native",
+      "owner": "Native HTTP action/context facade; host owns accepted request and terminal publication",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "Request context access/delegation and facade end retain the ordinary native lifecycle. This conservative candidate is not a hijack.",
+        "session": "Native session send/save remains in its normal phase; request-derived facade data never becomes a second session store.",
+        "observation": "Native response/error observation once through the existing host boundary; facade delegation does not add a response writer.",
+        "drain": "Accepted action, callback and session work remains inside the host request lease through response completion or disconnect.",
+        "security": "Existing native route admission, policies, validation and prepared security headers remain in force.",
+        "upgrade": "No upgrade dispatch; protocol integrations have their separate explicit owner profiles."
+      },
+      "tests": [
+        "packages/redbox-core/test/http/fastify/FastifyHost.test.ts",
+        "packages/redbox-core/test/http/fastify/securityFailures.test.ts",
+        "packages/redbox-core/test/http/fastify/RawShutdownMongo.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/defaults.ts",
+      "kind": "typed-handoff",
+      "line": 49,
+      "call": "ref.branding.get().getBrand(name)",
+      "scopes": [
+        "createDefaultPortalHost"
+      ],
+      "iterations": [],
+      "syntaxSha256": "0649ecd8e9e566dc9a0d9ce3de5c108503bc2d7bb524f0239e1714cb1b47be7f",
+      "operation": "getBrand",
+      "receiverType": "string",
+      "receiver": "name",
+      "argumentIndex": 0,
+      "profile": "native",
+      "owner": "Native HTTP action/context facade; host owns accepted request and terminal publication",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "Request context access/delegation and facade end retain the ordinary native lifecycle. This conservative candidate is not a hijack.",
+        "session": "Native session send/save remains in its normal phase; request-derived facade data never becomes a second session store.",
+        "observation": "Native response/error observation once through the existing host boundary; facade delegation does not add a response writer.",
+        "drain": "Accepted action, callback and session work remains inside the host request lease through response completion or disconnect.",
+        "security": "Existing native route admission, policies, validation and prepared security headers remain in force.",
+        "upgrade": "No upgrade dispatch; protocol integrations have their separate explicit owner profiles."
+      },
+      "tests": [
+        "packages/redbox-core/test/http/fastify/FastifyHost.test.ts",
+        "packages/redbox-core/test/http/fastify/securityFailures.test.ts",
+        "packages/redbox-core/test/http/fastify/RawShutdownMongo.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/defaults.ts",
+      "kind": "typed-return",
+      "line": 51,
+      "call": "return brand;",
+      "scopes": [
+        "createDefaultPortalHost"
+      ],
+      "iterations": [],
+      "syntaxSha256": "526055aabd6af72d578f7e288b3cd58c66be9cd466fd8a644531f960f35ae31a",
+      "operation": "return",
+      "receiverType": "BrandingModel",
+      "receiver": "brand",
+      "profile": "native",
+      "owner": "Native HTTP action/context facade; host owns accepted request and terminal publication",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "Request context access/delegation and facade end retain the ordinary native lifecycle. This conservative candidate is not a hijack.",
+        "session": "Native session send/save remains in its normal phase; request-derived facade data never becomes a second session store.",
+        "observation": "Native response/error observation once through the existing host boundary; facade delegation does not add a response writer.",
+        "drain": "Accepted action, callback and session work remains inside the host request lease through response completion or disconnect.",
+        "security": "Existing native route admission, policies, validation and prepared security headers remain in force.",
+        "upgrade": "No upgrade dispatch; protocol integrations have their separate explicit owner profiles."
+      },
+      "tests": [
+        "packages/redbox-core/test/http/fastify/FastifyHost.test.ts",
+        "packages/redbox-core/test/http/fastify/securityFailures.test.ts",
+        "packages/redbox-core/test/http/fastify/RawShutdownMongo.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/defaults.ts",
+      "kind": "typed-handoff",
+      "line": 83,
+      "call": "data.users.get().addUserAuditEvent({ ...actor }, action, { brandId: brandForRequest(request).id })",
+      "scopes": [
+        "createDefaultPortalHost"
+      ],
+      "iterations": [],
+      "syntaxSha256": "6d6f2bf32ce82582b9280beaccf6f1508bedb51ea6c528f7170af79a491090de",
+      "operation": "addUserAuditEvent",
+      "receiverType": "{ brandId: string; }",
+      "receiver": "{ brandId: brandForRequest(request).id }",
+      "argumentIndex": 2,
+      "profile": "native",
+      "owner": "Native HTTP action/context facade; host owns accepted request and terminal publication",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "Request context access/delegation and facade end retain the ordinary native lifecycle. This conservative candidate is not a hijack.",
+        "session": "Native session send/save remains in its normal phase; request-derived facade data never becomes a second session store.",
+        "observation": "Native response/error observation once through the existing host boundary; facade delegation does not add a response writer.",
+        "drain": "Accepted action, callback and session work remains inside the host request lease through response completion or disconnect.",
+        "security": "Existing native route admission, policies, validation and prepared security headers remain in force.",
+        "upgrade": "No upgrade dispatch; protocol integrations have their separate explicit owner profiles."
+      },
+      "tests": [
+        "packages/redbox-core/test/http/fastify/FastifyHost.test.ts",
+        "packages/redbox-core/test/http/fastify/securityFailures.test.ts",
+        "packages/redbox-core/test/http/fastify/RawShutdownMongo.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/defaults.ts",
+      "kind": "typed-handoff",
+      "line": 83,
+      "call": "brandForRequest(request)",
+      "scopes": [
+        "createDefaultPortalHost"
+      ],
+      "iterations": [],
+      "syntaxSha256": "7d0310e59de86fcff128476c042a50d359f108540e7c931f0c2453ff330e8331",
+      "operation": "brandForRequest",
+      "receiverType": "FastifyRequest<RouteGenericInterface, RawServerDefault, IncomingMessage, FastifySchema, FastifyTypeProviderDefault, unknown, FastifyBaseLogger, ResolveFastifyRequestType<...>>",
+      "receiver": "request",
+      "argumentIndex": 0,
+      "profile": "native",
+      "owner": "Native HTTP action/context facade; host owns accepted request and terminal publication",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "Request context access/delegation and facade end retain the ordinary native lifecycle. This conservative candidate is not a hijack.",
+        "session": "Native session send/save remains in its normal phase; request-derived facade data never becomes a second session store.",
+        "observation": "Native response/error observation once through the existing host boundary; facade delegation does not add a response writer.",
+        "drain": "Accepted action, callback and session work remains inside the host request lease through response completion or disconnect.",
+        "security": "Existing native route admission, policies, validation and prepared security headers remain in force.",
+        "upgrade": "No upgrade dispatch; protocol integrations have their separate explicit owner profiles."
+      },
+      "tests": [
+        "packages/redbox-core/test/http/fastify/FastifyHost.test.ts",
+        "packages/redbox-core/test/http/fastify/securityFailures.test.ts",
+        "packages/redbox-core/test/http/fastify/RawShutdownMongo.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/defaults.ts",
+      "kind": "typed-reference",
+      "line": 86,
+      "call": "request.params",
+      "scopes": [
+        "createDefaultPortalHost"
+      ],
+      "iterations": [],
+      "syntaxSha256": "c63bf28ba13c200c7a60142fb027f3a584046a87e1aec299e6d4c8fc06a4b3a5",
+      "operation": "params",
+      "receiverType": "FastifyRequest<RouteGenericInterface, RawServerDefault, IncomingMessage, FastifySchema, FastifyTypeProviderDefault, unknown, FastifyBaseLogger, ResolveFastifyRequestType<...>>",
+      "receiver": "request",
+      "profile": "native",
+      "owner": "Native HTTP action/context facade; host owns accepted request and terminal publication",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "Request context access/delegation and facade end retain the ordinary native lifecycle. This conservative candidate is not a hijack.",
+        "session": "Native session send/save remains in its normal phase; request-derived facade data never becomes a second session store.",
+        "observation": "Native response/error observation once through the existing host boundary; facade delegation does not add a response writer.",
+        "drain": "Accepted action, callback and session work remains inside the host request lease through response completion or disconnect.",
+        "security": "Existing native route admission, policies, validation and prepared security headers remain in force.",
+        "upgrade": "No upgrade dispatch; protocol integrations have their separate explicit owner profiles."
+      },
+      "tests": [
+        "packages/redbox-core/test/http/fastify/FastifyHost.test.ts",
+        "packages/redbox-core/test/http/fastify/securityFailures.test.ts",
+        "packages/redbox-core/test/http/fastify/RawShutdownMongo.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/defaults.ts",
+      "kind": "typed-reference",
+      "line": 87,
+      "call": "request.body",
+      "scopes": [
+        "createDefaultPortalHost"
+      ],
+      "iterations": [],
+      "syntaxSha256": "727357b647b77d432140bd33ca54f155db5ee7849d9ecd321df1d4ad1f1eaf13",
+      "operation": "body",
+      "receiverType": "FastifyRequest<RouteGenericInterface, RawServerDefault, IncomingMessage, FastifySchema, FastifyTypeProviderDefault, unknown, FastifyBaseLogger, ResolveFastifyRequestType<...>>",
+      "receiver": "request",
+      "profile": "native",
+      "owner": "Native HTTP action/context facade; host owns accepted request and terminal publication",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "Request context access/delegation and facade end retain the ordinary native lifecycle. This conservative candidate is not a hijack.",
+        "session": "Native session send/save remains in its normal phase; request-derived facade data never becomes a second session store.",
+        "observation": "Native response/error observation once through the existing host boundary; facade delegation does not add a response writer.",
+        "drain": "Accepted action, callback and session work remains inside the host request lease through response completion or disconnect.",
+        "security": "Existing native route admission, policies, validation and prepared security headers remain in force.",
+        "upgrade": "No upgrade dispatch; protocol integrations have their separate explicit owner profiles."
+      },
+      "tests": [
+        "packages/redbox-core/test/http/fastify/FastifyHost.test.ts",
+        "packages/redbox-core/test/http/fastify/securityFailures.test.ts",
+        "packages/redbox-core/test/http/fastify/RawShutdownMongo.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/defaults.ts",
+      "kind": "typed-return",
+      "line": 89,
+      "call": "return providers.security.get().emitSecurityEvent({ brandId: brandForRequest(request).id, portalId: String(params.portal ?? body?.portal ?? request.session.portal ?? config.auth.defaultPortal), eventType: 'authentication.login.failure', category: 'authentication', source: 'Authentication', ...(typeo",
+      "scopes": [
+        "createDefaultPortalHost"
+      ],
+      "iterations": [],
+      "syntaxSha256": "36fff5df6562b7a45c7507aa7eb2ca84766b0cba2080055c63143e0577c9d7c2",
+      "operation": "return",
+      "receiverType": "Promise<void>",
+      "receiver": "providers.security.get().emitSecurityEvent({\n          brandId: brandForRequest(request).id,\n          portalId: String(params.portal ?? body?.portal ?? request.session.portal ?? config.auth.defaultPortal),\n          eventType: 'authentication.login.failure',\n          category: 'authentication',\n          source: 'Authentication',\n          ...(typeof username === 'string' && username.length > 0 && username.length <= 4096\n            ? { subject: { username } }\n            : {}),\n          requestContext: {\n            method: request.method,\n            path: (requestPathname(request.raw.url ?? '/') ?? '/').slice(rootContext.length),\n          },\n        })",
+      "profile": "native",
+      "owner": "Native HTTP action/context facade; host owns accepted request and terminal publication",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "Request context access/delegation and facade end retain the ordinary native lifecycle. This conservative candidate is not a hijack.",
+        "session": "Native session send/save remains in its normal phase; request-derived facade data never becomes a second session store.",
+        "observation": "Native response/error observation once through the existing host boundary; facade delegation does not add a response writer.",
+        "drain": "Accepted action, callback and session work remains inside the host request lease through response completion or disconnect.",
+        "security": "Existing native route admission, policies, validation and prepared security headers remain in force.",
+        "upgrade": "No upgrade dispatch; protocol integrations have their separate explicit owner profiles."
+      },
+      "tests": [
+        "packages/redbox-core/test/http/fastify/FastifyHost.test.ts",
+        "packages/redbox-core/test/http/fastify/securityFailures.test.ts",
+        "packages/redbox-core/test/http/fastify/RawShutdownMongo.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/defaults.ts",
+      "kind": "typed-handoff",
+      "line": 89,
+      "call": "providers.security.get().emitSecurityEvent({ brandId: brandForRequest(request).id, portalId: String(params.portal ?? body?.portal ?? request.session.portal ?? config.auth.defaultPortal), eventType: 'authentication.login.failure', category: 'authentication', source: 'Authentication', ...(typeof usern",
+      "scopes": [
+        "createDefaultPortalHost"
+      ],
+      "iterations": [],
+      "syntaxSha256": "beb1780cc2be1f108ab34147219b4ce50581c2b565a941352bb735c0fd9d8672",
+      "operation": "emitSecurityEvent",
+      "receiverType": "{ requestContext: { method: string; path: string; }; subject?: { username: string; } | undefined; brandId: string; portalId: string; eventType: string; category: \"authentication\"; source: string; }",
+      "receiver": "{\n          brandId: brandForRequest(request).id,\n          portalId: String(params.portal ?? body?.portal ?? request.session.portal ?? config.auth.defaultPortal),\n          eventType: 'authentication.login.failure',\n          category: 'authentication',\n          source: 'Authentication',\n          ...(typeof username === 'string' && username.length > 0 && username.length <= 4096\n            ? { subject: { username } }\n            : {}),\n          requestContext: {\n            method: request.method,\n            path: (requestPathname(request.raw.url ?? '/') ?? '/').slice(rootContext.length),\n          },\n        }",
+      "argumentIndex": 0,
+      "profile": "native",
+      "owner": "Native HTTP action/context facade; host owns accepted request and terminal publication",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "Request context access/delegation and facade end retain the ordinary native lifecycle. This conservative candidate is not a hijack.",
+        "session": "Native session send/save remains in its normal phase; request-derived facade data never becomes a second session store.",
+        "observation": "Native response/error observation once through the existing host boundary; facade delegation does not add a response writer.",
+        "drain": "Accepted action, callback and session work remains inside the host request lease through response completion or disconnect.",
+        "security": "Existing native route admission, policies, validation and prepared security headers remain in force.",
+        "upgrade": "No upgrade dispatch; protocol integrations have their separate explicit owner profiles."
+      },
+      "tests": [
+        "packages/redbox-core/test/http/fastify/FastifyHost.test.ts",
+        "packages/redbox-core/test/http/fastify/securityFailures.test.ts",
+        "packages/redbox-core/test/http/fastify/RawShutdownMongo.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/defaults.ts",
+      "kind": "typed-handoff",
+      "line": 90,
+      "call": "brandForRequest(request)",
+      "scopes": [
+        "createDefaultPortalHost"
+      ],
+      "iterations": [],
+      "syntaxSha256": "7d0310e59de86fcff128476c042a50d359f108540e7c931f0c2453ff330e8331",
+      "operation": "brandForRequest",
+      "receiverType": "FastifyRequest<RouteGenericInterface, RawServerDefault, IncomingMessage, FastifySchema, FastifyTypeProviderDefault, unknown, FastifyBaseLogger, ResolveFastifyRequestType<...>>",
+      "receiver": "request",
+      "argumentIndex": 0,
+      "profile": "native",
+      "owner": "Native HTTP action/context facade; host owns accepted request and terminal publication",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "Request context access/delegation and facade end retain the ordinary native lifecycle. This conservative candidate is not a hijack.",
+        "session": "Native session send/save remains in its normal phase; request-derived facade data never becomes a second session store.",
+        "observation": "Native response/error observation once through the existing host boundary; facade delegation does not add a response writer.",
+        "drain": "Accepted action, callback and session work remains inside the host request lease through response completion or disconnect.",
+        "security": "Existing native route admission, policies, validation and prepared security headers remain in force.",
+        "upgrade": "No upgrade dispatch; protocol integrations have their separate explicit owner profiles."
+      },
+      "tests": [
+        "packages/redbox-core/test/http/fastify/FastifyHost.test.ts",
+        "packages/redbox-core/test/http/fastify/securityFailures.test.ts",
+        "packages/redbox-core/test/http/fastify/RawShutdownMongo.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/defaults.ts",
+      "kind": "typed-handoff",
+      "line": 91,
+      "call": "String(params.portal ?? body?.portal ?? request.session.portal ?? config.auth.defaultPortal)",
+      "scopes": [
+        "createDefaultPortalHost"
+      ],
+      "iterations": [],
+      "syntaxSha256": "3de9eec74acbe0353090a0030a45fc1790f6aece676682ed59aa975784d1d211",
+      "operation": "String",
+      "receiverType": "{}",
+      "receiver": "params.portal ?? body?.portal ?? request.session.portal ?? config.auth.defaultPortal",
+      "argumentIndex": 0,
+      "profile": "native",
+      "owner": "Native HTTP action/context facade; host owns accepted request and terminal publication",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "Request context access/delegation and facade end retain the ordinary native lifecycle. This conservative candidate is not a hijack.",
+        "session": "Native session send/save remains in its normal phase; request-derived facade data never becomes a second session store.",
+        "observation": "Native response/error observation once through the existing host boundary; facade delegation does not add a response writer.",
+        "drain": "Accepted action, callback and session work remains inside the host request lease through response completion or disconnect.",
+        "security": "Existing native route admission, policies, validation and prepared security headers remain in force.",
+        "upgrade": "No upgrade dispatch; protocol integrations have their separate explicit owner profiles."
+      },
+      "tests": [
+        "packages/redbox-core/test/http/fastify/FastifyHost.test.ts",
+        "packages/redbox-core/test/http/fastify/securityFailures.test.ts",
+        "packages/redbox-core/test/http/fastify/RawShutdownMongo.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/defaults.ts",
+      "kind": "typed-reference",
+      "line": 91,
+      "call": "request.session",
+      "scopes": [
+        "createDefaultPortalHost"
+      ],
+      "iterations": [],
+      "syntaxSha256": "6b94d27d306a9def256ab547de1247f014b9c92efbf1318c9d87f3a56d66f30e",
+      "operation": "session",
+      "receiverType": "FastifyRequest<RouteGenericInterface, RawServerDefault, IncomingMessage, FastifySchema, FastifyTypeProviderDefault, unknown, FastifyBaseLogger, ResolveFastifyRequestType<...>>",
+      "receiver": "request",
+      "profile": "native",
+      "owner": "Native HTTP action/context facade; host owns accepted request and terminal publication",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "Request context access/delegation and facade end retain the ordinary native lifecycle. This conservative candidate is not a hijack.",
+        "session": "Native session send/save remains in its normal phase; request-derived facade data never becomes a second session store.",
+        "observation": "Native response/error observation once through the existing host boundary; facade delegation does not add a response writer.",
+        "drain": "Accepted action, callback and session work remains inside the host request lease through response completion or disconnect.",
+        "security": "Existing native route admission, policies, validation and prepared security headers remain in force.",
+        "upgrade": "No upgrade dispatch; protocol integrations have their separate explicit owner profiles."
+      },
+      "tests": [
+        "packages/redbox-core/test/http/fastify/FastifyHost.test.ts",
+        "packages/redbox-core/test/http/fastify/securityFailures.test.ts",
+        "packages/redbox-core/test/http/fastify/RawShutdownMongo.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/defaults.ts",
+      "kind": "typed-reference",
+      "line": 99,
+      "call": "request.method",
+      "scopes": [
+        "createDefaultPortalHost"
+      ],
+      "iterations": [],
+      "syntaxSha256": "cd64c1b505b02bce623c8076bf2c51b91ad9a8e4ce79ae36cc8af87556415970",
+      "operation": "method",
+      "receiverType": "FastifyRequest<RouteGenericInterface, RawServerDefault, IncomingMessage, FastifySchema, FastifyTypeProviderDefault, unknown, FastifyBaseLogger, ResolveFastifyRequestType<...>>",
+      "receiver": "request",
+      "profile": "native",
+      "owner": "Native HTTP action/context facade; host owns accepted request and terminal publication",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "Request context access/delegation and facade end retain the ordinary native lifecycle. This conservative candidate is not a hijack.",
+        "session": "Native session send/save remains in its normal phase; request-derived facade data never becomes a second session store.",
+        "observation": "Native response/error observation once through the existing host boundary; facade delegation does not add a response writer.",
+        "drain": "Accepted action, callback and session work remains inside the host request lease through response completion or disconnect.",
+        "security": "Existing native route admission, policies, validation and prepared security headers remain in force.",
+        "upgrade": "No upgrade dispatch; protocol integrations have their separate explicit owner profiles."
+      },
+      "tests": [
+        "packages/redbox-core/test/http/fastify/FastifyHost.test.ts",
+        "packages/redbox-core/test/http/fastify/securityFailures.test.ts",
+        "packages/redbox-core/test/http/fastify/RawShutdownMongo.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/defaults.ts",
+      "kind": "typed-call",
+      "line": 100,
+      "call": "(requestPathname(request.raw.url ?? '/') ?? '/').slice(rootContext.length)",
+      "scopes": [
+        "createDefaultPortalHost"
+      ],
+      "iterations": [],
+      "syntaxSha256": "1f05eb3dca1583a49cf2c41f837bd8eb390b17afafbac5df947beb1d299cfd2d",
+      "operation": "slice",
+      "receiverType": "string",
+      "receiver": "requestPathname(request.raw.url ?? '/') ?? '/'",
+      "profile": "native",
+      "owner": "Native HTTP action/context facade; host owns accepted request and terminal publication",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "Request context access/delegation and facade end retain the ordinary native lifecycle. This conservative candidate is not a hijack.",
+        "session": "Native session send/save remains in its normal phase; request-derived facade data never becomes a second session store.",
+        "observation": "Native response/error observation once through the existing host boundary; facade delegation does not add a response writer.",
+        "drain": "Accepted action, callback and session work remains inside the host request lease through response completion or disconnect.",
+        "security": "Existing native route admission, policies, validation and prepared security headers remain in force.",
+        "upgrade": "No upgrade dispatch; protocol integrations have their separate explicit owner profiles."
+      },
+      "tests": [
+        "packages/redbox-core/test/http/fastify/FastifyHost.test.ts",
+        "packages/redbox-core/test/http/fastify/securityFailures.test.ts",
+        "packages/redbox-core/test/http/fastify/RawShutdownMongo.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/defaults.ts",
+      "kind": "typed-handoff",
+      "line": 100,
+      "call": "requestPathname(request.raw.url ?? '/')",
+      "scopes": [
+        "createDefaultPortalHost"
+      ],
+      "iterations": [],
+      "syntaxSha256": "3282736bbb14470c055e8ea1326650a074d0800de9adb300ea24cc50afeb6e82",
+      "operation": "requestPathname",
+      "receiverType": "string",
+      "receiver": "request.raw.url ?? '/'",
+      "argumentIndex": 0,
+      "profile": "native",
+      "owner": "Native HTTP action/context facade; host owns accepted request and terminal publication",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "Request context access/delegation and facade end retain the ordinary native lifecycle. This conservative candidate is not a hijack.",
+        "session": "Native session send/save remains in its normal phase; request-derived facade data never becomes a second session store.",
+        "observation": "Native response/error observation once through the existing host boundary; facade delegation does not add a response writer.",
+        "drain": "Accepted action, callback and session work remains inside the host request lease through response completion or disconnect.",
+        "security": "Existing native route admission, policies, validation and prepared security headers remain in force.",
+        "upgrade": "No upgrade dispatch; protocol integrations have their separate explicit owner profiles."
+      },
+      "tests": [
+        "packages/redbox-core/test/http/fastify/FastifyHost.test.ts",
+        "packages/redbox-core/test/http/fastify/securityFailures.test.ts",
+        "packages/redbox-core/test/http/fastify/RawShutdownMongo.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/defaults.ts",
+      "kind": "typed-reference",
+      "line": 100,
+      "call": "request.raw.url",
+      "scopes": [
+        "createDefaultPortalHost"
+      ],
+      "iterations": [],
+      "syntaxSha256": "4365a70365b6c44e53612666306841c53e5a6337218986303ed6887bba7073c2",
+      "operation": "url",
+      "receiverType": "IncomingMessage",
+      "receiver": "request.raw",
+      "profile": "native",
+      "owner": "Native HTTP action/context facade; host owns accepted request and terminal publication",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "Request context access/delegation and facade end retain the ordinary native lifecycle. This conservative candidate is not a hijack.",
+        "session": "Native session send/save remains in its normal phase; request-derived facade data never becomes a second session store.",
+        "observation": "Native response/error observation once through the existing host boundary; facade delegation does not add a response writer.",
+        "drain": "Accepted action, callback and session work remains inside the host request lease through response completion or disconnect.",
+        "security": "Existing native route admission, policies, validation and prepared security headers remain in force.",
+        "upgrade": "No upgrade dispatch; protocol integrations have their separate explicit owner profiles."
+      },
+      "tests": [
+        "packages/redbox-core/test/http/fastify/FastifyHost.test.ts",
+        "packages/redbox-core/test/http/fastify/securityFailures.test.ts",
+        "packages/redbox-core/test/http/fastify/RawShutdownMongo.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/defaults.ts",
+      "kind": "typed-reference",
+      "line": 100,
+      "call": "request.raw",
+      "scopes": [
+        "createDefaultPortalHost"
+      ],
+      "iterations": [],
+      "syntaxSha256": "a551d6701cdd5ca2799a990109fa62174cec65ec459cbb107bd807ff7462324e",
+      "operation": "raw",
+      "receiverType": "FastifyRequest<RouteGenericInterface, RawServerDefault, IncomingMessage, FastifySchema, FastifyTypeProviderDefault, unknown, FastifyBaseLogger, ResolveFastifyRequestType<...>>",
+      "receiver": "request",
+      "profile": "native",
+      "owner": "Native HTTP action/context facade; host owns accepted request and terminal publication",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "Request context access/delegation and facade end retain the ordinary native lifecycle. This conservative candidate is not a hijack.",
+        "session": "Native session send/save remains in its normal phase; request-derived facade data never becomes a second session store.",
+        "observation": "Native response/error observation once through the existing host boundary; facade delegation does not add a response writer.",
+        "drain": "Accepted action, callback and session work remains inside the host request lease through response completion or disconnect.",
+        "security": "Existing native route admission, policies, validation and prepared security headers remain in force.",
+        "upgrade": "No upgrade dispatch; protocol integrations have their separate explicit owner profiles."
+      },
+      "tests": [
+        "packages/redbox-core/test/http/fastify/FastifyHost.test.ts",
+        "packages/redbox-core/test/http/fastify/securityFailures.test.ts",
+        "packages/redbox-core/test/http/fastify/RawShutdownMongo.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/defaults.ts",
+      "kind": "typed-handoff",
+      "line": 112,
+      "call": "requestContext(request)",
+      "scopes": [
+        "createDefaultPortalHost"
+      ],
+      "iterations": [],
+      "syntaxSha256": "0cce8c1aa9b7ea2b5a0ee504329a9be2d59c8b8f3c69d91847296e4b1e940e42",
+      "operation": "requestContext",
+      "receiverType": "FastifyRequest<RouteGenericInterface, RawServerDefault, IncomingMessage, FastifySchema, FastifyTypeProviderDefault, unknown, FastifyBaseLogger, ResolveFastifyRequestType<...>>",
+      "receiver": "request",
+      "argumentIndex": 0,
+      "profile": "native",
+      "owner": "Native HTTP action/context facade; host owns accepted request and terminal publication",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "Request context access/delegation and facade end retain the ordinary native lifecycle. This conservative candidate is not a hijack.",
+        "session": "Native session send/save remains in its normal phase; request-derived facade data never becomes a second session store.",
+        "observation": "Native response/error observation once through the existing host boundary; facade delegation does not add a response writer.",
+        "drain": "Accepted action, callback and session work remains inside the host request lease through response completion or disconnect.",
+        "security": "Existing native route admission, policies, validation and prepared security headers remain in force.",
+        "upgrade": "No upgrade dispatch; protocol integrations have their separate explicit owner profiles."
+      },
+      "tests": [
+        "packages/redbox-core/test/http/fastify/FastifyHost.test.ts",
+        "packages/redbox-core/test/http/fastify/securityFailures.test.ts",
+        "packages/redbox-core/test/http/fastify/RawShutdownMongo.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/defaults.ts",
+      "kind": "typed-return",
+      "line": 113,
+      "call": "return providers.security.get().emitSecurityEvent({ brandId: context.brand.id, portalId: context.portal, eventType, source, category: 'authorization', requestContext: { method: request.method, path: (requestPathname(request.raw.url ?? '/') ?? '/').slice(rootContext.length), }, });",
+      "scopes": [
+        "createDefaultPortalHost"
+      ],
+      "iterations": [],
+      "syntaxSha256": "6a6cc322ce4e6c149fe525a7261dff792419d16c2d5d223a790465c23fe43e2a",
+      "operation": "return",
+      "receiverType": "Promise<void>",
+      "receiver": "providers.security.get().emitSecurityEvent({\n          brandId: context.brand.id,\n          portalId: context.portal,\n          eventType,\n          source,\n          category: 'authorization',\n          requestContext: {\n            method: request.method,\n            path: (requestPathname(request.raw.url ?? '/') ?? '/').slice(rootContext.length),\n          },\n        })",
+      "profile": "native",
+      "owner": "Native HTTP action/context facade; host owns accepted request and terminal publication",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "Request context access/delegation and facade end retain the ordinary native lifecycle. This conservative candidate is not a hijack.",
+        "session": "Native session send/save remains in its normal phase; request-derived facade data never becomes a second session store.",
+        "observation": "Native response/error observation once through the existing host boundary; facade delegation does not add a response writer.",
+        "drain": "Accepted action, callback and session work remains inside the host request lease through response completion or disconnect.",
+        "security": "Existing native route admission, policies, validation and prepared security headers remain in force.",
+        "upgrade": "No upgrade dispatch; protocol integrations have their separate explicit owner profiles."
+      },
+      "tests": [
+        "packages/redbox-core/test/http/fastify/FastifyHost.test.ts",
+        "packages/redbox-core/test/http/fastify/securityFailures.test.ts",
+        "packages/redbox-core/test/http/fastify/RawShutdownMongo.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/defaults.ts",
+      "kind": "typed-handoff",
+      "line": 113,
+      "call": "providers.security.get().emitSecurityEvent({ brandId: context.brand.id, portalId: context.portal, eventType, source, category: 'authorization', requestContext: { method: request.method, path: (requestPathname(request.raw.url ?? '/') ?? '/').slice(rootContext.length), }, })",
+      "scopes": [
+        "createDefaultPortalHost"
+      ],
+      "iterations": [],
+      "syntaxSha256": "f793ed0d9d28b2e8859b7e6d9199447d7a01dd56eab1f383d6a068396eccbac7",
+      "operation": "emitSecurityEvent",
+      "receiverType": "{ brandId: string; portalId: string; eventType: \"authorization.failure\"; source: \"AuthorizationPolicy\"; category: \"authorization\"; requestContext: { method: string; path: string; }; }",
+      "receiver": "{\n          brandId: context.brand.id,\n          portalId: context.portal,\n          eventType,\n          source,\n          category: 'authorization',\n          requestContext: {\n            method: request.method,\n            path: (requestPathname(request.raw.url ?? '/') ?? '/').slice(rootContext.length),\n          },\n        }",
+      "argumentIndex": 0,
+      "profile": "native",
+      "owner": "Native HTTP action/context facade; host owns accepted request and terminal publication",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "Request context access/delegation and facade end retain the ordinary native lifecycle. This conservative candidate is not a hijack.",
+        "session": "Native session send/save remains in its normal phase; request-derived facade data never becomes a second session store.",
+        "observation": "Native response/error observation once through the existing host boundary; facade delegation does not add a response writer.",
+        "drain": "Accepted action, callback and session work remains inside the host request lease through response completion or disconnect.",
+        "security": "Existing native route admission, policies, validation and prepared security headers remain in force.",
+        "upgrade": "No upgrade dispatch; protocol integrations have their separate explicit owner profiles."
+      },
+      "tests": [
+        "packages/redbox-core/test/http/fastify/FastifyHost.test.ts",
+        "packages/redbox-core/test/http/fastify/securityFailures.test.ts",
+        "packages/redbox-core/test/http/fastify/RawShutdownMongo.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/defaults.ts",
+      "kind": "typed-reference",
+      "line": 120,
+      "call": "request.method",
+      "scopes": [
+        "createDefaultPortalHost"
+      ],
+      "iterations": [],
+      "syntaxSha256": "cd64c1b505b02bce623c8076bf2c51b91ad9a8e4ce79ae36cc8af87556415970",
+      "operation": "method",
+      "receiverType": "FastifyRequest<RouteGenericInterface, RawServerDefault, IncomingMessage, FastifySchema, FastifyTypeProviderDefault, unknown, FastifyBaseLogger, ResolveFastifyRequestType<...>>",
+      "receiver": "request",
+      "profile": "native",
+      "owner": "Native HTTP action/context facade; host owns accepted request and terminal publication",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "Request context access/delegation and facade end retain the ordinary native lifecycle. This conservative candidate is not a hijack.",
+        "session": "Native session send/save remains in its normal phase; request-derived facade data never becomes a second session store.",
+        "observation": "Native response/error observation once through the existing host boundary; facade delegation does not add a response writer.",
+        "drain": "Accepted action, callback and session work remains inside the host request lease through response completion or disconnect.",
+        "security": "Existing native route admission, policies, validation and prepared security headers remain in force.",
+        "upgrade": "No upgrade dispatch; protocol integrations have their separate explicit owner profiles."
+      },
+      "tests": [
+        "packages/redbox-core/test/http/fastify/FastifyHost.test.ts",
+        "packages/redbox-core/test/http/fastify/securityFailures.test.ts",
+        "packages/redbox-core/test/http/fastify/RawShutdownMongo.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/defaults.ts",
+      "kind": "typed-call",
+      "line": 121,
+      "call": "(requestPathname(request.raw.url ?? '/') ?? '/').slice(rootContext.length)",
+      "scopes": [
+        "createDefaultPortalHost"
+      ],
+      "iterations": [],
+      "syntaxSha256": "1f05eb3dca1583a49cf2c41f837bd8eb390b17afafbac5df947beb1d299cfd2d",
+      "operation": "slice",
+      "receiverType": "string",
+      "receiver": "requestPathname(request.raw.url ?? '/') ?? '/'",
+      "profile": "native",
+      "owner": "Native HTTP action/context facade; host owns accepted request and terminal publication",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "Request context access/delegation and facade end retain the ordinary native lifecycle. This conservative candidate is not a hijack.",
+        "session": "Native session send/save remains in its normal phase; request-derived facade data never becomes a second session store.",
+        "observation": "Native response/error observation once through the existing host boundary; facade delegation does not add a response writer.",
+        "drain": "Accepted action, callback and session work remains inside the host request lease through response completion or disconnect.",
+        "security": "Existing native route admission, policies, validation and prepared security headers remain in force.",
+        "upgrade": "No upgrade dispatch; protocol integrations have their separate explicit owner profiles."
+      },
+      "tests": [
+        "packages/redbox-core/test/http/fastify/FastifyHost.test.ts",
+        "packages/redbox-core/test/http/fastify/securityFailures.test.ts",
+        "packages/redbox-core/test/http/fastify/RawShutdownMongo.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/defaults.ts",
+      "kind": "typed-handoff",
+      "line": 121,
+      "call": "requestPathname(request.raw.url ?? '/')",
+      "scopes": [
+        "createDefaultPortalHost"
+      ],
+      "iterations": [],
+      "syntaxSha256": "3282736bbb14470c055e8ea1326650a074d0800de9adb300ea24cc50afeb6e82",
+      "operation": "requestPathname",
+      "receiverType": "string",
+      "receiver": "request.raw.url ?? '/'",
+      "argumentIndex": 0,
+      "profile": "native",
+      "owner": "Native HTTP action/context facade; host owns accepted request and terminal publication",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "Request context access/delegation and facade end retain the ordinary native lifecycle. This conservative candidate is not a hijack.",
+        "session": "Native session send/save remains in its normal phase; request-derived facade data never becomes a second session store.",
+        "observation": "Native response/error observation once through the existing host boundary; facade delegation does not add a response writer.",
+        "drain": "Accepted action, callback and session work remains inside the host request lease through response completion or disconnect.",
+        "security": "Existing native route admission, policies, validation and prepared security headers remain in force.",
+        "upgrade": "No upgrade dispatch; protocol integrations have their separate explicit owner profiles."
+      },
+      "tests": [
+        "packages/redbox-core/test/http/fastify/FastifyHost.test.ts",
+        "packages/redbox-core/test/http/fastify/securityFailures.test.ts",
+        "packages/redbox-core/test/http/fastify/RawShutdownMongo.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/defaults.ts",
+      "kind": "typed-reference",
+      "line": 121,
+      "call": "request.raw.url",
+      "scopes": [
+        "createDefaultPortalHost"
+      ],
+      "iterations": [],
+      "syntaxSha256": "4365a70365b6c44e53612666306841c53e5a6337218986303ed6887bba7073c2",
+      "operation": "url",
+      "receiverType": "IncomingMessage",
+      "receiver": "request.raw",
+      "profile": "native",
+      "owner": "Native HTTP action/context facade; host owns accepted request and terminal publication",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "Request context access/delegation and facade end retain the ordinary native lifecycle. This conservative candidate is not a hijack.",
+        "session": "Native session send/save remains in its normal phase; request-derived facade data never becomes a second session store.",
+        "observation": "Native response/error observation once through the existing host boundary; facade delegation does not add a response writer.",
+        "drain": "Accepted action, callback and session work remains inside the host request lease through response completion or disconnect.",
+        "security": "Existing native route admission, policies, validation and prepared security headers remain in force.",
+        "upgrade": "No upgrade dispatch; protocol integrations have their separate explicit owner profiles."
+      },
+      "tests": [
+        "packages/redbox-core/test/http/fastify/FastifyHost.test.ts",
+        "packages/redbox-core/test/http/fastify/securityFailures.test.ts",
+        "packages/redbox-core/test/http/fastify/RawShutdownMongo.test.ts"
+      ]
+    },
+    {
+      "file": "packages/redbox-core/src/application/portal/defaults.ts",
+      "kind": "typed-reference",
+      "line": 121,
+      "call": "request.raw",
+      "scopes": [
+        "createDefaultPortalHost"
+      ],
+      "iterations": [],
+      "syntaxSha256": "a551d6701cdd5ca2799a990109fa62174cec65ec459cbb107bd807ff7462324e",
+      "operation": "raw",
+      "receiverType": "FastifyRequest<RouteGenericInterface, RawServerDefault, IncomingMessage, FastifySchema, FastifyTypeProviderDefault, unknown, FastifyBaseLogger, ResolveFastifyRequestType<...>>",
+      "receiver": "request",
+      "profile": "native",
+      "owner": "Native HTTP action/context facade; host owns accepted request and terminal publication",
+      "bypassed": [],
+      "restoration": {
+        "hooks": "Request context access/delegation and facade end retain the ordinary native lifecycle. This conservative candidate is not a hijack.",
+        "session": "Native session send/save remains in its normal phase; request-derived facade data never becomes a second session store.",
+        "observation": "Native response/error observation once through the existing host boundary; facade delegation does not add a response writer.",
+        "drain": "Accepted action, callback and session work remains inside the host request lease through response completion or disconnect.",
+        "security": "Existing native route admission, policies, validation and prepared security headers remain in force.",
+        "upgrade": "No upgrade dispatch; protocol integrations have their separate explicit owner profiles."
+      },
+      "tests": [
+        "packages/redbox-core/test/http/fastify/FastifyHost.test.ts",
+        "packages/redbox-core/test/http/fastify/securityFailures.test.ts",
         "packages/redbox-core/test/http/fastify/RawShutdownMongo.test.ts"
       ]
     },
@@ -245967,6 +247253,36 @@
   ],
   "fixtureContextSha256": "6b4792519425eeb10317b3581ce00344a409543cd33eaac7f26fac541549e8d1",
   "proofs": {
+    "packages/redbox-core/test/application/ExecutableErrors.test.ts": {
+      "sha256": "551195f614ca4690a2a1f92ce3d05337be59b8a94757b4942ddbb75ee8e8fe9d",
+      "cases": [
+        {
+          "line": 17,
+          "title": "`reports safe ${error.name} diagnostics without exposing provider credentials`"
+        }
+      ]
+    },
+    "packages/redbox-core/test/application/ExecutableMaintenance.test.ts": {
+      "sha256": "8ce7f485dd187904ce25c0fcd23592ce87dfa7f7aeb11dba8036546c3eb2ed18",
+      "cases": [
+        {
+          "line": 21,
+          "title": "`rejects multiple mode flags (${argv.join(' ')})`"
+        },
+        {
+          "line": 26,
+          "title": "'rejects an unknown maintenance operation'"
+        },
+        {
+          "line": 33,
+          "title": "'initializes and stops the application without creating an HTTP host'"
+        },
+        {
+          "line": 68,
+          "title": "`${mode} selects Agenda Mongo only when required (${selection})`"
+        }
+      ]
+    },
     "packages/redbox-core/test/http/CompanionLifecycleProbe.test.ts": {
       "sha256": "b39dd666c737797301f138f346e0e43108bdf8adba6f55091bb6c5faf9de3465",
       "cases": [
@@ -248247,8 +249563,8 @@
     }
   },
   "counts": {
-    "boundaries": 6711,
+    "boundaries": 6754,
     "retainedExpress": 0,
-    "sources": 758
+    "sources": 760
   }
 }

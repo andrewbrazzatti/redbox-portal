@@ -6,7 +6,7 @@ import { referenceReadDeclarations } from '../../src/http/referenceRoutes';
 import { identityAdministrationDeclarations } from '../../src/http/identityRoutes';
 import { mutationDeclarations } from '../../src/http/mutationRoutes';
 import { referenceProductionFixture } from '../http/fastify/referenceProductionFixture';
-import { sourcePortal } from '../application/sourcePortal';
+import { createDefaultPortalHost } from '../../src/application/portal';
 
 /** Native production routes with real authentication/CSRF; only the settings
  * domain is supplied by the service test whose persistence boundaries it checks. */
@@ -18,7 +18,7 @@ export async function configurationHttp(
   const f = await referenceProductionFixture(true, { '*': ['brandingAndPortal', 'browserActor'] }, undefined, {
     declarations: [...referenceReadDeclarations, ...identityAdministrationDeclarations, ...mutationDeclarations],
     pages: {}, rootContext: '', log,
-    hostFactory: portal => sourcePortal.createHost(portal),
+    hostFactory: portal => createDefaultPortalHost(portal),
   });
   const sandbox = sinon.createSandbox();
   try {

@@ -60,7 +60,6 @@ x-rbportal-service: &rbportal-service
     - "../../test:/opt/redbox-portal/test"
     - "../../support:/opt/redbox-portal/support"
     - "../../coverage/bruno-oidc:/opt/redbox-portal/coverage/bruno-oidc"
-    - "../../app.integrationtest.js:/opt/redbox-portal/app.integrationtest.js"
     - "../../.tmp/attachments:/attachments"
     - "../resources/development/bootstrap-data:/opt/redbox-portal/bootstrap-data:ro"
     - "../../package.json:/opt/redbox-portal/package.json:ro"

@@ -23,4 +23,4 @@ node app.js --maintenance=indexes:ensure
 exec node_modules/.bin/nyc --no-clean \
   --report-dir /opt/redbox-portal/coverage/bruno-general \
   --reporter=lcov --exclude-after-remap=false \
-  "${node_cmd[@]}" app.integrationtest.js
+  "${node_cmd[@]}" app.js

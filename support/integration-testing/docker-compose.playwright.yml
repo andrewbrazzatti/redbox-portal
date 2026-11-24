@@ -83,7 +83,6 @@ x-rbportal-service: &rbportal-service
   volumes:
     - '../../test:/opt/redbox-portal/test'
     - '../../support:/opt/redbox-portal/support'
-    - '../../app.integrationtest.js:/opt/redbox-portal/app.integrationtest.js'
     - '../../.tmp/playwright/attachments:/attachments'
     - '../resources/development/bootstrap-data:/opt/redbox-portal/bootstrap-data:ro'
     - '../../coverage/playwright:/tmp/coverage/playwright'

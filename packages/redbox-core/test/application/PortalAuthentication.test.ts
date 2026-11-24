@@ -12,7 +12,7 @@ import { loadPortalConfiguration } from '../../src/configuration/portal';
 import * as identityPersistence from '../../src/persistence/identity/runtime';
 
 import fastify from 'fastify';
-import { sourcePortal } from './sourcePortal';
+import { createDefaultPortalApplication, createDefaultPortalHost } from '../../src/application/portal';
 import { nativeBindingFixture } from './nativeBindingFixture';
 import * as sessions from '../../src/http/fastify/session';
 import * as nativeAuth from '../../src/http/fastify/authentication';
@@ -57,7 +57,7 @@ async function binding(
   });
   const sandbox = sinon.createSandbox();
   const app = fastify();
-  let host: Awaited<ReturnType<typeof sourcePortal.createHost>> | undefined;
+  let host: Awaited<ReturnType<typeof createDefaultPortalHost>> | undefined;
   let retained = false;
   const close = async () => { sandbox.restore(); await app.close(); await host?.host.stop(); await f.close(); };
   try {
@@ -73,7 +73,7 @@ async function binding(
     const composition = sandbox.spy(controllerComposition, 'createControllerHost');
     const authentication = sandbox.spy(nativeAuth, 'prepareNativeAuthentication');
     const actions = sandbox.spy(nativeAuth, 'createNativeAuthenticationActions');
-    host = await sourcePortal.createHost(f.portal);
+    host = await createDefaultPortalHost(f.portal);
     assert.equal(host.host.constructor.name, 'FastifyHost');
     const options = composition.firstCall.args[1];
     await options.security!.prepare!(app as never);
@@ -223,7 +223,7 @@ async function callbackFixture(denied: boolean) {
     pages: {}, portals: ['rdmp', 'catalog'], rootContext: '/research',
     hostFactory: async value => {
       portal = value as typeof portal;
-      return sourcePortal.createHost(portal);
+      return createDefaultPortalHost(portal);
     },
     configuration: { brandingConfigurationDefaults: { auth: { ...hydrated, local: { ...hydrated.local, usernameField: 'username', passwordField: 'password', default: { adminUser: 'pilot-admin', adminPw: 'pilot-password', email: 'synthetic@example.invalid', token: 'pilot-api-token' } } } } },
     artifacts: async directory => {
@@ -344,11 +344,11 @@ describe('production local administrator credential persistence', function () {
     } };
     const f = await referenceProductionFixture(true, undefined, undefined, {
       declarations: referenceReadDeclarations, pages: {}, bootstrapAdministrator: true,
-      hostFactory: portal => sourcePortal.createHost(portal),
+      hostFactory: portal => createDefaultPortalHost(portal),
       configuration: { brandingConfigurationDefaults: { auth } },
     });
-    let restarted: Awaited<ReturnType<typeof sourcePortal.createApplication>> | undefined;
-    let nextHost: Awaited<ReturnType<typeof sourcePortal.createHost>>['host'] | undefined;
+    let restarted: Awaited<ReturnType<typeof createDefaultPortalApplication>> | undefined;
+    let nextHost: Awaited<ReturnType<typeof createDefaultPortalHost>>['host'] | undefined;
     const login = async (url: string, password: string, fields = [usernameField, passwordField]) => {
       const csrf = await fetch(url + '/csrfToken');
       assert.equal(csrf.status, 200);
@@ -403,8 +403,8 @@ describe('production local administrator credential persistence', function () {
 
       await f.host.stop();
       assert.equal(persistenceStatus(f.owner).pools, 0);
-      restarted = await sourcePortal.createApplication(f.applicationOptions);
-      nextHost = (await sourcePortal.createHost(restarted)).host;
+      restarted = await createDefaultPortalApplication(f.applicationOptions);
+      nextHost = (await createDefaultPortalHost(restarted)).host;
       assert.equal(nextHost.constructor.name, 'FastifyHost');
       await nextHost.initialize();
       await nextHost.activate();

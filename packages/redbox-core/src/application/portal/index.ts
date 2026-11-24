@@ -6,6 +6,8 @@ export {
   type PortalPdfModule,
 } from './application';
 export { createPortalFastifyHost } from './host';
+export { createDefaultPortalApplication, createDefaultPortalHost } from './defaults';
+export { runPortalCli } from './cli';
 export { portalHttpPolicies } from './httpPolicies';
 export * from './domain';
 export { prepareSelectedPersistenceIndexes } from '../../persistence/maintenance';

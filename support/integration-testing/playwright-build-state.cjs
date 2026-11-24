@@ -29,8 +29,6 @@ const roots = [
   '.dockerignore',
   'app.ts',
   'app.js',
-  'portal.cjs',
-  'app.integrationtest.js',
   'tsconfig.json',
   'webpack.config.js',
 ];

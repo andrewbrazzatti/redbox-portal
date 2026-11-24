@@ -15,11 +15,11 @@ if (values.help || !['inspect', 'reconcile', 'abandon-create', 'link', 'relink',
   process.exit(values.help ? 0 : 1);
 }
 // Same native production selection as startup; no listener is acquired.
-const { createApplication } = require('../../portal.cjs');
+const { createDefaultPortalApplication } = require('@researchdatabox/redbox-core/portal');
 let portal;
 (async () => {
   const { REDBOX_APPLICATION_CONFIG, REDBOX_ENVIRONMENT_CONFIG, REDBOX_LOCAL_CONFIG, ...env } = process.env;
-  portal = await createApplication({
+  portal = await createDefaultPortalApplication({
     appPath: root, log: require('@researchdatabox/sails-ng-common').consoleLogger,
     environment: process.env.NODE_ENV || 'production', env,
     files: { application: REDBOX_APPLICATION_CONFIG, environment: REDBOX_ENVIRONMENT_CONFIG, local: REDBOX_LOCAL_CONFIG },

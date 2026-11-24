@@ -22,7 +22,7 @@ import { Services as Navigation } from '../../src/navigation/Navigation';
 import { Services as Email } from '../../src/integrations/Email';
 
 import { nativeBindingFixture } from '../application/nativeBindingFixture';
-import { sourcePortal } from '../application/sourcePortal';
+import { createDefaultPortalHost } from '../../src/application/portal';
 import * as configuration from '../../src/configuration/portal';
 
 const env = { REDBOX_SESSION_SECRET: 'configuration-acceptance-synthetic-secret' };
@@ -38,11 +38,11 @@ async function productionInputs(config: Awaited<ReturnType<typeof load>>) {
   // Configuration resolution is exercised above; bind its exact resolved result.
   sandbox.stub(configuration, 'loadPortalConfiguration').resolves(config);
   let selected: Awaited<ReturnType<typeof nativeBindingFixture>> | undefined;
-  let host: Awaited<ReturnType<typeof sourcePortal.createHost>> | undefined;
+  let host: Awaited<ReturnType<typeof createDefaultPortalHost>> | undefined;
   try {
     selected = await nativeBindingFixture();
     const portal = selected.portal;
-    host = await sourcePortal.createHost(portal);
+    host = await createDefaultPortalHost(portal);
     assert.equal(host.host.constructor.name, 'FastifyHost');
     sandbox.stub(portal.data.reference.vocabulary, 'get').returns({} as never);
     const input = (name: string) => {

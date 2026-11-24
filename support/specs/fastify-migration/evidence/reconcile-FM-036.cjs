@@ -736,6 +736,21 @@ profiles.service = {
   },
   tests: [test('fastify/FastifyClose.test.ts'), test('fastify/RawShutdownMongo.test.ts')],
 };
+profiles.cli = {
+  owner: 'Portal CLI process and stdout destination',
+  bypassed: [],
+  restoration: {
+    hooks: 'CLI startup delegates HTTP initialization and activation to the default host.',
+    session: 'Session preparation and request admission stay with the HTTP host.',
+    observation:
+      'Pino emits startup and shutdown diagnostics. Maintenance writes its report and cleanup status to stdout.',
+    drain:
+      'The CLI delegates signal handling and drain to the host. Maintenance awaits persistence cleanup before exit.',
+    security: 'Startup diagnostics include messages from controlled configuration and extension errors.',
+    upgrade: 'The HTTP host owns protocol upgrades.',
+  },
+  tests: [base + 'test/application/ExecutableErrors.test.ts', base + 'test/application/ExecutableMaintenance.test.ts'],
+};
 profiles.companionHttpCancellation = {
   ...profiles.companion,
   owner: 'CompanionUploads admitted HTTP requests map; host retains HTTP callback/session work',
@@ -757,6 +772,7 @@ for (const file of [
   'api-routes/request-extraction.ts',
   'api-routes/validation.ts',
   'application/portal/application.ts',
+  'application/portal/defaults.ts',
   'application/portal/host.ts',
   'extensions/composition.ts',
   'forms/ContextVariables.ts',
@@ -933,6 +949,7 @@ for (const file of [
 ])
   assignments[file] = 'service';
 Object.assign(assignments, {
+  'application/portal/cli.ts': 'cli',
   'application/portal/rawHttp.ts': 'host',
   'storage/TusStorageManagerDataStore.ts': 'tus',
   'transformers/ExportJSONTransformer.ts': 'stream',

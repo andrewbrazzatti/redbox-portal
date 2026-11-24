@@ -128,7 +128,6 @@ RUN apt-get update \
 
 COPY --from=production_dependencies --chown=node:node /opt/redbox-portal/package*.json ./
 COPY --from=builder --chown=node:node /opt/redbox-portal/app.js ./app.js
-COPY --from=builder --chown=node:node /opt/redbox-portal/portal.cjs ./portal.cjs
 COPY --from=builder --chown=node:node /opt/redbox-portal/api ./api
 COPY --from=builder --chown=node:node /opt/redbox-portal/assets ./assets
 COPY --from=builder --chown=node:node /opt/redbox-portal/.tmp/public ./.tmp/public

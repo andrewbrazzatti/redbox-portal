@@ -3,8 +3,11 @@
 // No framework or service globals are installed.
 const path = require('node:path');
 const assert = require('node:assert/strict');
-const { persistenceStatus } = require('@researchdatabox/redbox-core/portal');
-const { createApplication, createHost } = require('../portal.cjs');
+const {
+  createDefaultPortalApplication,
+  createDefaultPortalHost,
+  persistenceStatus,
+} = require('@researchdatabox/redbox-core/portal');
 const { portalFixture: fixture } = require('./helpers/portalFixture.cjs');
 const chai = require('chai');
 Object.assign(global, {
@@ -29,7 +32,7 @@ before(async function () {
     )
   );
   const { REDBOX_APPLICATION_CONFIG, REDBOX_ENVIRONMENT_CONFIG, REDBOX_LOCAL_CONFIG, ...env } = process.env;
-  portal = await createApplication({
+  portal = await createDefaultPortalApplication({
     appPath: process.cwd(),
     environment: 'integrationtest',
     includeDevDependencies: true,
@@ -42,7 +45,7 @@ before(async function () {
     log,
     localesDirectory: path.resolve('language-defaults'),
   });
-  portal = { ...portal, ...(await createHost(portal)) };
+  portal = { ...portal, ...(await createDefaultPortalHost(portal)) };
   assert.equal(portal.host.constructor.name, 'FastifyHost');
   await portal.host.initialize();
   await portal.host.activate();
