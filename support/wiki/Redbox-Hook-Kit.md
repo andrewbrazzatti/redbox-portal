@@ -40,6 +40,29 @@ packages through the core/toolchain contract. The generated minimal v6 scaffold
 instead has explicit compiler settings and its own pinned TypeScript compiler.
 The conservative Node 24 type base does not select the executing Node runtime.
 
+For hook tests, put this configuration in `test/tsconfig.json`. Setting
+`rootDir` to the hook root keeps the `test/` directory in the emitted paths.
+
+```json
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "..",
+    "outDir": "../dist-test",
+    "types": ["node", "mocha"]
+  },
+  "include": ["**/*.test.ts"]
+}
+```
+
+```sh
+redbox-hook-mocha --config test/.mocharc.cjs "dist-test/test/**/*.test.js"
+```
+
+The wrapper runs `tsc -b` before starting Mocha on the requested JavaScript
+paths. Use `REDBOX_HOOK_TEST_PROJECT` to choose a different test project. Set any
+Mocha preloads and file extensions to match the compiled files.
+
 Registration returns declarations and named factories. The Fastify application
 binds concrete inputs, awaits initialization and migrations, activates workers
 and HTTP, and owns drain and close. Use `generate controller` for named Fastify

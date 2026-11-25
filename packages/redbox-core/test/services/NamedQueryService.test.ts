@@ -148,8 +148,8 @@ describe('NamedQueryService', function() {
     NamedQueryConfig = module.NamedQueryConfig;
     NamedQueryService = new Services.NamedQueryService({ queries: require('../helpers/serviceRepositories').referenceFixtures().namedQueries,
       log: fixture.log, get config() { return fixture.config; }, records: mockRecordsService,
-      target: name => require('../../src/persistence/reference/NamedQueryExecution').namedQueryTarget(fixture, name),
-      execute: (request, count) => require('../../src/persistence/reference/NamedQueryExecution').executeNamedQuery(fixture, request, count) });
+      target: (name: string) => require('../../src/persistence/reference/NamedQueryExecution').namedQueryTarget(fixture, name),
+      execute: (request: any, count: number) => require('../../src/persistence/reference/NamedQueryExecution').executeNamedQuery(fixture, request, count) });
   });
 
   afterEach(function() {
@@ -667,7 +667,7 @@ describe('NamedQueryService', function() {
     });
 
     it('captures pagination and counts without logging criteria or parameter values', async function() {
-      const item = RequestChronicleHelper.fromReq(fixture.log, { options: {} } as import('fastify').FastifyRequest);
+      const item = RequestChronicleHelper.fromReq(fixture.log, { options: {} } as unknown as import('fastify').FastifyRequest);
       item.start();
       const response = await runWithRequestChronicle(item, () => NamedQueryService.performNamedQueryFromConfig(
         { collectionName: 'record', mongoQuery: { 'metadata.title': 'PRIVATE TITLE' } },

@@ -20,7 +20,7 @@ describe('PDFService Unit Tests', () => {
     storageDiskDeleteStub = stagingDisk.delete;
     addDatastreamStub = input.datastreams.addDatastream;
 
-    const compiledServicePath = require.resolve('../../dist/api/services/PDFService.js');
+    const compiledServicePath = require.resolve('../../../dist/api/services/PDFService.js');
     const requireCache = (require as NodeJS.Require & { cache?: Record<string, unknown> }).cache;
     if (requireCache?.[compiledServicePath]) {
       delete requireCache[compiledServicePath];

@@ -15,7 +15,7 @@ const flush = () => new Promise<void>(resolve => setImmediate(resolve));
 it('retains correlated late-operation reporting without mutating a completed request', async function () {
     const logger = createSinonStubLogger(sinon);
     const req = { method: 'POST', path: '/test', headers: {}, query: {}, body: {} };
-    const rc = RequestChronicleHelper.fromReq(logger, req, { generateRequestId: () => 'request-1' });
+    const rc = RequestChronicleHelper.fromReq(logger, req as unknown as Parameters<typeof RequestChronicleHelper.fromReq>[1], { generateRequestId: () => 'request-1' });
     rc.start();
     rc.finish({ statusCode: 302, headersSent: true, writableFinished: true });
     await runWithRequestChronicle(rc, async () => {
@@ -25,7 +25,7 @@ it('retains correlated late-operation reporting without mutating a completed req
     assert.equal(logger.error.callCount, 1);
     assert.deepEqual(
       Object.fromEntries(
-        Object.entries(logger.error.firstCall.args[0]).filter(([k]) =>
+        Object.entries(logger.error.firstCall.args[0] as Record<string, unknown>).filter(([k]) =>
           ['requestId', 'operation', 'outcome'].includes(k)
         )
       ),

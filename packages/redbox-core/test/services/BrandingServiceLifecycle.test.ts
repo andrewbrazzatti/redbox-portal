@@ -1,3 +1,4 @@
+import { sourceDirectory } from '../support/source-paths';
 import { brandingInput } from '../helpers/brandingInputs';
 const collaborators: any = {};
 import { repositoryFixtures } from '../helpers/repositoryFixtures';
@@ -13,7 +14,7 @@ import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixtu
 
 function buildWoff2(variant = 64): Buffer {
   const name = variant === 64 ? 'regular' : variant === 65 ? 'bold' : 'italic';
-  return fs.readFileSync(path.resolve(__dirname, '../../../../test/resources/fonts/test-font-' + name + '.woff2'));
+  return fs.readFileSync(path.resolve(sourceDirectory(__dirname), '../../../../test/resources/fonts/test-font-' + name + '.woff2'));
 }
 
 interface FakeRow {

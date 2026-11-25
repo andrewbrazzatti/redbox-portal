@@ -14,7 +14,7 @@ describe('Named query and notification parameters through owned HTTP', function 
 
 it('documents pagination and configured query parameters in OpenAPI', () => {
     const document = buildOpenApiDocument([executeNamedQueryRoute], { title: 'Reports', version: '1.0.0' });
-    const operation = document.paths['/{branding}/{portal}/api/report/namedQuery'].get;
+    const operation = document.paths['/{branding}/{portal}/api/report/namedQuery'].get as { description: string; parameters: unknown[] };
     assert.match(operation.description, /queryParams/);
     assert(Array.isArray(operation.parameters));
   });

@@ -58,7 +58,9 @@ import type {
   ResolvedRecordValidationResult,
   UnresolvedRecordValidationResult,
 } from '../../src/services/RecordValidationService';
-import type { Services as FormsServiceTypes } from '../../src/services/FormsService';
+import type { Forms } from '../../src/services/FormsService';
+import type { BrandingModel } from '../../src/model/storage/BrandingModel';
+import type { UserModel } from '../../src/model/storage/UserModel';
 import type {
   PersistRecordSchemaSaveUsageRequest,
   PersistRecordSchemaSaveUsageResult,
@@ -80,12 +82,12 @@ const { Services: DomSanitizerServices } = require('../../src/services/DomSaniti
 
 type FormsServiceStub = {
   getForm: sinon.SinonStub<
-    Parameters<FormsServiceTypes.Forms['getForm']>,
-    ReturnType<FormsServiceTypes.Forms['getForm']>
+    Parameters<Forms['getForm']>,
+    ReturnType<Forms['getForm']>
   >;
   getFormByName: sinon.SinonStub<
-    Parameters<FormsServiceTypes.Forms['getFormByName']>,
-    ReturnType<FormsServiceTypes.Forms['getFormByName']>
+    Parameters<Forms['getFormByName']>,
+    ReturnType<Forms['getFormByName']>
   >;
 };
 
@@ -291,12 +293,12 @@ describe('RecordsService', function () {
     };
     mockFormsService = {
       getForm: sinon
-        .stub<Parameters<FormsServiceTypes.Forms['getForm']>, ReturnType<FormsServiceTypes.Forms['getForm']>>()
+        .stub<Parameters<Forms['getForm']>, ReturnType<Forms['getForm']>>()
         .resolves(defaultForm),
       getFormByName: sinon
         .stub<
-          Parameters<FormsServiceTypes.Forms['getFormByName']>,
-          ReturnType<FormsServiceTypes.Forms['getFormByName']>
+          Parameters<Forms['getFormByName']>,
+          ReturnType<Forms['getFormByName']>
         >()
         .returns(of(defaultForm)),
     };
@@ -367,7 +369,7 @@ describe('RecordsService', function () {
       log: fixture.log,
       config: record =>
         fixture.config.brandingAware?.(
-          collaborators.BrandingService.getBrandById(record.metaMetadata?.brandId)?.name ?? 'default'
+          collaborators.BrandingService.getBrandById((record.metaMetadata as { brandId?: string } | undefined)?.brandId)?.name ?? 'default'
         )?.figsharePublishing ?? null,
     });
     RecordsService = new Services.Records({
@@ -415,10 +417,10 @@ describe('RecordsService', function () {
         return collaborators.TranslationService;
       },
       stagingDisk: () => collaborators.StorageManagerService.stagingDisk(),
-      resolveHook: name => hookFunctions.get(name),
-      prepareSourceIntent: (...args) => intents.prepareSourceIntent(...args),
-      wakeFigshareRecord: oid => collaborators.FigshareService.wakeFigshareRecord(oid),
-      emitSecurityEvent: record => collaborators.SecurityEventService?.emitFromRecordAudit(record) ?? Promise.resolve(),
+      resolveHook: (name: string) => hookFunctions.get(name),
+      prepareSourceIntent: (...args: Parameters<FigshareSourceIntents['prepareSourceIntent']>) => intents.prepareSourceIntent(...args),
+      wakeFigshareRecord: (oid: string) => collaborators.FigshareService.wakeFigshareRecord(oid),
+      emitSecurityEvent: (record: Record<string, any>) => collaborators.SecurityEventService?.emitFromRecordAudit(record) ?? Promise.resolve(),
     });
     RecordsService.storageService = mockStorageService;
     RecordsService.searchService = mockSearchService;
@@ -2726,7 +2728,7 @@ describe('RecordsService', function () {
           onCreate: {
             postSync: [
               {
-                function: defineHook('fixture-hook-4', (_oid, hookRecord, _options, _user, response) => {
+                function: defineHook('fixture-hook-4', (_oid: string, hookRecord: Record<string, any>, _options: unknown, _user: any, response: any) => {
                   response.workspaceOid = 'workspace-1';
                   response.workspaceData = { linked: true };
                   response.oid = 'tampered';
@@ -2761,7 +2763,7 @@ describe('RecordsService', function () {
           onTransitionWorkflow: {
             pre: [
               {
-                function: defineHook('fixture-hook-5', (_oid, record) => {
+                function: defineHook('fixture-hook-5', (_oid: string, record: Record<string, any>) => {
                   collaborators.__effectTransitionEvents.push('pre');
                   return record;
                 }),
@@ -2769,7 +2771,7 @@ describe('RecordsService', function () {
             ],
             postSync: [
               {
-                function: defineHook('fixture-hook-6', (_oid, record) => {
+                function: defineHook('fixture-hook-6', (_oid: string, record: Record<string, any>) => {
                   collaborators.__effectTransitionEvents.push('postSync');
                   return record;
                 }),
@@ -3546,7 +3548,7 @@ describe('RecordsService', function () {
         onUpdate: {
           postSync: [
             {
-              function: defineHook('fixture-hook-11', (_oid, value) => ({
+              function: defineHook('fixture-hook-11', (_oid: string, value: any) => ({
                 ...value,
                 metadata: { title: 'post-sync' },
               })),
@@ -5056,7 +5058,7 @@ describe('RecordsService', function () {
         getConfig: () => ({ ...recordSchema, enabled: true }),
         getStorageProvider: () => schemaStorage,
         getContributorRegistry: () => registry,
-        resolveContractContext: async request => {
+        resolveContractContext: async (request: Parameters<ConstructorParameters<typeof RecordSchemaServices.RecordSchema>[0]['resolveContractContext']>[0]) => {
           if (request.kind !== 'create') throw new Error('Expected a create contract context.');
           return {
             publicContext: {
@@ -5085,7 +5087,7 @@ describe('RecordsService', function () {
           effectiveForm: form,
         }),
         authorizeCreate: async () => true,
-      });
+      } as unknown as ConstructorParameters<typeof RecordSchemaServices.RecordSchema>[0]);
       const resolveCreate = sinon.spy(schemaService, 'resolveCreate');
       const validateResolvedArtifact = sinon.spy(schemaService, 'validateResolvedArtifact');
       const persistSaveUsageReference = sinon.spy(schemaService, 'persistSaveUsageReference');
@@ -5277,7 +5279,7 @@ describe('RecordsService', function () {
             onCreate: {
               pre: [
                 {
-                  function: defineHook('fixture-hook-14', (_oid, record) => ({
+                  function: defineHook('fixture-hook-14', (_oid: string, record: Record<string, any>) => ({
                     ...record,
                     metadata: { ...record.metadata, title: 'Mutated by pre-hook' },
                   })),
@@ -5614,7 +5616,7 @@ describe('RecordsService', function () {
         recordType: 'rdmp',
         caller: {
           brand: { id: 'brand-1' } as BrandingModel,
-          user: { username: 'user-1', roles: [] } as UserModel,
+          user: { username: 'user-1', roles: [] } as unknown as UserModel,
         },
       });
       expect(resolution.kind).to.equal('resolved');
@@ -5670,7 +5672,7 @@ describe('RecordsService', function () {
           onCreate: {
             pre: [
               {
-                function: defineHook('fixture-hook-15', (_oid, record) => ({
+                function: defineHook('fixture-hook-15', (_oid: string, record: Record<string, any>) => ({
                   ...record,
                   metadata: {
                     ...record.metadata,
@@ -5810,7 +5812,7 @@ describe('RecordsService', function () {
           onUpdate: {
             pre: [
               {
-                function: defineHook('fixture-hook-16', (_oid, record) => ({
+                function: defineHook('fixture-hook-16', (_oid: string, record: Record<string, any>) => ({
                   ...record,
                   metadata: {
                     ...record.metadata,
@@ -5823,7 +5825,7 @@ describe('RecordsService', function () {
           onTransitionWorkflow: {
             pre: [
               {
-                function: defineHook('fixture-hook-17', (_oid, record) => ({
+                function: defineHook('fixture-hook-17', (_oid: string, record: Record<string, any>) => ({
                   ...record,
                   metadata: {
                     ...record.metadata,
@@ -6804,7 +6806,7 @@ describe('RecordsService', function () {
               onCreate: {
                 pre: [
                   {
-                    function: defineHook('fixture-hook-19', (_oid, record) => {
+                    function: defineHook('fixture-hook-19', (_oid: string, record: Record<string, any>) => {
                       collaborators.__createHookAttachmentFields = [...record.metaMetadata.attachmentFields];
                       return { ...record, metaMetadata: { ...record.metaMetadata, form: 'after-hook-form' } };
                     }),
@@ -6860,7 +6862,7 @@ describe('RecordsService', function () {
             onTransitionWorkflow: {
               pre: [
                 {
-                  function: defineHook('fixture-hook-20', (_oid, record) => ({
+                  function: defineHook('fixture-hook-20', (_oid: string, record: Record<string, any>) => ({
                     ...record,
                     workflow: { ...record.workflow, hookMarker: 'create-preserved' },
                     metadata: { ...record.metadata, transitionHookSawStage: record.workflow.stage },
@@ -6912,8 +6914,8 @@ describe('RecordsService', function () {
       const recordType = {
         name: 'rdmp',
         hooks: {
-          onCreate: { pre: [{ function: defineHook('fixture-hook-21', (_oid, record) => record) }] },
-          onTransitionWorkflow: { pre: [{ function: defineHook('fixture-hook-22', (_oid, record) => record) }] },
+          onCreate: { pre: [{ function: defineHook('fixture-hook-21', (_oid: string, record: Record<string, any>) => record) }] },
+          onTransitionWorkflow: { pre: [{ function: defineHook('fixture-hook-22', (_oid: string, record: Record<string, any>) => record) }] },
         },
         recordValidation: { mode: 'enforce' },
         searchable: false,
@@ -6964,15 +6966,15 @@ describe('RecordsService', function () {
 
     it('normalizes deleted, blank, and malformed pre-create form references before validation and persistence', async function () {
       const mutations = [
-        (_oid, record) => {
+        (_oid: string, record: Record<string, any>) => {
           delete record.metaMetadata.form;
           return record;
         },
-        (_oid, record) => {
+        (_oid: string, record: Record<string, any>) => {
           record.metaMetadata.form = '';
           return record;
         },
-        (_oid, record) => {
+        (_oid: string, record: Record<string, any>) => {
           record.metaMetadata.form = '../malformed-form';
           return record;
         },
@@ -7130,7 +7132,7 @@ describe('RecordsService', function () {
           onCreate: {
             postSync: [
               {
-                function: defineHook('fixture-hook-23', (_oid, record, _options, _user, response) => {
+                function: defineHook('fixture-hook-23', (_oid: string, record: Record<string, any>, _options: unknown, _user: any, response: any) => {
                   collaborators.__createIdentityFacts = {
                     oid: _oid,
                     recordOid: record.redboxOid,
@@ -7207,7 +7209,7 @@ describe('RecordsService', function () {
           onCreate: {
             pre: [
               {
-                function: defineHook('fixture-hook-24', (_oid, record) => {
+                function: defineHook('fixture-hook-24', (_oid: string, record: Record<string, any>) => {
                   collaborators.__configuredCreateOids.push(['pre', _oid, record.redboxOid]);
                   const { redboxOid: _discarded, ...replacement } = record;
                   return replacement;
@@ -7216,7 +7218,7 @@ describe('RecordsService', function () {
             ],
             postSync: [
               {
-                function: defineHook('fixture-hook-25', (_oid, record, _options, _user, response) => {
+                function: defineHook('fixture-hook-25', (_oid: string, record: Record<string, any>, _options: unknown, _user: any, response: any) => {
                   collaborators.__configuredCreateOids.push(['postSync', _oid, record.redboxOid, response.oid]);
                   return record;
                 }),
@@ -7224,7 +7226,7 @@ describe('RecordsService', function () {
             ],
             post: [
               {
-                function: defineHook('fixture-hook-26', (_oid, record) => {
+                function: defineHook('fixture-hook-26', (_oid: string, record: Record<string, any>) => {
                   collaborators.__configuredCreateOids.push(['post', _oid, record.redboxOid]);
                 }),
               },
@@ -7273,7 +7275,7 @@ describe('RecordsService', function () {
           onCreate: {
             pre: [
               {
-                function: defineHook('fixture-hook-27', (_oid, record) => {
+                function: defineHook('fixture-hook-27', (_oid: string, record: Record<string, any>) => {
                   collaborators.__configuredCreatePreOid = _oid;
                   return { ...record, redboxOid: 'hook-redirect-oid' };
                 }),
@@ -7327,7 +7329,7 @@ describe('RecordsService', function () {
             onUpdate: {
               postSync: [
                 {
-                  function: defineHook('fixture-hook-28', (_oid, record) => ({
+                  function: defineHook('fixture-hook-28', (_oid: string, record: Record<string, any>) => ({
                     ...record,
                     metadata: { ...record.metadata, postSyncOid: record.redboxOid },
                   })),
@@ -7335,7 +7337,7 @@ describe('RecordsService', function () {
               ],
               post: [
                 {
-                  function: defineHook('fixture-hook-29', (_oid, record) => {
+                  function: defineHook('fixture-hook-29', (_oid: string, record: Record<string, any>) => {
                     collaborators.__identitySeenAfterStorage = {
                       redboxOid: record.redboxOid,
                       id: record.id,
@@ -7394,7 +7396,7 @@ describe('RecordsService', function () {
             onUpdate: {
               postSync: [
                 {
-                  function: defineHook('fixture-hook-30', (_oid, record) => ({
+                  function: defineHook('fixture-hook-30', (_oid: string, record: Record<string, any>) => ({
                     ...record,
                     redboxOid: 'different-record',
                   })),
@@ -7442,7 +7444,7 @@ describe('RecordsService', function () {
             onUpdate: {
               postSync: [
                 {
-                  function: defineHook('fixture-hook-31', (_oid, record, _options, _user, response) => {
+                  function: defineHook('fixture-hook-31', (_oid: string, record: Record<string, any>, _options: unknown, _user: any, response: any) => {
                     collaborators.__routeOidEffects.push({ phase: 'postSync', oid: _oid, responseOid: response.oid });
                     return { ...record, metadata: { ...record.metadata, postSyncApplied: true } };
                   }),
@@ -7450,7 +7452,7 @@ describe('RecordsService', function () {
               ],
               post: [
                 {
-                  function: defineHook('fixture-hook-32', _oid => {
+                  function: defineHook('fixture-hook-32', (_oid: string) => {
                     collaborators.__routeOidEffects.push({ phase: 'post', oid: _oid });
                   }),
                 },
@@ -7502,7 +7504,7 @@ describe('RecordsService', function () {
             onUpdate: {
               pre: [
                 {
-                  function: defineHook('fixture-hook-33', (_oid, record) => {
+                  function: defineHook('fixture-hook-33', (_oid: string, record: Record<string, any>) => {
                     record.metadata.nested.title = 'Mutated by hook';
                     throw new Error('pre-hook failure');
                   }),
@@ -7600,7 +7602,7 @@ describe('RecordsService', function () {
             onTransitionWorkflow: {
               pre: [
                 {
-                  function: defineHook('fixture-hook-34', (_oid, record) => ({
+                  function: defineHook('fixture-hook-34', (_oid: string, record: Record<string, any>) => ({
                     ...record,
                     workflow: { stage: 'rogue-stage' },
                   })),
@@ -7858,7 +7860,7 @@ describe('RecordsService', function () {
         const { resolve } = installRichHtmlValidation(
           mode,
           'sanitize',
-          async () => ({ summaries: [], transformations: [unsafeTransformation] }),
+          async () => ({ summaries: [], transformations: [unsafeTransformation as unknown as import('../../src/forms/ValidatorFormConfigVisitor').RichHtmlSanitizedTransformation] }),
           async () => []
         );
 
@@ -8034,7 +8036,7 @@ describe('RecordsService', function () {
           onCreate: {
             postSync: [
               {
-                function: defineHook('fixture-hook-35', (_oid, record) => ({
+                function: defineHook('fixture-hook-35', (_oid: string, record: Record<string, any>) => ({
                   ...record,
                   metadata: { ...record.metadata, description: '<p>Hook</p><script>alert(1)</script>' },
                 })),
@@ -8042,7 +8044,7 @@ describe('RecordsService', function () {
             ],
             post: [
               {
-                function: defineHook('fixture-hook-36', (_oid, record) => {
+                function: defineHook('fixture-hook-36', (_oid: string, record: Record<string, any>) => {
                   collaborators.__sanitizedPostSyncRecord = structuredClone(record);
                 }),
               },
@@ -8193,7 +8195,7 @@ describe('RecordsService', function () {
             onUpdate: {
               pre: [
                 {
-                  function: defineHook('fixture-hook-37', (_oid, record) => ({
+                  function: defineHook('fixture-hook-37', (_oid: string, record: Record<string, any>) => ({
                     ...record,
                     metadata: { ...record.metadata, hookValue: true },
                   })),
@@ -8236,7 +8238,7 @@ describe('RecordsService', function () {
             pre: [
               { function: defineHook('fixture-hook-38', () => ({ metadata: { title: 'First replacement' } })) },
               {
-                function: defineHook('fixture-hook-39', (_oid, record) => {
+                function: defineHook('fixture-hook-39', (_oid: string, record: Record<string, any>) => {
                   collaborators.__createSecondHookOid = record.redboxOid;
                   return { ...record, secondHook: true };
                 }),
@@ -8277,13 +8279,13 @@ describe('RecordsService', function () {
           onCreate: {
             pre: [
               {
-                function: defineHook('fixture-hook-40', (_oid, record) => ({
+                function: defineHook('fixture-hook-40', (_oid: string, record: Record<string, any>) => ({
                   ...record,
                   redboxOid: 'redirected-record',
                 })),
               },
               {
-                function: defineHook('fixture-hook-41', (_oid, record) => {
+                function: defineHook('fixture-hook-41', (_oid: string, record: Record<string, any>) => {
                   collaborators.__conflictingCreateSecondHookRan = true;
                   return record;
                 }),
@@ -8330,7 +8332,7 @@ describe('RecordsService', function () {
                   function: defineHook('fixture-hook-42', () => ({ metadata: { title: 'First update replacement' } })),
                 },
                 {
-                  function: defineHook('fixture-hook-43', (_oid, record) => {
+                  function: defineHook('fixture-hook-43', (_oid: string, record: Record<string, any>) => {
                     collaborators.__updateSecondHookOid = record.redboxOid;
                     return { ...record, secondHook: true };
                   }),
@@ -8374,13 +8376,13 @@ describe('RecordsService', function () {
             onUpdate: {
               pre: [
                 {
-                  function: defineHook('fixture-hook-44', (_oid, record) => ({
+                  function: defineHook('fixture-hook-44', (_oid: string, record: Record<string, any>) => ({
                     ...record,
                     redboxOid: 'redirected-record',
                   })),
                 },
                 {
-                  function: defineHook('fixture-hook-45', (_oid, record) => {
+                  function: defineHook('fixture-hook-45', (_oid: string, record: Record<string, any>) => {
                     collaborators.__conflictingUpdateSecondHookRan = true;
                     return record;
                   }),
@@ -9339,7 +9341,7 @@ describe('RecordsService', function () {
             onUpdate: {
               pre: [
                 {
-                  function: defineHook('fixture-hook-46', (_oid, record) => {
+                  function: defineHook('fixture-hook-46', (_oid: string, record: Record<string, any>) => {
                     collaborators.__recordContractMergeHookInput = structuredClone(record.metadata);
                     return record;
                   }),
@@ -9557,7 +9559,7 @@ describe('RecordsService', function () {
           onUpdate: {
             pre: [
               {
-                function: defineHook('fixture-hook-47', (_oid, record) => ({
+                function: defineHook('fixture-hook-47', (_oid: string, record: Record<string, any>) => ({
                   ...record,
                   metadata: { ...record.metadata, authoritativeHookRan: true },
                 })),
@@ -9742,7 +9744,7 @@ describe('RecordsService', function () {
             onUpdate: {
               pre: [
                 {
-                  function: defineHook('fixture-hook-49', (_oid, record) => {
+                  function: defineHook('fixture-hook-49', (_oid: string, record: Record<string, any>) => {
                     collaborators.__partialUpdateHookInput = structuredClone(record);
                     return { ...record, hookOwned: true };
                   }),
@@ -9800,7 +9802,7 @@ describe('RecordsService', function () {
             onUpdate: {
               pre: [
                 {
-                  function: defineHook('fixture-hook-50', (_oid, record) => {
+                  function: defineHook('fixture-hook-50', (_oid: string, record: Record<string, any>) => {
                     collaborators.__updateHookAttachmentFields = [...record.metaMetadata.attachmentFields];
                     return { ...record, metaMetadata: { ...record.metaMetadata, form: 'after-update-hook-form' } };
                   }),
@@ -10028,7 +10030,7 @@ describe('RecordsService', function () {
             onTransitionWorkflow: {
               pre: [
                 {
-                  function: defineHook('fixture-hook-51', (_oid, record) => ({
+                  function: defineHook('fixture-hook-51', (_oid: string, record: Record<string, any>) => ({
                     ...record,
                     workflow: { ...record.workflow, hookMarker: 'update-preserved' },
                     metadata: { ...record.metadata, transitionHookSawStage: record.workflow.stage },
@@ -10183,7 +10185,7 @@ describe('RecordsService', function () {
             onTransitionWorkflow: {
               pre: [
                 {
-                  function: defineHook('fixture-hook-52', (_oid, record) => {
+                  function: defineHook('fixture-hook-52', (_oid: string, record: Record<string, any>) => {
                     delete record.metaMetadata.form;
                     return record;
                   }),
@@ -10255,7 +10257,7 @@ describe('RecordsService', function () {
             ],
             post: [
               {
-                function: defineHook('fixture-hook-54', (_oid, record) => {
+                function: defineHook('fixture-hook-54', (_oid: string, record: Record<string, any>) => {
                   collaborators.__createPartialPostRecord = structuredClone(record);
                 }),
               },
@@ -10322,7 +10324,7 @@ describe('RecordsService', function () {
             ],
             post: [
               {
-                function: defineHook('fixture-hook-56', (_oid, record) => {
+                function: defineHook('fixture-hook-56', (_oid: string, record: Record<string, any>) => {
                   collaborators.__createTransitionPartialPostRecord = structuredClone(record);
                 }),
               },
@@ -10385,7 +10387,7 @@ describe('RecordsService', function () {
             onUpdate: {
               postSync: [
                 {
-                  function: defineHook('fixture-hook-57', (_oid, record) => ({
+                  function: defineHook('fixture-hook-57', (_oid: string, record: Record<string, any>) => ({
                     ...record,
                     metadata: { ...record.metadata, title: 'Invalid secondary' },
                   })),
@@ -10431,7 +10433,7 @@ describe('RecordsService', function () {
               ],
               post: [
                 {
-                  function: defineHook('fixture-hook-59', (_oid, record) => {
+                  function: defineHook('fixture-hook-59', (_oid: string, record: Record<string, any>) => {
                     collaborators.__updatePartialPostRecord = structuredClone(record);
                   }),
                 },
@@ -10492,7 +10494,7 @@ describe('RecordsService', function () {
                   })),
                 },
                 {
-                  function: defineHook('fixture-hook-61', (_oid, record) => {
+                  function: defineHook('fixture-hook-61', (_oid: string, record: Record<string, any>) => {
                     collaborators.__postSyncSecondHookOid = record.redboxOid;
                     return { ...record, secondPostSync: true };
                   }),
@@ -10500,7 +10502,7 @@ describe('RecordsService', function () {
               ],
               post: [
                 {
-                  function: defineHook('fixture-hook-62', (_oid, record) => {
+                  function: defineHook('fixture-hook-62', (_oid: string, record: Record<string, any>) => {
                     collaborators.__postSyncDetachedHookOid = record.redboxOid;
                   }),
                 },
@@ -10555,13 +10557,13 @@ describe('RecordsService', function () {
             onUpdate: {
               postSync: [
                 {
-                  function: defineHook('fixture-hook-63', (_oid, record) => ({
+                  function: defineHook('fixture-hook-63', (_oid: string, record: Record<string, any>) => ({
                     ...record,
                     redboxOid: 'redirected-record',
                   })),
                 },
                 {
-                  function: defineHook('fixture-hook-64', (_oid, record) => {
+                  function: defineHook('fixture-hook-64', (_oid: string, record: Record<string, any>) => {
                     collaborators.__conflictingPostSyncSecondHookRan = true;
                     return record;
                   }),
@@ -10614,7 +10616,7 @@ describe('RecordsService', function () {
             onUpdate: {
               postSync: [
                 {
-                  function: defineHook('fixture-hook-66', (_oid, record) => ({
+                  function: defineHook('fixture-hook-66', (_oid: string, record: Record<string, any>) => ({
                     ...record,
                     metadata: { ...record.metadata, title: 'Timed out secondary' },
                   })),
@@ -10671,7 +10673,7 @@ describe('RecordsService', function () {
             onTransitionWorkflow: {
               postSync: [
                 {
-                  function: defineHook('fixture-hook-67', (_oid, record) => {
+                  function: defineHook('fixture-hook-67', (_oid: string, record: Record<string, any>) => {
                     collaborators.__transitionPersistenceOrder.push('postSync');
                     return { ...record, metadata: { ...record.metadata, transitioned: true } };
                   }),
@@ -10733,7 +10735,7 @@ describe('RecordsService', function () {
             onTransitionWorkflow: {
               postSync: [
                 {
-                  function: defineHook('fixture-hook-69', (_oid, record) => ({
+                  function: defineHook('fixture-hook-69', (_oid: string, record: Record<string, any>) => ({
                     ...record,
                     metaMetadata: { ...record.metaMetadata, form: '../malformed' },
                   })),
@@ -10794,7 +10796,7 @@ describe('RecordsService', function () {
             name: 'rdmp',
             hooks: {
               onCreate: {
-                post: [{ function: defineHook('fixture-hook-70', oid => collaborators.__detachedValidatedWrite(oid)) }],
+                post: [{ function: defineHook('fixture-hook-70', (oid: string) => collaborators.__detachedValidatedWrite(oid)) }],
               },
             },
             searchable: false,
@@ -11031,7 +11033,7 @@ describe('RecordsService', function () {
             { metadata: { title: 'Rejected create' } },
             {
               name: 'rdmp',
-              hooks: { onCreate: { pre: [{ function: defineHook('fixture-hook-71', (_oid, record) => record) }] } },
+              hooks: { onCreate: { pre: [{ function: defineHook('fixture-hook-71', (_oid: string, record: Record<string, any>) => record) }] } },
             },
             { username: 'user-1' },
             true,
@@ -11700,7 +11702,7 @@ describe('RecordsService', function () {
         onCreate: {
           pre: [
             {
-              function: defineHook('fixture-hook-72', (_oid, record) => {
+              function: defineHook('fixture-hook-72', (_oid: string, record: Record<string, any>) => {
                 collaborators.__effectHookOrder.push('pre');
                 return record;
               }),
@@ -11708,7 +11710,7 @@ describe('RecordsService', function () {
           ],
           postSync: [
             {
-              function: defineHook('fixture-hook-73', (_oid, record) => {
+              function: defineHook('fixture-hook-73', (_oid: string, record: Record<string, any>) => {
                 collaborators.__effectHookOrder.push('postSync');
                 return record;
               }),
@@ -11814,7 +11816,7 @@ describe('RecordsService', function () {
                   'fixture-hook-77',
                   (() => {
                     collaborators.__effectRetryAttempts = 0;
-                    return (_oid, record) => {
+                    return (_oid: string, record: Record<string, any>) => {
                       collaborators.__effectRetryAttempts += 1;
                       if (collaborators.__effectRetryAttempts === 1) {
                         throw Object.assign(new Error('transient secret'), {
@@ -12244,7 +12246,7 @@ describe('RecordsService', function () {
         onUpdate: {
           pre: [
             {
-              function: defineHook('fixture-hook-86', (_oid, record) => {
+              function: defineHook('fixture-hook-86', (_oid: string, record: Record<string, any>) => {
                 collaborators.__effectFlagCalls.push('pre');
                 return record;
               }),
@@ -12304,14 +12306,14 @@ describe('RecordsService', function () {
     });
 
     it('lets a custom RecordsService subclass inherit the core hook coordinator', async function () {
-      const CoreRecords = RecordsService.constructor as any;
+      const CoreRecords = RecordsService.constructor as new (input: unknown) => typeof RecordsService;
       class ExtendedRecords extends CoreRecords {
         public extensionMarker = true;
       }
       const extended = new ExtendedRecords(RecordsService.input);
       const recordType = recordTypeWithHooks({
         onCreate: {
-          pre: [{ function: defineHook('fixture-hook-88', (_oid, record) => ({ ...record, extended: true })) }],
+          pre: [{ function: defineHook('fixture-hook-88', (_oid: string, record: Record<string, any>) => ({ ...record, extended: true })) }],
         },
       });
       const result = await extended.triggerPreSaveTriggers('record-123', {}, recordType, 'onCreate', {});
@@ -12336,11 +12338,11 @@ describe('RecordsService', function () {
         hooks: {
           onDelete: {
             postSync: [
-              { function: defineHook('fixture-hook-89', (_oid, record) => ({ ...record, hookReplacement: true })) },
+              { function: defineHook('fixture-hook-89', (_oid: string, record: Record<string, any>) => ({ ...record, hookReplacement: true })) },
             ],
             post: [
               {
-                function: defineHook('fixture-hook-90', (_oid, record) => {
+                function: defineHook('fixture-hook-90', (_oid: string, record: Record<string, any>) => {
                   collaborators.__deletePostRecord = structuredClone(record);
                   return undefined;
                 }),
@@ -12372,7 +12374,7 @@ describe('RecordsService', function () {
         searchable: false,
         hooks: {
           onDelete: {
-            pre: [{ function: defineHook('fixture-hook-91', (_oid, record) => record) }],
+            pre: [{ function: defineHook('fixture-hook-91', (_oid: string, record: Record<string, any>) => record) }],
             post: [{ function: defineHook('fixture-hook-92', () => undefined) }],
           },
         },
@@ -12764,7 +12766,7 @@ describe('RecordsService', function () {
         enableConcurrency('strict');
         current = internalRecord(1);
         mockStorageService.getMeta.callsFake(async () => _.cloneDeep(current));
-        mockStorageService.updateMeta.callsFake(async (_brand, oid, candidate, _user, options) => {
+        mockStorageService.updateMeta.callsFake(async (_brand: any, oid: string, candidate: ReturnType<typeof internalRecord>, _user: any, options: any) => {
           expect(options.precondition).to.deep.equal({ requireRevision: true, expectedRevision: current.revision });
           current = { ..._.cloneDeep(candidate), redboxOid: oid, revision: current.revision + 1 };
           return {
@@ -12839,8 +12841,8 @@ describe('RecordsService', function () {
           const second = await workspaceService.addWorkspaceToRecord(current.redboxOid, secondWorkspace.id, {
             reference: secondWorkspace.reference,
           });
-          expect(first.wasPersisted()).to.equal(true);
-          expect(second.wasPersisted()).to.equal(true);
+          expect((first as { wasPersisted(): boolean }).wasPersisted()).to.equal(true);
+          expect((second as { wasPersisted(): boolean }).wasPersisted()).to.equal(true);
           expect(current.metadata).to.deep.equal({
             ...internalRecord(1).metadata,
             workspaces: [firstWorkspace, secondWorkspace],
@@ -12854,7 +12856,7 @@ describe('RecordsService', function () {
         it(`recomputes after a stale revision from ${initial === null ? 'null' : 'singleton'} without losing concurrent associations or duplicating the append`, async function () {
           current.metadata.workspaces = _.cloneDeep(initial);
           const concurrentWorkspace = { id: 'workspace-concurrent' };
-          mockStorageService.updateMeta.onFirstCall().callsFake(async (_brand, oid) => {
+          mockStorageService.updateMeta.onFirstCall().callsFake(async (_brand: any, oid: string) => {
             current = {
               ...current,
               revision: 2,
@@ -12965,7 +12967,7 @@ describe('RecordsService', function () {
         enableConcurrency(mode);
         let current = internalRecord(7);
         mockStorageService.getMeta.callsFake(async () => _.cloneDeep(current));
-        mockStorageService.updateMeta.callsFake(async (_brand, oid, candidate, user, options) => {
+        mockStorageService.updateMeta.callsFake(async (_brand: any, oid: string, candidate: ReturnType<typeof internalRecord>, user: any, options: any) => {
           expect(options.precondition).to.deep.equal({ requireRevision: true, expectedRevision: 7 });
           expect(options.resolution).to.equal('internal');
           expect(user.serviceIdentity).to.equal('DoiService.publishDoiTrigger');
@@ -13070,7 +13072,7 @@ describe('RecordsService', function () {
       const computedFrom: string[] = [];
       const dispatchedRequestIds: string[] = [];
       mockStorageService.getMeta.callsFake(async () => _.cloneDeep(current));
-      mockStorageService.updateMeta.callsFake(async (_brand, oid, candidate, _user, options) => {
+      mockStorageService.updateMeta.callsFake(async (_brand: any, oid: string, candidate: ReturnType<typeof internalRecord>, _user: any, options: any) => {
         dispatchedRequestIds.push(options.requestId);
         if (dispatchedRequestIds.length === 1) {
           current = internalRecord(2, 'second-baseline');
@@ -13098,7 +13100,7 @@ describe('RecordsService', function () {
         oid: 'internal-record-1',
         triggerPreSaveTriggers: false,
         triggerPostSaveTriggers: false,
-        mutate: snapshot => {
+        mutate: (snapshot: Record<string, any>) => {
           computedFrom.push(String(snapshot.metadata?.title));
           return { ...snapshot, metadata: { ...snapshot.metadata, targeted: computedFrom.length } };
         },

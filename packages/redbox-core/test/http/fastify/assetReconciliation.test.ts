@@ -4,7 +4,7 @@ import { deliverDynamicAsset, type DynamicPageAssetsInput } from '../../../src/p
 import type { FastifyRequest, FastifyReply } from 'fastify';
 import { resolveRequestBrand, resolveRequestActor } from '../../../src/http/context';
 import { HttpFailure } from '../../../src/http/fastify/errorBoundary';
-const audit = require('../../../../../support/specs/fastify-migration/evidence/reconcile-FM-031.cjs') as {
+const audit = require('../../../../support/specs/fastify-migration/evidence/reconcile-FM-031.cjs') as {
   offlineApplication(): Promise<{ portal: { installation: ResolvedPortalInstallation }; close(): Promise<void> }>;
   reconcile(installation: ResolvedPortalInstallation, runtime?: unknown): { assetCounts: unknown };
 };

@@ -49,7 +49,7 @@ beforeEach(async () => {
       create,
       updateOne,
     });
-    sinon.stub(service, 'loadAppConfigurationModel').resolves({});
+    sinon.stub(service, 'loadAppConfigurationModel').resolves({} as Awaited<ReturnType<typeof service.loadAppConfigurationModel>>);
 
   });
 afterEach(async () => {

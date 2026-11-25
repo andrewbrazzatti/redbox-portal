@@ -1,9 +1,10 @@
+import { sourceDirectory } from '../../support/source-paths';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-const packagePath = path.resolve(__dirname, '../../..');
+const packagePath = path.resolve(sourceDirectory(__dirname), '../../..');
 function compile(config: string) {
   const result = spawnSync(process.execPath, [require.resolve('typescript/bin/tsc'), '--noEmit', '-p', config], {
     cwd: packagePath,
@@ -21,12 +22,12 @@ describe('public controller author type contract', function () {
     assert.equal(result.status, 0, result.stdout + result.stderr);
   });
   it('fails compilation for every misuse when expected-error annotations are removed', () => {
-    const fixture = path.join(__dirname, 'fixtures/controllers.types.ts');
+    const fixture = path.join(sourceDirectory(__dirname), 'fixtures/controllers.types.ts');
     const source = readFileSync(fixture, 'utf8');
     const annotations = /^\s*\/\/ @ts-expect-error[^\n]*\n/gm;
     const expectedErrors = [...source.matchAll(annotations)].length;
     assert(expectedErrors > 0);
-    const temporary = mkdtempSync(path.join(__dirname, 'fixtures/.misuse-'));
+    const temporary = mkdtempSync(path.join(sourceDirectory(__dirname), 'fixtures/.misuse-'));
     try {
       writeFileSync(path.join(temporary, 'controllers.types.ts'), source.replace(annotations, ''));
       writeFileSync(

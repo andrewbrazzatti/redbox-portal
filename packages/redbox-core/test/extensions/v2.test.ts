@@ -1,3 +1,4 @@
+import { sourceDirectory } from '../support/source-paths';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
@@ -25,8 +26,8 @@ import { validateRouteRequest } from '../../dist/http/fastify/validation';
 import type { ApiRouteDefinition } from '../../dist/api-routes/types';
 import type { FastifyHost } from '../../dist/http/fastify/FastifyHost';
 
-const packageRoot = path.resolve(__dirname, '../..');
-const fixtures = path.join(__dirname, 'fixtures');
+const packageRoot = path.resolve(sourceDirectory(__dirname), '../..');
+const fixtures = path.join(sourceDirectory(__dirname), 'fixtures');
 const core: ExtensionProviderV2 = {
   name: 'core',
   root: packageRoot,

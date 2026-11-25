@@ -1,8 +1,6 @@
 import { strict as assert } from 'node:assert';
 import fs from 'node:fs';
 
-// The compiled test runs from .tmp; source.ts's module-relative root is for ts-node.
-// Invoke the source checker through its supported CLI for production path resolution.
 import { execFileSync } from 'node:child_process';
 
 describe('API2 reference contracts', function () {
@@ -11,11 +9,7 @@ describe('API2 reference contracts', function () {
     execFileSync(
       process.execPath,
       [
-        'node_modules/ts-node/dist/bin.js',
-        '--transpile-only',
-        '--project',
-        'support/documentation/tsconfig.json',
-        'support/documentation/src/check.ts',
+        '.tmp/documentation/src/check.js',
       ],
       { stdio: 'pipe', timeout: 150_000 }
     );
@@ -33,8 +27,8 @@ describe('API2 reference contracts', function () {
       const fs = require('node:fs');
       const os = require('node:os');
       const path = require('node:path');
-      const {checkCatalogue, checkRestReference} = require('./support/documentation/src/check');
-      const {createProgram} = require('./support/documentation/src/source');
+      const {checkCatalogue, checkRestReference} = require('./.tmp/documentation/src/check.js');
+      const {createProgram} = require('./.tmp/documentation/src/source.js');
       const program = createProgram();
       const catalogue = JSON.parse(fs.readFileSync('.tmp/generated-docs-site/artifacts/catalogue.json', 'utf8'));
       const missing = structuredClone(catalogue);
@@ -64,10 +58,6 @@ describe('API2 reference contracts', function () {
     execFileSync(
       process.execPath,
       [
-        'node_modules/ts-node/dist/bin.js',
-        '--transpile-only',
-        '--project',
-        'support/documentation/tsconfig.json',
         '-e',
         control,
       ],

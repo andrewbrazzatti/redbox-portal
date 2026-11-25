@@ -58,7 +58,7 @@ describe('generate-openapi script', function () {
       await generateOpenApiArtifacts(
         { outDir },
         {
-          configuration,
+          configuration: configuration as import('../../src/api-routes').ApiRouteConfiguration,
           fsImpl: {
             ensureDir: async () => undefined,
             writeFile: async (filePath, data) => {
@@ -193,7 +193,7 @@ describe('generate-openapi script', function () {
           portal: 'rdmp',
         },
         {
-          configuration,
+          configuration: configuration as import('../../src/api-routes').ApiRouteConfiguration,
           fsImpl: {
             ensureDir,
             writeFile,

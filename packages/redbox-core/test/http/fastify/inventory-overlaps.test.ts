@@ -1,3 +1,4 @@
+import { sourceDirectory } from '../../support/source-paths';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -13,7 +14,7 @@ const policies = [
 const pairKey = (first: string, second: string) => JSON.stringify([first, second].sort());
 const report = JSON.parse(
   readFileSync(
-    path.resolve(__dirname, '../../../../../support/specs/fastify-migration/evidence/FM-010.overlaps.json'),
+    path.resolve(sourceDirectory(__dirname), '../../../../../support/specs/fastify-migration/evidence/FM-010.overlaps.json'),
     'utf8'
   )
 );

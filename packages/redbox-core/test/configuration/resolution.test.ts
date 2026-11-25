@@ -1,3 +1,4 @@
+import { sourceDirectory } from '../support/source-paths';
 import assert from 'node:assert/strict';
 import { z } from 'zod';
 import { portalSchema, portalDefaults } from '../../src/configuration/portal';
@@ -260,7 +261,7 @@ describe('offline awaited configuration loading', () => {
       assert(!Object.keys(require.cache).some(p => /\/redbox-core\/(?:dist\/)?(?:compat\/|CoreBase\.js$|dist\/index\.js$)/.test(p)));
     `,
       ],
-      { cwd: __dirname + '/../..', stdio: 'pipe' }
+      { cwd: sourceDirectory(__dirname) + '/../..', stdio: 'pipe' }
     );
   });
   it('awaits native ESM top-level work and CommonJS files without acquiring resources', async () => {

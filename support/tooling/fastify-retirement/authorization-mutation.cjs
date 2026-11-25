@@ -335,11 +335,9 @@ if (values['max-decisions']) assert(/^\d+$/.test(values['max-decisions']) && Num
 
 const output = path.resolve(values.output);
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'fm043-mutation-'));
-const transpiled = path.join(work, 'transpiled');
-fs.mkdirSync(transpiled);
 const reportFile = path.join(work, 'mocha.json');
 const loaded = path.join(work, 'loaded');
-const copy = path.join(work, 'source.ts');
+const copy = path.join(work, 'module.js');
 const traceLog = path.join(work, 'mocha.log');
 const titleKey = t => `${path.resolve(core, t.file)}:${t.title}`;
 const escape = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -402,9 +400,10 @@ function run(witnesses, overlay) {
   const log = fs.openSync(traceLog, 'w');
   let proc;
   try {
-    const files = [...new Set(witnesses.map(t => path.resolve(repo, t.file)))];
+    const sources = [...new Set(witnesses.map(t => path.resolve(repo, t.file)))];
+    for (const file of sources) assert(file.startsWith(core + '/test/'), 'Unexpected witness path.');
+    const files = sources.map(file => path.join(core, 'dist-test/redbox-core', path.relative(core, file)).replace(/\.ts$/, '.js'));
     const names = [...new Set(witnesses.map(t => t.title))];
-    for (const file of files) assert(file.startsWith(core + '/test/'), 'Unexpected witness path.');
     proc = spawnSync(
       'timeout',
       [
@@ -413,17 +412,15 @@ function run(witnesses, overlay) {
         '--kill-after=15',
         values['witness-timeout'],
         process.execPath,
-        '--no-experimental-strip-types',
+        '--enable-source-maps',
         path.join(repo, 'node_modules/mocha/bin/mocha.js'),
         '--no-config',
-        '--require',
-        'ts-node/register/transpile-only',
         '--require',
         path.join(__dirname, 'authorization-mutation-preload.cjs'),
         '--require',
         'chai',
         '--require',
-        'test/setup.ts',
+        'dist-test/redbox-core/test/setup.js',
         '--reporter',
         reporter,
         '--exit',
@@ -439,10 +436,8 @@ function run(witnesses, overlay) {
         env: {
           ...process.env,
           TMPDIR: work,
-          TS_NODE_PROJECT: 'test/tsconfig.json',
           FM043_MUTATION_REPORT: reportFile,
           FM043_MUTATION_OVERLAY: JSON.stringify(overlay ?? null),
-          FM043_MUTATION_TRANSPILED: transpiled,
           FM043_MUTATION_TITLES: JSON.stringify(names),
           FM043_MUTATION_SCRATCH_ROOT: work,
         },
@@ -475,7 +470,11 @@ function check(row) {
   const patched = source.slice(0, mutation.start) + mutation.replacement + source.slice(mutation.end);
   if (patched === source || ts.createSourceFile(file, patched, ts.ScriptTarget.Latest).parseDiagnostics.length)
     return { status: 'error', reason: 'Scratch mutation did not produce a different, parseable module.' };
-  fs.writeFileSync(copy, patched);
+  // Build the synthetic mutant in the parent before executing the witness.
+  const config = ts.readConfigFile(path.join(core, 'tsconfig.json'), ts.sys.readFile);
+  const compilerOptions = ts.parseJsonConfigFileContent(config.config, ts.sys, core).options;
+  const { outputText } = ts.transpileModule(patched, { fileName: original, compilerOptions });
+  fs.writeFileSync(copy, outputText);
   const key = JSON.stringify(witnesses.map(t => [t.file, t.title]).sort());
   if (!baseline.has(key)) baseline.set(key, run(witnesses));
   const before = baseline.get(key);
@@ -501,6 +500,9 @@ process.once('SIGINT', () => process.exit(130));
 
 async function main() {
   try {
+    const build = spawnSync('npm', ['run', 'test:compile'], { cwd: core, stdio: 'inherit' });
+    if (build.error) throw build.error;
+    if (build.status !== 0) throw new Error('Could not compile the mutation witnesses.');
     let attempted = 0;
     for (const row of selected.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line)) {
       if (

@@ -1,6 +1,7 @@
+import { sourcePath } from '../support/source-paths';
 import { expect } from 'chai';
 import * as sinon from 'sinon';
-const { runWebpack } = require('../../../redbox-dev-tools/bin/wrapper-webpack.js');
+const { runWebpack } = require(sourcePath(__dirname, '../../../redbox-dev-tools/bin/wrapper-webpack.js'));
 
 describe('Explicit webpack build command', () => {
   let compiler: any, webpack: sinon.SinonStub, options: any, log: any;
@@ -34,7 +35,7 @@ describe('Explicit webpack build command', () => {
     });
   }
   it('awaits compilation and closes the compiler on success', async () => {
-    let done: any; compiler.run.callsFake(callback => { done = callback; });
+    let done: any; compiler.run.callsFake((callback: (...args: any[]) => void) => { done = callback; });
     let settled = false; const work = runWebpack(webpack, options, {}, log).then(() => { settled = true; });
     await Promise.resolve(); expect(settled).to.equal(false); sinon.assert.notCalled(compiler.close);
     done(null, { toString: () => 'compiled', hasErrors: () => false }); await work;

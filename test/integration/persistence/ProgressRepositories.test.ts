@@ -7,7 +7,7 @@ describe('J1 progress/workspace persistence through the selected backend', () =>
   it('uses its independent selector and preserves progress lifecycle and references through service Observables', async () => {
     const repositories = getProgressRepositories(fixture.owner),
       brand = fixture.services.BrandingService.getDefault();
-    const row = await firstValueFrom(
+    const row = await firstValueFrom<{ id: string }>(
       fixture.services.AsynchsService.start({
         name: 'p5-progress',
         branding: brand.id,
@@ -37,7 +37,7 @@ describe('J1 progress/workspace persistence through the selected backend', () =>
   });
   it('retains workspace started/pending/finished/error results, service return arrays and cleanup', async () => {
     const workspaces = getProgressRepositories(fixture.owner).workspaces;
-    const row = await firstValueFrom(
+    const row = await firstValueFrom<{ id: string }>(
       fixture.services.WorkspaceAsyncService.start({
         name: 'p5-workspace',
         recordType: 'workspace',
@@ -50,7 +50,7 @@ describe('J1 progress/workspace persistence through the selected backend', () =>
     const id = String(row.id);
     try {
       await workspaces.reviseStatus(id, { status: 'pending' });
-      assert((await firstValueFrom(fixture.services.WorkspaceAsyncService.pending())).some(r => r.id === id));
+      assert((await firstValueFrom<{ id: string }[]>(fixture.services.WorkspaceAsyncService.pending())).some(r => r.id === id));
       const rows = await firstValueFrom(
         fixture.services.WorkspaceAsyncService.update(id, { status: 'finished', message: { result: false, failures: [] } })
       );

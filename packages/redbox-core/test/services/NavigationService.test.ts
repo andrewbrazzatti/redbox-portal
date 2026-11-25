@@ -68,7 +68,7 @@ describe('NavigationService', function () {
     // Import after mocks are set up
     const { Services } = require('../../src/services/NavigationService');
     input = { context: {}, get configuration() { return fixture.config.brandingAware(); }, appmode: fixture.config.appmode, log: fixture.log,
-      translate: key => collaborators.TranslationService.t(key), hasRole: (...args) => collaborators.UsersService.hasRole(...args) };
+      translate: (key: string) => collaborators.TranslationService.t(key), hasRole: (...args: any[]) => collaborators.UsersService.hasRole(...args) };
     NavigationService = new Services.Navigation(input);
   });
 

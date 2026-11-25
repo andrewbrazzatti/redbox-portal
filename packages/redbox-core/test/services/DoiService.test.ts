@@ -151,13 +151,13 @@ describe('DoiService', function () {
     });
 
     const { Services } = require('../../src/services/DoiService');
-    const input = { configuration: name => fixture.config.brandingAware(name).doiPublishing,
-      brandById: id => collaborators.BrandingService.getBrandById(id), env: process.env };
+    const input = { configuration: (name: string) => fixture.config.brandingAware(name).doiPublishing,
+      brandById: (id: string) => collaborators.BrandingService.getBrandById(id), env: process.env };
     service = new Services.Doi({ log: fixture.log, programs,
-      translate: key => collaborators.TranslationService.t(key), records: collaborators.RecordsService,
+      translate: (key: string) => collaborators.TranslationService.t(key), records: collaborators.RecordsService,
       audit: doiAudit(collaborators.IntegrationAuditService), configuration: {
-        record: record => configuration.resolveDoiPublishingConfig(input, record),
-        brand: brand => configuration.resolveDoiPublishingConfigForBrand(input, brand),
+        record: (record: Parameters<typeof configuration.resolveDoiPublishingConfig>[1]) => configuration.resolveDoiPublishingConfig(input, record),
+        brand: (brand: any) => configuration.resolveDoiPublishingConfigForBrand(input, brand),
       } });
   });
 

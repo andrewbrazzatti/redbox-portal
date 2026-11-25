@@ -1,8 +1,9 @@
+import { sourceDirectory } from '../../support/source-paths';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-const audit = require(path.resolve(__dirname, '../../../../../support/tooling/fastify-retirement/express-closure.cjs'));
+const audit = require(path.resolve(sourceDirectory(__dirname), '../../../../../support/tooling/fastify-retirement/express-closure.cjs'));
 describe('FM-043 Express closure controls', function () {
   this.timeout(180000);
   it('rejects copied Angular build trees and their Express requires independently of root npm ls', () => {
@@ -33,7 +34,7 @@ describe('FM-043 Express closure controls', function () {
     }
   });
   it('audits the complete first-party source and lock graph', () => {
-    const result = audit.auditTree(path.resolve(__dirname, '../../../../..'));
+    const result = audit.auditTree(path.resolve(sourceDirectory(__dirname), '../../../../..'));
     assert.deepEqual(result.violations, [], JSON.stringify(result.violations));
   });
   it('rejects an unbuilt package and Express restored only in its emitted tarball', () => {
@@ -343,7 +344,7 @@ describe('physical Companion containment controls', () => {
   });
   it('removes only pinned vendor development artifacts and the unused Passport entrypoint from runtime installs', () => {
     const { pruneRuntime } = require(
-      path.resolve(__dirname, '../../../../../support/tooling/fastify-retirement/prune-runtime.cjs')
+      path.resolve(sourceDirectory(__dirname), '../../../../../support/tooling/fastify-retirement/prune-runtime.cjs')
     );
     const directory = mkdtempSync(path.join(tmpdir(), 'fm043-runtime-prune-'));
     const rows: [string, string, string[]][] = [

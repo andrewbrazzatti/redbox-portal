@@ -1,4 +1,5 @@
-// Review-only real-driver check. Owns a disposable MongoDB container and uses
+// Historical driver check for 717ed1b65d9781094ff7fac0210f973e23ba6f2b and its MongoDB 8 fixture.
+// Owns a disposable MongoDB container and uses
 // the existing storage concurrency suite without altering its assertions.
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');

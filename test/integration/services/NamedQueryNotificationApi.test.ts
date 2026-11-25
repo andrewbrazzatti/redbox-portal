@@ -1,8 +1,7 @@
 const { portalFixture: fixture } = require("../../helpers/portalFixture.cjs");
 import supertest from 'supertest';
 import { of, firstValueFrom } from 'rxjs';
-import { NamedQueryConfig } from '../../../packages/redbox-core/src/services/NamedQueryService';
-import { ListAPIResponse } from '../../../packages/redbox-core/src/model/ListAPIResponse';
+import { ListAPIResponse, NamedQueryService } from '@researchdatabox/redbox-core';
 import { fixturePatch, fixtureRow } from '../../helpers/persistenceFixtures';
 
 describe('Named query and notification API parameters', function () {
@@ -30,7 +29,7 @@ describe('Named query and notification API parameters', function () {
     const perform = fixture.services.NamedQueryService.performNamedQueryFromConfig;
     let received: Record<string, unknown> | undefined;
     try {
-      fixture.services.NamedQueryService.getNamedQueryConfig = async () => new NamedQueryConfig({ collectionName: 'record' });
+      fixture.services.NamedQueryService.getNamedQueryConfig = async () => new NamedQueryService.NamedQueryConfig({ collectionName: 'record' });
       fixture.services.NamedQueryService.performNamedQueryFromConfig = async (_config, params) => {
         received = params;
         return new ListAPIResponse();

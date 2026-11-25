@@ -1,6 +1,6 @@
 const { portalFixture: fixture } = require("../../helpers/portalFixture.cjs");
 import { fixtureRows, fixtureRemove, fixtureRemoveOne, fixtureCount, fixtureRow, fixtureCreate } from '../../helpers/persistenceFixtures';
-import type {VocabularyAttributes} from "../../../packages/redbox-core/src/persistence/rows";
+import type {VocabularyAttributes} from "../../../packages/redbox-core/dist/persistence/rows";
 
 describe('VocabularyService integration', function () {
 

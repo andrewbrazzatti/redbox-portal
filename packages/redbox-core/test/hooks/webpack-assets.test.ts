@@ -1,3 +1,4 @@
+import { sourcePath } from '../support/source-paths';
 import assert from 'node:assert/strict';
 import { mkdtemp, writeFile, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -5,9 +6,9 @@ import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import type { Compiler } from 'webpack';
 import { webpack as configuration } from '../../../redbox-dev-tools/src/webpack/portal-webpack.config';
-const { runWebpack } = require('../../../redbox-dev-tools/bin/wrapper-webpack.js');
+const { runWebpack } = require(sourcePath(__dirname, '../../../redbox-dev-tools/bin/wrapper-webpack.js'));
 const webpack: typeof import('webpack') = createRequire(
-  require.resolve('../../../redbox-dev-tools/bin/wrapper-webpack.js')
+  require.resolve(sourcePath(__dirname, '../../../redbox-dev-tools/bin/wrapper-webpack.js'))
 )('webpack');
 
 describe('production asset ownership', () => {

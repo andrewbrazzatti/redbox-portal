@@ -3,9 +3,8 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const ts: typeof import('typescript') = require('typescript');
-const loadTs = require('../support/load-ts.cjs');
-const formComponentGeneratorModule = loadTs(module, '../../src/generators/form-component');
-const pathsModule = loadTs(module, '../../src/utils/paths');
+const formComponentGeneratorModule = require('../../src/generators/form-component');
+const pathsModule = require('../../src/utils/paths');
 
 describe('FormComponentGenerator', () => {
   let tempRoot: string;
@@ -44,7 +43,7 @@ const RawDefaults = [
     for (const entrypoint of ['index.ts', 'browser.ts', 'runtime.ts', 'shared.ts']) {
       writeFile(
         `packages/sails-ng-common/src/${entrypoint}`,
-        fs.readFileSync(path.resolve(__dirname, '../../../sails-ng-common/src', entrypoint), 'utf-8')
+        fs.readFileSync(path.resolve(__dirname, '../../../../sails-ng-common/src', entrypoint), 'utf-8')
       );
     }
     writeFile(

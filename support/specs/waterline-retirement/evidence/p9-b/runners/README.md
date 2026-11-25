@@ -1,6 +1,6 @@
 # OCI B qualification recipes
 
-Use this worktree's Node24.16.0/npm11.20.0 environment. Run heavy commands
+Replay from `c3788d1d4c511841d8e4c44b978ef427d897c63b` with Node24.16.0/npm11.20.0. Run heavy commands
 sequentially under the shown external timeouts. All Mongo containers use the
 pinned 9.0.4 digest and standalone topology. Never use unrelated development
 containers/volumes or fixed deployment ports.

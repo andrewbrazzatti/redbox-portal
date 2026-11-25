@@ -1,6 +1,7 @@
+import { fixtureBuild } from '../../helpers/fixtureBuild';
 const { portalFixture: fixture } = require("../../helpers/portalFixture.cjs");
 import { fixtureRows, fixtureRemove } from '../../helpers/persistenceFixtures';
-const { APP_CONFIG_SECRET_MASK } = require('../../../packages/redbox-core/dist/services/AppConfigService');
+const { APP_CONFIG_SECRET_MASK } = (fixtureBuild('redbox-core', 'services/AppConfigService') as typeof import('../../../packages/redbox-core/dist/services/AppConfigService'));
 
 describe('appConfigService', function () {
   let appConfigService;

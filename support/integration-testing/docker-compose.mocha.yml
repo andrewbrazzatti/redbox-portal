@@ -35,6 +35,7 @@ x-rbportal-service: &rbportal-service
     - '../../typescript:/opt/redbox-portal/typescript'
     - '../../coverage/mocha:/tmp/coverage/mocha'
     - '../../.tmp/junit/backend-mocha:/opt/redbox-portal/.tmp/junit/backend-mocha'
+    - '../../.tmp/integration-tests:/opt/redbox-portal/.tmp/integration-tests'
     - '../../.tmp/attachments:/attachments'
     - '../../tsconfig.json:/opt/redbox-portal/tsconfig.json'
     - '../resources/development/bootstrap-data:/opt/redbox-portal/bootstrap-data:ro'

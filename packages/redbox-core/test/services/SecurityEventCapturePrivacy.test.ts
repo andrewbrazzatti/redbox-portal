@@ -117,7 +117,7 @@ describe('SIEM capture and privacy regression boundaries', () => {
         return collaborators.environment.config;
       },
       storageService: {} as any,
-      emitSecurityEvent: entry => collaborators.SecurityEventService.emitFromRecordAudit(entry),
+      emitSecurityEvent: (entry: any) => collaborators.SecurityEventService.emitFromRecordAudit(entry),
     } as any);
     const persist = sinon.stub().resolves({ isSuccessful: () => true });
     Reflect.set(records, 'storageService', { createRecordAudit: persist });
@@ -140,7 +140,7 @@ describe('SIEM capture and privacy regression boundaries', () => {
         return collaborators.environment.config;
       },
       storageService: {} as any,
-      emitSecurityEvent: entry => collaborators.SecurityEventService.emitFromRecordAudit(entry),
+      emitSecurityEvent: (entry: any) => collaborators.SecurityEventService.emitFromRecordAudit(entry),
     } as any);
     Reflect.set(records, 'storageService', { createRecordAudit: async () => ({ isSuccessful: () => true }) });
     Reflect.set(collaborators.environment.config, 'environment', 'integrationtest');
@@ -165,7 +165,7 @@ describe('SIEM capture and privacy regression boundaries', () => {
         return collaborators.environment.config;
       },
       storageService: {} as any,
-      emitSecurityEvent: entry => collaborators.SecurityEventService.emitFromRecordAudit(entry),
+      emitSecurityEvent: (entry: any) => collaborators.SecurityEventService.emitFromRecordAudit(entry),
     } as any);
     const persist = sinon.stub().resolves({ isSuccessful: () => true });
     Reflect.set(records, 'storageService', { createRecordAudit: persist });
@@ -371,7 +371,7 @@ describe('SIEM capture and privacy regression boundaries', () => {
         return collaborators.environment.config;
       },
       storageService: {} as any,
-      emitSecurityEvent: entry => collaborators.SecurityEventService.emitFromRecordAudit(entry),
+      emitSecurityEvent: (entry: any) => collaborators.SecurityEventService.emitFromRecordAudit(entry),
     } as any);
     Reflect.set(records, 'storageService', { createRecordAudit: async () => ({ isSuccessful: () => true }) });
     await records.storeRecordAudit({

@@ -308,7 +308,7 @@ describe('HarvestRunService', function () {
       get workflows() { return collaborators.WorkflowStepsService; }, get forms() { return collaborators.FormsService; },
       get users() { return collaborators.UsersService; }, get roles() { return collaborators.RolesService; },
       schema: schemaResolver, validation: recordValidationService, translation: collaborators.TranslationService,
-      resolveHook: name => hooks.get(name), stagingDisk: () => undefined, prepareSourceIntent: () => undefined, wakeFigshareRecord: async () => undefined });
+      resolveHook: (name: string) => hooks.get(name), stagingDisk: () => undefined, prepareSourceIntent: () => undefined, wakeFigshareRecord: async () => undefined });
     realRecordsService.storageService = storageService;
     realRecordsService.searchService = { index: sinon.stub() };
     realRecordsService.queueService = { now: sinon.stub() };

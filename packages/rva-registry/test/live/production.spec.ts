@@ -1,5 +1,5 @@
 
-import { UtilitiesApi, ServicesApi, ResourcesApi } from '../../dist/index.js';
+import { UtilitiesApi, ServicesApi, ResourcesApi } from '../../src/index.js';
 import assert from 'assert';
 
 describe('Live Integration Tests - Production API', () => {

@@ -1,7 +1,6 @@
 module.exports = {
-  require: ['ts-node/register'],
-  'node-option': ['no-experimental-strip-types'],
-  extension: ['ts'],
+  extension: ['js'],
+  'fail-zero': true,
   recursive: true,
   timeout: '30s',
   ui: 'bdd',

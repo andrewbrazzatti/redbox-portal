@@ -1,9 +1,10 @@
+import { sourceDirectory } from '../../support/source-paths';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 
-const directory = path.resolve(__dirname, '../../../../../support/specs/fastify-migration/evidence');
+const directory = path.resolve(sourceDirectory(__dirname), '../../../../../support/specs/fastify-migration/evidence');
 const { inventory, profiles } = require(path.join(directory, 'reconcile-FM-036.cjs'));
 const evidence = () => JSON.parse(readFileSync(path.join(directory, 'FM-036.raw-boundaries.json'), 'utf8'));
 // Cache the inventory for the assertions. Build each TypeScript program in a
@@ -14,7 +15,7 @@ const currentInventory = () => (suiteInventory ??= JSON.parse(runControl('invent
 function runControl(name: string, maxBuffer = 4 * 1024 * 1024): string {
   const result = spawnSync(
     'timeout',
-    ['--signal=TERM', '--kill-after=15', '110', process.execPath, path.join(__dirname, 'rawBoundaryControl.cjs'), name],
+    ['--signal=TERM', '--kill-after=15', '110', process.execPath, path.join(sourceDirectory(__dirname), 'rawBoundaryControl.cjs'), name],
     { encoding: 'utf8', timeout: 130000, maxBuffer }
   );
   assert.equal(result.error, undefined, String(result.error));

@@ -1,9 +1,10 @@
+import { sourcePath } from '../support/source-paths';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-const { packageDeclarations } = require('../../scripts/package-declarations.cjs');
+const { packageDeclarations } = require(sourcePath(__dirname, '../../scripts/package-declarations.cjs'));
 
 describe('FM-039 packed public declarations', () => {
   let directory: string;

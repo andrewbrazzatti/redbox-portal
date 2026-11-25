@@ -1,3 +1,4 @@
+import { sourceDirectory } from '../support/source-paths';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -6,7 +7,7 @@ import { createServer } from 'node:http';
 import { Server } from 'socket.io';
 import { io, type Socket } from 'socket.io-client';
 
-const helper = readFileSync(resolve(__dirname, '../../../../assets/js/redbox-progress.js'), 'utf8');
+const helper = readFileSync(resolve(sourceDirectory(__dirname), '../../../../assets/js/redbox-progress.js'), 'utf8');
 
 describe('shipped progress client recovery', function () {
   this.timeout(8000);

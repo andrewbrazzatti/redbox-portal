@@ -1,3 +1,4 @@
+import { sourceDirectory } from '../support/source-paths';
 import { brandingInput } from '../helpers/brandingInputs';
 import { repositoryFixtures } from '../helpers/repositoryFixtures';
 let expect: Chai.ExpectStatic;
@@ -19,7 +20,7 @@ function buildWoff2(
         ? 'italic'
         : 'regular';
   let font = require('node:fs').readFileSync(
-    require('node:path').resolve(__dirname, '../../../../test/resources/fonts/test-font-' + name + '.woff2')
+    require('node:path').resolve(sourceDirectory(__dirname), '../../../../test/resources/fonts/test-font-' + name + '.woff2')
   ) as Buffer;
   if (opts.metaXml) {
     const metadata = zlib.brotliCompressSync(Buffer.from(opts.metaXml));

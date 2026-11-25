@@ -65,7 +65,7 @@ const PersistedCoreContributorCoverageForm = {
   ],
 } as FormConfigFrame;
 
-const APPROVED_SNAPSHOT_PATH = path.resolve(__dirname, '../test/snapshots/record-contract-coverage.json');
+const APPROVED_SNAPSHOT_PATH = path.resolve(__dirname, '../../../test/snapshots/record-contract-coverage.json');
 const APPROVED_SNAPSHOT_MAX_BYTES = 64 * 1024;
 const MAX_COVERAGE_FORMS = 20;
 const COVERAGE_FORM_ID = /^[A-Za-z0-9][A-Za-z0-9._/-]{0,99}$/;

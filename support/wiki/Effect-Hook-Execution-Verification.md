@@ -36,9 +36,7 @@ logger adapters read annotations from the executing fiber.
 
 ## Focused checks
 
-Run the packages' own test scripts so their Mocha setup is applied. Core's
-`.mocharc.js` loads tests through ts-node in transpile-only mode; run the
-focused type check separately to check the Effect callers and their fixtures.
+Run the packages' own test scripts to compile the TypeScript tests and apply the Mocha setup. The focused Effect type check also covers its dedicated compiler fixtures.
 
 ```sh
 npm run compile:core

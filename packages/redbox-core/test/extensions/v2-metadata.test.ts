@@ -1,3 +1,4 @@
+import { sourceDirectory } from '../support/source-paths';
 import assert from 'node:assert/strict';
 import { defineController, bindControllerFactory } from '../../dist/http/controllers';
 import type { HttpRouteDeclaration, PortalHttpMethod } from '../../dist/http/contracts';
@@ -48,7 +49,7 @@ const controllers = [...new Set(registrations.map(r => r.declaration.controller)
     },
   });
 });
-const core: ExtensionProviderV2 = { name: 'core', root: __dirname, declaration: { apiVersion: 2, controllers } };
+const core: ExtensionProviderV2 = { name: 'core', root: sourceDirectory(__dirname), declaration: { apiVersion: 2, controllers } };
 const bindings = controllers.map(controller => bindControllerFactory(controller, undefined));
 const policyNames = [
   ...new Set(registrations.flatMap(r => r.effectivePolicies ?? []).filter((p): p is string => p !== false)),
@@ -86,7 +87,7 @@ async function resolve(
 ) {
   const extension: ExtensionProviderV2 = {
     name: 'replacement',
-    root: __dirname,
+    root: sourceDirectory(__dirname),
     declaration: { apiVersion: 2, routes },
   };
   return resolveExtensionsV2([core, extension], {
@@ -222,7 +223,7 @@ describe('FM-017 inventory-derived API2 replacement metadata', function () {
     const route = { ...replacement(source), name: 'extension-admin-reader', replaces: undefined };
     const extension: ExtensionProviderV2 = {
       name: 'extension',
-      root: __dirname,
+      root: sourceDirectory(__dirname),
       declaration: { apiVersion: 2, routes: [route] },
     };
     const result = await resolveExtensionsV2([core, extension], {
@@ -304,7 +305,7 @@ describe('FM-017 inventory-derived API2 replacement metadata', function () {
     const { api: _api, ...withoutApi } = route;
     const provider = (name: string, routes: readonly HttpRouteDeclaration[]): ExtensionProviderV2 => ({
       name,
-      root: __dirname,
+      root: sourceDirectory(__dirname),
       declaration: { apiVersion: 2, routes },
     });
     const result = await resolveExtensionsV2([core, provider('first', [route]), provider('second', [withoutApi])], {
@@ -345,7 +346,7 @@ describe('FM-017 inventory-derived API2 replacement metadata', function () {
       const { [missing]: _missing, ...incomplete } = route;
       const provider = (name: string, route: HttpRouteDeclaration): ExtensionProviderV2 => ({
         name,
-        root: __dirname,
+        root: sourceDirectory(__dirname),
         declaration: { apiVersion: 2, routes: [route] },
       });
       await assert.rejects(

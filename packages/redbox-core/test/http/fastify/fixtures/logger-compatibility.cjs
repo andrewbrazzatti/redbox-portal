@@ -5,8 +5,7 @@ const path = require('node:path');
 const [revision, shape] = process.argv.slice(2);
 let log;
 if (revision === 'baseline') {
-  require('ts-node').register({ transpileOnly: true, project: 'test/tsconfig.json' });
-  const filename = path.resolve('src/config/log.config.ts');
+  const filename = path.resolve('dist-test/redbox-core/src/config/log.config.js');
   const source = execFileSync('git', ['show', '00511d68b:packages/redbox-core/src/config/log.config.ts'], {
     encoding: 'utf8',
   });

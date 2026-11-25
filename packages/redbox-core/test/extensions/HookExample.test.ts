@@ -1,3 +1,4 @@
+import { sourcePath } from '../support/source-paths';
 import assert from 'node:assert/strict';
 import { resolveExtensionsV2 } from '../../src/extensions/v2';
 import type { RedboxExtensionV2 } from '../../src/extensions';
@@ -8,7 +9,7 @@ import type { BoundControllerFactory } from '../../src/http';
 const published: {
   registerRedboxExtension(): RedboxExtensionV2;
   bindHealthController(example: { health(): boolean }): BoundControllerFactory;
-} = require('../../../../support/documentation/examples/hook-override');
+} = require(sourcePath(__dirname, '../../../../.tmp/documentation/examples/hook-override.js'));
 
 describe('published hook override example', () => {
   it('resolves the example and owns its module lifecycle', async () => {

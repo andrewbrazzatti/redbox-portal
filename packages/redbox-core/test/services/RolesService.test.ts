@@ -61,7 +61,7 @@ describe('RolesService', function() {
     };
 
     const { Services } = require('../../src/services/RolesService');
-    RolesService = new Services.Roles({ repository: identityRepositories(), log: fixture.log, auth: brand => collaborators.ConfigService.getBrand(brand), roles: () => fixture.config.auth.roles, defaultBrand: () => collaborators.BrandingService.getDefault(), refreshBrand: id => collaborators.BrandingService.refreshBrandingCache(id), loadBrands: () => collaborators.BrandingService.loadAvailableBrands() });
+    RolesService = new Services.Roles({ repository: identityRepositories(), log: fixture.log, auth: (brand: any) => collaborators.ConfigService.getBrand(brand), roles: () => fixture.config.auth.roles, defaultBrand: () => collaborators.BrandingService.getDefault(), refreshBrand: (id: string) => collaborators.BrandingService.refreshBrandingCache(id), loadBrands: () => collaborators.BrandingService.loadAvailableBrands() });
 
     // Inject brandingservice into explicit collaborators for bootstrap
     fixture.collaborators.brandingservice = collaborators.BrandingService;

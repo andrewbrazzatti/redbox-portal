@@ -1,3 +1,4 @@
+import { sourceDirectory } from '../../support/source-paths';
 import { expect } from 'chai';
 import { Effect, Layer } from 'effect';
 import { execFileSync } from 'node:child_process';
@@ -46,13 +47,12 @@ function assertRenderedDates(
   const expected = Object.fromEntries(cases.map(([, , output], index) => [`date${index}`, output]));
 
   // Start Node in the timezone so unrelated suites cannot affect the native Date zone.
-  const cwd = resolve(__dirname, '../../..');
+  const cwd = resolve(sourceDirectory(__dirname), '../../..');
   const actual = execFileSync(process.execPath, [
-    '--no-experimental-strip-types', '--require', 'ts-node/register/transpile-only',
-    resolve(__dirname, 'dateMappingFixture.cjs'),
+    resolve(sourceDirectory(__dirname), 'dateMappingFixture.cjs'),
   ], {
     cwd,
-    env: { ...process.env, TZ: timezone, TS_NODE_PROJECT: 'test/tsconfig.json' },
+    env: { ...process.env, TZ: timezone },
     input: serialize({ config, runContext, metadata, fields }),
     encoding: 'utf8',
     timeout: 10000,

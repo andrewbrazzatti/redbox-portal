@@ -1,3 +1,4 @@
+import { sourceDirectory } from '../../support/source-paths';
 import { assertGoldenNext, goldenControls } from './goldenContracts';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -941,7 +942,7 @@ describe('internal late-listening Fastify host', function () {
           });
           `,
         ],
-        { cwd: resolve(__dirname, '../../..'), stdio: ['ignore', 'pipe', 'pipe', 'ipc'] }
+        { cwd: resolve(sourceDirectory(__dirname), '../../..'), stdio: ['ignore', 'pipe', 'pipe', 'ipc'] }
       );
       let stdout = '',
         stderr = '';

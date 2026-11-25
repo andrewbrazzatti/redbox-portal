@@ -1,3 +1,4 @@
+import { sourceDirectory } from '../../support/source-paths';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtemp, mkdir, readFile, writeFile, symlink, cp, rm } from 'node:fs/promises';
@@ -51,7 +52,7 @@ describe('FM-037 generated API2 extension on production Fastify', function () {
   this.timeout(300000);
   it('boots a strict generated extension, adds a method, recompiles and boots the same installed extension again', async () => {
     assert(process.env.HTTP_PILOT_TEST_MONGO_URL && process.env.HTTP_READ_SOLR_PORT, 'Disposable Mongo/Solr required');
-    const repository = path.resolve(__dirname, '../../../../..');
+    const repository = path.resolve(sourceDirectory(__dirname), '../../../../..');
     const directory = await mkdtemp(path.join(tmpdir(), 'fm037-generated-'));
     let pageArtifacts: PageArtifacts | undefined;
     let fixture: Awaited<ReturnType<typeof referenceProductionFixture>> | undefined;

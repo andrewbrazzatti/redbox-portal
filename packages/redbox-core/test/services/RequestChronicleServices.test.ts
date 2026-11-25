@@ -57,7 +57,7 @@ describe('Request chronicles in services', () => {
 
   it('bounds account hook failures through the production data composition', async () => {
     const owner = { config: {}, log: logger };
-    const plan = portalDataPlan(owner, portalDefaults().values as PortalConfiguration, logger, {
+    const plan = portalDataPlan(owner, portalDefaults().values as unknown as PortalConfiguration, logger, {
       models: new ConfigModelRegistry(),
       forms: {},
       localesDirectory: '',
@@ -68,7 +68,7 @@ describe('Request chronicles in services', () => {
       job: () => undefined,
       securityEvent: async () => {},
       userAudit: async () => {},
-      retainFollowup: async work => work,
+      retainFollowup: async (work: () => any) => work,
     } as any);
     let event!: (info: Record<string, unknown>, errors: unknown[]) => void;
     const declaration = plan.accounts.declaration;
@@ -113,7 +113,7 @@ describe('Request chronicles in services', () => {
     });
   }
   function helper(id: string, options: RequestChronicleOptions = {}): RequestChronicleHelper {
-    const item = RequestChronicleHelper.fromReq(logger, { options: {} } as Request, {
+    const item = RequestChronicleHelper.fromReq(logger, { options: {} } as unknown as Request, {
       generateRequestId: () => id,
       ...options,
     });
@@ -288,7 +288,7 @@ describe('Request chronicles in services', () => {
       config: collaborators.environment.config.emailnotification,
       log: logger,
       templateContext: {} as any,
-      resolveHook: name => hooks.get(name),
+      resolveHook: name => hooks.get(name)!,
       retainFollowup: () => {},
     });
     const item = helper('email');
@@ -338,7 +338,7 @@ describe('Request chronicles in services', () => {
       config: collaborators.environment.config.emailnotification ?? { defaults: {}, templates: {} },
       log: logger,
       templateContext: {} as any,
-      resolveHook: name => hooks.get(name),
+      resolveHook: name => hooks.get(name)!,
       retainFollowup: () => {},
     });
     const item = helper('notification');
@@ -359,7 +359,7 @@ describe('Request chronicles in services', () => {
       },
       translation: { t: key => key, tInter: key => key },
       brand: id => collaborators.BrandingService.getBrandById(id),
-      resolveHook: name => hooks.get(name),
+      resolveHook: name => hooks.get(name)!,
     });
     const item = helper('trigger');
     const record = { metadata: { title: 'PRIVATE TITLE' } };
@@ -390,7 +390,7 @@ describe('Request chronicles in services', () => {
       },
       translation: { t: key => key, tInter: key => key },
       brand: id => collaborators.BrandingService.getBrandById(id),
-      resolveHook: name => hooks.get(name),
+      resolveHook: name => hooks.get(name)!,
     });
     const item = helper('null-hooks');
     const record = { metadata: { title: 'PRIVATE TITLE' } };
@@ -417,7 +417,7 @@ describe('Request chronicles in services', () => {
         },
         translation: { t: key => key, tInter: key => key },
         brand: id => collaborators.BrandingService.getBrandById(id),
-        resolveHook: name => hooks.get(name),
+        resolveHook: name => hooks.get(name)!,
       });
       const item = helper('null-templates');
       const related = { metadata: { relatedOid: 'related-oid' } };
@@ -461,7 +461,7 @@ describe('Request chronicles in services', () => {
           },
           translation: { t: key => key, tInter: key => key },
           brand: id => collaborators.BrandingService.getBrandById(id),
-          resolveHook: name => hooks.get(name),
+          resolveHook: name => hooks.get(name)!,
         });
         const item = context === 'http' ? helper('related-template-failure') : undefined;
         await assert.rejects(
@@ -531,7 +531,7 @@ describe('Request chronicles in services', () => {
             },
             translation: { t: key => key, tInter: key => key },
             brand: id => collaborators.BrandingService.getBrandById(id),
-            resolveHook: name => hooks.get(name),
+            resolveHook: name => hooks.get(name)!,
           });
           const item = context === 'http' ? helper('related-record-failure') : undefined;
           await assert.rejects(

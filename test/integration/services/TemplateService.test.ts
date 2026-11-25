@@ -1,3 +1,4 @@
+import { fixtureBuild } from '../../helpers/fixtureBuild';
 const { portalFixture: fixture } = require("../../helpers/portalFixture.cjs");
 import {
   arrayStartsWithArray,
@@ -5,8 +6,8 @@ import {
   DynamicScriptResponseEvaluateExtra
 } from "@researchdatabox/sails-ng-common";
 
-const jsonataHelpers = require("../../../packages/sails-ng-common/dist/src/jsonata-helpers");
-const handlebarsHelpers = require("../../../packages/sails-ng-common/dist/src/handlebars-helpers");
+const jsonataHelpers = (fixtureBuild('sails-ng-common', 'src/jsonata-helpers') as typeof import('../../../packages/sails-ng-common/dist/src/jsonata-helpers'));
+const handlebarsHelpers = (fixtureBuild('sails-ng-common', 'src/handlebars-helpers') as typeof import('../../../packages/sails-ng-common/dist/src/handlebars-helpers'));
 
 const fs = require('node:fs/promises');
 const os = require('node:os');

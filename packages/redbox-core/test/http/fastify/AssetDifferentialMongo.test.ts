@@ -15,7 +15,7 @@ import { brandingDeliveryRoutes, dynamicAssetRoutes, fontDeliveryRoute } from '.
 import { getBrandingRepository } from '../../../src/persistence/branding/runtime';
 import { declareAssetRouteCollisions } from './assetRouteCollisions';
 import { declareTranslationWildcardTargets } from './translationWildcardTargets';
-const audit = require('../../../../../support/specs/fastify-migration/evidence/reconcile-FM-028.cjs');
+const audit = require('../../../../support/specs/fastify-migration/evidence/reconcile-FM-028.cjs');
 export type Wire = { status: number; headers: Record<string, unknown>; body: string };
 const retainedBodies = new Set<string>();
 export async function assetWire(

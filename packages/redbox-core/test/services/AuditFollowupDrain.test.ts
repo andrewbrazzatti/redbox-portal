@@ -44,8 +44,8 @@ describe('Audit security follow-ups during drain', () => {
       log: owner.log,
       config: {},
       storageService: { createRecordAudit: write },
-      emitSecurityEvent: entry => capture.emitFromRecordAudit(entry),
-      retainFollowup: work => retainHttpRequestFollowup(owner, work),
+      emitSecurityEvent: (entry: any) => capture.emitFromRecordAudit(entry),
+      retainFollowup: (work: Promise<void>) => retainHttpRequestFollowup(owner, work),
     } as any);
   }
   function stop(owner: any) {

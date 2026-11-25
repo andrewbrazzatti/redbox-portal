@@ -15,9 +15,9 @@
   "scripts": {
     "compile": "npm run build",
     "build": "node ../../support/build/clean-backend-build.cjs && tsc -b",
-    "test": "TS_NODE_PROJECT=test/tsconfig.json mocha --node-option no-experimental-strip-types --require chai --require ts-node/register --require test/setup.ts --extension ts --recursive test",
-    "test:coverage": "TS_NODE_PROJECT=test/tsconfig.json nyc --no-clean --report-dir ./coverage/storage-mongo --reporter=lcov --reporter=text --exclude-after-remap=false mocha --node-option no-experimental-strip-types --require chai --require ts-node/register --require test/setup.ts --extension ts --recursive test",
-    "test:compile": "tsc -p test/tsconfig.json",
+    "test": "npm run test:compile && mocha --no-config --fail-zero --require chai --require dist-test/test/setup.js --extension js --recursive dist-test/test",
+    "test:coverage": "npm run test:compile && nyc --no-clean --report-dir ./coverage/storage-mongo --reporter=lcov --reporter=text --exclude-after-remap=false mocha --no-config --fail-zero --require chai --require dist-test/test/setup.js --extension js --recursive dist-test/test",
+    "test:compile": "node ../redbox-dev-tools/bin/build-test-project.cjs test/tsconfig.json",
     "lint": "cd ../.. && oxlint packages/sails-hook-redbox-storage-mongo/src packages/sails-hook-redbox-storage-mongo/test",
     "lint:fix": "cd ../.. && oxlint packages/sails-hook-redbox-storage-mongo/src packages/sails-hook-redbox-storage-mongo/test --fix",
     "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\"",
@@ -48,7 +48,6 @@
     "nyc": "18.0.0",
     "serialize-javascript": "7.0.5",
     "sinon": "22.1.0",
-    "ts-node": "10.9.2",
     "typescript": "5.9.3"
   },
   "dependencies": {
@@ -68,7 +67,7 @@
   "nyc": {
     "all": true,
     "include": [
-      "src/**/*.ts"
+      "dist-test/src/**/*.js"
     ],
     "reporter": [
       "lcov",

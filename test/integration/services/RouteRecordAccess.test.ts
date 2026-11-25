@@ -33,12 +33,12 @@ describe('Route and record access checks', function () {
     researcher = supertest.agent(app);
     admin = supertest.agent(app);
     const brand = fixture.services.BrandingService.getDefault();
-    const user = await firstValueFrom(
+    const user = await firstValueFrom<{ id: string }>(
       fixture.services.UsersService.addLocalUser(username, 'Access test researcher', `${username}@example.edu.au`, 'RBTest123!')
     );
     userId = String(user.id);
     await firstValueFrom(fixture.services.UsersService.updateUserRoles(user.id, fixture.services.RolesService.getRoleIds(brand.roles, ['Researcher'])));
-    const target = await firstValueFrom(
+    const target = await firstValueFrom<{ id: string }>(
       fixture.services.UsersService.addLocalUser(
         `access-target-${suffix}`,
         'Access test target',

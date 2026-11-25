@@ -1,3 +1,4 @@
+import { sourceDirectory } from '../../support/source-paths';
 import assert from 'node:assert/strict';
 import { fork } from 'node:child_process';
 import { once } from 'node:events';
@@ -42,8 +43,8 @@ function get(port: number, target: string, headers: Record<string, string> = {})
 }
 
 async function fixture(failure: string, shape = 'direct') {
-  const child = fork(join(__dirname, 'fixtures/logging-survival.cjs'), [failure, shape], {
-    execArgv: ['--unhandled-rejections=strict', '--no-experimental-strip-types'],
+  const child = fork(join(sourceDirectory(__dirname), 'fixtures/logging-survival.cjs'), [failure, shape], {
+    execArgv: ['--unhandled-rejections=strict'],
     stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
   });
   let output = '';
@@ -174,8 +175,8 @@ describe('FM-016 shared logger destination registration', () => {
   for (const shape of ['plain', 'null-prototype', 'default'])
     it(`preserves 00511d68b shared logger output and runtime/namespace levels: ${shape}`, async () => {
       const run = async (revision: string) => {
-        const child = fork(join(__dirname, 'fixtures/logger-compatibility.cjs'), [revision, shape], {
-          execArgv: ['--unhandled-rejections=strict', '--no-experimental-strip-types'],
+        const child = fork(join(sourceDirectory(__dirname), 'fixtures/logger-compatibility.cjs'), [revision, shape], {
+          execArgv: ['--unhandled-rejections=strict'],
           stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
         });
         let output = '',
@@ -464,8 +465,8 @@ describe('FM-016 async logger shutdown ownership', () => {
 
 async function realDestination(mode: string, fault: string, full = false) {
   const fd = full ? fs.openSync('/dev/full', 'w') : undefined;
-  const child = fork(join(__dirname, 'fixtures/logger-destinations.cjs'), [mode, fault], {
-    execArgv: ['--unhandled-rejections=strict', '--no-experimental-strip-types'],
+  const child = fork(join(sourceDirectory(__dirname), 'fixtures/logger-destinations.cjs'), [mode, fault], {
+    execArgv: ['--unhandled-rejections=strict'],
     stdio: ['ignore', fd ?? 'pipe', 'pipe', 'ipc'],
   });
   if (fd !== undefined) fs.closeSync(fd);

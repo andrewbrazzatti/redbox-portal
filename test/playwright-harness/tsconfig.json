@@ -1,0 +1,15 @@
+{
+  "extends": "../../packages/redbox-dev-tools/config/tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "../playwright",
+    "outDir": "../../.tmp/playwright-harness",
+    "tsBuildInfoFile": "../../.tmp/playwright-harness/tsconfig.tsbuildinfo",
+    "incremental": true,
+    "noEmitOnError": true
+  },
+  "files": [
+    "../playwright/fixtures/diagnostics.ts",
+    "../playwright/fixtures/resources.ts",
+    "../playwright/helpers/response-gate.ts"
+  ]
+}

@@ -1,6 +1,6 @@
 'use strict';
 
-// Offline source inventory, not a dispatch table. Run from any working directory.
+// Historical Express source inventory. Replay from 4687461529bacfd4faaf359975de55b40166efed.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

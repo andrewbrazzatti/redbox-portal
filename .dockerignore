@@ -12,6 +12,8 @@ Thumbs.db
 support/development
 **/coverage
 **/dist
+**/dist-test
+**/dist-scripts
 **/.angular
 support/integration-testing
 support/unit-testing

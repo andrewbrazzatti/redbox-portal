@@ -2,8 +2,8 @@ const { portalFixture: fixture } = require("../../helpers/portalFixture.cjs");
 import { fixtureRemove, fixtureRow, fixturePatch, fixtureCount } from '../../helpers/persistenceFixtures';
 import { expect } from 'chai';
 import * as sinon from 'sinon';
-import type { SiemConfigDto } from '../../../packages/redbox-core/src/configmodels/SiemConfiguration';
-import type { Services } from '../../../packages/redbox-core/src/services/SecurityEventService';
+import type { SiemConfigDto } from '../../../packages/redbox-core/dist/configmodels/SiemConfiguration';
+import type { Services } from '../../../packages/redbox-core/dist/services/SecurityEventService';
 
 interface QueuedJob {
   name: string;
@@ -27,7 +27,7 @@ describe('The SecurityEventService', function () {
       if (!isRecord(data)) throw new Error('Expected structured queue data');
       const event = data.event;
       if (event !== undefined && !isRecord(event)) throw new Error('Expected structured security event');
-      return { name, data: { event, brandId: typeof data.brandId === 'string' ? data.brandId : undefined } };
+      return { name: name as string, data: { event: event as Record<string, unknown> | undefined, brandId: typeof data.brandId === 'string' ? data.brandId : undefined } };
     });
   }
 

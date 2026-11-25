@@ -141,7 +141,7 @@ describe('record schema bootstrap lifecycle', function () {
       getContributorComponentTypes: () => registeredComponentTypes(registry),
       getConfiguredFormCandidates: () => [],
       ...overrides,
-    });
+    } as RecordSchemaServiceDependencies);
   }
 
   async function runRecordSchemaLift(service: RecordSchemaServices.RecordSchema): Promise<void> {

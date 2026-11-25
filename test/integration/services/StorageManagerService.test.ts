@@ -1,6 +1,7 @@
 const { portalFixture: fixture } = require("../../helpers/portalFixture.cjs");
 import { expect } from 'chai';
-import { Services as StorageManagerServices } from '../../../packages/redbox-core/src/services/StorageManagerService.ts';
+import { StorageManagerService as StorageManagerServicesModule } from '@researchdatabox/redbox-core';
+const { Services: StorageManagerServices } = StorageManagerServicesModule;
 import { Readable } from 'node:stream';
 
 describe('StorageManagerService', function () {

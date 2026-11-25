@@ -1,3 +1,4 @@
+import { sourcePath } from '../../support/source-paths';
 import { authorizationWitness } from './authorizationRequests';
 import { mutationWitnessCases } from './mutationWitnessSelection';
 import { assertGolden, goldenControls } from './goldenContracts';
@@ -11,8 +12,8 @@ import { availablePort } from './authenticationFixture';
 
 import { progressSocketHttpOwners } from '../../../src/http/integrations/progressSockets';
 import type { Wire, assetWire } from './AssetDifferentialMongo.test';
-const audit = require('../../../../../support/specs/fastify-migration/evidence/reconcile-FM-031.cjs');
-const inventory = require('../../../../../support/specs/fastify-migration/evidence/FM-002.inventory.json') as {
+const audit = require('../../../../support/specs/fastify-migration/evidence/reconcile-FM-031.cjs');
+const inventory = require(sourcePath(__dirname, '../../../../../support/specs/fastify-migration/evidence/FM-002.inventory.json')) as {
   routes: {
     name: string;
     method: string;
@@ -22,7 +23,7 @@ const inventory = require('../../../../../support/specs/fastify-migration/eviden
     action: string;
   }[];
 };
-const responseContracts = require('./fixtures/asset-collision-responses.json') as Record<
+const responseContracts = require(sourcePath(__dirname, 'fixtures/asset-collision-responses.json')) as Record<
   string,
   Record<string, { status: number; static: boolean }>
 >;

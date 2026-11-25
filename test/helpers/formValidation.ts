@@ -1,6 +1,7 @@
+import { fixtureBuild } from './fixtureBuild';
 import { firstValueFrom } from 'rxjs';
-import { ConstructFormConfigVisitor } from '../../packages/redbox-core/src/visitor/construct.visitor';
-import { ValidatorFormConfigVisitor } from '../../packages/redbox-core/src/forms/ValidatorFormConfigVisitor';
+const { ConstructFormConfigVisitor } = fixtureBuild('redbox-core', 'visitor/construct.visitor') as typeof import('../../packages/redbox-core/dist/visitor/construct.visitor');
+const { ValidatorFormConfigVisitor } = fixtureBuild('redbox-core', 'forms/ValidatorFormConfigVisitor') as typeof import('../../packages/redbox-core/dist/forms/ValidatorFormConfigVisitor');
 
 /** Exercise the owned construct/validator visitors with the selected form repository. */
 export async function validateFormRecordValues(fixture: any, record: any) {

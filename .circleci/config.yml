@@ -675,9 +675,10 @@ jobs:
             cd ./packages/redbox-core
             mkdir -p support/junit .tmp
             export FM043_AUTHORIZATION_REPORT="$PWD/.tmp/authorization-passes.json"
-            nvm install && timeout 5400s npx nyc --no-clean --report-dir ./coverage/redbox-core --reporter=lcov --exclude-after-remap=false \
+            nvm install && npm run test:compile
+            timeout 5400s npx nyc --no-clean --report-dir ./coverage/redbox-core --reporter=lcov --exclude-after-remap=false \
               npx mocha --config .mocharc.js --reporter ../../support/tooling/fastify-retirement/authorization-reporter.cjs \
-                --exit test/**/*.test.ts
+                --exit
       - run:
           name: Show test MongoDB state on failure
           when: on_fail
@@ -776,18 +777,18 @@ jobs:
             esac
             mkdir -p /tmp/authorization-reports packages/redbox-core/support/junit
             cd packages/redbox-core
-            export TS_NODE_PROJECT=test/tsconfig.json
+            npm run test:compile
             for name in "${files[@]}"; do
               # Each suite starts with an empty disposable Solr index; the search
               # contract asserts the exact records in its own fixture.
               curl -fsS --max-time 15 -H 'Content-Type: application/json' \
                 --data '{"delete":{"query":"*:*"}}' 'http://127.0.0.1:28983/solr/redbox/update?commit=true'
               FM043_AUTHORIZATION_REPORT="/tmp/authorization-reports/$name.json" \
-                timeout 2700s node --no-experimental-strip-types ../../node_modules/mocha/bin/mocha.js \
-                  --no-config --require ts-node/register/transpile-only --require chai --require test/setup.ts \
+                timeout 2700s node --enable-source-maps ../../node_modules/mocha/bin/mocha.js \
+                  --no-config --fail-zero --require chai --require dist-test/redbox-core/test/setup.js \
                   --reporter ../../support/tooling/fastify-retirement/authorization-reporter.cjs \
                   --reporter-option "mochaFile=support/junit/authorization-$name.xml" --exit --timeout 120000 \
-                  "test/http/fastify/$name.test.ts"
+                  "dist-test/redbox-core/test/http/fastify/$name.test.js"
             done
       - persist_to_workspace:
           root: /tmp
@@ -932,14 +933,14 @@ jobs:
             mkdir -p coverage/redbox-dev-tools
             mkdir -p support/junit
             status=0
-            TS_NODE_PROJECT=test/tsconfig.json ../../node_modules/.bin/nyc --no-clean --report-dir ./coverage/redbox-dev-tools --reporter=lcov --exclude-after-remap=false \
+            ../../node_modules/.bin/nyc --no-clean --report-dir ./coverage/redbox-dev-tools --reporter=lcov --exclude-after-remap=false \
               npm test || status=$?
             if [ "$status" -ne 0 ]; then
               echo "redbox-dev-tools tests failed with status $status"
               echo "----- support/junit/mocha.xml -----"
               cat support/junit/mocha.xml || true
               echo "----- re-running with spec reporter for diagnostics -----"
-              CI=false TS_NODE_PROJECT=test/tsconfig.json node -r ts-node/register ../../node_modules/mocha/bin/_mocha --exit test/**/*.test.ts || true
+              CI=false npm test || true
             fi
             exit "$status"
       - run:

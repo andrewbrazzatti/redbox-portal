@@ -1,3 +1,4 @@
+import { sourceDirectory } from '../../support/source-paths';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -5,7 +6,7 @@ import path from 'node:path';
 import { assertResolvedPilotPins, pilotPins } from './pilotPins';
 
 describe('FM-022 frozen production dependency pins', () => {
-  const root = path.resolve(__dirname, '../../../../..');
+  const root = path.resolve(sourceDirectory(__dirname), '../../../../..');
   it('matches the actual root application dependency graph to every frozen pin', () => {
     const core = createRequire(path.join(root, 'package.json')).resolve('@researchdatabox/redbox-core');
     assertResolvedPilotPins(core);

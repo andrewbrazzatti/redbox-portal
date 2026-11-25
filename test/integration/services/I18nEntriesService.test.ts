@@ -267,8 +267,8 @@ describe('I18nEntriesService', function () {
 
       const merged = await entries.getBundle(branding, testLocale, testNamespace);
       expect(merged).to.be.ok;
-      expect(merged?.data?.section?.title).to.equal('Existing Title');
-      expect(merged?.data?.section?.extra).to.equal('Added');
+      expect((merged?.data?.section as { title: string })?.title).to.equal('Existing Title');
+      expect((merged?.data?.section as { extra: string })?.extra).to.equal('Added');
     } finally {
       fs.rmSync(localesDir, { recursive: true, force: true });
     }

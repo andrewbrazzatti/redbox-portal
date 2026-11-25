@@ -12,7 +12,7 @@ import { AppConfigSecrets } from '../../src/configuration/AppConfigSecrets';
 import { createDomainFixture, createBundleLockCollection } from './testHelper';
 
 describe('AppConfig per-brand JSON bundles', function () {
-  const brand = { id: 'brand1', name: 'default' };
+  const brand = { id: 'brand1', name: 'default' } as import('../../src/model/storage/BrandingModel').BrandingModel;
   type Row = { branding: string; configKey: string; configData: Record<string, unknown> };
   let fixture: any;
   let models: ConfigModelRegistry;
@@ -55,7 +55,7 @@ describe('AppConfig per-brand JSON bundles', function () {
         secrets.set(secret.arn, secret);
         return { ARN: secret.arn, Name: name };
       }
-      const secret = secrets.get(command.input.SecretId);
+      const secret = secrets.get((command.input as { SecretId: string }).SecretId);
       if (!secret) throw Object.assign(new Error('Missing'), { name: 'ResourceNotFoundException' });
       if (command instanceof PutSecretValueCommand) secret.value = command.input.SecretString!;
       return { ARN: secret.arn, Name: secret.name, SecretString: secret.value };
@@ -73,7 +73,7 @@ describe('AppConfig per-brand JSON bundles', function () {
   }
 
   function stored(key: string, field = 'connection.token') {
-    return _.get(rows.find(row => row.configKey === key)!.configData, field).$appConfigSecret;
+    return (_.get(rows.find(row => row.configKey === key)!.configData, field) as { $appConfigSecret: { arn: string; key: string } }).$appConfigSecret;
   }
 
   it('shares one secret across configurations and reads it once on reload', async function () {

@@ -1,3 +1,4 @@
+import { sourceDirectory } from '../../support/source-paths';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -34,7 +35,7 @@ const declarations = [
 ];
 const ordering = JSON.parse(
   readFileSync(
-    path.resolve(__dirname, '../../../../../support/specs/fastify-migration/evidence/FM-004.ordering.json'),
+    path.resolve(sourceDirectory(__dirname), '../../../../../support/specs/fastify-migration/evidence/FM-004.ordering.json'),
     'utf8'
   )
 );

@@ -513,7 +513,7 @@ describe('RecordSchemaService configured-form integration', function () {
       completeness: 'partial',
       byteLength: resolution.metadata.byteLength,
     });
-    const immutableIdentity = identifyRecordJsonSchema(immutable.artifact.document, config.limits.maxDocumentBytes);
+    const immutableIdentity = identifyRecordJsonSchema(immutable.artifact.document as Parameters<typeof identifyRecordJsonSchema>[0], config.limits.maxDocumentBytes);
     expect(immutableIdentity.canonicalJson).to.equal(resolvedIdentity.canonicalJson);
     expect(immutableIdentity.digest).to.equal(resolution.digest);
     expect(hookCompileCount).to.equal(2);

@@ -25,6 +25,12 @@ x-playwright-service: &playwright-service
     - '../../packages:/opt/redbox-portal/packages:ro'
     - '../../playwright.config.ts:/opt/redbox-portal/playwright.config.ts:ro'
     - '../../node_modules:/opt/redbox-portal/node_modules:ro'
+    - type: bind
+      source: ../../.tmp/playwright-harness
+      target: /opt/redbox-portal/.tmp/playwright-harness
+      read_only: true
+      bind:
+        create_host_path: false
     - '../../.tmp/playwright:/opt/redbox-portal/.tmp/playwright'
     - '../../.tmp/junit/backend-playwright:/opt/redbox-portal/.tmp/junit/backend-playwright'
   init: true

@@ -41,7 +41,7 @@ These tests initialize the actual selected Fastify application in Docker with re
 - **Details**:
     - Spins up a `redboxportal` container defined in `support/integration-testing/docker-compose.mocha.yml`.
     - Always includes the bootstrap test (`test/fastify.bootstrap.test.cjs`).
-    - Runs Mocha tests directly from `test/integration` using `ts-node` (no separate test compilation step).
+    - Builds the TypeScript integration project with `tsc -b` and runs Mocha against the JavaScript under `.tmp/integration-tests`. CLI selections and `RBPORTAL_MOCHA_TEST_PATHS` still accept source paths.
     - Live external-network integration tests are disabled by default. Enable them with `RUN_LIVE_INTEGRATION_TESTS=true` when you want to verify real downstream services from a dev environment.
     - DOI live tests use `datacite_username`, `datacite_password`, `datacite_doiPrefix`, and optional `datacite_baseUrl` when you need to point at a different Datacite host.
     - **Fast Mode**: Use `npm run test:mocha:mount` to mount your local source into the container for dev and avoid image rebuilds.
@@ -132,6 +132,11 @@ npm run test:playwright:clean
 npm run test:playwright:ci
 npm run test:playwright:check-coverage
 ```
+
+For direct Compose runs, prepare the stack with `npm run test:playwright:up`.
+If you start the stack yourself, run `mkdir -p .tmp/playwright-harness` in the
+checkout as your host user before starting the runner. For an unfiltered run,
+run `npm run build:playwright-harness` on the host first.
 
 Run `npx playwright install chromium` when running against a persistent host
 stack. Reports, traces, screenshots, videos, browser diagnostics and portal /

@@ -1,3 +1,4 @@
+import { sourcePath } from '../../support/source-paths';
 import { assertGolden, goldenControls } from './goldenContracts';
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
@@ -9,7 +10,7 @@ import { referenceProductionFixture, referenceOrigin } from './referenceProducti
 import { session } from './mutationDifferentialSupport';
 import { wildcardRequestTargets } from './wildcardRequestTargets';
 import type { Wire } from './AssetDifferentialMongo.test';
-const audit = require('../../../../../support/specs/fastify-migration/evidence/reconcile-FM-028.cjs');
+const audit = require('../../../../support/specs/fastify-migration/evidence/reconcile-FM-028.cjs');
 type Exchange = (
   url: string,
   target: string,
@@ -138,7 +139,7 @@ export function declareTranslationWildcardTargets(wire: Exchange, normalize: (va
               const actual = results[0][index];
               assertGolden('translation-targets', profile + ':' + index, actual);
               assert(actual, 'Every target was exercised');
-              const expected = require('./fixtures/translation-responses.json')[profile][index];
+              const expected = require(sourcePath(__dirname, 'fixtures/translation-responses.json'))[profile][index];
               assert.deepEqual(c, expected.input, 'Frozen translation request identity');
               assert.deepEqual(actual, expected.output, 'Frozen translation wire and persisted-state contract');
               assert.equal(

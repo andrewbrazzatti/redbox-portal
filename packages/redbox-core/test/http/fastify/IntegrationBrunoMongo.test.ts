@@ -1,3 +1,4 @@
+import { sourceDirectory } from '../../support/source-paths';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -55,7 +56,7 @@ describe('FM-027 existing Bruno integration profiles on Fastify', function () {
                   emailnotification: {
                     settings: {
                       ...provider.configuration.emailnotification.settings,
-                      templateDir: path.resolve(__dirname, '../../../../../views/emailTemplates') + '/',
+                      templateDir: path.resolve(sourceDirectory(__dirname), '../../../../../views/emailTemplates') + '/',
                     },
                   },
                 }
@@ -94,7 +95,7 @@ describe('FM-027 existing Bruno integration profiles on Fastify', function () {
           slug: 'anzsrc-2020-for',
           entries: [{ label: 'Artificial intelligence', identifier: '0801', value: '0801' }],
         });
-        const collection = path.resolve(__dirname, '../../../../../test/bruno');
+        const collection = path.resolve(sourceDirectory(__dirname), '../../../../../test/bruno');
         let selected: string[];
         if (profile === 'REST-vocabulary') selected = ['1 - REST API/11 - Vocabulary'];
         else if (profile === 'REST-email') selected = ['1 - REST API/8 - Email'];

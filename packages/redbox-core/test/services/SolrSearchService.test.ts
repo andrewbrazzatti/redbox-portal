@@ -68,7 +68,7 @@ describe('SolrSearchService', function () {
 
     // Import after mocks are set up
     const { Services } = require('../../src/services/SolrSearchService');
-    SolrSearchService = new Services.SolrSearchService({ config: fixture.config.solr, get queue() { return fixture.collaborators?.agendaqueueservice; }, log: fixture.log, retainFollowup: work => work });
+    SolrSearchService = new Services.SolrSearchService({ config: fixture.config.solr, get queue() { return fixture.collaborators?.agendaqueueservice; }, log: fixture.log, retainFollowup: (work: () => any) => work });
     SolrSearchService.queueService = mockQueueService;
   });
 
@@ -79,7 +79,7 @@ describe('SolrSearchService', function () {
     await require('node:assert/strict').rejects(SolrSearchService.waitForSolr('default', SolrSearchService), /unavailable after 1 attempts/);
     const calls = ['info', 'error'].flatMap((level) => fixture.log[level].getCalls());
     expect(calls.length).to.be.greaterThan(0);
-    expect(calls.some((call) => call.args.some((arg) => String(arg).includes(secret)))).to.equal(false);
+    expect(calls.some((call) => call.args.some((arg: any) => String(arg).includes(secret)))).to.equal(false);
   });
 
   for (const operation of ['add', 'delete', 'commit']) {
@@ -827,7 +827,7 @@ describe('SolrClient', function () {
       installRepositoryFixtures();
 
       const { Services } = require('../../src/services/SolrSearchService');
-      const service = new Services.SolrSearchService({ config: fixture.config.solr, get queue() { return fixture.collaborators?.agendaqueueservice; }, log: fixture.log, retainFollowup: work => work });
+      const service = new Services.SolrSearchService({ config: fixture.config.solr, get queue() { return fixture.collaborators?.agendaqueueservice; }, log: fixture.log, retainFollowup: (work: () => any) => work });
       (service as any).initClient();
 
       expect(service.clients.default).to.exist;

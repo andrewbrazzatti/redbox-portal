@@ -24,7 +24,7 @@ describe("Admin user management AJAX routes", function () {
     primaryUsername = `ajaxprimary${suffix}`;
     secondaryUsername = `ajaxsecondary${suffix}`;
 
-    const primaryUser = await firstValueFrom(
+    const primaryUser = await firstValueFrom<{ id: string }>(
       fixture.services.UsersService.addLocalUser(
         primaryUsername,
         "AJAX Primary User",
@@ -35,7 +35,7 @@ describe("Admin user management AJAX routes", function () {
     await firstValueFrom(fixture.services.UsersService.updateUserRoles(primaryUser.id, roleIds));
     primaryUserId = String(primaryUser.id);
 
-    const secondaryUser = await firstValueFrom(
+    const secondaryUser = await firstValueFrom<{ id: string }>(
       fixture.services.UsersService.addLocalUser(
         secondaryUsername,
         "AJAX Secondary User",

@@ -4,8 +4,7 @@ const path = require('path');
 const commander = require('commander');
 const sinon = require('sinon');
 
-const loadTs = require('../support/load-ts.cjs');
-const syncTranslationCommand = loadTs(module, '../../src/commands/sync-translation');
+const syncTranslationCommand = require('../../src/commands/sync-translation');
 const packageRoot = fs.existsSync(path.resolve(__dirname, '..', '..', 'package.json'))
   ? path.resolve(__dirname, '..', '..')
   : path.resolve(__dirname, '..', '..', '..');

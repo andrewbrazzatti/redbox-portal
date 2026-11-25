@@ -9,7 +9,7 @@ describe('API key revocation', function () {
   let userId: string;
   before(async () => {
     const brand = fixture.services.BrandingService.getDefault();
-    const user = await firstValueFrom(fixture.services.UsersService.addLocalUser(
+    const user = await firstValueFrom<{ id: string }>(fixture.services.UsersService.addLocalUser(
       `revoke-${randomUUID()}`, 'Revocation test', 'revoke@example.invalid', 'RBTest123!'
     ));
     userId = String(user.id);

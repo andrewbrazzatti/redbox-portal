@@ -1,3 +1,4 @@
+import { sourceDirectory } from '../../support/source-paths';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -33,7 +34,7 @@ function goldenTable(kind: string) {
     // Mocha executes suites serially. Retain only the current family so the
     // large route corpus cannot pin every subsequent family's decoded values.
     tables.clear();
-    const table = JSON.parse(readFileSync(path.join(__dirname, 'fixtures/golden', kind + '.json'), 'utf8')) as Table;
+    const table = JSON.parse(readFileSync(path.join(sourceDirectory(__dirname), 'fixtures/golden', kind + '.json'), 'utf8')) as Table;
     assert.equal(table.format, 'redbox-golden-v1');
     assert.equal(table.revision, 'd776f9581bec488b211454791794e79eeaee034d');
     store = { table, decoded: new Map() };
@@ -49,7 +50,7 @@ export function golden(kind: string, key: string): unknown {
     if (!value || typeof value !== 'object') return value;
     if (Object.hasOwn(value, '$body'))
       return readFileSync(
-        path.join(__dirname, 'fixtures/golden', Reflect.get(value, '$body') as string),
+        path.join(sourceDirectory(__dirname), 'fixtures/golden', Reflect.get(value, '$body') as string),
         'utf8'
       ).trim();
     if (Object.hasOwn(value, '$undefined')) return undefined;
@@ -63,7 +64,7 @@ export function golden(kind: string, key: string): unknown {
       const ref = Reflect.get(value, '$ref') as string;
       if (!Object.hasOwn(table.shared, ref) && table.sharedFiles?.[ref.slice(0, 3)]) {
         const chunk = JSON.parse(
-          readFileSync(path.join(__dirname, 'fixtures/golden', table.sharedFiles[ref.slice(0, 3)]), 'utf8')
+          readFileSync(path.join(sourceDirectory(__dirname), 'fixtures/golden', table.sharedFiles[ref.slice(0, 3)]), 'utf8')
         );
         Object.assign(table.shared, chunk);
       }
@@ -79,7 +80,7 @@ export function golden(kind: string, key: string): unknown {
   const external = sequence && table.sequenceFiles?.[sequence[1]];
   if (!values && external) {
     if (store.sequenceFile !== external.file) {
-      store.sequences = JSON.parse(readFileSync(path.join(__dirname, 'fixtures/golden', external.file), 'utf8'));
+      store.sequences = JSON.parse(readFileSync(path.join(sourceDirectory(__dirname), 'fixtures/golden', external.file), 'utf8'));
       store.sequenceFile = external.file;
     }
     values = store.sequences![sequence![1]];

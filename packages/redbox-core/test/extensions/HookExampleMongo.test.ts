@@ -1,3 +1,4 @@
+import { sourcePath } from '../support/source-paths';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -11,7 +12,7 @@ import { referenceProductionFixture } from '../http/fastify/referenceProductionF
 // The published source lives outside this package's compiler root. Its own
 // documentation audit typechecks it; this regression exercises it at runtime.
 type Example = ApplicationModule & { health(): boolean };
-const entry = require.resolve('../../../../support/documentation/examples/hook-override');
+const entry = require.resolve(sourcePath(__dirname, '../../../../.tmp/documentation/examples/hook-override.js'));
 const published: {
   registerRedboxExtension(): RedboxExtensionV2;
   bindHealthController(example: Pick<Example, 'health'>): BoundControllerFactory;

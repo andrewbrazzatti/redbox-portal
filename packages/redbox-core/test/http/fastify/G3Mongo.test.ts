@@ -7,9 +7,7 @@ import type { ResolvedPortalInstallation } from '../../../src/application/portal
 import { generateOpenApiArtifacts } from '../../../scripts/generate-openapi';
 import { referenceProductionFixture } from './referenceProductionFixture';
 
-const audit = require(
-  path.resolve(__dirname, '../../../../../support/specs/fastify-migration/evidence/reconcile-FM-028.cjs')
-) as {
+const audit = require('../../../../support/specs/fastify-migration/evidence/reconcile-FM-028.cjs') as {
   migratedDeclarations: readonly ApiRouteSource[];
   reconcile(
     installation: ResolvedPortalInstallation,

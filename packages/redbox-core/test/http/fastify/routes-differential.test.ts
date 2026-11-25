@@ -1,3 +1,4 @@
+import { sourceDirectory } from '../../support/source-paths';
 import { golden, assertGolden, goldenKey, goldenControls } from './goldenContracts';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
@@ -28,7 +29,7 @@ import {
 import { routerConstraints, routerUrl } from '../../../dist/http/fastify/router';
 import { wildcardRequestTargets } from './wildcardRequestTargets';
 
-const root = path.resolve(__dirname, '../../../../..');
+const root = path.resolve(sourceDirectory(__dirname), '../../../../..');
 const paths = [...new Set(inventory.routes.map(row => expressRuntimePath(row.original.path)))];
 const query =
   'nested[key]=A+Person&tag=a&tag=b&blank=&flag=false&count=02&mix=a&mix[]=b&arr[21]=x&a[b][c][d][e][f][g]=v&bad=%ZZ&short=%E0%A4%A&__proto__[polluted]=yes&constructor[prototype][own]=yes&toString=own';

@@ -1,8 +1,9 @@
 const { portalFixture: fixture } = require("../../helpers/portalFixture.cjs");
 import { expect } from 'chai';
 import { Readable } from 'node:stream';
-import { Datastream } from '../../../packages/redbox-core/src/Datastream.ts';
-import { Services as StandardDatastreamServices } from '../../../packages/redbox-core/src/services/StandardDatastreamService.ts';
+import { Datastream } from '@researchdatabox/redbox-core';
+import { StandardDatastreamService as StandardDatastreamServicesModule } from '@researchdatabox/redbox-core';
+const { Services: StandardDatastreamServices } = StandardDatastreamServicesModule;
 
 describe('StandardDatastreamService', function () {
   let datastreamInput: ConstructorParameters<typeof StandardDatastreamServices.StandardDatastream>[0];
@@ -178,7 +179,7 @@ describe('StandardDatastreamService', function () {
       attachments: attachmentMetadataService,
       forms: fixture.services.FormsService,
       log: fixture.log,
-    };
+    } as unknown as typeof datastreamInput;
   });
 
   it('promotes files from staging to primary without cross-disk move', async function () {

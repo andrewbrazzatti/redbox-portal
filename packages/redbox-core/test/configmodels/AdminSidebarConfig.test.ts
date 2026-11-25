@@ -24,16 +24,16 @@ describe('AdminSidebarConfig', function() {
   });
 
   it('should expose SIEM in the effective branding sidebar after the sidebar editor', function() {
-    const navigation = brandingConfigurationDefaults.adminSidebar.sections.find(section => section.id === 'navigation');
-    const sidebarEditorIndex = navigation.items.findIndex(item => item.id === 'adminsidebar');
+    const navigation = brandingConfigurationDefaults.adminSidebar!.sections.find(section => section.id === 'navigation');
+    const sidebarEditorIndex = navigation!.items.findIndex(item => item.id === 'adminsidebar');
     const contractSiem = DEFAULT_ADMIN_SIDEBAR_CONFIG.sections
       .flatMap(section => section.items)
       .find(item => item.id === 'siem');
 
-    expect(navigation.requiredRoles).to.deep.equal(['Admin']);
+    expect(navigation!.requiredRoles).to.deep.equal(['Admin']);
     expect(sidebarEditorIndex).to.be.at.least(0);
-    expect(navigation.items[sidebarEditorIndex + 1]).to.deep.equal(contractSiem);
+    expect(navigation!.items[sidebarEditorIndex + 1]).to.deep.equal(contractSiem);
     expect(contractSiem).to.deep.equal({ id: 'siem', labelKey: 'menu-siemconfiguration', href: '/admin/siem' });
-    expect(navigation.items.filter(item => item.id === 'siem')).to.have.length(1);
+    expect(navigation!.items.filter(item => item.id === 'siem')).to.have.length(1);
   });
 });

@@ -61,7 +61,7 @@ describe('EmailService', function() {
     */
 
     const { Services } = require('../../src/services/EmailService');
-    EmailService = new Services.Email({ config: fixture.config.emailnotification, log: fixture.log, templateContext: { get branding() { return collaborators.BrandingService; } }, resolveHook: name => hooks.get(name), retainFollowup: () => {} });
+    EmailService = new Services.Email({ config: fixture.config.emailnotification, log: fixture.log, templateContext: { get branding() { return collaborators.BrandingService; } }, resolveHook: (name: string) => hooks.get(name), retainFollowup: () => {} });
   });
 
   afterEach(function() {

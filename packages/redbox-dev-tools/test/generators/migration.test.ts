@@ -2,8 +2,7 @@ const { expect } = require('chai');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
-const loadTs = require('../support/load-ts.cjs');
-const migrationGeneratorModule = loadTs(module, '../../src/generators/migration');
+const migrationGeneratorModule = require('../../src/generators/migration');
 
 describe('MigrationGenerator', () => {
   let tempRoot: string;

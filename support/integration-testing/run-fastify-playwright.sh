@@ -23,7 +23,7 @@ node support/integration-testing/check-playwright-coverage.cjs
 if (($# == 0)); then
   # CI's runner does not inherit the portal-only mode. The lifecycle probes
   # select their own mount/image modes and must receive that same environment.
-  env -u RBPORTAL_PLAYWRIGHT_MODE node --test test/playwright-harness/*.test.cjs
+  env -u RBPORTAL_PLAYWRIGHT_MODE npm run test:playwright:harness
   export PLAYWRIGHT_REQUIRE_COMPLETE=true
 fi
 exec node_modules/.bin/playwright test "$@" --retries=0

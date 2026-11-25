@@ -1,3 +1,4 @@
+import { sourceDirectory } from '../../support/source-paths';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -111,7 +112,7 @@ export async function seedIntegrations(f: Fixture) {
   await brand.uploadTypefaceFace({
     branding: 'default',
     slot: 'regular',
-    bytes: await readFile(path.resolve(__dirname, '../../../../../test/bruno/test-font-regular.woff2')),
+    bytes: await readFile(path.resolve(sourceDirectory(__dirname), '../../../../../test/bruno/test-font-regular.woff2')),
     originalFilename: 'regular.woff2',
     expectedDraftRevision: (await brand.getAdminState('default')).draft.revision,
     actor: admin,

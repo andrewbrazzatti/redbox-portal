@@ -102,7 +102,7 @@ describe('FormVocabularyService', function () {
     const { Services } = require('../../src/services/FormVocabularyService');
     FormVocabularyService = new Services.FormVocabulary({ get config() { return fixture.config.vocab; }, log: fixture.log,
       get queries() { return collaborators.NamedQueryService; }, get search() { return fixture.collaborators.solrsearchservice; },
-      resolveLookup: (service, method) => { const target = fixture.collaborators[service.toLowerCase()]; return typeof target?.[method] === 'function' ? target[method].bind(target) : undefined; } });
+      resolveLookup: (service: string, method: string) => { const target = fixture.collaborators[service.toLowerCase()]; return typeof target?.[method] === 'function' ? target[method].bind(target) : undefined; } });
   });
 
   afterEach(function () {

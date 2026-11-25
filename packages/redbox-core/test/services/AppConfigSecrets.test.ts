@@ -35,7 +35,7 @@ describe('AppConfigSecrets', function () {
         return { ARN: arn, Name: name };
       }
       const id = command.input.SecretId;
-      const secret = secrets.get(id);
+      const secret = secrets.get(id!);
       if (!secret) throw Object.assign(new Error('Missing'), { name: 'ResourceNotFoundException' });
       if (command instanceof GetSecretValueCommand) return { ARN: secret.arn, Name: secret.name, SecretString: secret.value };
       if (command instanceof PutSecretValueCommand) {
@@ -44,7 +44,7 @@ describe('AppConfigSecrets', function () {
       }
       throw new Error('Unexpected command');
     };
-    send = sinon.stub(SecretsManagerClient.prototype, 'send').callsFake(awsSend);
+    send = sinon.stub(SecretsManagerClient.prototype, 'send').callsFake(awsSend as Parameters<sinon.SinonStub['callsFake']>[0]);
     store = new AppConfigSecrets(config, { leases: () => configurationFixtures().secretLeases, log: fixture.log });
   });
 
@@ -139,7 +139,7 @@ describe('AppConfigSecrets', function () {
     });
     try { await store.storeBundle('brand1', new Map([['token', 'changed']])); expect.fail('Expected rejection'); }
     catch (error) { expect(String(error)).to.contain('Unable to store'); }
-    send.callsFake(awsSend);
+    send.callsFake(awsSend as Parameters<sinon.SinonStub['callsFake']>[0]);
     send.resetHistory();
     await otherProcess.storeBundle('brand1', new Map([['token', 'original']]));
     expect(JSON.parse(secrets.get(arn)!.value).values).to.deep.equal({ token: 'original' });
@@ -223,7 +223,7 @@ describe('AppConfigSecrets', function () {
         expect(String(error)).to.contain(lost ? 'lease was lost' : 'Check MongoDB connectivity and retry');
         expect(String(error)).not.to.contain('private-credential');
       }
-      const logs = fixture.log.error.getCalls().map(call => call.args.join(' ')).join('\n');
+      const logs = fixture.log.error.getCalls().map((call: sinon.SinonSpyCall) => call.args.join(' ')).join('\n');
       expect(logs).not.to.contain('Check AWS permissions');
       expect(logs).not.to.contain('private-credential');
       expect(calls(CreateSecretCommand)).to.equal(0);
@@ -274,7 +274,7 @@ describe('AppConfigSecrets', function () {
     await clock.tickAsync(30_001);
     expect(String(await result)).to.contain('Unable to store');
     expect([...locks.documents.values()].filter(lock => lock.owner)).to.have.length(1);
-    send.callsFake(awsSend);
+    send.callsFake(awsSend as Parameters<sinon.SinonStub['callsFake']>[0]);
     // The heartbeat renewed at 20s; an aborted writer stops renewing and its
     // last lease expires at 140s.
     await clock.tickAsync(110_000);

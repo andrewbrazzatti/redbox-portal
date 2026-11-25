@@ -1,7 +1,8 @@
 const { portalFixture: fixture } = require("../../helpers/portalFixture.cjs");
 import { fixtureCount } from '../../helpers/persistenceFixtures';
 import { expect } from 'chai';
-import { Services as RvaImportServiceModule } from '../../../packages/redbox-core/src/services/RvaImportService.ts';
+import { RvaImportService as RvaImportServiceModuleModule } from '@researchdatabox/redbox-core';
+const { Services: RvaImportServiceModule } = RvaImportServiceModuleModule;
 import axios from 'axios';
 
 

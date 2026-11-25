@@ -1,7 +1,6 @@
 const { expect } = require('chai');
 const fs = require('fs');
 const path = require('path');
-const loadTs = require('../support/load-ts.cjs');
 
 const packageRoot = fs.existsSync(path.resolve(__dirname, '..', '..', 'package.json'))
   ? path.resolve(__dirname, '..', '..')
@@ -20,12 +19,12 @@ describe('generateHookArchetype version resolution', () => {
 
     tempRoot = fs.mkdtempSync(path.join(tempParent, 'hook-archetype-'));
     outputRoot = path.join(tempRoot, 'output');
-    modulePath = path.join(tempRoot, 'src', 'templates', 'hook-archetype.ts');
+    modulePath = path.join(tempRoot, 'dist', 'templates', 'hook-archetype.js');
     siblingCoreRoot = path.join(path.dirname(tempRoot), 'redbox-core');
 
     fs.mkdirSync(path.dirname(modulePath), { recursive: true });
     fs.mkdirSync(path.join(tempRoot, 'templates', 'hook-archetype', 'v6'), { recursive: true });
-    fs.copyFileSync(path.join(packageRoot, 'src', 'templates', 'hook-archetype.ts'), modulePath);
+    fs.copyFileSync(path.join(packageRoot, 'dist', 'templates', 'hook-archetype.js'), modulePath);
     fs.writeFileSync(
       path.join(tempRoot, 'templates', 'hook-archetype', 'v6', 'package.json.hbs'),
       '{\n  "redboxCoreVersion": {{json redboxCoreVersion}},\n  "redboxDevToolsVersion": {{json redboxDevToolsVersion}}\n}\n'
@@ -48,7 +47,7 @@ describe('generateHookArchetype version resolution', () => {
   }
 
   function loadHookArchetypeModule() {
-    return loadTs(module, modulePath);
+    return require(modulePath);
   }
 
   function readGeneratedPackageJson() {
@@ -108,7 +107,7 @@ describe('generateHookArchetype v6-only template', () => {
     const parent = path.join(testRoot, '.tmp');
     fs.mkdirSync(parent, { recursive: true });
     tempRoot = fs.mkdtempSync(path.join(parent, 'v6-default-'));
-    generator = loadTs(module, '../../src/templates/hook-archetype');
+    generator = require(path.join(packageRoot, 'dist/templates/hook-archetype.js'));
   });
   afterEach(() => fs.rmSync(tempRoot, { recursive: true, force: true }));
   it('defaults to the v6 registration and exact dependencies', () => {

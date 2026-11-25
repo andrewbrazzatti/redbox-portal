@@ -116,8 +116,8 @@ describe('VocabularyService', () => {
 
     service = new VocabularyServiceModule.VocabularyService({ repository: require('../../src/persistence/vocabulary/runtime').getVocabularyRepositories(),
       get config() { return g.environment.config; }, log: g.environment.log as ILogger,
-      getBrand: name => g.BrandingService.getBrand(name), defaultBrand: () => g.environment.collaborators.brandingservice.getDefault(),
-      get rva() { return g.environment.collaborators.rvaimportservice; } });
+      getBrand: name => g.BrandingService!.getBrand!(name), defaultBrand: () => (g.environment.collaborators.brandingservice as { getDefault(): any }).getDefault(),
+      get rva() { return g.environment.collaborators.rvaimportservice as ConstructorParameters<typeof VocabularyServiceModule.VocabularyService>[0]['rva']; } });
     g.BrandingService = {
       getBrand: sinon.stub().returns({ id: 'default' })
     };
@@ -786,7 +786,7 @@ describe('VocabularyService', () => {
         entries: [{ label: 'A', value: 'a' }]
       }));
       repositoryFixtures.Vocabulary.findOne = sinon.stub().resolves(null) as unknown as VocabularyModelStub['findOne'];
-      const createStub = sinon.stub(service, 'create').resolves({ id: 'v-created' } as unknown as VocabularyAttributes);
+      const createStub = sinon.stub(service, 'create').resolves({ id: 'v-created' } as unknown as Awaited<ReturnType<typeof service.create>>);
 
       await service.bootstrapData();
 
@@ -819,7 +819,7 @@ describe('VocabularyService', () => {
         .onFirstCall().resolves('{invalid json')
         .onSecondCall().resolves(JSON.stringify({ name: 'Good', slug: 'good' }));
       repositoryFixtures.Vocabulary.findOne = sinon.stub().resolves(null) as unknown as VocabularyModelStub['findOne'];
-      const createStub = sinon.stub(service, 'create').resolves({ id: 'good-id' } as unknown as VocabularyAttributes);
+      const createStub = sinon.stub(service, 'create').resolves({ id: 'good-id' } as unknown as Awaited<ReturnType<typeof service.create>>);
 
       await service.bootstrapData();
 
@@ -1009,7 +1009,7 @@ describe('VocabularyService', () => {
         .onSecondCall().resolves(JSON.stringify({ name: 'M', slug: 'm' }))
         .onThirdCall().resolves(JSON.stringify({ name: 'Z', slug: 'z' }));
       repositoryFixtures.Vocabulary.findOne = sinon.stub().resolves(null) as unknown as VocabularyModelStub['findOne'];
-      sinon.stub(service, 'create').resolves({ id: 'created' } as unknown as VocabularyAttributes);
+      sinon.stub(service, 'create').resolves({ id: 'created' } as unknown as Awaited<ReturnType<typeof service.create>>);
 
       await service.bootstrapData();
 

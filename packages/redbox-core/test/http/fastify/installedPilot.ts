@@ -1,3 +1,4 @@
+import { sourceDirectory } from '../../support/source-paths';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -59,7 +60,7 @@ export async function installedPilot(options: { integrated?: boolean } = {}) {
   }
   if (receipt && existsSync(receipt)) return load(JSON.parse(await readFile(receipt, 'utf8')));
   const directory = await mkdtemp(path.join(scratch ?? tmpdir(), 'fm019-consumer-'));
-  const root = path.resolve(__dirname, '../../../../..');
+  const root = path.resolve(sourceDirectory(__dirname), '../../../../..');
   const run = (cmd: string, args: string[], cwd = directory) =>
     execFileSync('timeout', ['300', cmd, ...args], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   try {
@@ -93,14 +94,14 @@ export async function installedPilot(options: { integrated?: boolean } = {}) {
       })
     );
     run('npm', ['install', '--ignore-scripts', '--prefer-offline', '--no-audit', '--no-fund', '--package-lock=false']);
-    const source = await readFile(path.join(__dirname, 'fixtures/api2-pilot/index.ts'), 'utf8');
+    const source = await readFile(path.join(sourceDirectory(__dirname), 'fixtures/api2-pilot/index.ts'), 'utf8');
     checkConsumerSource(source);
     const author = path.join(directory, 'author');
     await mkdir(author);
     await writeFile(path.join(author, 'index.ts'), source);
     await writeFile(
       path.join(author, 'package.json'),
-      await readFile(path.join(__dirname, 'fixtures/api2-pilot/package.json'))
+      await readFile(path.join(sourceDirectory(__dirname), 'fixtures/api2-pilot/package.json'))
     );
     if (options.integrated) {
       const manifest = JSON.parse(await readFile(path.join(author, 'package.json'), 'utf8'));
@@ -204,7 +205,7 @@ export async function installedPilot(options: { integrated?: boolean } = {}) {
       'node',
       'consumer.ts',
     ]);
-    const contracts = await readFile(path.join(__dirname, 'fixtures/pilot-contracts.types.ts'), 'utf8');
+    const contracts = await readFile(path.join(sourceDirectory(__dirname), 'fixtures/pilot-contracts.types.ts'), 'utf8');
     checkConsumerSource(contracts);
     await writeFile(path.join(directory, 'pilot-contracts.ts'), contracts);
     run(compiler, [

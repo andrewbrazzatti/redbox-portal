@@ -1,3 +1,4 @@
+import { sourceDirectory } from '../support/source-paths';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -10,7 +11,7 @@ import * as maintenance from '../../src/persistence/maintenance';
 import * as persistence from '../../src/persistence/runtime';
 import { pinoLoggerDestinations } from '../../src/utilities/PinoLoggerUtils';
 
-const appPath = path.resolve(__dirname, '../../../..');
+const appPath = path.resolve(sourceDirectory(__dirname), '../../../..');
 
 describe('portal CLI modes', () => {
   for (const argv of [
@@ -127,8 +128,8 @@ describe('executable maintenance backend selection', () => {
           });
           assert.deepEqual(pinoLoggerDestinations(options.log), [destination.firstCall.returnValue]);
           sinon.assert.notCalled(createHost);
-          sinon.assert.calledOnceWithExactly(prepare, owner, mode, {
-            storage: preflight,
+          sinon.assert.calledOnceWithExactly(prepare, owner as Parameters<typeof prepare>[0], mode, {
+            storage: preflight as NonNullable<Parameters<typeof prepare>[2]>['storage'],
             agenda:
               selection === 'implicit-mongo'
                 ? {}
@@ -137,7 +138,7 @@ describe('executable maintenance backend selection', () => {
                   : undefined,
             session,
           });
-          sinon.assert.calledOnceWithExactly(cleanup, owner);
+          sinon.assert.calledOnceWithExactly(cleanup, owner as Parameters<typeof cleanup>[0]);
           assert(prepare.firstCall.calledBefore(stdout.firstCall));
           assert(stdout.firstCall.calledBefore(cleanup.firstCall));
           assert(cleanup.firstCall.calledBefore(stdout.secondCall));

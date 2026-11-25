@@ -26,6 +26,23 @@ test('the hook author wiki builds and packs its documented v6 extension outside 
     const registration = require(path.join(hook, 'dist/index.js')).registerRedboxExtension();
     assert.equal(registration.apiVersion, 2);
     assert.ok(fs.readdirSync(hook).some(file => file.endsWith('.tgz')));
+
+    const testConfig = guide.match(/```json\n([\s\S]*?)\n```/);
+    const testCommand = guide.match(/^redbox-hook-mocha .+$/m);
+    assert.ok(testConfig && testCommand, 'missing hook test instructions');
+    fs.mkdirSync(path.join(hook, 'test'));
+    fs.writeFileSync(path.join(hook, 'test/tsconfig.json'), testConfig[1]);
+    fs.writeFileSync(path.join(hook, 'test/.mocharc.cjs'), 'module.exports = {"fail-zero": true};\n');
+    fs.writeFileSync(path.join(hook, 'test/example.test.ts'), "it('runs the documented hook test', () => {});\n");
+    const tested = spawnSync('bash', ['-euc', testCommand[0].replace(
+      /^redbox-hook-mocha/, 'node "$REDBOX_PORTAL_ROOT/packages/redbox-dev-tools/bin/run-hook-mocha.js"'
+    )], {
+      cwd: hook,
+      env: {...process.env, REDBOX_PORTAL_ROOT: portal, REDBOX_HOOK_TEST_PROJECT: 'test/tsconfig.json'},
+      encoding: 'utf8', timeout: 60000,
+    });
+    assert.equal(tested.status, 0, tested.stdout + tested.stderr);
+    assert.match(tested.stdout, /1 passing/);
   } finally {
     fs.rmSync(directory, {recursive: true, force: true});
   }

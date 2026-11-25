@@ -1,8 +1,9 @@
+import { sourceDirectory } from '../../support/source-paths';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { runInNewContext } from 'node:vm';
-const root = path.resolve(__dirname, '../../../../..');
+const root = path.resolve(sourceDirectory(__dirname), '../../../../..');
 const { assertStartedHost } = require(path.join(root, 'support/integration-testing/playwright-host.cjs'));
 const executable = readFileSync(path.join(root, 'app.js'), 'utf8');
 describe('tested-image Fastify executable', () => {

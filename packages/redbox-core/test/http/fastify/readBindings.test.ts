@@ -1,3 +1,4 @@
+import { sourceDirectory } from '../../support/source-paths';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -12,7 +13,7 @@ describe('FM-024 production read scope and bindings', () => {
   it('binds the 45 new inventory declarations once, excludes the pilot, and preserves ALL/HEAD and request metadata', async () => {
     const inventory = JSON.parse(
       readFileSync(
-        path.resolve(__dirname, '../../../../../support/specs/fastify-migration/evidence/FM-002.inventory.json'),
+        path.resolve(sourceDirectory(__dirname), '../../../../../support/specs/fastify-migration/evidence/FM-002.inventory.json'),
         'utf8'
       )
     );

@@ -509,6 +509,8 @@ function auditTree(root, { installed = false, generated = false } = {}) {
           'skills',
           'playwright-report',
           'test-results',
+          'dist-test',
+          'dist-scripts',
         ].includes(item.name)
       )
         continue;

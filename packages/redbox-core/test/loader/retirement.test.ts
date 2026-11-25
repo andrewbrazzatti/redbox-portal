@@ -1,10 +1,11 @@
+import { sourcePath } from '../support/source-paths';
 import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile, readFile, rm, access } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createHash } from 'node:crypto';
 import { discoverInstalledExtensions } from '../../src/extensions/loading';
-const { reconcile } = require('../../../../support/migrations/retire-v5-shims.cjs');
+const { reconcile } = require(sourcePath(__dirname, '../../../../support/migrations/retire-v5-shims.cjs'));
 import { assertPersistenceConfiguration } from '../../src/persistence/selection';
 import { resolveDatastore } from '../../src/persistence/mongodb/configuration';
 
@@ -50,8 +51,8 @@ describe('retired persistence surfaces', () => {
       await writeFile(join(directory, `config/${name}.js`), source);
     }
     const inventory = await manifest(['models', 'orm', 'persistence'].map(name => `config/${name}.js`));
-    assert.deepEqual((await reconcile(directory, inventory, true)).map(result => result.state), ['removed', 'removed', 'removed']);
-    assert.deepEqual((await reconcile(directory, inventory, true)).map(result => result.state), ['missing', 'missing', 'missing']);
+    assert.deepEqual((await reconcile(directory, inventory, true)).map((result: { state: string }) => result.state), ['removed', 'removed', 'removed']);
+    assert.deepEqual((await reconcile(directory, inventory, true)).map((result: { state: string }) => result.state), ['missing', 'missing', 'missing']);
     for (const name of ['models', 'orm', 'persistence'])
       await assert.rejects(access(join(directory, `config/${name}.js`)));
   });
@@ -67,7 +68,7 @@ describe('retired persistence surfaces', () => {
     await writeFile(filename, source);
     const inventory = await manifest(['config/models.js']);
     await writeFile(filename, source + '// later institution edit\n');
-    assert.deepEqual((await reconcile(directory, inventory, true)).map(result => result.state), ['preserved']);
+    assert.deepEqual((await reconcile(directory, inventory, true)).map((result: { state: string }) => result.state), ['preserved']);
     await writeFile(filename, source);
     assert.equal(await readFile(filename, 'utf8'), source);
   });

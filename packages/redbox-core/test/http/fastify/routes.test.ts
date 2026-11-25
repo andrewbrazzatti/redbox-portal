@@ -1,3 +1,4 @@
+import { sourceDirectory } from '../../support/source-paths';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -22,7 +23,7 @@ import { composeControllers } from '../../../dist/http/fastify/registration';
 import { defineController, bindControllerFactory } from '@researchdatabox/redbox-core/http';
 import { inventoryRegistration, type InventoryRoute } from './inventory-fixture';
 
-const packageRoot = path.resolve(__dirname, '../../..');
+const packageRoot = path.resolve(sourceDirectory(__dirname), '../../..');
 const repositoryRoot = path.resolve(packageRoot, '../..');
 const evidenceRoot = path.join(repositoryRoot, 'support/specs/fastify-migration/evidence');
 interface InventoryRow extends InventoryRoute {
@@ -81,7 +82,7 @@ describe('Fastify source-derived route inventory', function () {
   it('reconciles the frozen FM-002 route baseline against current native composition', () => {
     const result = spawnSync(
       process.execPath,
-      ['--no-experimental-strip-types', path.join(evidenceRoot, 'reconcile-FM-030.cjs'), '--check'],
+      [path.join(evidenceRoot, 'reconcile-FM-030.cjs'), '--check'],
       { cwd: repositoryRoot, timeout: 180_000, encoding: 'utf8' }
     );
     assert.ifError(result.error);

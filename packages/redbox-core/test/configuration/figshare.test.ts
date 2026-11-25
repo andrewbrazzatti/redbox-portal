@@ -1,3 +1,4 @@
+import { sourceDirectory } from '../support/source-paths';
 import assert from 'node:assert/strict';
 import { loadPortalConfiguration } from '../../src/configuration/portal';
 import { resolveFigsharePublishingConfigData } from '../../src/queries/FigshareStatus';
@@ -8,7 +9,7 @@ describe('portal Figshare development configuration', () => {
   const fixtures = { article: { id: 'fixture-123' }, categories: [{ id: 1, title: 'Fixture category' }] };
   const development = { enabled: true, mode: 'fixture', fixtures };
   const extensions = (figshareDev: unknown) => ({
-    providers: [{ name: 'fixture', root: __dirname, declaration: { apiVersion: 1 as const, config: { figshareDev } } }],
+    providers: [{ name: 'fixture', root: sourceDirectory(__dirname), declaration: { apiVersion: 1 as const, config: { figshareDev } } }],
   });
 
   it('retains fixture data and the production guard for publishing and vocabulary', async () => {

@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 import { resolveExtensionExport } from '@researchdatabox/redbox-core/extensions';
 import { hasRuntimeExtensionExport } from '../src/utils/v6-checks';
-const runExportMatrix = require('./support/export-matrix.cjs');
+const runExportMatrix = require('../../test/support/export-matrix.cjs');
 
 describe('extension export declaration resolution', function () {
   it('agrees with Node and the application host across the export matrix', function () {

@@ -29,12 +29,12 @@ describe('default portal host wiring', function () {
       } as ReturnType<typeof reference.branding.get>);
       sandbox.stub(reference.appConfigs, 'get').returns({
         getAppConfigurationForBrand: () => ({ auth }),
-      } as ReturnType<typeof reference.appConfigs.get>);
+      } as unknown as ReturnType<typeof reference.appConfigs.get>);
       sandbox.stub(data.accounts, 'get').returns(accounts);
       const defaultRole = sandbox.stub().returns(role);
       sandbox.stub(reference.roles, 'get').returns({
         getDefUnathenticatedRole: defaultRole,
-      } as ReturnType<typeof reference.roles.get>);
+      } as unknown as ReturnType<typeof reference.roles.get>);
       const getIdentity = sandbox.stub(identityPersistence, 'getIdentityRepositories').returns({} as never);
       const getBrand = sandbox.stub().resolves(brand);
       const getBranding = sandbox.stub(brandingPersistence, 'getBrandingRepository').returns({ getBrand } as never);

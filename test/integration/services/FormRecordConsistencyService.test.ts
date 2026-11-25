@@ -13,9 +13,9 @@ import {
   FormConfigFrame,
   FormValidatorSummaryErrors,
 } from '@researchdatabox/sails-ng-common';
-type BasicRedboxRecord = Parameters<import('../../../packages/redbox-core/src/forms/FormProjection').FormProjection['compareRecords']>[0];
+type BasicRedboxRecord = Parameters<import('../../../packages/redbox-core/dist/forms/FormProjection').FormProjection['compareRecords']>[0];
 import { validateFormRecordValues } from '../../helpers/formValidation';
-import { FormModel } from '@researchdatabox/redbox-core';
+
 
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
@@ -35,7 +35,7 @@ describe('The FormRecordConsistencyService', function () {
     enabledValidationGroups: ['all'],
     componentDefinitions: [],
   };
-  const formModelStandard: FormModel = {
+  const formModelStandard = {
     workflowStep: '',
     name: 'default-1.0-draft',
     type: 'rdmp',
@@ -48,7 +48,7 @@ describe('The FormRecordConsistencyService', function () {
     requiredFieldIndicator: '',
     viewCssClasses: '',
   };
-  const formModelConfigStandard: FormModel & FormConfigFrame = {
+  const formModelConfigStandard: typeof formModelStandard & FormConfigFrame = {
     ...formConfigStandard,
     ...formModelStandard,
   };
@@ -673,7 +673,7 @@ describe('The FormRecordConsistencyService', function () {
 
   describe('validateRecordValues methods', async function () {
     it('passes when the record values are valid', async function () {
-      const formConfig: FormModel & FormConfigFrame = {
+      const formConfig: typeof formModelStandard & FormConfigFrame = {
         ...formModelConfigStandard,
         validators: [{ class: 'different-values', config: { controlNames: ['text_1', 'text_2'] } }],
         componentDefinitions: [
@@ -864,7 +864,7 @@ describe('The FormRecordConsistencyService', function () {
       expect(actual).to.eql(expected);
     });
     it('fails when the record values are not valid', async function () {
-      const formConfig: FormModel & FormConfigFrame = {
+      const formConfig: typeof formModelStandard & FormConfigFrame = {
         ...formModelConfigStandard,
         validators: [{ class: 'different-values', config: { controlNames: ['text_1', 'text_2'] } }],
         componentDefinitions: [
@@ -1005,7 +1005,7 @@ describe('The FormRecordConsistencyService', function () {
           },
         },
       };
-      const expected: FormValidatorSummaryErrors[] = [
+      const expected: (Omit<FormValidatorSummaryErrors, 'lineagePaths'> & { lineagePaths: Omit<FormValidatorSummaryErrors['lineagePaths'], 'layout'> })[] = [
         {
           id: 'text_1',
           message: null,
@@ -1190,7 +1190,7 @@ describe('The FormRecordConsistencyService', function () {
 
   describe('buildSchemaForFormConfig methods', function () {
     it('builds the expected schema', async function () {
-      const formConfig: FormModel & FormConfigFrame = {
+      const formConfig: typeof formModelStandard & FormConfigFrame = {
         ...formModelConfigStandard,
         componentDefinitions: [
           {

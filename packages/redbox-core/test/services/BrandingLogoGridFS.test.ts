@@ -52,7 +52,8 @@ describe('legacy branding GridFS download ownership', () => {
     sinon
       .stub(GridFSBucket.prototype, 'openDownloadStream')
       .returns(stream as unknown as ReturnType<GridFSBucket['openDownloadStream']>);
-    const service = new Services.BrandingLogo({ repository: require('../helpers/serviceRepositories').brandingFixtures(), disk: () => disks.primaryDisk(), legacyDatabase: () => runtime.mongoDatabase(app), sanitize: value => value, config: {}, log: app.log });
+    const mongoDatabase = runtime.mongoDatabase as (owner: typeof app) => ReturnType<typeof runtime.mongoDatabase>;
+    const service = new Services.BrandingLogo({ repository: require('../helpers/serviceRepositories').brandingFixtures(), disk: () => disks.primaryDisk(), legacyDatabase: () => mongoDatabase(app), sanitize: (value: string) => value, config: {}, log: app.log } as unknown as ConstructorParameters<typeof Services.BrandingLogo>[0]);
     let completed = false,
       drained = false;
     const read = service.getBinaryAsync(new ObjectId().toHexString()).then(value => {

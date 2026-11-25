@@ -15,7 +15,7 @@ let repository: import('../../src/persistence/siem/SiemRepository').SiemReposito
 import { installSiemRepositoryStub } from './siemRepositoryStub';
 import * as sinon from 'sinon';
 const claimDelivery = (event: SecurityEventAttributes, ms: number) => repository.claimDelivery(event, ms);
-const saveDelivery = (event: SecurityEventAttributes, values: object) => repository.saveDelivery(event, values);
+const saveDelivery = (...args: Parameters<typeof repository.saveDelivery>) => repository.saveDelivery(...args);
 import { DEFAULT_SIEM_DELIVERY, DEFAULT_SIEM_REDACTION } from '../../src/configmodels/SiemConfiguration';
 import type { SiemDestinationConfig } from '../../src/configmodels/SiemConfiguration';
 import type { SecurityEventAttributes } from '../../src/persistence/rows';

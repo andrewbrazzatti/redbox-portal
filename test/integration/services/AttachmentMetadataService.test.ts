@@ -1,14 +1,15 @@
+import { fixtureBuild } from '../../helpers/fixtureBuild';
 const { portalFixture: fixture } = require("../../helpers/portalFixture.cjs");
 import { fixtureRemove, fixtureRows, fixtureCount, fixtureCreate, fixturePatchOne } from '../../helpers/persistenceFixtures';
 import { expect } from 'chai';
 import * as sinon from 'sinon';
 import { inspect } from 'node:util';
-import { Services as AttachmentMetadataServices } from '../../../packages/redbox-core/src/services/AttachmentMetadataService.ts';
+const { Services: AttachmentMetadataServices } = fixtureBuild('redbox-core', 'services/AttachmentMetadataService') as typeof import('../../../packages/redbox-core/dist/services/AttachmentMetadataService');
 import { getStorageRepositories } from '@researchdatabox/redbox-core';
-import type { AttachmentAccessAuditAttributes } from '../../../packages/redbox-core/src/persistence/rows';
+import type { AttachmentAccessAuditAttributes } from '../../../packages/redbox-core/dist/persistence/rows';
 
 describe('AttachmentMetadataService integration', function () {
-  let service: AttachmentMetadataServices.AttachmentMetadataService;
+  let service: InstanceType<typeof AttachmentMetadataServices.AttachmentMetadataService>;
 
   before(function () {
     service = new AttachmentMetadataServices.AttachmentMetadataService(getStorageRepositories(fixture.owner).attachments);

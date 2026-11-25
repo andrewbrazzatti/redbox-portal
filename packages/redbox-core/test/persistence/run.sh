@@ -12,4 +12,4 @@ if [[ -z "${PERSISTENCE_TEST_MONGO_URL:-}" ]]; then
   port=$(docker port "$container" 27017/tcp | cut -d: -f2)
   export PERSISTENCE_TEST_MONGO_URL="mongodb://127.0.0.1:${port}/redbox_prisma_test"
 fi
-timeout 240s npm test -- --no-config --node-option no-experimental-strip-types --require ts-node/register/transpile-only --require chai --require test/setup.ts test/integration/PrismaPersistence.test.ts
+timeout 240s npm run test:prisma-persistence

@@ -1,3 +1,4 @@
+import { sourceDirectory } from '../support/source-paths';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -74,7 +75,7 @@ describe('admin API docs', function () {
   });
 
   it('keeps the EJS view self-contained and local to the portal', function () {
-    const viewPath = path.resolve(__dirname, '../../../../views/default/default/admin/api-docs.ejs');
+    const viewPath = path.resolve(sourceDirectory(__dirname), '../../../../views/default/default/admin/api-docs.ejs');
     const contents = fs.readFileSync(viewPath, 'utf8');
 
     expect(contents).to.include('<!doctype html>');
@@ -86,12 +87,12 @@ describe('admin API docs', function () {
   });
 
   it('loads the Redoc 3 ES module bundle through a module bootstrap', function () {
-    const viewPath = path.resolve(__dirname, '../../../../views/default/default/admin/api-docs.ejs');
+    const viewPath = path.resolve(sourceDirectory(__dirname), '../../../../views/default/default/admin/api-docs.ejs');
     const view = fs.readFileSync(viewPath, 'utf8');
     expect(view).to.match(/js\/redoc\.standalone\.js" type="module"/);
     expect(view).to.match(/js\/admin-api-docs-bootstrap\.js" type="module"/);
 
-    const bootstrapPath = path.resolve(__dirname, '../../../../assets/default/default/js/admin-api-docs-bootstrap.js');
+    const bootstrapPath = path.resolve(sourceDirectory(__dirname), '../../../../assets/default/default/js/admin-api-docs-bootstrap.js');
     const bootstrap = fs.readFileSync(bootstrapPath, 'utf8');
     expect(bootstrap).to.include("import { init } from './redoc.standalone.js';");
     expect(bootstrap).to.include('disableTelemetry: true');
@@ -100,7 +101,7 @@ describe('admin API docs', function () {
   });
 
   it('copies the redoc bundle into the webpack public output', function () {
-    const webpackConfigPath = path.resolve(__dirname, '../../../redbox-dev-tools/src/webpack/portal-webpack.config.ts');
+    const webpackConfigPath = path.resolve(sourceDirectory(__dirname), '../../../redbox-dev-tools/src/webpack/portal-webpack.config.ts');
     const contents = fs.readFileSync(webpackConfigPath, 'utf8');
 
     expect(contents).to.include("from: './node_modules/redoc/bundles/redoc.standalone.js'");

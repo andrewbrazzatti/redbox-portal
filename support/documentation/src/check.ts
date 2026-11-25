@@ -56,8 +56,8 @@ export function checkCatalogue(program: ts.Program, catalogue: Catalogue): void 
 }
 
 export async function checkRestReference(directory: string): Promise<number> {
-  const api = require(path.join(repositoryRoot, 'packages/redbox-core/src/api-routes'));
-  const { apiRouteRegistrations } = require(path.join(repositoryRoot, 'packages/redbox-core/src/http/fastify/routes'));
+  const api = require(path.join(repositoryRoot, 'packages/redbox-core/dist/api-routes'));
+  const { apiRouteRegistrations } = require(path.join(repositoryRoot, 'packages/redbox-core/dist/http/fastify/routes'));
   const routes = api.getMergedApiRoutes();
   const registrations = apiRouteRegistrations({ declarations: routes });
   assert.equal(registrations.length, routes.length, 'every declared API must have a normalized runtime binding');

@@ -1,3 +1,4 @@
+import { sourceDirectory } from '../../support/source-paths';
 import { registerAuthorizationPortal } from './authorizationRequests';
 import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile, rm, cp } from 'node:fs/promises';
@@ -101,7 +102,7 @@ export async function referenceProductionFixture(
     );
     for (const name of ['views', 'assets', '.tmp/public']) await mkdir(path.join(directory, name), { recursive: true });
     if (scope?.pages)
-      await cp(path.resolve(__dirname, '../../../../../views'), path.join(directory, 'views'), { recursive: true });
+      await cp(path.resolve(sourceDirectory(__dirname), '../../../../../views'), path.join(directory, 'views'), { recursive: true });
     await scope?.artifacts?.(directory, providerDirectory);
     const configFile = path.join(directory, 'config.cjs');
     await writeFile(

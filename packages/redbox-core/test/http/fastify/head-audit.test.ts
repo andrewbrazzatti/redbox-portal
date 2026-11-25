@@ -1,3 +1,4 @@
+import { sourceDirectory } from '../../support/source-paths';
 import { assertGoldenNext, goldenControls } from './goldenContracts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -12,7 +13,7 @@ import {
   type RouteRegistration,
 } from '../../../dist/http/fastify/routes';
 
-const repository = path.resolve(__dirname, '../../../../..');
+const repository = path.resolve(sourceDirectory(__dirname), '../../../../..');
 interface InventoryRow {
   name: string;
   method: RouteDeclaration['method'];

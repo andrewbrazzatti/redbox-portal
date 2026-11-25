@@ -1,3 +1,4 @@
+import { sourceDirectory } from '../support/source-paths';
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 import { agendaQueue, BRANDING_TYPEFACE_RECONCILE_JOB_NAME } from '../../src/config/agendaQueue.config';
@@ -26,7 +27,7 @@ describe('Agenda queue branding typeface reconciliation', function () {
 
   it('has no in-process timeout cleanup in the service', async function () {
     const source = require('fs').readFileSync(
-      require('path').join(__dirname, '..', '..', 'src', 'branding', 'BrandingTypeface.ts'),
+      require('path').join(sourceDirectory(__dirname), '..', '..', 'src', 'branding', 'BrandingTypeface.ts'),
       'utf8'
     );
     expect(source).to.not.contain('setTimeout');

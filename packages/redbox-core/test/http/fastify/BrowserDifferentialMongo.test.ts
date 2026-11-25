@@ -18,7 +18,7 @@ import type { ResolvedPortalInstallation } from '../../../src/application/portal
 import type { ApiRouteSource } from '../../../src/http/fastify/routes';
 
 import type { OidcAuthConfig } from '../../../src/authentication/Accounts';
-const audit = require('../../../../../support/specs/fastify-migration/evidence/reconcile-FM-030.cjs') as {
+const audit = require('../../../../support/specs/fastify-migration/evidence/reconcile-FM-030.cjs') as {
   declarations: readonly ApiRouteSource[];
   reconcile(installation: ResolvedPortalInstallation, runtime: unknown): unknown;
 };

@@ -1,3 +1,4 @@
+import { sourceDirectory } from '../support/source-paths';
 
 import sinon from 'sinon';
 import fs from 'node:fs';
@@ -10,7 +11,7 @@ import { Services as Branding } from '../../src/branding/Branding';
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 function buildWoff2(size = 0): Buffer {
-  const bytes = fs.readFileSync(path.resolve(__dirname, '../../../../test/resources/fonts/test-font-regular.woff2'));
+  const bytes = fs.readFileSync(path.resolve(sourceDirectory(__dirname), '../../../../test/resources/fonts/test-font-regular.woff2'));
   return size > bytes.length ? Buffer.concat([bytes, Buffer.alloc(size - bytes.length)]) : bytes;
 }
 class FakeDisk {
@@ -47,7 +48,7 @@ const PARTIALS = [
   'views/default/rdmp/dashboard.ejs',
 ];
 function repoPath(...segments: string[]): string {
-  return path.join(__dirname, '..', '..', '..', '..', ...segments);
+  return path.join(sourceDirectory(__dirname), '..', '..', '..', '..', ...segments);
 }
 describe('Branding public font delivery and layouts', function () {
 
@@ -93,7 +94,7 @@ it('exposes active custom state and Regular preload URLs from the brand cache', 
     const service = new Branding.Branding(inputs);
     expect(service.hasActiveCustomTypeface('default')).to.equal(false);
     expect(service.getActiveTypefaceFontInfo('default')).to.equal(null);
-    service.brandings = [
+    (service as unknown as { brandings: unknown[] }).brandings = [
       { id: 'brand-1', name: 'default', typeface: { mode: 'custom', faces: { regular: { sha256: faceSha } } } },
     ];
     expect(service.hasActiveCustomTypeface('default')).to.equal(true);

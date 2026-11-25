@@ -1,3 +1,4 @@
+import { sourceDirectory } from '../../support/source-paths';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -17,10 +18,8 @@ import { persistenceStatus } from '../../../src/persistence/runtime';
 import type { ApiRouteSource } from '../../../src/http/fastify/routes';
 
 const execute = promisify(execFile);
-const root = path.resolve(__dirname, '../../../../..');
-const { migratedDeclarations } = require(
-  path.join(root, 'support/specs/fastify-migration/evidence/reconcile-FM-028.cjs')
-) as {
+const root = path.resolve(sourceDirectory(__dirname), '../../../../..');
+const { migratedDeclarations } = require('../../../../support/specs/fastify-migration/evidence/reconcile-FM-028.cjs') as {
   migratedDeclarations: readonly ApiRouteSource[];
 };
 

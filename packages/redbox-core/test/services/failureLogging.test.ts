@@ -12,7 +12,7 @@ import { ConstructFormConfigVisitor } from '../../src/visitor/construct.visitor'
 const secret = 'private-provider-credential-should-not-be-logged';
 function safe(log: ReturnType<typeof createSinonStubLogger>) {
   const calls = ['error', 'warn', 'debug'].flatMap(name =>
-    (log[name] as sinon.SinonStub).getCalls().map(call => call.args)
+    (log[name as keyof typeof log] as sinon.SinonStub).getCalls().map(call => call.args)
   );
   assert(calls.length, 'Exercise the operational logging boundary');
   assert(!inspect(calls, { depth: 10 }).includes(secret), 'Do not serialize provider errors or response bodies');
@@ -99,12 +99,12 @@ describe('owned domain failure logging', () => {
         getMeta: sinon.stub().resolves({ authorization: { edit: ['alice'] } }),
         getRecordAudit: sinon.stub(),
         createRecordAudit: sinon.stub(),
-      },
+      } as ConstructorParameters<typeof RecordAuditReader>[0]['storage'],
       createAudit: sinon.stub(),
       resolveUser: async () => {
         throw new Error(secret);
       },
-    });
+    } as ConstructorParameters<typeof RecordAuditReader>[0]);
     const result = await reader.getResolvedPermissionsSummary('record');
     assert.deepEqual(result.edit, [{ username: 'alice', name: '', email: '' }]);
     safe(log);

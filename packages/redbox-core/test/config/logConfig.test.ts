@@ -1,3 +1,4 @@
+import { sourcePath } from '../support/source-paths';
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 import { Writable } from 'stream';
@@ -120,7 +121,7 @@ describe('log config', function () {
   });
 
   it('preserves logfmt field names and string values on one line per event', async function () {
-    const createTransport = require('../../logfmt-transport.cjs');
+    const createTransport = require(sourcePath(__dirname, '../../logfmt-transport.cjs'));
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'logfmt-transport-'));
     const file = path.join(dir, 'out.log');
     const transport = await createTransport({ ...logfmtTransportOptions, destination: file, sync: true });

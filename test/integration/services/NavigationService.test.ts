@@ -1,3 +1,4 @@
+import { fixtureBuild } from '../../helpers/fixtureBuild';
 const { portalFixture: fixture } = require("../../helpers/portalFixture.cjs");
 declare var _: any;
 
@@ -10,7 +11,8 @@ describe('NavigationService', function () {
   let mockReq;
   let mockBrand;
 
-  const { Services } = require('../../../packages/redbox-core/dist/navigation/Navigation');
+  const { Services } = (fixtureBuild('redbox-core', 'navigation/Navigation') as typeof import('../../../packages/redbox-core/dist/navigation/Navigation'));
+  type NavigationInput = ConstructorParameters<typeof Services.Navigation>[0];
   function navigationFor(req = mockReq) {
     const brand = fixture.services.BrandingService.getBrand(req?.params?.branding ?? fixture.config.auth.defaultBrand);
     return new Services.Navigation({
@@ -70,7 +72,7 @@ describe('NavigationService', function () {
 
   describe('getDefaultHomePanelConfig', function () {
     it('should return the default home panel configuration', function () {
-      const defaultConfig = new Services.Navigation({ configuration: {}, log: fixture.log }).getDefaultHomePanelConfig();
+      const defaultConfig = new Services.Navigation({ configuration: {}, log: fixture.log } as NavigationInput).getDefaultHomePanelConfig();
 
       expect(defaultConfig).to.have.property('panels');
       expect(defaultConfig.panels).to.be.an('array');
@@ -78,7 +80,7 @@ describe('NavigationService', function () {
     });
 
     it('should have Plan panel with correct structure', function () {
-      const defaultConfig = new Services.Navigation({ configuration: {}, log: fixture.log }).getDefaultHomePanelConfig();
+      const defaultConfig = new Services.Navigation({ configuration: {}, log: fixture.log } as NavigationInput).getDefaultHomePanelConfig();
       const planPanel = defaultConfig.panels.find(p => p.id === 'plan');
 
       expect(planPanel).to.exist;
@@ -89,7 +91,7 @@ describe('NavigationService', function () {
     });
 
     it('should have Organise panel with correct structure', function () {
-      const defaultConfig = new Services.Navigation({ configuration: {}, log: fixture.log }).getDefaultHomePanelConfig();
+      const defaultConfig = new Services.Navigation({ configuration: {}, log: fixture.log } as NavigationInput).getDefaultHomePanelConfig();
       const organisePanel = defaultConfig.panels.find(p => p.id === 'organise');
 
       expect(organisePanel).to.exist;
@@ -98,7 +100,7 @@ describe('NavigationService', function () {
     });
 
     it('should have Manage panel with correct structure', function () {
-      const defaultConfig = new Services.Navigation({ configuration: {}, log: fixture.log }).getDefaultHomePanelConfig();
+      const defaultConfig = new Services.Navigation({ configuration: {}, log: fixture.log } as NavigationInput).getDefaultHomePanelConfig();
       const managePanel = defaultConfig.panels.find(p => p.id === 'manage');
 
       expect(managePanel).to.exist;
@@ -107,7 +109,7 @@ describe('NavigationService', function () {
     });
 
     it('should have Publish panel with correct structure', function () {
-      const defaultConfig = new Services.Navigation({ configuration: {}, log: fixture.log }).getDefaultHomePanelConfig();
+      const defaultConfig = new Services.Navigation({ configuration: {}, log: fixture.log } as NavigationInput).getDefaultHomePanelConfig();
       const publishPanel = defaultConfig.panels.find(p => p.id === 'publish');
 
       expect(publishPanel).to.exist;
@@ -270,7 +272,7 @@ describe('NavigationService', function () {
 
     it('should resolve panel titles from translation keys', async function () {
       fixture.config.brandingAware = () => ({
-        homePanels: new Services.Navigation({ configuration: {}, log: fixture.log }).getDefaultHomePanelConfig()
+        homePanels: new Services.Navigation({ configuration: {}, log: fixture.log } as NavigationInput).getDefaultHomePanelConfig()
       });
 
       const resolvedPanels = await navigationFor(mockReq).resolveHomePanels();
@@ -288,7 +290,7 @@ describe('NavigationService', function () {
 
     it('should resolve panel items with proper URLs', async function () {
       fixture.config.brandingAware = () => ({
-        homePanels: new Services.Navigation({ configuration: {}, log: fixture.log }).getDefaultHomePanelConfig()
+        homePanels: new Services.Navigation({ configuration: {}, log: fixture.log } as NavigationInput).getDefaultHomePanelConfig()
       });
 
       const resolvedPanels = await navigationFor(mockReq).resolveHomePanels();
@@ -308,7 +310,7 @@ describe('NavigationService', function () {
 
     it('should include Plan panel with RDMP items', async function () {
       fixture.config.brandingAware = () => ({
-        homePanels: new Services.Navigation({ configuration: {}, log: fixture.log }).getDefaultHomePanelConfig()
+        homePanels: new Services.Navigation({ configuration: {}, log: fixture.log } as NavigationInput).getDefaultHomePanelConfig()
       });
 
       const resolvedPanels = await navigationFor(mockReq).resolveHomePanels();
@@ -326,7 +328,7 @@ describe('NavigationService', function () {
 
     it('should include Manage panel with data record items', async function () {
       fixture.config.brandingAware = () => ({
-        homePanels: new Services.Navigation({ configuration: {}, log: fixture.log }).getDefaultHomePanelConfig()
+        homePanels: new Services.Navigation({ configuration: {}, log: fixture.log } as NavigationInput).getDefaultHomePanelConfig()
       });
 
       const resolvedPanels = await navigationFor(mockReq).resolveHomePanels();
@@ -344,7 +346,7 @@ describe('NavigationService', function () {
 
     it('should include Publish panel with publication items', async function () {
       fixture.config.brandingAware = () => ({
-        homePanels: new Services.Navigation({ configuration: {}, log: fixture.log }).getDefaultHomePanelConfig()
+        homePanels: new Services.Navigation({ configuration: {}, log: fixture.log } as NavigationInput).getDefaultHomePanelConfig()
       });
 
       const resolvedPanels = await navigationFor(mockReq).resolveHomePanels();
@@ -574,7 +576,7 @@ describe('NavigationService', function () {
       });
       it('should handle dropdown menus with children', async function () {
         fixture.config.brandingAware = () => ({
-          menu: new Services.Navigation({ configuration: {}, log: fixture.log }).getDefaultMenuConfig()
+          menu: new Services.Navigation({ configuration: {}, log: fixture.log } as NavigationInput).getDefaultMenuConfig()
         });
 
         const resolvedMenu = await navigationFor(mockReq).resolveMenu();
@@ -629,7 +631,7 @@ describe('NavigationService', function () {
       });
       it('should bubble active state to parent dropdown', async function () {
         fixture.config.brandingAware = () => ({
-          menu: new Services.Navigation({ configuration: {}, log: fixture.log }).getDefaultMenuConfig()
+          menu: new Services.Navigation({ configuration: {}, log: fixture.log } as NavigationInput).getDefaultMenuConfig()
         });
 
         // Set path to match a child item (e.g., dashboard/rdmp)

@@ -2,16 +2,28 @@
   "extends": "../tsconfig.json",
   "compilerOptions": {
     "composite": false,
-    "noEmit": true,
     "rootDir": "..",
     "types": [
       "node",
       "mocha",
       "chai"
-    ]
+    ],
+    "outDir": "../dist-test",
+    "tsBuildInfoFile": "../dist-test/tsconfig.tsbuildinfo",
+    "incremental": true,
+    "noEmitOnError": true,
+    "declaration": false,
+    "declarationMap": false,
+    "inlineSourceMap": true,
+    "inlineSources": true
   },
   "include": [
     "./**/*.ts",
     "../src/**/*.ts"
+  ],
+  "exclude": [
+    "../node_modules",
+    "../dist",
+    "../dist-test"
   ]
 }

@@ -2,8 +2,8 @@ const { expect } = require('chai');
 const fs = require('fs');
 const path = require('path');
 const commander = require('commander');
-const loadTs = require('../support/load-ts.cjs');
-const formConfigCommands = loadTs(module, '../../src/commands/form-config');
+const { execFileSync } = require('node:child_process');
+const formConfigCommands = require('../../src/commands/form-config');
 const packageRoot = fs.existsSync(path.resolve(__dirname, '..', '..', 'package.json'))
   ? path.resolve(__dirname, '..', '..')
   : path.resolve(__dirname, '..', '..', '..');
@@ -25,6 +25,16 @@ describe('form-config commands', () => {
   afterEach(() => {
     fs.rmSync(tempRoot, { recursive: true, force: true });
   });
+
+  function compileFixture(source: string): string {
+    const configPath = path.join(tempRoot, 'tsconfig.json');
+    fs.writeFileSync(configPath, JSON.stringify({
+      compilerOptions: { module: 'NodeNext', target: 'ES2022', skipLibCheck: true, types: ['node'] },
+      files: [source],
+    }));
+    execFileSync(process.execPath, [require.resolve('typescript/bin/tsc'), '-b', configPath]);
+    return source.replace(/\.ts$/, '.js');
+  }
 
   function buildProgram() {
     const program = new commander.Command();
@@ -59,7 +69,7 @@ describe('form-config commands', () => {
       expect(content).to.contain(' as unknown as FormConfigFrame;');
       expect(content).to.contain('export default formConfig;');
 
-      const migratedConfig = loadTs(module, outputPath).default;
+      const migratedConfig = require(compileFixture(outputPath)).default;
       const heading = migratedConfig.componentDefinitions.find(
         (component: { name?: string }) => component?.name === 'temporal_heading'
       );
@@ -162,7 +172,7 @@ describe('form-config commands', () => {
       // create client form config
       const outputClientPath = path.join(tempRoot, 'fixture-client-form-config.ts');
       await program.parseAsync(
-        ['node', 'redbox-dev-tools', 'client-form-config', '--input', outputFormConfigPath, '--output', outputClientPath],
+        ['node', 'redbox-dev-tools', 'client-form-config', '--input', compileFixture(outputFormConfigPath), '--output', outputClientPath],
         { from: 'node' }
       );
 
@@ -188,7 +198,7 @@ describe('form-config commands', () => {
       // create diagram
       const outputDiagramPath = path.join(tempRoot, 'fixture-question-tree-diagram.txt');
       await program.parseAsync(
-        ['node', 'redbox-dev-tools', 'question-tree-diagram', '--input', outputQuestionTreeConfigPath, '--output', outputDiagramPath],
+        ['node', 'redbox-dev-tools', 'question-tree-diagram', '--input', compileFixture(outputQuestionTreeConfigPath), '--output', outputDiagramPath],
         { from: 'node' }
       );
 

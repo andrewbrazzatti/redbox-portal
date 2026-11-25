@@ -1,3 +1,4 @@
+import { sourceDirectory } from '../../support/source-paths';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -73,7 +74,7 @@ describe('FM-024 narrow named-query injection guard', () => {
     });
 
   it('pins the retained fixture to e0a41f5d9 and restores production pipeline verbatim between safety checks', () => {
-    const root = path.resolve(__dirname, '../../../../..');
+    const root = path.resolve(sourceDirectory(__dirname), '../../../../..');
     const original = execFileSync('git', ['show', 'e0a41f5d9:packages/redbox-core/src/queries/NamedQueries.ts'], {
       cwd: root,
       encoding: 'utf8',

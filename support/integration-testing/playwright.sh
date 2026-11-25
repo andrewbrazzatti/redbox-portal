@@ -62,7 +62,8 @@ if [[ "$action" == clean ]]; then
   remove_owned_data
   exit 0
 fi
-mkdir -p .tmp/playwright/{attachments,email,logs,coverage} .tmp/junit/backend-playwright
+# Direct Compose runs use this bind source even for a filtered selection.
+mkdir -p .tmp/playwright/{attachments,email,logs,coverage} .tmp/playwright-harness .tmp/junit/backend-playwright
 node - "$mode" "$project" <<'NODE'
 const fs = require('node:fs');
 const { execFileSync } = require('node:child_process');
@@ -155,5 +156,8 @@ if [[ "$action" == up ]]; then
   printf 'Playwright stack ready: http://localhost:%s (mode=%s, project=%s)\n' "${RBPORTAL_PLAYWRIGHT_PORT:-1500}" "$mode" "$project"
   printf 'Inspect provider requests with: docker compose -p %s -f %s exec playwright-stubs node -e '\''fetch("http://localhost:8787/control/requests").then(r=>r.text()).then(console.log)'\''\n' "$project" "$compose_file"
   exit 0
+fi
+if (($# == 0)); then
+  npm run build:playwright-harness
 fi
 "${compose[@]}" run --rm --no-deps "$runner" "$@"

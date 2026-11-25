@@ -1,6 +1,8 @@
 import fs from 'fs';
 import path from 'path';
 import { createRequire } from 'module';
+import { createHash } from 'node:crypto';
+import ts from 'typescript';
 
 type PackageRequire = ReturnType<typeof createRequire>;
 
@@ -99,7 +101,7 @@ export function createHookCompilerOptions(projectPath: string): HookCompilerOpti
   return getHookCompilerOptions(projectDir, projectTsconfig);
 }
 
-export function createHookTsConfig(projectPath: string): string {
+export function createHookTsConfig(projectPath: string, incremental = false): string {
   const projectDir = process.cwd();
   const projectTsconfig = path.resolve(projectDir, projectPath);
   const compilerOptions = getHookCompilerOptions(projectDir, projectTsconfig);
@@ -107,10 +109,20 @@ export function createHookTsConfig(projectPath: string): string {
 
   fs.mkdirSync(tempRootDir, { recursive: true });
 
-  const tempDir = fs.mkdtempSync(path.join(tempRootDir, 'tsconfig-'));
+  // Keep the test overlay at a stable path for TypeScript's incremental cache.
+  const tempDir = incremental
+    ? path.join(tempRootDir, `test-${createHash('sha256').update(projectTsconfig).digest('hex').slice(0, 16)}`)
+    : fs.mkdtempSync(path.join(tempRootDir, 'tsconfig-'));
+  fs.mkdirSync(tempDir, { recursive: true });
   const tempTsconfigPath = path.join(tempDir, 'tsconfig.json');
+  const { config, error } = ts.readConfigFile(projectTsconfig, ts.sys.readFile);
+  if (error) throw new Error(ts.flattenDiagnosticMessageText(error.messageText, '\n'));
+  const references = config.references?.map(({ path: reference }: { path: string }) => ({
+    path: toPosixPath(path.relative(tempDir, path.resolve(path.dirname(projectTsconfig), reference))),
+  }));
   const tempConfig = {
     extends: toPosixPath(path.relative(tempDir, projectTsconfig)),
+    references,
     compilerOptions: {
       baseUrl: toPosixPath(path.relative(tempDir, projectDir)) || '.',
       paths: compilerOptions.paths,
@@ -120,7 +132,10 @@ export function createHookTsConfig(projectPath: string): string {
     },
   };
 
-  fs.writeFileSync(tempTsconfigPath, JSON.stringify(tempConfig, null, 2) + '\n');
+  const contents = JSON.stringify(tempConfig, null, 2) + '\n';
+  if (!fs.existsSync(tempTsconfigPath) || fs.readFileSync(tempTsconfigPath, 'utf8') !== contents) {
+    fs.writeFileSync(tempTsconfigPath, contents);
+  }
 
   return tempTsconfigPath;
 }

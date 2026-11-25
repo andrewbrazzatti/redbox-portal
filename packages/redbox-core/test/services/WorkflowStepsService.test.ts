@@ -37,7 +37,7 @@ describe('WorkflowStepsService', function() {
       findOne: sinon.stub().returns(mockDeferred({}))
     };
 
-    service = new Services.WorkflowSteps({ references: referenceFixtures(), config: fixture.config, log: fixture.log });
+    service = new Services.WorkflowSteps({ references: referenceFixtures(), config: fixture.config, log: fixture.log } as ConstructorParameters<typeof Services.WorkflowSteps>[0]);
   });
 
   afterEach(function() {

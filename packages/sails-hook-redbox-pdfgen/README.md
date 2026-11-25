@@ -330,7 +330,7 @@ This hook keeps its dependency declarations intentionally small:
 - `@researchdatabox/redbox-core` is the ReDBox runtime compatibility anchor.
 - `@researchdatabox/redbox-dev-tools` provides the shared compile and unit-test toolchain.
 - Direct `dependencies` are reserved for hook-owned runtime libraries only (currently `effect` and `puppeteer`).
-- Shared runtime/toolchain packages (`axios`, `rxjs`, `lodash`, `typescript`, `ts-node`, `mocha`, `chai`, `@researchdatabox/sails-ng-common`) come from the portal and must not be added here.
+- Shared runtime/toolchain packages (`axios`, `rxjs`, `lodash`, `typescript`, `mocha`, `chai`, `@researchdatabox/sails-ng-common`) come from the portal and must not be added here.
 - Versions assume `redbox-core` and `redbox-dev-tools` are installed from npm, not from a sibling `redbox-portal` checkout.
 
 The Docker compose files set `NODE_PATH` so a mounted hook resolves host-provided runtime dependencies from the portal's dependency tree — don't remove that unless the install model changes deliberately.

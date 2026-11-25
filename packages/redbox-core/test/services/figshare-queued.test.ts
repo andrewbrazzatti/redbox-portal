@@ -22,8 +22,8 @@ const { resolveCreationOwner } = requireTest('../../src/services/figshare-v2/ide
 const { figshareExecution, workerClient } = requireTest('../../src/services/figshare-v2/execution');
 const { FigshareSourceIntents } = requireTest('../../src/records/FigshareSourceIntents');
 let sourceIntents: any;
-const currentExecutionEligible = (...args) => sourceIntents.currentExecutionEligible(...args);
-const prepareSourceIntent = (...args) => sourceIntents.prepareSourceIntent(...args);
+const currentExecutionEligible = (...args: any[]) => sourceIntents.currentExecutionEligible(...args);
+const prepareSourceIntent = (...args: any[]) => sourceIntents.prepareSourceIntent(...args);
 beforeEach(() => {
   sourceIntents = new FigshareSourceIntents({ config: () => null, log: console });
 });
@@ -430,42 +430,42 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
       },
     });
     sourceIntents = new FigshareSourceIntents({
-      config: record =>
+      config: (record: Record<string, any>) =>
         collaborators.AppConfigService.getAppConfigurationForBrand(record.metaMetadata?.brandId)?.figsharePublishing,
       log: collaborators.environment.log,
     });
     const { createFigshareProvider } = requireTest('../../src/integrations/figshare/provider');
     const provider = createFigshareProvider({
       configuration: {
-        configuration: name => collaborators.AppConfigService.getAppConfigurationForBrand(name),
-        brandById: id => collaborators.BrandingService.getBrandById(id),
-        brandByName: name => collaborators.BrandingService.getBrand(name),
+        configuration: (name: string) => collaborators.AppConfigService.getAppConfigurationForBrand(name),
+        brandById: (id: string) => collaborators.BrandingService.getBrandById(id),
+        brandByName: (name: string) => collaborators.BrandingService.getBrand(name),
         development: { enabled: false, mode: 'live' },
         environment: 'production',
         log: collaborators.environment.log,
       },
       records: collaborators.RecordsService,
-      user: name => collaborators.UsersService.getUserWithUsername(name).toPromise(),
-      recordType: (...args) => collaborators.RecordTypesService.get(...args).toPromise(),
+      user: (name: string) => collaborators.UsersService.getUserWithUsername(name).toPromise(),
+      recordType: (...args: any[]) => collaborators.RecordTypesService.get(...args).toPromise(),
       workflowStep: async () => null,
-      eligible: (...args) => sourceIntents.currentExecutionEligible(...args),
+      eligible: (...args: any[]) => sourceIntents.currentExecutionEligible(...args),
       store: () => store,
       datastream: () => undefined,
       disks: {},
       crosswalk: {},
       audit: collaborators.IntegrationAuditService,
-      queue: { now: (...args) => collaborators.AgendaQueueService.now(...args), schedule: async () => {} },
-      administrator: roles => collaborators.RolesService.getAdminFromRoles(roles),
+      queue: { now: (...args: any[]) => collaborators.AgendaQueueService.now(...args), schedule: async () => {} },
+      administrator: (roles: string[]) => collaborators.RolesService.getAdminFromRoles(roles),
       log: collaborators.environment.log,
-      translate: key => key,
-      runWork: operation => persistence.runAcceptedPersistenceWork(owner, operation),
+      translate: (key: string) => key,
+      runWork: (operation: () => any) => persistence.runAcceptedPersistenceWork(owner!, operation),
     });
     service = provider.service;
     runFigshareWorker = service.input.worker.runFigshareWorker;
     importRecordIntent = service.input.worker.importRecordIntent;
     dispatchFigshare = service.input.worker.dispatchFigshare;
     figshareAdmin = provider.administration.figshareAdmin;
-    persistence.registerPersistenceResource(owner, 'figshare-workers', provider);
+    persistence.registerPersistenceResource(owner!, 'figshare-workers', provider);
     await seed();
   });
   afterEach(async () => {
@@ -500,8 +500,8 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
       owner
     );
     const state = await store.get('record-1');
-    assert.equal(state.work.sync.requested, 2);
-    assert.ok(state.work.sync.dueAt);
+    assert.equal(state!.work.sync.requested, 2);
+    assert.ok(state!.work.sync.dueAt);
   });
   it('recovers dropped queue delivery and bounds dispatcher duplication without consuming work', async () => {
     let deliveries = 0;
@@ -514,7 +514,7 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
       },
     });
     await dispatchFigshare();
-    assert.equal((await store.get('record-1')).work.sync.processed, 0);
+    assert.equal((await store.get('record-1'))!.work.sync.processed, 0);
     await dispatchFigshare();
     assert.equal(deliveries, 1);
     await store.change('record-1', (s: FigshareSyncModel) => {
@@ -536,7 +536,7 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
     };
     await run();
     assert.equal(requests.filter(r => r.path.endsWith('/publish')).length, 0);
-    assert.equal((await store.get('record-1')).leaseOwner, 'successor');
+    assert.equal((await store.get('record-1'))!.leaseOwner, 'successor');
     await store.release('record-1', 'successor');
     await run();
     assert.equal(articles.length, 1);
@@ -588,8 +588,8 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
     await active;
     await draining;
     const state = await store.get('record-1');
-    assert.equal(state.leaseOwner, null);
-    assert.equal(state.work.sync.processed, state.work.sync.requested);
+    assert.equal(state!.leaseOwner, null);
+    assert.equal(state!.work.sync.processed, state!.work.sync.requested);
     assert.equal(requests.filter(r => r.path.endsWith('/publish')).length, 1);
   });
   it('awaits an applied heartbeat renewal before releasing the worker and touching final queue state', async () => {
@@ -600,7 +600,7 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
       entered = new Promise<void>(resolve => (reached = resolve));
     const actualRenew = store.renew.bind(store),
       actualRelease = store.release.bind(store);
-    const renewal = sinon.stub(store, 'renew').callsFake(async (...args) => {
+    const renewal = sinon.stub(store, 'renew').callsFake(async (...args: Parameters<typeof actualRenew>) => {
       await actualRenew(...args);
       reached();
       await held;
@@ -665,7 +665,7 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
     assert.equal(await store.get('record-1'), null);
     await figshareAdmin({ action: 'migrate', username: 'admin', apply: true });
     await figshareAdmin({ action: 'migrate', username: 'admin', apply: true });
-    assert.equal((await store.get('record-1')).status, 'repair_required');
+    assert.equal((await store.get('record-1'))!.status, 'repair_required');
     assert.equal(articles.length, 0);
     await run();
     assert.equal(articles.length, 0);
@@ -690,7 +690,7 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
     await store.importSource('record-1', 'brand-1', record.figshareSyncIntent);
     await importRecordIntent(store, record);
     await importRecordIntent(store, record);
-    assert.equal((await store.get('record-1')).work.sync.requested, 1);
+    assert.equal((await store.get('record-1'))!.work.sync.requested, 1);
   });
   it('imports beyond paused brands and isolates invalid configuration before delivering due work', async () => {
     const source = await seed();
@@ -782,7 +782,7 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
     });
     await dispatchFigshare();
     assert.deepEqual(delivered, ['record-1']);
-    assert.ok((await store.get('bad-000')).dispatchUntil > Date.now() + 60000);
+    assert.ok((await store.get('bad-000'))!.dispatchUntil > Date.now() + 60000);
   });
   it('keeps paging past visited due rows after their dispatch cooldown expires mid-run', async () => {
     await importRecordIntent(store, await seed());
@@ -848,7 +848,7 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
         assert.equal(traceFailures, 0);
         const record = (await db.collection('records').findOne({ redboxOid: 'record-1' }))!;
         assert.equal(record.figshareSyncIntent.pending, !imported);
-        if (imported) assert.equal((await store.get('record-1')).work.sync.processed, 0);
+        if (imported) assert.equal((await store.get('record-1'))!.work.sync.processed, 0);
         const figshareLiveSummary = async (oid: string, record: Record<string, unknown>) =>
           summarizeFigshareStatus(
             oid,
@@ -864,15 +864,15 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
         processing[setting] = 900000;
         await run();
         assert.equal(articles.length, 1);
-        assert.equal((await store.get('record-1')).work.sync.processed, 1);
+        assert.equal((await store.get('record-1'))!.work.sync.processed, 1);
         const fresh = (await db.collection('records').findOne({ redboxOid: 'record-1' }))!;
         assert.equal((await figshareLiveSummary('record-1', fresh)).outcome.state, 'review');
       });
     }
   }
   it('requires and verifies an explicit owner for an unbound article with owner-based reads', async () => {
-    config.impersonation.enabled = true;
-    config.impersonation.operations.read = 'owner';
+    config.impersonation!.enabled = true;
+    config.impersonation!.operations.read = 'owner';
     articles.push({
       id: 51,
       account_id: 101,
@@ -891,7 +891,7 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
     assert.equal(preview.dryRun, true);
     assert.equal(await store.get('record-1'), null);
     await figshareAdmin({ ...options, ownerId: '101', apply: true });
-    assert.equal((await store.get('record-1')).binding.ownerId, '101');
+    assert.equal((await store.get('record-1'))!.binding!.ownerId, '101');
     assert.equal(
       requests
         .filter(r => r.path === '/account/articles/51')
@@ -902,8 +902,8 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
     assert.ok(requests.every(r => r.method === 'GET'));
   });
   it('reuses the verified owner for the same article even after the record CI changes', async () => {
-    config.impersonation.enabled = true;
-    config.impersonation.operations.read = 'owner';
+    config.impersonation!.enabled = true;
+    config.impersonation!.operations.read = 'owner';
     articles.push({ id: 51, account_id: 101, title: 'Original owner', files: [], version: 1, is_public: false });
     const options = { action: 'link', oid: 'record-1', articleId: '51', username: 'admin', apply: true };
     await figshareAdmin({ ...options, ownerId: '101' });
@@ -914,7 +914,7 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
         { $set: { 'metadata.contributor_ci': { dc_identifier: 'different-ci', email: 'other@example.org' } } }
       );
     await figshareAdmin(options);
-    assert.equal((await store.get('record-1')).binding.ownerId, '101');
+    assert.equal((await store.get('record-1'))!.binding!.ownerId, '101');
     await assert.rejects(figshareAdmin({ ...options, ownerId: '202' }), /differs from the verified binding/);
     assert.equal(
       requests
@@ -926,8 +926,8 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
     assert.ok(requests.every(r => r.method === 'GET'));
   });
   it('requires the new article owner on relink and rejects missing remote ownership evidence', async () => {
-    config.impersonation.enabled = true;
-    config.impersonation.operations.read = 'owner';
+    config.impersonation!.enabled = true;
+    config.impersonation!.operations.read = 'owner';
     articles.push({ id: 51, account_id: 101, title: 'Original', files: [], version: 1, is_public: false });
     articles.push({ id: 52, account_id: 202, title: 'Replacement', files: [], version: 1, is_public: false });
     await figshareAdmin({
@@ -943,11 +943,11 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
     await assert.rejects(figshareAdmin({ ...options, ownerId: '101' }), /owner does not match/);
     delete articles[1].account_id;
     await assert.rejects(figshareAdmin({ ...options, ownerId: '202' }), /owner does not match/);
-    assert.equal((await store.get('record-1')).binding.articleId, '51');
+    assert.equal((await store.get('record-1'))!.binding!.articleId, '51');
     articles[1].account_id = 202;
     await figshareAdmin({ ...options, ownerId: '202' });
-    assert.equal((await store.get('record-1')).binding.articleId, '52');
-    assert.equal((await store.get('record-1')).binding.ownerId, '202');
+    assert.equal((await store.get('record-1'))!.binding!.articleId, '52');
+    assert.equal((await store.get('record-1'))!.binding!.ownerId, '202');
     assert.equal(
       requests
         .filter(r => r.path === '/account/articles/52')
@@ -966,9 +966,9 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
     const mutationCount = requests.filter(r => r.method !== 'GET').length;
     await figshareAdmin({ action: 'relink', oid: 'record-1', articleId: '52', username: 'admin', apply: true });
     const state = await store.get('record-1');
-    assert.equal(state.binding.articleId, '52');
-    assert.equal(state.publish, undefined);
-    assert.equal(state.publication, 'private');
+    assert.equal(state!.binding!.articleId, '52');
+    assert.equal(state!.publish, undefined);
+    assert.equal(state!.publication, 'private');
     assert.equal(requests.filter(r => r.method !== 'GET').length, mutationCount);
   });
   it('checks live mutations once at transport and still guards customer overrides', async () => {
@@ -999,7 +999,7 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
     await Promise.all([run(), run(), run()]);
     assert.equal(articles.length, 1);
     assert.equal(requests.filter(r => r.path.endsWith('/publish')).length, 1);
-    assert.equal((await store.get('record-1')).binding.articleId, '51');
+    assert.equal((await store.get('record-1'))!.binding!.articleId, '51');
     await run();
     assert.equal(articles.length, 1);
     assert.equal(traceStarts, 1);
@@ -1009,9 +1009,9 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
     createFailure = 400;
     await run();
     let state = await store.get('record-1');
-    assert.equal(state.status, 'failed');
-    assert.equal(state.binding.articleId, '51');
-    assert.equal(state.create.outcome, 'failed');
+    assert.equal(state!.status, 'failed');
+    assert.equal(state!.binding!.articleId, '51');
+    assert.equal(state!.create!.outcome, 'failed');
     assert.equal(traceFailures, 1);
     assert.equal(requests.filter(r => r.method === 'PUT').length, 0);
     createFailure = undefined;
@@ -1020,7 +1020,7 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
     state = await store.get('record-1');
     assert.equal(articles.length, 1);
     assert.equal(articles[0].title, 'title-2');
-    assert.equal(state.create.outcome, 'failed');
+    assert.equal(state!.create!.outcome, 'failed');
     assert.equal(traceStarts, 2);
     assert.equal(traceCompletions, 1);
   });
@@ -1028,9 +1028,9 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
     publishFailure = 400;
     await run();
     let state = await store.get('record-1');
-    assert.equal(state.status, 'failed');
-    assert.equal(state.publish.outcome, 'rejected');
-    assert.equal(state.binding.articleId, '51');
+    assert.equal(state!.status, 'failed');
+    assert.equal(state!.publish!.outcome, 'rejected');
+    assert.equal(state!.binding!.articleId, '51');
     assert.equal(articles.length, 1);
 
     publishFailure = undefined;
@@ -1040,8 +1040,8 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
     assert.equal(articles.length, 1);
     assert.equal(articles[0].title, 'title-2');
     assert.equal(requests.filter(r => r.path.endsWith('/publish')).length, 2);
-    assert.equal(state.status, 'waiting');
-    assert.equal(state.publish.outcome, 'accepted');
+    assert.equal(state!.status, 'waiting');
+    assert.equal(state!.publish!.outcome, 'accepted');
   });
   it('does not publish a generation superseded during metadata update', async () => {
     mutateOnUpdate = async () => {
@@ -1092,9 +1092,9 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
           service.input.configuration(record, { requireToken: false })?.processingError
         );
       const summary = await figshareLiveSummary('record-1', record);
-      assert.equal(state.status, 'waiting');
-      assert.equal(state.error, undefined);
-      assert.equal(state.waitingReason, publishMode === 'manual' ? 'manual_publication' : 'review');
+      assert.equal(state!.status, 'waiting');
+      assert.equal(state!.error, undefined);
+      assert.equal(state!.waitingReason, publishMode === 'manual' ? 'manual_publication' : 'review');
       assert.equal(summary.status, 'pending');
       assert.equal(summary.outcome.severity, 'pending');
       assert.equal(record.workflow.stage, 'queued');
@@ -1115,16 +1115,16 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
       });
       await run();
       let state = await store.get('record-1');
-      assert.equal(state.status, status === 503 ? 'retrying' : 'failed');
-      assert.equal(state.error.kind, 'observe');
-      assert.equal(state.error.count, 1);
+      assert.equal(state!.status, status === 503 ? 'retrying' : 'failed');
+      assert.equal(state!.error!.kind, 'observe');
+      assert.equal(state!.error!.count, 1);
       articleReadFailure = undefined;
       await store.request('record-1', 'observe', Date.now() - 1);
       await run();
       state = await store.get('record-1');
-      assert.equal(state.status, 'waiting');
-      assert.equal(state.waitingReason, 'review');
-      assert.equal(state.error, undefined);
+      assert.equal(state!.status, 'waiting');
+      assert.equal(state!.waitingReason, 'review');
+      assert.equal(state!.error, undefined);
       assert.equal(traceStarts, 1);
       assert.equal(traceFailures, 0);
       const figshareLiveSummary = async (oid: string, record: Record<string, unknown>) =>
@@ -1141,7 +1141,7 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
         s.work.observe.dueAt = Date.now() - 1;
       });
       await run();
-      assert.equal((await store.get('record-1')).error.count, 1);
+      assert.equal((await store.get('record-1'))!.error!.count, 1);
     });
   }
   it('keeps a genuine terminal source failure visible during private article polling', async () => {
@@ -1169,7 +1169,7 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
         service.input.configuration(record, { requireToken: false })?.processingError
       );
     const record = (await db.collection('records').findOne({ redboxOid: 'record-1' }))!;
-    assert.equal((await store.get('record-1')).error.message, 'invalid metadata');
+    assert.equal((await store.get('record-1'))!.error!.message, 'invalid metadata');
     assert.equal((await figshareLiveSummary('record-1', record)).status, 'failed');
     assert.equal(traceStarts, 1);
     assert.equal(traceFailures, 0);
@@ -1255,7 +1255,7 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
     createFailure = 400;
     hideArticles = true;
     await run();
-    assert.equal((await store.get('record-1')).binding.articleId, undefined);
+    assert.equal((await store.get('record-1'))!.binding!.articleId, undefined);
     createFailure = undefined;
     hideArticles = false;
     await seed(2);
@@ -1264,13 +1264,13 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
       .updateOne({ redboxOid: 'record-1' }, { $set: { 'metadata.contributor_ci': { dc_identifier: 'different-ci' } } });
     await run();
     assert.equal(articles.length, 1);
-    assert.equal((await store.get('record-1')).binding.ownerId, '101');
+    assert.equal((await store.get('record-1'))!.binding!.ownerId, '101');
     assert.ok(
       requests.some(r => r.path === '/account/articles' && r.method === 'GET' && r.query.get('impersonate') === '101')
     );
   });
   it('requires matching file evidence and a free lease for an explicit upload repair', async () => {
-    config.impersonation.enabled = true;
+    config.impersonation!.enabled = true;
     await db
       .collection('records')
       .updateOne(
@@ -1278,7 +1278,7 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
         { $set: { 'metadata.contributor_ci': { dc_identifier: 'ci-1', email: 'ci@example.org' } } }
       );
     await run();
-    config.impersonation.operations.assets = 'owner';
+    config.impersonation!.operations.assets = 'owner';
     const md5 = '0123456789abcdef0123456789abcdef';
     articles[0].files = [{ id: 11, size: 10, status: 'created', supplied_md5: md5 }];
     await store.change('record-1', (s: FigshareSyncModel) => {
@@ -1313,7 +1313,7 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
       receipt: 'receipt',
       fileId: '11',
     });
-    assert.equal((await store.get('record-1')).receipts[0].fileId, undefined);
+    assert.equal((await store.get('record-1'))!.receipts[0].fileId, undefined);
     await figshareAdmin({
       action: 'resume-upload',
       username: 'admin',
@@ -1322,7 +1322,7 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
       fileId: '11',
       apply: true,
     });
-    assert.equal((await store.get('record-1')).receipts[0].resumeApproved, true);
+    assert.equal((await store.get('record-1'))!.receipts[0].resumeApproved, true);
     assert.equal(
       requests
         .filter(r => r.path === '/account/articles/51/files/11')
@@ -1378,7 +1378,7 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
       });
       await run();
     }
-    assert.equal((await store.get('record-1')).status, 'synced');
+    assert.equal((await store.get('record-1'))!.status, 'synced');
     assert.equal(traceStarts, 2);
     assert.equal(traceFailures, 0);
     assert.equal(requests.filter(r => r.path.endsWith('/publish')).length, 0);
@@ -1391,7 +1391,7 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
     const before = requests.filter(r => r.method !== 'GET').length;
     await run();
     assert.equal(requests.filter(r => r.method !== 'GET').length, before);
-    assert.ok(['curation', 'publication_confirmation'].includes((await store.get('record-1')).waitingReason));
+    assert.ok(['curation', 'publication_confirmation'].includes((await store.get('record-1'))!.waitingReason!));
   });
   it('separates source actor authorization from execution conditions and maintenance writes', async () => {
     const record = await seed();
@@ -1442,9 +1442,9 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
     });
     await run();
     const state = await store.get('record-1');
-    assert.equal(state.status, 'synced');
-    assert.equal(state.waitingReason, undefined);
-    assert.equal(state.publish.outcome, 'observed');
+    assert.equal(state!.status, 'synced');
+    assert.equal(state!.waitingReason, undefined);
+    assert.equal(state!.publish!.outcome, 'observed');
   });
   it('backs off due work for a paused brand instead of redelivering it on every dispatch', async () => {
     await importRecordIntent(store, await seed());
@@ -1459,7 +1459,7 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
     });
     await dispatchFigshare();
     assert.equal(deliveries, 0);
-    assert.ok((await store.get('record-1')).dispatchUntil > Date.now() + 60000);
+    assert.ok((await store.get('record-1'))!.dispatchUntil > Date.now() + 60000);
     config.processing!.enabled = true;
     await store.change('record-1', (s: FigshareSyncModel) => {
       s.dispatchUntil = 0;
@@ -1482,9 +1482,9 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
     await run();
     let state = await store.get('record-1');
     assert.equal(requests.filter(r => r.method === 'POST' && r.path === '/account/articles').length, 0);
-    assert.equal(state.create, undefined);
-    assert.equal(state.binding, undefined);
-    assert.equal(state.waitingReason, 'newer_save');
+    assert.equal(state!.create, undefined);
+    assert.equal(state!.binding, undefined);
+    assert.equal(state!.waitingReason, 'newer_save');
     await store.change('record-1', (s: FigshareSyncModel) => {
       s.work.sync.dueAt = Date.now() - 1;
     });
@@ -1492,7 +1492,7 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
     state = await store.get('record-1');
     assert.equal(articles.length, 1);
     assert.equal(articles[0].title, 'title-2');
-    assert.equal(state.binding.articleId, '51');
+    assert.equal(state!.binding!.articleId, '51');
   });
   it('lets an operator abandon an unresolved create only when no article carries its token', async () => {
     createFailure = 503;
@@ -1507,12 +1507,12 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
     hideArticles = true;
     await run();
     let state = await store.get('record-1');
-    assert.equal(state.status, 'repair_required');
-    assert.match(state.error.message, /abandon-create/);
+    assert.equal(state!.status, 'repair_required');
+    assert.match(state!.error!.message, /abandon-create/);
     hideArticles = false;
     articles.push({
       id: 60,
-      title: `ReDBox draft ${state.create.token}`,
+      title: `ReDBox draft ${state!.create!.token}`,
       account_id: 1,
       files: [],
       version: 0,
@@ -1524,44 +1524,44 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
     );
     articles.length = 0;
     await figshareAdmin({ action: 'abandon-create', oid: 'record-1', username: 'admin' });
-    assert.ok((await store.get('record-1')).create);
+    assert.ok((await store.get('record-1'))!.create);
     await figshareAdmin({ action: 'abandon-create', oid: 'record-1', username: 'admin', apply: true });
     state = await store.get('record-1');
-    assert.equal(state.create, undefined);
-    assert.equal(state.binding, undefined);
+    assert.equal(state!.create, undefined);
+    assert.equal(state!.binding, undefined);
     await figshareAdmin({ action: 'resume', oid: 'record-1', username: 'admin', apply: true });
     await run();
     state = await store.get('record-1');
     assert.equal(articles.length, 1);
-    assert.equal(state.binding.articleId, '51');
-    assert.equal(state.error, undefined);
+    assert.equal(state!.binding!.articleId, '51');
+    assert.equal(state!.error, undefined);
   });
   it('resubmits publication for a newer save once a read shows the earlier request did not publish', async () => {
     await run();
-    assert.equal((await store.get('record-1')).publish.outcome, 'accepted');
+    assert.equal((await store.get('record-1'))!.publish!.outcome, 'accepted');
     await seed(2);
     await run();
     const state = await store.get('record-1');
     assert.equal(articles[0].title, 'title-2');
     assert.equal(requests.filter(r => r.path.endsWith('/publish')).length, 2);
-    assert.equal(state.publish.outcome, 'accepted');
-    assert.equal(state.publish.generation, 2);
-    assert.equal(state.waitingReason, 'review');
+    assert.equal(state!.publish!.outcome, 'accepted');
+    assert.equal(state!.publish!.generation, 2);
+    assert.equal(state!.waitingReason, 'review');
   });
   it('reports an uncertain publication for repair and resubmits only after reset-publish', async () => {
     publishFailure = 503;
     await run();
     let state = await store.get('record-1');
-    assert.equal(state.publish.outcome, 'uncertain');
-    assert.equal(state.status, 'retrying');
+    assert.equal(state!.publish!.outcome, 'uncertain');
+    assert.equal(state!.status, 'retrying');
     publishFailure = undefined;
     await store.change('record-1', (s: FigshareSyncModel) => {
       s.work.sync.dueAt = Date.now() - 1;
     });
     await run();
     state = await store.get('record-1');
-    assert.equal(state.status, 'repair_required');
-    assert.match(state.error.message, /reset-publish/);
+    assert.equal(state!.status, 'repair_required');
+    assert.match(state!.error!.message, /reset-publish/);
     assert.equal(requests.filter(r => r.path.endsWith('/publish')).length, 1);
     const figshareLiveSummary = async (oid: string, record: Record<string, unknown>) =>
       summarizeFigshareStatus(
@@ -1577,23 +1577,23 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
     assert.equal(summary.status, 'failed');
     assert.equal(summary.outcome.state, 'repair_required');
     await figshareAdmin({ action: 'reset-publish', oid: 'record-1', username: 'admin' });
-    assert.equal((await store.get('record-1')).publish.outcome, 'uncertain');
+    assert.equal((await store.get('record-1'))!.publish!.outcome, 'uncertain');
     await figshareAdmin({ action: 'reset-publish', oid: 'record-1', username: 'admin', apply: true });
-    assert.equal((await store.get('record-1')).publish, undefined);
+    assert.equal((await store.get('record-1'))!.publish, undefined);
     await figshareAdmin({ action: 'resume', oid: 'record-1', username: 'admin', apply: true });
     await run();
     state = await store.get('record-1');
     assert.equal(requests.filter(r => r.path.endsWith('/publish')).length, 2);
-    assert.equal(state.publish.outcome, 'accepted');
+    assert.equal(state!.publish!.outcome, 'accepted');
   });
   it('records an immediately published article as synced without waiting for the next observation', async () => {
     config.article.publishMode = 'immediate';
     published = true;
     await run();
     const state = await store.get('record-1');
-    assert.equal(state.status, 'synced');
-    assert.equal(state.waitingReason ?? undefined, undefined);
-    assert.equal(state.publish.outcome, 'accepted');
+    assert.equal(state!.status, 'synced');
+    assert.equal(state!.waitingReason ?? undefined, undefined);
+    assert.equal(state!.publish!.outcome, 'accepted');
   });
   it('migrates page by page, finding duplicates across pages without a per-record binding scan', async () => {
     const source = await seed();
@@ -1653,8 +1653,8 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
     });
     await run();
     let state = await store.get('record-1');
-    assert.equal(state.status, 'repair_required');
-    assert.match(state.error.message, /resume-upload/);
+    assert.equal(state!.status, 'repair_required');
+    assert.match(state!.error!.message, /resume-upload/);
     await store.change('record-1', (s: FigshareSyncModel) => {
       s.receipts = [];
       delete s.error;
@@ -1662,7 +1662,7 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
     });
     await run();
     state = await store.get('record-1');
-    assert.equal(state.status, 'waiting');
-    assert.equal(state.waitingReason, 'uploads');
+    assert.equal(state!.status, 'waiting');
+    assert.equal(state!.waitingReason, 'uploads');
   });
 });

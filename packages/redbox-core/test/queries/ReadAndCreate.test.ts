@@ -73,11 +73,11 @@ describe('query reads and creation ownership', () => {
                   log,
                 } as any).create({ id: 'brand' }, { name: 'workspace', label: 'Workspace' });
         if (fails) {
-          await assert.rejects(firstValueFrom(observable), error => error === failure);
-          await assert.rejects(firstValueFrom(observable), error => error === failure);
+          await assert.rejects(firstValueFrom<unknown>(observable), error => error === failure);
+          await assert.rejects(firstValueFrom<unknown>(observable), error => error === failure);
         } else {
-          const first = await firstValueFrom(observable);
-          assert.deepEqual(await firstValueFrom(observable), first);
+          const first = await firstValueFrom<unknown>(observable);
+          assert.deepEqual(await firstValueFrom<unknown>(observable), first);
           if (kind === 'workflow') assert.equal(dashboards.callCount, 1);
         }
         assert.equal(createDefinition.callCount, 1);

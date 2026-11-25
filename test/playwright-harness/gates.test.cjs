@@ -3,8 +3,7 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const { once } = require('node:events');
 const { chromium } = require('playwright');
-require('ts-node').register({ transpileOnly: true, compilerOptions: { module: 'commonjs', moduleResolution: 'node' } });
-const { ResponseGate } = require('../playwright/helpers/response-gate.ts');
+const { ResponseGate } = require('../../.tmp/playwright-harness/helpers/response-gate.js');
 
 async function fixture(t) {
   const script = 'document.querySelector("#result").textContent = "Ready from real configuration";';

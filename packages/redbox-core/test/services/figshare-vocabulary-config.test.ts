@@ -11,7 +11,6 @@ let createBindingContext: any, resolveBrandId: any;
 let expect!: Chai.ExpectStatic;
 
 describe('figshare-v2 vocabulary configuration', function () {
-  let ServiceExports: typeof import('../../src/services').ServiceExports;
   let appConfigStub: sinon.SinonStub;
 
   before(async function () {
@@ -35,9 +34,9 @@ describe('figshare-v2 vocabulary configuration', function () {
 
 
     appConfigStub = sinon.stub().callsFake((brand: string) => (brand === 'unknown-brand' ? undefined : brandConfig()));
-    const configuration = require('../../src/integrations/figshare/config').createFigshareConfiguration({ configuration: name => appConfigStub(name), brandById: id => collaborators.BrandingService?.getBrandById?.(id), brandByName: name => collaborators.BrandingService?.getBrand?.(name), get development() { return environment.config.figshareDev ?? { enabled: false, mode: 'live' }; }, get environment() { return environment.config.environment; }, log: environment.log });
+    const configuration = require('../../src/integrations/figshare/config').createFigshareConfiguration({ configuration: (name: string) => appConfigStub(name), brandById: (id: string) => collaborators.BrandingService?.getBrandById?.(id), brandByName: (name: string) => collaborators.BrandingService?.getBrand?.(name), get development() { return environment.config.figshareDev ?? { enabled: false, mode: 'live' }; }, get environment() { return environment.config.environment; }, log: environment.log });
     resolveFigshareVocabularyConfig = configuration.resolveFigshareVocabularyConfig;
-    const context = require('../../src/integrations/figshare/context').createFigshareContext({ brandName: configuration.getBrandName, branding: { getBrandById: id => collaborators.BrandingService?.getBrandById?.(id), getBrand: name => collaborators.BrandingService?.getBrand?.(name) } });
+    const context = require('../../src/integrations/figshare/context').createFigshareContext({ brandName: configuration.getBrandName, branding: { getBrandById: (id: string) => collaborators.BrandingService?.getBrandById?.(id), getBrand: (name: string) => collaborators.BrandingService?.getBrand?.(name) } });
     createBindingContext = context.createBindingContext;
     resolveBrandId = context.resolveBrandId;
   });

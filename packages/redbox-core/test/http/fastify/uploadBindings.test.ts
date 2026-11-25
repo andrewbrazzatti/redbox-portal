@@ -5,7 +5,7 @@ import { StaticOwnershipTable } from '../../../src/http/fastify/staticOwnership'
 import type { ResolvedPortalInstallation } from '../../../src/application/portal/installation';
 const audit: {
   offlineApplication(): Promise<{ portal: { installation: ResolvedPortalInstallation }; close(): Promise<void> }>;
-} = require('../../../../../support/specs/fastify-migration/evidence/reconcile-FM-031.cjs');
+} = require('../../../../support/specs/fastify-migration/evidence/reconcile-FM-031.cjs');
 describe('FM-034 production upload selection', function () {
   this.timeout(120000);
   let f: Awaited<ReturnType<typeof audit.offlineApplication>>;

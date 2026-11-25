@@ -169,7 +169,7 @@ describe('UsersService', function () {
     UsersService = new Services.Users({ repository: getIdentityRepositories(), accounts, log: fixture.log,
       defaultBrand: () => collaborators.BrandingService.getDefault(),
       recordAccess: { storage: getStorageRepositories(), get records() { return collaborators.RecordsService; } },
-      emitSecurityEvent: (...args) => collaborators.SecurityEventService?.emitFromUserAudit(...args) ?? Promise.resolve(),
+      emitSecurityEvent: (...args: any[]) => collaborators.SecurityEventService?.emitFromUserAudit(...args) ?? Promise.resolve(),
     });
   });
 
@@ -1424,7 +1424,7 @@ describe('UsersService', function () {
         );
       mockUserAudit.find.onSecondCall().returns(createQueryObject([]));
       const result = await UsersService.getUserAudit('user-1', 'brand-1');
-      expect(result.records.map(record => record.id)).to.deep.equal(['own']);
+      expect(result.records.map((record: Record<string, any>) => record.id)).to.deep.equal(['own']);
       expect(result.summary).to.deep.equal({ returnedCount: 1, truncated: false });
     });
 

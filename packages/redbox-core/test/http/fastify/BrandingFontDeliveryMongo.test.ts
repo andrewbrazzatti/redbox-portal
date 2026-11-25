@@ -1,3 +1,4 @@
+import { sourceDirectory } from '../../support/source-paths';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -18,7 +19,7 @@ describe('Branding public font delivery and layouts (native production)', functi
   let f: Awaited<ReturnType<typeof referenceProductionFixture>>;
   let faceSha: string;
   const fontBytes = () =>
-    readFileSync(path.resolve(__dirname, '../../../../../test/resources/fonts/test-font-regular.woff2'));
+    readFileSync(path.resolve(sourceDirectory(__dirname), '../../../../../test/resources/fonts/test-font-regular.woff2'));
   const target = (sha = faceSha, branding = 'default') => `${f.url}/fonts/branding/${branding}/${sha}.woff2`;
   const get = (url: string, init: RequestInit = {}) =>
     fetch(url, {

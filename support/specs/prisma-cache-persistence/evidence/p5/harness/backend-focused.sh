@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Historical cache-transition harness. Replay from 717ed1b65d9781094ff7fac0210f973e23ba6f2b.
 set -euo pipefail
 cd packages/redbox-core
 export RBPORTAL_CACHE_BACKEND="$1"

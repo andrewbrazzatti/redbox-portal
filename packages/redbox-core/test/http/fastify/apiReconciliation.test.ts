@@ -1,12 +1,9 @@
 import assert from 'node:assert/strict';
-import path from 'node:path';
 import type { ResolvedPortalInstallation } from '../../../src/application/portal/installation';
 import { referenceReadDeclarations } from '../../../src/http/referenceRoutes';
 import { buildCoreApiOpenApiDocument } from '../../../src/api-routes/route-registry';
 
-const audit = require(
-  path.resolve(__dirname, '../../../../../support/specs/fastify-migration/evidence/reconcile-FM-028.cjs')
-) as {
+const audit = require('../../../../support/specs/fastify-migration/evidence/reconcile-FM-028.cjs') as {
   offlineApplication(declarations?: typeof referenceReadDeclarations): Promise<{
     portal: { installation: ResolvedPortalInstallation };
     close(): Promise<void>;

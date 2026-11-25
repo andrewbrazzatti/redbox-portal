@@ -1,6 +1,6 @@
 # OCI V qualification recipes
 
-Run from this worktree, using the phase-zero Node24.16.0/npm11.20.0 environment.
+Replay from `c3788d1d4c511841d8e4c44b978ef427d897c63b`, using the phase-zero Node24.16.0/npm11.20.0 environment.
 These are the actual bounded runner overlays, not a new production deployment.
 They retain stock Compose dependencies, Mocha config/bootstrap and unmodified
 Bruno General requests (directories 1–4). No repository install/lock changes.

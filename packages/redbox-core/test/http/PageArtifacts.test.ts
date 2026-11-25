@@ -1,3 +1,4 @@
+import { sourceDirectory } from '../support/source-paths';
 import { expect } from 'chai';
 import { mkdtemp, mkdir, writeFile, symlink, rm, cp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -38,7 +39,7 @@ describe('Installed page artifacts', () => {
     }
   });
   it('packages pages independently of the source checkout and resolves them from another working directory', async () => {
-    const root = path.resolve(__dirname, '../../../..');
+    const root = path.resolve(sourceDirectory(__dirname), '../../../..');
     const dir = await mkdtemp(path.join(tmpdir(), 'sr-installed-pages-'));
     try {
       const views = path.join(dir, 'source-views'),
@@ -84,7 +85,7 @@ describe('Installed page artifacts', () => {
     }
   });
   it('renders the copied production layout and keeps CSP nonces request scoped', async () => {
-    const root = path.resolve(__dirname, '../../../..');
+    const root = path.resolve(sourceDirectory(__dirname), '../../../..');
     const dir = await mkdtemp(path.join(tmpdir(), 'sr-packed-pages-'));
     try {
       await cp(path.join(root, 'views'), path.join(dir, 'views'), { recursive: true });

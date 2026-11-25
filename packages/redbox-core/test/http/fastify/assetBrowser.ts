@@ -1,14 +1,15 @@
+import { sourceDirectory } from '../../support/source-paths';
 import assert from 'node:assert/strict';
 import { writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { referenceProductionFixture } from './referenceProductionFixture';
 import { persistenceStatus } from '../../../src/persistence/runtime';
-const audit = require('../../../../../support/specs/fastify-migration/evidence/reconcile-FM-031.cjs');
+const audit = require('../../../../support/specs/fastify-migration/evidence/reconcile-FM-031.cjs');
 
 /** Focused FM-031 browser initialization, not the FM-032 acceptance collection. */
 async function main() {
-  const root = path.resolve(__dirname, '../../../../..');
+  const root = path.resolve(sourceDirectory(__dirname), '../../../../..');
   const dns = JSON.parse(
     execFileSync('tailscale', ['status', '--json'], { encoding: 'utf8', timeout: 10000 })
   ).Self.DNSName.replace(/\.$/, '');

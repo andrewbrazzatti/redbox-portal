@@ -1,7 +1,7 @@
 import assert from 'assert';
 import axios, { AxiosRequestConfig, AxiosResponse } from 'axios';
-import { createRequestFunction } from '../../dist/common.js';
-import { ResourcesApi, ServicesApi, UtilitiesApi } from '../../dist/index.js';
+import { createRequestFunction } from '../../src/common.js';
+import { ResourcesApi, ServicesApi, UtilitiesApi } from '../../src/index.js';
 
 type RecordedRequest = {
     url?: string;

@@ -1,6 +1,6 @@
 const { portalFixture: portal } = require('../../helpers/portalFixture.cjs');
 import { expect } from 'chai';
-import { resolveBrandConfiguration, resolveStartupConfiguration, loadStartupConfiguration } from '@researchdatabox/redbox-core/configuration';
+import { resolveBrandConfiguration, resolveStartupConfiguration, loadStartupConfiguration, type StartupConfigurationOptions } from '@researchdatabox/redbox-core/configuration';
 import { resolveExtensionsV2, discoverInstalledExtensions } from '@researchdatabox/redbox-core/extensions';
 import { defineController, bindControllerFactory } from '@researchdatabox/redbox-core/http';
 import { z } from 'zod';
@@ -215,7 +215,8 @@ describe('Explicit configuration and extension resolution', () => {
     // Each case checks the corresponding supported declaration or explicit rejection.
     describe('offline v6 declarations and application files', () => {
         let root: string;
-        const schema = z.object({ feature: z.object({ enabled: z.boolean(), nested: z.record(z.string(), z.unknown()).optional() }).strict(), fields: z.array(z.string()), transform: z.custom<(...args: never[]) => unknown>(v => typeof v === 'function').optional() }).strict();
+        const featureSchema = z.object({ feature: z.object({ enabled: z.boolean(), nested: z.record(z.string(), z.unknown()).optional() }).strict(), fields: z.array(z.string()), transform: z.custom<(...args: never[]) => unknown>(v => typeof v === 'function').optional() }).strict();
+        const schema = featureSchema as unknown as StartupConfigurationOptions<z.infer<typeof featureSchema>>['schema'];
         const core = { source: 'core', values: { feature: { enabled: false }, fields: ['one', 'two'] } };
         const resolve = (values: Record<string, unknown>, extra = {}) => resolveStartupConfiguration({ schema, core, application: { source: 'application', values }, ...extra });
         const write = async (name: string, source: string) => {
@@ -305,7 +306,7 @@ describe('Explicit configuration and extension resolution', () => {
         it('merges explicit translation data without rewriting locale JSON', async () => {
             const file = await write('locales/en.json', '{"original":"retained"}');
             const localeSchema = z.object({ translations: z.record(z.string(), z.string()) }).strict();
-            const result = resolveStartupConfiguration({ schema: localeSchema, core: { source: 'core', values: { translations: { original: 'retained' } } }, application: { source: 'hook', values: { translations: { added: 'translation' } } } });
+            const result = resolveStartupConfiguration({ schema: localeSchema as unknown as StartupConfigurationOptions<z.infer<typeof localeSchema>>['schema'], core: { source: 'core', values: { translations: { original: 'retained' } } }, application: { source: 'hook', values: { translations: { added: 'translation' } } } });
             expect(result.translations).to.deep.equal({ original: 'retained', added: 'translation' });
             expect(await readFile(file, 'utf8')).to.equal('{"original":"retained"}');
         });

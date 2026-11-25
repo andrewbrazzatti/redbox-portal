@@ -197,7 +197,7 @@ describe('RDMP logging privacy', () => {
       const now = sinon.stub().resolves();
       service.useQueue({ now, every: () => {}, schedule: async () => undefined });
       const user = { username: 'admin', token: tokenHash };
-      operations.set('fixture-complete', (_oid, record) => Promise.resolve(record));
+      operations.set('fixture-complete', (_oid: string, record: Record<string, any>) => Promise.resolve(record));
       const triggerConfiguration = { function: 'fixture-complete', options: { description } };
       const { result, helper } = run(async () => {
         await firstValueFrom(

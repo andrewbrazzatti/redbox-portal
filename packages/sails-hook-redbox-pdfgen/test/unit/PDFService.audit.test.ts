@@ -46,7 +46,7 @@ describe('PDFService Integration Audit', () => {
     auditStub = auditServiceStub();
     input.audit = auditStub;
 
-    const compiledServicePath = require.resolve('../../dist/api/services/PDFService.js');
+    const compiledServicePath = require.resolve('../../../dist/api/services/PDFService.js');
     const requireCache = (require as NodeJS.Require & { cache?: Record<string, unknown> }).cache;
     if (requireCache?.[compiledServicePath]) {
       delete requireCache[compiledServicePath];

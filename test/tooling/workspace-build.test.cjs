@@ -15,10 +15,14 @@ const workspace = 'packages/agenda-sqs-backend';
 test('the installed workspace tooling resolves its pinned transitive overrides', () => {
   const from = pathToFileURL(path.join(root, 'packages/redbox-dev-tools/package.json'));
   const manifest = (name, parent) => pathToFileURL(findPackageJSON(name, parent));
-  for (const parent of ['mocha', 'sinon', 'ts-node']) {
+  for (const parent of ['mocha', 'sinon']) {
     const diff = manifest('diff', manifest(parent, from));
     assert.equal(JSON.parse(fs.readFileSync(diff, 'utf8')).version, '8.0.4', parent + ' resolves diff');
   }
+  const core = pathToFileURL(path.join(root, 'packages/redbox-core/package.json'));
+  const schemaTool = manifest('typescript-json-schema', core);
+  const schemaDiff = manifest('diff', manifest('ts-node', schemaTool));
+  assert.equal(JSON.parse(fs.readFileSync(schemaDiff, 'utf8')).version, '8.0.4');
   const mochaGlob = manifest('glob', manifest('mocha', from));
   assert.equal(JSON.parse(fs.readFileSync(manifest('minimatch', mochaGlob), 'utf8')).version, '10.2.5');
 });
@@ -64,7 +68,8 @@ test('rebuilding a workspace removes deleted source outputs from its npm package
 
 test('no generated workspace build output is tracked, so build cleanup never deletes tracked files', t => {
   if (!fs.existsSync(path.join(root, '.git'))) return t.skip('not a git checkout');
-  const tracked = execFileSync('git', ['ls-files', '-z', '--', ':(glob)packages/*/dist/**'], { cwd: root, encoding: 'utf8' })
+  const patterns = ['dist', 'dist-test', 'dist-scripts'].map(folder => `:(glob)packages/*/${folder}/**`);
+  const tracked = execFileSync('git', ['ls-files', '-z', '--', ...patterns], { cwd: root, encoding: 'utf8' })
     .split('\0').filter(Boolean);
   assert.deepEqual(tracked, []);
 });
@@ -93,4 +98,37 @@ test('build cleanup refuses a workspace redirected outside the checkout by a sym
     { cwd: fixture, stdio: 'pipe' }));
   assert.equal(fs.readFileSync(path.join(outside, 'dist', 'keep.js'), 'utf8'), 'outside\n');
   assert(fs.existsSync(path.join(fixture, 'packages/normal/dist', 'built.js')), 'nothing may be deleted before validation');
+});
+
+test('rebuilding tests removes deleted cases from Mocha discovery', t => {
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'redbox-test-build-'));
+  t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
+  const project = 'tsconfig.test.json';
+  fs.writeFileSync(path.join(fixture, project), JSON.stringify({
+    compilerOptions: {
+      outDir: 'dist-test',
+      incremental: true,
+      tsBuildInfoFile: 'dist-test/tsconfig.tsbuildinfo',
+      types: [],
+    },
+    include: ['test/**/*.ts'],
+  }));
+  const sources = path.join(fixture, 'test');
+  fs.mkdirSync(sources);
+  for (const name of ['deleted', 'retained']) {
+    fs.writeFileSync(path.join(sources, name + '.test.ts'),
+      `declare function it(name: string, run: () => void): void;\nit('${name}', () => {});\nexport {};\n`);
+  }
+  const run = args => execFileSync(process.execPath, args, { cwd: fixture, encoding: 'utf8', timeout: 60_000 });
+  const build = () => run([path.join(root, 'packages/redbox-dev-tools/bin/build-test-project.cjs'), project]);
+  const discover = () => JSON.parse(run([
+    require.resolve('mocha/bin/mocha.js'), '--no-config', '--fail-zero', '--reporter', 'json', 'dist-test/**/*.test.js',
+  ])).passes.map(result => result.title).sort();
+
+  build();
+  assert.deepEqual(discover(), ['deleted', 'retained']);
+  fs.unlinkSync(path.join(sources, 'deleted.test.ts'));
+  build();
+  assert.deepEqual(discover(), ['retained']);
+  assert(!fs.existsSync(path.join(fixture, 'dist-test/deleted.test.js')));
 });

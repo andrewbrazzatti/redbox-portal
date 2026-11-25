@@ -6,7 +6,7 @@ import type { ApplicationModule } from '@researchdatabox/redbox-core/application
 import type { RedboxExtensionV2 } from '@researchdatabox/redbox-core/extensions';
 import { loadPortalConfiguration } from '@researchdatabox/redbox-core/configuration';
 
-const { generateHookArchetype } = require('../../src/templates/hook-archetype');
+const { generateHookArchetype } = require('../../../dist/templates/hook-archetype');
 
 describe('v6 hook archetype', () => {
   it('compiles generated public declarations and owns a native file through activation and drain', async function () {

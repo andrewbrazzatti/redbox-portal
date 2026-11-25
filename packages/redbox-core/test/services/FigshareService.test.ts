@@ -13,7 +13,7 @@ const { FigsharePublishing, FIGSHARE_PUBLISHING_SCHEMA } = testRequire('../../sr
 const { restoreRepositoryFixtures, createDomainFixture, installRepositoryFixtures } = testRequire('./testHelper');
 let resolveFigsharePublishingConfig: any;
 let createRunContext: any;
-const { mapCreateArticleResponse } = testRequire('../../src/services/figshare-v2/http');
+const { mapCreateArticleResponse } = testRequire('../../src/services/figshare-v2/http') as typeof import('../../src/services/figshare-v2/http');
 let buildMetadataPayload: any, syncMetadataPhase: any;
 let syncAssetsPhase: any;
 let syncEmbargoPhase: any;
@@ -311,12 +311,11 @@ function buildAssetClient(
     publishArticle: async () => ({}),
     listLicenses: async () => [],
     searchInstitutionAccounts: async () => [],
-  };
+  } as unknown as FigshareClient;
 }
 
 describe('FigshareService', function () {
   let service: any;
-  let ServiceExports: typeof import('../../src/services').ServiceExports;
   let getConfigStub: sinon.SinonStub;
   let appConfigByBrandStub: sinon.SinonStub;
 
@@ -384,20 +383,20 @@ describe('FigshareService', function () {
     };
 
     const { createFigshareProvider } = testRequire('../../src/integrations/figshare/provider');
-    const configuration = { configuration: name => appConfigByBrandStub(name),
-      brandById: id => collaborators.BrandingService.getBrandById(id), brandByName: name => collaborators.BrandingService.getBrand(name),
+    const configuration = { configuration: (name: string) => appConfigByBrandStub(name),
+      brandById: (id: string) => collaborators.BrandingService.getBrandById(id), brandByName: (name: string) => collaborators.BrandingService.getBrand(name),
       get development() { return environment.config.figshareDev; }, get environment() { return environment.config.environment; }, log: environment.log };
     const provider = createFigshareProvider({ configuration,
       get records() { return collaborators.RecordsService; },
-      user: async name => collaborators.UsersService.getUserWithUsername(name).toPromise(),
-      recordType: async (...args) => collaborators.RecordTypesService.get(...args).toPromise(),
-      workflowStep: async (...args) => collaborators.WorkflowStepsService.get(...args).toPromise(),
+      user: async (name: string) => collaborators.UsersService.getUserWithUsername(name).toPromise(),
+      recordType: async (...args: any[]) => collaborators.RecordTypesService.get(...args).toPromise(),
+      workflowStep: async (...args: any[]) => collaborators.WorkflowStepsService.get(...args).toPromise(),
       eligible: () => true, store: () => { throw new Error('No store configured for this scenario'); },
       datastream: () => environment.collaborators.datastreamservice,
-      disks: { disk: (...args) => collaborators.StorageManagerService.disk(...args), stagingDisk: () => collaborators.StorageManagerService.stagingDisk() },
+      disks: { disk: (...args: any[]) => collaborators.StorageManagerService.disk(...args), stagingDisk: () => collaborators.StorageManagerService.stagingDisk() },
       crosswalk: { get resolveCrosswalkValues() { return collaborators.FigshareVocabularyService?.resolveCrosswalkValues; } },
       get audit() { return collaborators.IntegrationAuditService; }, queue: mockQueueService,
-      administrator: () => true, log: environment.log, translate: key => collaborators.TranslationService.t(key), runWork: operation => operation() });
+      administrator: () => true, log: environment.log, translate: (key: string) => collaborators.TranslationService.t(key), runWork: (operation: () => any) => operation() });
     service = provider.service;
     resolveFigsharePublishingConfig = require('../../src/integrations/figshare/config').createFigshareConfiguration(configuration).resolveFigsharePublishingConfig;
     const context = require('../../src/integrations/figshare/context').createFigshareContext({
@@ -459,7 +458,7 @@ describe('FigshareService', function () {
         embargoUntil: '2026-08-31T01:42:13.000Z',
         embargoReason: 'File embargo reason',
       },
-    } as RecordModel, '12345');
+    } as unknown as RecordModel, '12345');
 
     expect((client.setEmbargo as sinon.SinonStub).calledOnceWithExactly('12345', {
       is_embargoed: true,
@@ -484,7 +483,7 @@ describe('FigshareService', function () {
     client.getArticle = sinon.stub().resolves({ id: '67890', is_embargoed: true });
     client.clearEmbargo = sinon.stub().resolves({});
 
-    await syncEmbargoPhase(client, config, { metadata: {} } as RecordModel, '67890');
+    await syncEmbargoPhase(client, config, { metadata: {} } as unknown as RecordModel, '67890');
 
     expect((client.clearEmbargo as sinon.SinonStub).calledOnceWithExactly('67890')).to.equal(true);
   });
@@ -519,7 +518,7 @@ describe('FigshareService', function () {
         embargoUntil: '2027-01-31T00:00:00.000Z',
         embargoReason: 'Full embargo reason',
       },
-    } as RecordModel, '12345');
+    } as unknown as RecordModel, '12345');
 
     expect((client.setEmbargo as sinon.SinonStub).called).to.equal(false);
   });
@@ -542,7 +541,7 @@ describe('FigshareService', function () {
     try {
       await syncEmbargoPhase(client, config, {
         metadata: { embargoActive: true, embargoType: 'account' },
-      } as RecordModel, '12345');
+      } as unknown as RecordModel, '12345');
     } catch (error) {
       thrown = error;
     }
@@ -552,8 +551,8 @@ describe('FigshareService', function () {
 
   it('infers record oid from the full job id prefix when record fields are empty', function () {
     const context = createRunContext(
-      { redboxOid: '', id: '', oid: '', metaMetadata: { brandId: 'default' }, metadata: {} } as RecordModel,
-      buildFigsharePublishingConfig() as FigsharePublishingConfigData,
+      { redboxOid: '', id: '', oid: '', metaMetadata: { brandId: 'default' }, metadata: {} } as unknown as RecordModel,
+      buildFigsharePublishingConfig() as unknown as FigsharePublishingConfigData,
       ' rdmp-1_0.test:publish-job '
     );
 
@@ -568,8 +567,8 @@ describe('FigshareService', function () {
         oid: 'legacy-oid',
         metaMetadata: { brandId: 'default' },
         metadata: {},
-      } as RecordModel,
-      buildFigsharePublishingConfig() as FigsharePublishingConfigData,
+      } as unknown as RecordModel,
+      buildFigsharePublishingConfig() as unknown as FigsharePublishingConfigData,
       'job-id:publish-job'
     );
 
@@ -1263,7 +1262,7 @@ describe('FigshareService', function () {
       }
       return [];
     };
-    const client: FigshareClient = {
+    const client = {
       createArticle: async () => ({ id: 'unused' }),
       updateArticle: async () => ({ id: 'unused' }),
       getArticle: async () => ({ id: 'unused' }),
@@ -1278,7 +1277,7 @@ describe('FigshareService', function () {
       publishArticle: async () => ({}),
       listLicenses: async () => [{ value: 1, name: 'CC-BY' }],
       searchInstitutionAccounts,
-    };
+    } as unknown as FigshareClient;
 
     const payload = await buildMetadataPayload(config, record, client);
 
@@ -1331,7 +1330,7 @@ describe('FigshareService', function () {
       lastSaveDate: '',
       id: '',
     };
-    const client: FigshareClient = {
+    const client = {
       createArticle: async () => ({ id: 'unused' }),
       updateArticle: async () => ({ status: 'draft' }) as any,
       getArticle: async () => ({ id: 'unused' }),
@@ -1346,7 +1345,7 @@ describe('FigshareService', function () {
       publishArticle: async () => ({}),
       listLicenses: async () => [{ value: 1, name: 'CC-BY' }],
       searchInstitutionAccounts: async () => [],
-    };
+    } as unknown as FigshareClient;
 
     const article = await syncMetadataPhase(client, config, record, {
       action: 'update',

@@ -1,9 +1,7 @@
-process.env.TS_NODE_PROJECT = process.env.TS_NODE_PROJECT || 'test/tsconfig.json';
-
 module.exports = {
-    extension: ['ts'],
-    spec: ['test/**/*.test.ts'],
-    require: ['ts-node/register'],
+    extension: ['js'],
+    spec: ['dist-test/test/**/*.test.js'],
+    'fail-zero': true,
     timeout: 5000
 };
 

@@ -6,16 +6,17 @@ import {
   getVocabularyRepositories,
   getBrandingRepository,
   getConfigurationRepositories,
+  prismaModelFilter,
 } from '@researchdatabox/redbox-core';
-import { prismaModelFilter } from '../../packages/redbox-core/src/persistence/prisma/modelFilter';
 
 // Test setup/inspection uses the application's Prisma model API. Service assertions
 // still exercise the public services; these helpers never register model globals.
 const aliases: Record<string, string> = { RBReport: 'report' };
 const collection = (name: string) => aliases[name] ?? name.toLowerCase();
 async function model(name: string): Promise<any> {
+  const database = prismaDatabase as (owner: typeof fixture.owner, name: 'mongodb' | 'redboxStorage') => ReturnType<typeof prismaDatabase>;
   return (
-    await prismaDatabase(
+    await database(
       fixture.owner,
       [
         'IntegrationAudit',

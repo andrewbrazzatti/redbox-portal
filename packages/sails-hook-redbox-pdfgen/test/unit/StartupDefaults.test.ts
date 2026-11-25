@@ -14,7 +14,7 @@ const json = <T>(value: T): T => JSON.parse(JSON.stringify(value));
 describe('PDF startup configuration consumed by the service', () => {
   it('accepts an empty PDF filename prefix through the actual PDF service', async () => {
     const config = await load({ pdfgen: { ...pdfgen, pdfPrefix: '' } });
-    const { Services } = require('../../dist/api/services/PDF');
+    const { Services } = require('../../../dist/api/services/PDF');
     const { Effect } = require('effect');
     const { pdfDependencies, navigationResponse } = require('../support/pdfFixture');
     const input = pdfDependencies({ optionsForBrand: () => ({ ...config.pdfgen, token: 'fixture-token' }) });
@@ -68,7 +68,7 @@ describe('PDF startup configuration consumed by the service', () => {
       } else assert(parsed.width > 0 && parsed.height > 0);
     }
     const zeroTimeout = await load({ pdfgen: { ...pdfgen, readinessTimeout: 0 } });
-    const { Services } = require('../../dist/api/services/PDF');
+    const { Services } = require('../../../dist/api/services/PDF');
     const { pdfDependencies } = require('../support/pdfFixture');
     const service = new Services.PDF(pdfDependencies({ optionsForBrand: () => zeroTimeout.pdfgen }));
     let readinessOptions: { timeout: number } | undefined;

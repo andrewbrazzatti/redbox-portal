@@ -1,9 +1,8 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { EventEmitter } = require('node:events');
-require('ts-node').register({ transpileOnly: true, compilerOptions: { module: 'commonjs', moduleResolution: 'node' } });
-const { BrowserDiagnostics } = require('../playwright/fixtures/diagnostics.ts');
-const { ResourceLedger } = require('../playwright/fixtures/resources.ts');
+const { BrowserDiagnostics } = require('../../.tmp/playwright-harness/fixtures/diagnostics.js');
+const { ResourceLedger } = require('../../.tmp/playwright-harness/fixtures/resources.js');
 const { chromium } = require('@playwright/test');
 
 function context() {

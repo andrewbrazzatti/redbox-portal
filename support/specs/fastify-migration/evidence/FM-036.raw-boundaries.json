@@ -247254,44 +247254,44 @@
   "fixtureContextSha256": "6b4792519425eeb10317b3581ce00344a409543cd33eaac7f26fac541549e8d1",
   "proofs": {
     "packages/redbox-core/test/application/ExecutableErrors.test.ts": {
-      "sha256": "551195f614ca4690a2a1f92ce3d05337be59b8a94757b4942ddbb75ee8e8fe9d",
+      "sha256": "410cd5561234e16354e49380f4d61788ec14404b60488f2322820051f7938011",
       "cases": [
         {
-          "line": 17,
+          "line": 18,
           "title": "`reports safe ${error.name} diagnostics without exposing provider credentials`"
         }
       ]
     },
     "packages/redbox-core/test/application/ExecutableMaintenance.test.ts": {
-      "sha256": "8ce7f485dd187904ce25c0fcd23592ce87dfa7f7aeb11dba8036546c3eb2ed18",
+      "sha256": "a4fdafa91f3a64c88ed8f96dec369f82a06b3c053cad85d7a137b66d21441db5",
       "cases": [
         {
-          "line": 21,
+          "line": 22,
           "title": "`rejects multiple mode flags (${argv.join(' ')})`"
         },
         {
-          "line": 26,
+          "line": 27,
           "title": "'rejects an unknown maintenance operation'"
         },
         {
-          "line": 33,
+          "line": 34,
           "title": "'initializes and stops the application without creating an HTTP host'"
         },
         {
-          "line": 68,
+          "line": 69,
           "title": "`${mode} selects Agenda Mongo only when required (${selection})`"
         }
       ]
     },
     "packages/redbox-core/test/http/CompanionLifecycleProbe.test.ts": {
-      "sha256": "b39dd666c737797301f138f346e0e43108bdf8adba6f55091bb6c5faf9de3465",
+      "sha256": "f09a4541fbfbc8e01471be92d1f17d39b9ffdd4a1e5080c266fc523bf6918f34",
       "cases": [
         {
-          "line": 8,
+          "line": 9,
           "title": "'constructs during initialize, attaches once, refuses a second app and detaches its event bridge'"
         },
         {
-          "line": 18,
+          "line": 19,
           "title": "'refuses a provider imported before the owned logging boundary'"
         }
       ]
@@ -247645,62 +247645,62 @@
       ]
     },
     "packages/redbox-core/test/http/fastify/FastifyHost.test.ts": {
-      "sha256": "2a1661486aae4f585d37747ee758482390805f8b914ebcab85ef7e1f41389266",
+      "sha256": "2cc124b9566d476d04ee73355f0c8b490cd304670808cc691d988adfc84fb3f1",
       "cases": [
         {
-          "line": 139,
+          "line": 140,
           "title": "'reaps a keep-alive connection that becomes idle after a held request drains during stop retry'"
         },
         {
-          "line": 200,
+          "line": 201,
           "title": "`uses only the prepared server with dual-stack localhost DNS (IPv${family} first)`"
         },
         {
-          "line": 274,
+          "line": 275,
           "title": "`retains startup ownership without listening during hostname resolution (${outcome})`"
         },
         {
-          "line": 376,
+          "line": 377,
           "title": "`enforces native admission and probes for ${form} request-target forms over raw sockets`"
         },
         {
-          "line": 421,
+          "line": 422,
           "title": "'initializes the application, prepares the complete plugin graph, then binds exactly one server'"
         },
         {
-          "line": 518,
+          "line": 519,
           "title": "'refuses concurrent ordinary requests before parsing, plugin hooks, actions and fallback through activation'"
         },
         {
-          "line": 592,
+          "line": 593,
           "title": "'enforces exact GET probe, admission and host-miss status/body/header contracts over real sockets'"
         },
         {
-          "line": 650,
+          "line": 651,
           "title": "`closes admission and owned resources after ${phase} failure, preserving the original error`"
         },
         {
-          "line": 710,
+          "line": 711,
           "title": "'reports failed activation as unhealthy while cleanup is pending and refuses every ordinary request'"
         },
         {
-          "line": 750,
+          "line": 751,
           "title": "`closes admission immediately and waits for ${phase} to settle when stopped`"
         },
         {
-          "line": 823,
+          "line": 824,
           "title": "'handles stop in the actual listening event without opening admission or leaking a later listener'"
         },
         {
-          "line": 838,
+          "line": 839,
           "title": "'stops before initialization without running preparation, and successful stop is idempotent'"
         },
         {
-          "line": 851,
+          "line": 852,
           "title": "'gates an active listener immediately on stop while transport quiesces'"
         },
         {
-          "line": 883,
+          "line": 884,
           "title": "`owns opt-in ${signal} handling at the compiled executable boundary (${mode})`"
         }
       ]
@@ -247786,284 +247786,284 @@
       ]
     },
     "packages/redbox-core/test/http/fastify/UploadDifferentialMongo.test.ts": {
-      "sha256": "61c0e1d391fbb79315cc586d2478e07ba0150aa4f589c3f49507a59a658cdce0",
+      "sha256": "d6b90418c46fd9d93c9f9b947e0e89db6f4fcd529443fd291612af437defe6d8",
       "cases": [
         {
-          "line": 276,
+          "line": 277,
           "title": "c.name"
         },
         {
-          "line": 308,
+          "line": 309,
           "title": "'TUS create/HEAD/PATCH/offset/finish/termination ownership companion=' + companion"
         },
         {
-          "line": 372,
+          "line": 373,
           "title": "'TUS deferred length, OPTIONS, version/metadata errors and maximum length'"
         },
         {
-          "line": 409,
+          "line": 410,
           "title": "'TUS creation-with-upload retains complete bytes and default expiry is disabled'"
         },
         {
-          "line": 428,
+          "line": 429,
           "title": "'TUS concurrent same-offset PATCH has one winner and a resumable offset'"
         },
         {
-          "line": 447,
+          "line": 448,
           "title": "'upload errors safely retain structured version query ' + query"
         },
         {
-          "line": 464,
+          "line": 465,
           "title": "'multipart parser scope preserves JSON/bodyless errors body=' + body?.toString()"
         },
         {
-          "line": 475,
+          "line": 476,
           "title": "'browser sessions enforce CSRF on POST and HEAD; bearer canonical Origin is checked'"
         },
         {
-          "line": 499,
+          "line": 500,
           "title": "'multipart concurrency fields ' + (after ? 'after' : 'before') + ' file and persisted bytes'"
         },
         {
-          "line": 529,
+          "line": 530,
           "title": "'multipart save correlation and stale If-Match retain the authoritative conflict and clean staging'"
         },
         {
-          "line": 571,
+          "line": 572,
           "title": "'all browser branding uploads require session CSRF before staging'"
         },
         {
-          "line": 600,
+          "line": 601,
           "title": "'multipart ' + issue + ' returns retained safe status and cleans staging'"
         },
         {
-          "line": 645,
+          "line": 646,
           "title": "'refuses low filesystem space without allocating disk data'"
         },
         {
-          "line": 667,
+          "line": 668,
           "title": "'cleans an ambiguous staging failure after the real write settles'"
         },
         {
-          "line": 681,
+          "line": 682,
           "title": "'retains failed cleanup keys and retries them during owned stop'"
         },
         {
-          "line": 696,
+          "line": 697,
           "title": "'maps finalization failure after the real record save and removes staging'"
         },
         {
-          "line": 716,
+          "line": 717,
           "title": "'real WOFF2 draft concurrency field ' + (after ? 'after' : 'before') + ' file'"
         },
         {
-          "line": 767,
+          "line": 768,
           "title": "'checks record edit grants after route policies and before TUS state creation'"
         },
         {
-          "line": 785,
+          "line": 786,
           "title": "'holds real multipart backpressure behind a slow disk and joins the slow producer'"
         },
         {
-          "line": 863,
+          "line": 864,
           "title": "'retains a cancelled partial write until the real provider settles and removes it'"
         },
         {
-          "line": 903,
+          "line": 904,
           "title": "'TUS cancellation retains the received offset and resumes without abandoned parts'"
         },
         {
-          "line": 969,
+          "line": 970,
           "title": "'TUS provider failure keeps a resumable offset and safe response, without partial file data'"
         },
         {
-          "line": 999,
+          "line": 1000,
           "title": "'graceful stop retains an in-flight TUS part and its finalization'"
         },
         {
-          "line": 1047,
+          "line": 1048,
           "title": "'graceful stop retains an in-flight upload and its borrowed pools'"
         },
         {
-          "line": 1109,
+          "line": 1110,
           "title": "'preserves the beforeAction status on a successful multipart datastream upload'"
         },
         {
-          "line": 1132,
+          "line": 1133,
           "title": "'multipart action reads live ' + replacement + ' replacement and cleans staging'"
         },
         {
-          "line": 1151,
+          "line": 1152,
           "title": "'host cleans staged files after an early beforeAction ' + early"
         },
         {
-          "line": 1163,
+          "line": 1164,
           "title": "'branding validates the live replacement multipart revision after staging'"
         },
         {
-          "line": 1180,
+          "line": 1181,
           "title": "'TUS uses live record params and preserves typed missing-record refusal'"
         },
         {
-          "line": 1187,
+          "line": 1188,
           "title": "'raw TUS ' +\n        (failure\n          ? 'refuses session save failure before state/headers'\n          : 'awaits and persists session mutation before headers')"
         },
         {
-          "line": 1248,
+          "line": 1249,
           "title": "'response completion retains TUS audit work through deadline and retry'"
         }
       ]
     },
     "packages/redbox-core/test/http/fastify/companionMongo.test.ts": {
-      "sha256": "dd64b044d74d337049d680b00e6d17ba9865b2e4969045a5741c6ccec6b6e413",
+      "sha256": "72a8dfa2aa01196e73dc2d33958393f31a2f39f503b6bd4030280bb7bdf622cc",
       "cases": [
         {
-          "line": 208,
+          "line": 209,
           "title": "'activates the Companion-enabled production host after ownership construction'"
         },
         {
-          "line": 285,
+          "line": 286,
           "title": "`raw HTTP differential: ${row.name}`"
         },
         {
-          "line": 293,
+          "line": 294,
           "title": "'preserves real URL metadata, destination allowlisting and brand roles before remote I/O'"
         },
         {
-          "line": 311,
+          "line": 312,
           "title": "'uses native sessions and enforces CSRF before the provider'"
         },
         {
-          "line": 337,
+          "line": 338,
           "title": "'persists provider session mutations before its raw logout reply'"
         },
         {
-          "line": 348,
+          "line": 349,
           "title": "'keeps session write failures behind the shared safe writer before raw provider bytes'"
         },
         {
-          "line": 361,
+          "line": 362,
           "title": "'refuses untracked/malformed/foreign-origin upgrades and retains a real transfer through reconnect'"
         },
         {
-          "line": 386,
+          "line": 387,
           "title": "'keeps Companion and Socket.IO upgrades independent on the sole listener'"
         },
         {
-          "line": 420,
+          "line": 421,
           "title": "'does not log credentials or destination response bodies when the real provider fails'"
         },
         {
-          "line": 434,
+          "line": 435,
           "title": "'retains disconnected provider work and borrowed pools through stop/deadline/retry'"
         },
         {
-          "line": 481,
+          "line": 482,
           "title": "`${'Fastify'} ${mode} acquires no unauthorized provider work`"
         },
         {
-          "line": 512,
+          "line": 513,
           "title": "`${provider} authenticates via callback, lists and transfers provider bytes through portal TUS`"
         },
         {
-          "line": 556,
+          "line": 557,
           "title": "`${provider} ${endpoint} ${method} HTTP parity`"
         },
         {
-          "line": 572,
+          "line": 573,
           "title": "`${provider} ${endpoint} POST HTTP parity`"
         },
         {
-          "line": 602,
+          "line": 603,
           "title": "`${provider} canonical callback/connect/popup with hostile Host absolute=${absolute}`"
         },
         {
-          "line": 655,
+          "line": 656,
           "title": "'transfers actual remote bytes through the production portal TUS callback'"
         },
         {
-          "line": 683,
+          "line": 684,
           "title": "'keeps callback upgrades independent and rejects unknown/hostile upgrade paths'"
         },
         {
-          "line": 707,
+          "line": 708,
           "title": "'preserves absolute-form upgrade handling with hostile authority and canonical Origin'"
         },
         {
-          "line": 729,
+          "line": 730,
           "title": "'drains a retained in-flight transfer with open sockets before graceful stop completes'"
         }
       ]
     },
     "packages/redbox-core/test/http/fastify/loggingSurvival.test.ts": {
-      "sha256": "b7b17682cfd959017191e87eca00a39c9b177c69198dfc1a19dd2e92da05662d",
+      "sha256": "a0f01c8fc466212e46591438c9b3e29c6ae164a2257e415adf3f65ff33b7f174",
       "cases": [
         {
-          "line": 104,
+          "line": 105,
           "title": "`${failure} × ${shape} × ${point}: strict native child survives and drops later diagnostics`"
         },
         {
-          "line": 128,
+          "line": 129,
           "title": "'serves a native request with a healthy destination'"
         },
         {
-          "line": 145,
+          "line": 146,
           "title": "'retains bounded request correlation for export disposal failures without diagnostics or query values'"
         },
         {
-          "line": 175,
+          "line": 176,
           "title": "`preserves 00511d68b shared logger output and runtime/namespace levels: ${shape}`"
         },
         {
-          "line": 209,
+          "line": 210,
           "title": "'shares one stream error listener across hosts and observes delayed errors without retaining diagnostics'"
         },
         {
-          "line": 228,
+          "line": 229,
           "title": "'registers explicit callback destinations before any diagnostic is written'"
         },
         {
-          "line": 242,
+          "line": 243,
           "title": "'stays visibly degraded until restart, even after pipe repair'"
         },
         {
-          "line": 275,
+          "line": 276,
           "title": "'drops persistent failures and rate-limits fixed fallback codes without retries'"
         },
         {
-          "line": 305,
+          "line": 306,
           "title": "'contains a broken stderr fd without recursively logging its exception'"
         },
         {
-          "line": 328,
+          "line": 329,
           "title": "'exposes degradation and rising counters on status/health without failing readiness, until operator restart'"
         },
         {
-          "line": 377,
+          "line": 378,
           "title": "`retains ${point} ${rejects ? 'rejection' : 'fulfillment'} until the borrowed resource is safe to close`"
         },
         {
-          "line": 529,
+          "line": 530,
           "title": "`${mode} × ${fault}: visible loss until operator restart`"
         },
         {
-          "line": 549,
+          "line": 550,
           "title": "`${mode} × real /dev/full: failed destination stays degraded and stop completes`"
         },
         {
-          "line": 565,
+          "line": 566,
           "title": "'failed asynchronous SonicBoom open (ENOENT) cannot hold host.stop or borrowed cleanup'"
         },
         {
-          "line": 581,
+          "line": 582,
           "title": "'contains an actual stdout pipe EPIPE until operator restart'"
         },
         {
-          "line": 607,
+          "line": 608,
           "title": "`contains silent ${key} without dispatch or false recovery`"
         },
         {
-          "line": 631,
+          "line": 632,
           "title": "`contains ${event} before the next write and stays visible until restart`"
         }
       ]
@@ -248224,7 +248224,7 @@
       ]
     },
     "packages/redbox-core/test/services/AgendaQueueService.test.ts": {
-      "sha256": "dd0222d461b2d24ce3e418c200335acf36c30bbbe4bc833ceb6a3baa48c2024a",
+      "sha256": "36b9ee2c69a9248d4ebf99fc2aa4dbbd5450ec68981f452100ea5d046cd9246a",
       "cases": [
         {
           "line": 128,
@@ -248441,7 +248441,7 @@
       ]
     },
     "packages/redbox-core/test/services/AppConfigSecrets.test.ts": {
-      "sha256": "9ba72098d4300fdd83c4017cb2090065989b08f04fe4d3d124e199851ca2546f",
+      "sha256": "8ef738d376b86d1a8814303b809a2448382eaf1a4b6774fa6d193f07fa4900cc",
       "cases": [
         {
           "line": 60,
@@ -248526,7 +248526,7 @@
       ]
     },
     "packages/redbox-core/test/services/BrandingLogoGridFS.test.ts": {
-      "sha256": "a07b3eafe266571c12108b96729074bac21a1711b79f675beff163cb6156dc2f",
+      "sha256": "5ba2cf73956d653bb3c40ebafe87a490abe0618104a0f2603fe49945c5777e82",
       "cases": [
         {
           "line": 15,
@@ -248624,38 +248624,38 @@
       ]
     },
     "packages/redbox-core/test/services/BrandingWoff2Inspector.test.ts": {
-      "sha256": "da46160eae504191e26bf032c875bd67372d8048593f42ca691e89152c1deaf2",
+      "sha256": "074e1698c32910ab349b5c22a09c9b047b4e36468c7be72d5630daa781c112f1",
       "cases": [
         {
-          "line": 22,
+          "line": 23,
           "title": "`decodes real licensed ${name} bytes`"
         },
         {
-          "line": 28,
+          "line": 29,
           "title": "'rejects the zero-payload header that previously passed'"
         },
         {
-          "line": 38,
+          "line": 39,
           "title": "'rejects filler data with an otherwise real header and directory'"
         },
         {
-          "line": 43,
+          "line": 44,
           "title": "'rejects truncated input and crafted headers without crashing'"
         },
         {
-          "line": 48,
+          "line": 49,
           "title": "'rejects collections and unsupported flavors'"
         },
         {
-          "line": 55,
+          "line": 56,
           "title": "'retains bounded advisory metadata handling on a genuine font'"
         },
         {
-          "line": 69,
+          "line": 70,
           "title": "'rejects invalid directory transforms and absurd expanded table sizes within deadline'"
         },
         {
-          "line": 84,
+          "line": 85,
           "title": "'keeps the event loop responsive while decoding'"
         }
       ]
@@ -249136,7 +249136,7 @@
       ]
     },
     "packages/redbox-core/test/services/figshare-queued.test.ts": {
-      "sha256": "bbe402186f27b88a0a37d8cc5970ebc1ab3a62883267c089c0c53a6fd2f8704e",
+      "sha256": "4f940594e05152b349a46d3a5a929a677bf2a37944a5c99ea31427fda8d9a52c",
       "cases": [
         {
           "line": 51,

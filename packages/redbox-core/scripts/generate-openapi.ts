@@ -62,7 +62,7 @@ function resolveOutputDirectory(): string {
     return path.resolve(process.cwd(), configuredOutDir);
   }
 
-  return path.resolve(__dirname, '..', '..', '..', 'support', 'docs', 'generated', 'api');
+  return path.resolve(__dirname, '../../../../..', 'support', 'docs', 'generated', 'api');
 }
 
 async function loadApiDocBuilders(): Promise<{

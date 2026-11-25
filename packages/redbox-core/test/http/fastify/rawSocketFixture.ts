@@ -1,3 +1,4 @@
+import { sourceDirectory } from '../../support/source-paths';
 import assert from 'node:assert/strict';
 import type { Server } from 'node:http';
 import type { Readable } from 'node:stream';
@@ -42,7 +43,7 @@ export async function rawSocketFixture(
     path.join(extensionPath, 'package.json'),
     JSON.stringify({ name: 'fm020-storage', version: '1.0.0', main: 'index.cjs', redbox: { extension: '.' } })
   );
-  const storagePath = path.resolve(__dirname, '../../../../sails-hook-redbox-storage-mongo/dist/extension.js');
+  const storagePath = path.resolve(sourceDirectory(__dirname), '../../../../sails-hook-redbox-storage-mongo/dist/extension.js');
   const controllersPath = path.resolve(__dirname, '../../../src/http/controllers');
   await writeFile(
     path.join(extensionPath, 'index.cjs'),

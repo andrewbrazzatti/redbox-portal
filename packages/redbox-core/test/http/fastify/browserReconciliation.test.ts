@@ -5,7 +5,7 @@ import * as rendering from '../../../src/pages/rendering';
 import { browserPage, type BrowserPageInput } from '../../../src/pages/browser';
 import { pageRoutes } from '../../../src/http/pageRoutes';
 import { HttpFailure } from '../../../src/http/fastify/errorBoundary';
-const audit = require('../../../../../support/specs/fastify-migration/evidence/reconcile-FM-030.cjs') as {
+const audit = require('../../../../support/specs/fastify-migration/evidence/reconcile-FM-030.cjs') as {
   offlineApplication(): Promise<{ portal: { installation: ResolvedPortalInstallation }; close(): Promise<void> }>;
   reconcile(
     installation: ResolvedPortalInstallation,

@@ -1,3 +1,4 @@
+import { sourceDirectory } from '../../support/source-paths';
 import { assertGoldenNext, goldenControls } from './goldenContracts';
 import assert from 'node:assert/strict';
 import { mkdir, symlink, writeFile } from 'node:fs/promises';
@@ -14,7 +15,7 @@ describe('FM-038 bundled hooks on the production composition', function () {
         declarations: referenceReadDeclarations,
         pages: {},
         artifacts: async directory => {
-          const repository = path.resolve(__dirname, '../../../../..');
+          const repository = path.resolve(sourceDirectory(__dirname), '../../../../..');
           const packages = ['redbox-hook-dev', 'sails-hook-redbox-storage-mongo', 'sails-hook-redbox-pdfgen'];
           const dependencies: Record<string, string> = {};
           for (const directoryName of packages) {

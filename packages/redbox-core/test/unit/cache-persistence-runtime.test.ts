@@ -16,7 +16,8 @@ import { InvalidCacheEntryError } from '../../src/persistence/cache/validation';
 import { inspect } from 'node:util';
 
 function fixture(): PersistenceOwner {
-  return { config: {}, log: { verbose: sinon.stub(), error: sinon.stub(), warn: sinon.stub() } };
+  const log = { verbose: sinon.stub(), error: sinon.stub(), warn: sinon.stub() };
+  return { config: {}, log };
 }
 
 describe('cache persistence selection and lifecycle', function () {

@@ -1,3 +1,4 @@
+import { sourcePath } from '../support/source-paths';
 import assert from 'node:assert/strict';
 import { promises as fs } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -19,7 +20,7 @@ async function loadData(directory: string) {
 import { type ExtensionData } from '../../src/extensions/contract';
 import { loadStartupConfiguration, resolveStartupConfiguration } from '../../src/configuration';
 import { FormConfigExports } from '../../src/form-config';
-const { reconcile } = require('../../../../support/migrations/retire-v5-shims.cjs');
+const { reconcile } = require(sourcePath(__dirname, '../../../../support/migrations/retire-v5-shims.cjs'));
 
 // This suite follows the retired loader's contracts to their v6 owners: explicit
 // installed declarations, pure configuration and opt-in offline reconciliation.

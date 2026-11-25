@@ -63,7 +63,7 @@ describe('AppConfigService', function () {
     };
 
     sinon.stub(models, 'getConfigKeys').returns([]);
-    sinon.stub(models, 'getModelInfo').returns({ modelName: 'MockModel', class: class MockModel {} });
+    sinon.stub(models, 'getModelInfo').returns({ modelName: 'MockModel', class: class MockModel {} } as ReturnType<ConfigModelRegistry['getModelInfo']>);
 
     service = makeConfig(fixture, models, branding);
     service.brandingAppConfigMap = {};
@@ -778,7 +778,7 @@ describe('AppConfigService', function () {
         name: 'default',
       } as import('../../src/model/storage/BrandingModel').BrandingModel;
       const defaults = { systemMessage: { enabled: false } };
-      const refresh = sinon.stub(service, 'loadAppConfigurationModel').resolves(defaults);
+      const refresh = sinon.stub(service, 'loadAppConfigurationModel').resolves(defaults as unknown as Awaited<ReturnType<typeof service.loadAppConfigurationModel>>);
       const read = sinon.stub(service, 'getAppConfigByBrandAndKey').resolves({ enabled: false });
 
       expect(await service.hasConfigOverride('brand1', 'systemMessage')).to.equal(false);
@@ -1232,7 +1232,7 @@ describe('SIEM secret-header policy', () => {
     fixture = createDomainFixture();
     models = new ConfigModelRegistry();
     service = makeConfig(fixture, models, branding);
-    sinon.stub(models, 'getModelInfo').returns({ modelName: 'Siem', class: class {} });
+    sinon.stub(models, 'getModelInfo').returns({ modelName: 'Siem', class: class {} } as ReturnType<ConfigModelRegistry['getModelInfo']>);
   });
   afterEach(() => {
     sinon.restore();
@@ -1253,7 +1253,7 @@ describe('SIEM secret-header policy', () => {
     ],
   };
   it('masks arbitrary secret headers regardless of casing and keeps Accept public', () => {
-    const masked = Reflect.apply(Reflect.get(service, 'maskSecretFields'), service, ['siem', stored]);
+    const masked = Reflect.apply(Reflect.get(service, 'maskSecretFields'), service, ['siem', stored]) as { destinations: { headers: Record<string, string> }[] };
     expect(masked.destinations[0].headers.Authorization).to.equal(APP_CONFIG_SECRET_MASK);
     expect(masked.destinations[0].headers['X-Api-Key']).to.equal(APP_CONFIG_SECRET_MASK);
     expect(masked.destinations[0].headers['X-Private']).to.equal(APP_CONFIG_SECRET_MASK);
@@ -1272,7 +1272,7 @@ describe('SIEM secret-header policy', () => {
         ],
       },
       stored,
-    ]);
+    ]) as { destinations: { headers: Record<string, string> }[] };
     expect(merged.destinations[0].headers).to.deep.equal({ Authorization: 'second-auth', 'X-API-KEY': 'second-key' });
     expect(merged.destinations[1].headers).to.deep.equal({ authorization: 'first-auth' });
     expect(merged.destinations[2].headers).to.deep.equal({});
@@ -1408,10 +1408,10 @@ describe('SIEM credentials remain bound to their collector target', () => {
       updateOne,
     });
     const masked = normalizeSiemConfiguration(await service.getAppConfigByBrandAndKey('brand', 'siem'));
-    expect(masked.destinations[0].headers['X-Test']).to.equal(APP_CONFIG_SECRET_MASK);
-    expect(masked.destinations[0].headers.Accept).to.equal('application/json');
-    expect(masked.destinations[0].headers['Content-Type']).to.equal('application/json');
-    expect(masked.destinations[0].headers['User-Agent']).to.equal('ReDBox');
+    expect(masked!.destinations[0].headers!['X-Test']).to.equal(APP_CONFIG_SECRET_MASK);
+    expect(masked!.destinations[0].headers!.Accept).to.equal('application/json');
+    expect(masked!.destinations[0].headers!['Content-Type']).to.equal('application/json');
+    expect(masked!.destinations[0].headers!['User-Agent']).to.equal('ReDBox');
     expect(JSON.stringify(masked)).not.to.include('staging-secret');
     await service.createOrUpdateConfig(brand(), 'siem', {
       destinations: [{ ...target, headers: { 'x-test': APP_CONFIG_SECRET_MASK, Accept: 'text/plain' } }],

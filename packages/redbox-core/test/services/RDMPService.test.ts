@@ -102,7 +102,7 @@ describe('RDMPService', function () {
 
     // Import after mocks are set up
     const { RecordTriggers } = require('../../src/services/RDMPService');
-    RDMPService = new RecordTriggers({ config: fixture.config.record, log: fixture.log, identities: identityRepositories(), counters: { incrementGlobal: async () => 101 }, get queue() { return fixture.collaborators.agendaqueueservice; }, effectiveUser: user => firstValueFrom(collaborators.UsersService.getEffectiveUser(user)), translate: key => collaborators.TranslationService.t(key), interpolate: (...args) => collaborators.TranslationService.tInter(...args), resolveHook: name => hooks.get(name), get workspaces() { return collaborators.WorkspaceService; } });
+    RDMPService = new RecordTriggers({ config: fixture.config.record, log: fixture.log, identities: identityRepositories(), counters: { incrementGlobal: async () => 101 }, get queue() { return fixture.collaborators.agendaqueueservice; }, effectiveUser: (user: any) => firstValueFrom(collaborators.UsersService.getEffectiveUser(user)), translate: (key: string) => collaborators.TranslationService.t(key), interpolate: (...args: any[]) => collaborators.TranslationService.tInter(...args), resolveHook: (name: string) => hooks.get(name), get workspaces() { return collaborators.WorkspaceService; } });
     RDMPService.queueService = fixture.collaborators.agendaqueueservice;
   });
 

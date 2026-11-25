@@ -103,15 +103,15 @@ describe('P5 portal cache selection and preview compatibility', function () {
       assert.equal(await repository().findByName(`branding-preview:${preview.token}`), null);
       await assert.rejects(
         fixture.services.BrandingService.previewVersion({ branding: 'default', portal: 'rdmp', versionId: other.id }),
-        error => error.code === 'history-not-found'
+        error => (error as { code: string }).code === 'history-not-found'
       );
       await assert.rejects(
         fixture.services.BrandingService.previewVersion({ branding: 'default', portal: 'rdmp', versionId: 'missing' }),
-        error => error.code === 'history-not-found'
+        error => (error as { code: string }).code === 'history-not-found'
       );
       await assert.rejects(
         fixture.services.BrandingService.preview('p5-missing-brand', 'rdmp', 0),
-        error => error.code === 'branding-not-found'
+        error => (error as { code: string }).code === 'branding-not-found'
       );
       const after = await fixtureRow("BrandingConfig", { id: brand.id });
       assert.deepEqual(after.variables, brand.variables);

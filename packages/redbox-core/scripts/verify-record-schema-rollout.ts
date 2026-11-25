@@ -22,7 +22,7 @@ const DevHookFormConfigExports = (
   }
 ).FormConfigExports;
 
-const APPROVED_REPORT_PATH = path.resolve(__dirname, '../test/snapshots/record-schema-shadow-rollout.json');
+const APPROVED_REPORT_PATH = path.resolve(__dirname, '../../../test/snapshots/record-schema-shadow-rollout.json');
 const MAX_REPORT_BYTES = 64 * 1024;
 const MAX_FORMS = 20;
 const MAX_FINDINGS = 200;

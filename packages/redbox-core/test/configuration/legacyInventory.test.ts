@@ -1,10 +1,11 @@
+import { sourceDirectory } from '../support/source-paths';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadPortalConfiguration } from '../../src/configuration/portal';
 import { baselineConfigurationFixtures } from './legacyInventoryTypes';
 
-const evidence = resolve(__dirname, '../../../../test/fixtures/sails-retirement');
+const evidence = resolve(sourceDirectory(__dirname), '../../../../test/fixtures/sails-retirement');
 const inventory = JSON.parse(readFileSync(resolve(evidence, 'configuration-inventory.json'), 'utf8'));
 const ledger = JSON.parse(readFileSync(resolve(evidence, 'configuration-acceptance.json'), 'utf8'));
 const env = { REDBOX_SESSION_SECRET: 'configuration-inventory-synthetic-secret' };

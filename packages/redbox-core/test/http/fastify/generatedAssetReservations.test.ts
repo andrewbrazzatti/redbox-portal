@@ -1,3 +1,4 @@
+import { sourceDirectory, sourcePath } from '../../support/source-paths';
 import { assertGoldenNext, goldenControls } from './goldenContracts';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -14,7 +15,7 @@ import { createControllerHost } from '../../../dist/http/fastify/composition';
 import { HttpRouteRegistry } from '../../../dist/http/fastify/registry';
 import type { FastifyHost } from '../../../dist/http/fastify/FastifyHost';
 
-const derive = require('../../../scripts/http-generated-assets.cjs');
+const derive = require(sourcePath(__dirname, '../../../scripts/http-generated-assets.cjs'));
 type Pattern = { path: string; pattern: string; example: string };
 function patterns(configs: string) {
   const entries: Pattern[] = [],
@@ -62,7 +63,7 @@ describe('FM-018 generated static output reservations', function () {
     fs.rmSync(directory, { recursive: true, force: true });
   });
   it('derives effective resource patterns from tracked configuration, independent of emitted files', () => {
-    const root = path.resolve(__dirname, '../../../../..');
+    const root = path.resolve(sourceDirectory(__dirname), '../../../../..');
     const webpackFile = 'packages/redbox-dev-tools/src/webpack/portal-webpack.config.ts';
     const source = ts.createSourceFile(
       webpackFile,

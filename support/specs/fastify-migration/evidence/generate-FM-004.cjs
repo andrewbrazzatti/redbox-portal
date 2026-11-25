@@ -1,5 +1,7 @@
 'use strict';
 
+// Historical Express source ordering. Replay from c28eb67cbd66dab01b93d4128b2db6c9a2a84f7b.
+
 // Source audit only: no host, module, provider or resource factory is invoked.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

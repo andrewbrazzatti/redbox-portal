@@ -7,7 +7,7 @@ module.exports = class AuthorizationMutationReporter {
     const passed = [];
     const failed = [];
     const pending = [];
-    const test = t => ({ file: t.file, title: t.fullTitle() });
+    const test = t => ({ file: t.file?.replace(/([/\\]redbox-core[/\\])dist-test[/\\]redbox-core[/\\](test[/\\].+)\.js$/, '$1$2.ts'), title: t.fullTitle() });
     runner.on('pass', t => passed.push(test(t)));
     runner.on('pending', t => pending.push(test(t)));
     runner.on('fail', (t, error) =>

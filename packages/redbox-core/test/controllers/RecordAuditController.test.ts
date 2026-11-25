@@ -1,3 +1,4 @@
+import { sourcePath } from '../support/source-paths';
 import assert from 'node:assert/strict';
 import sinon from 'sinon';
 
@@ -11,8 +12,8 @@ import('chai').then(mod => (expect = mod.expect));
 describe('Record audit views through owned HTTP and domain composition', function () {
 
 it('maps validation bypass audit actions to registered language-default keys', () => {
-    const metadata = require('../../../../language-defaults/meta.json');
-    const english = require('../../../../language-defaults/en/translation.json');
+    const metadata = require(sourcePath(__dirname, '../../../../language-defaults/meta.json'));
+    const english = require(sourcePath(__dirname, '../../../../language-defaults/en/translation.json'));
     const actions = [RecordAuditActionType.validationBypassed, RecordAuditActionType.batchValidationBypassed];
 
     for (const action of actions) {

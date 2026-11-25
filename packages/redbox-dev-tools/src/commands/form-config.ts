@@ -88,7 +88,7 @@ export function registerClientFormConfigCommand(program: Command) {
   program
     .command('client-form-config')
     .description('Process a form config to produce the client form config')
-    .requiredOption('-i, --input <path>', 'Path to read the server-side form config TypeScript file')
+    .requiredOption('-i, --input <path>', 'Path to the compiled server-side form config JavaScript file')
     .requiredOption('-o, --output <path>', 'Path to write the client-side form config TypeScript file')
     .option('--formMode <name>', "The form mode, either 'edit' or 'view'")
     .option('--userRoles <name...>', "The user roles, zero or more of 'Admin', 'Librarians', 'Researcher', 'Guest'")
@@ -137,7 +137,7 @@ export function registerQuestionTreeDiagramCommand(program: Command) {
   program
     .command('question-tree-diagram')
     .description('Convert a question tree config to a mermaid diagram text file')
-    .requiredOption('-i, --input <path>', 'Path to read the question tree form config TypeScript file')
+    .requiredOption('-i, --input <path>', 'Path to the compiled question tree form config JavaScript file')
     .requiredOption('-o, --output <path>', 'Path to write the diagram text file')
     .action(async (options) => {
       try {

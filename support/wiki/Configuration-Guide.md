@@ -143,14 +143,30 @@ model constructor as `class`, the `modelName` and a static JSON Schema object
 as `schema`.
 
 ```ts
-configModels: [{
-  name: 'exampleSettings',
-  definition: {
-    modelName: 'ExampleSettings',
-    class: ExampleSettings,
-    schema: exampleSettingsSchema,
-  },
-}]
+import type { RedboxExtensionV2 } from '@researchdatabox/redbox-core/extensions';
+
+class ExampleSettings {
+  enabled = false;
+}
+
+const exampleSettingsSchema = {
+  type: 'object',
+  properties: { enabled: { type: 'boolean' } },
+};
+
+export function registerRedboxExtension(): RedboxExtensionV2 {
+  return {
+    apiVersion: 2,
+    configModels: [{
+      name: 'exampleSettings',
+      definition: {
+        modelName: 'ExampleSettings',
+        class: ExampleSettings,
+        schema: exampleSettingsSchema,
+      },
+    }],
+  };
+}
 ```
 
 The admin form uses this schema for fields, validation and widget metadata.

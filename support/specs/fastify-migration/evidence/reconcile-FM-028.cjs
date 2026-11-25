@@ -6,15 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const os = require('node:os');
-const root = path.resolve(__dirname, '../../../..');
-// Check for ts-node itself: coverage tools (nyc) install a plain-JS '.ts' hook.
-if (!process[Symbol.for('ts-node.register.instance')])
-  require(path.join(root, 'node_modules/ts-node')).register({
-    project: path.join(root, 'packages/redbox-core/test/tsconfig.json'),
-    transpileOnly: true,
-    preferTsExts: true,
-  });
-const source = file => require(path.join(root, 'packages/redbox-core/src', file));
+const { root, loadCore: source } = require('./reconciliation-core.cjs');
 const inventory = require('./FM-002.inventory.json');
 const { registerCoreApiRoutes, buildCoreApiOpenApiDocument, buildCoreApiBlueprint } =
   source('api-routes/route-registry');
@@ -242,10 +234,10 @@ async function main() {
       const controllers = app.portal.installation.controllerPlan.controllers.map(({ declaration: factory }) => {
         let match;
         for (const file of files) {
-          const filename = 'http/controllers/' + file + '.ts';
+          const filename = 'http/controllers/' + file;
           const exported = Object.entries(source(filename)).find(([, value]) => value === factory);
           if (!exported) continue;
-          const ast = program.getSourceFile(path.join(root, 'packages/redbox-core/src', filename));
+          const ast = program.getSourceFile(path.join(root, 'packages/redbox-core/src', filename + '.ts'));
           const visit = node => {
             if (ts.isVariableDeclaration(node) && node.name.getText(ast) === exported[0]) match = node;
             ts.forEachChild(node, visit);

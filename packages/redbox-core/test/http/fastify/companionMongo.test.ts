@@ -1,3 +1,4 @@
+import { sourceDirectory } from '../../support/source-paths';
 import { goldenControls } from './goldenContracts';
 import { assertWireContract } from './wireContracts';
 import assert from 'node:assert/strict';
@@ -14,8 +15,8 @@ if (!process.env.HTTP_PILOT_TEST_MONGO_URL || !process.env.HTTP_READ_SOLR_PORT)
   throw new Error('FM-021 requires disposable real Mongo and Solr.');
 const credentials = { Authorization: 'Bearer pilot-api-token', Origin: canonical };
 function child(native: boolean, mode = 'enabled') {
-  const process = fork(path.join(__dirname, 'fixtures/companion-portal.cjs'), ['fastify', mode], {
-    execArgv: ['--no-experimental-strip-types', '--unhandled-rejections=strict'],
+  const process = fork(path.join(sourceDirectory(__dirname), 'fixtures/companion-portal.cjs'), ['fastify', mode], {
+    execArgv: ['--unhandled-rejections=strict'],
     env: { ...global.process.env, NODE_ENV: 'test' },
     silent: true,
   });

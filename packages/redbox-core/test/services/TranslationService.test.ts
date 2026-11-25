@@ -65,7 +65,7 @@ describe('TranslationService', function () {
 
     // Import after mocks are set up
     const { Services } = require('../../src/services/TranslationService');
-    TranslationService = new Services.Translation({ repository: configurationFixtures(), log: fixture.log, config: fixture.config, getBrand: name => collaborators.BrandingService.getBrand(name), availableBrands: () => collaborators.BrandingService.getAvailable() });
+    TranslationService = new Services.Translation({ repository: configurationFixtures(), log: fixture.log, config: fixture.config, getBrand: (name: string) => collaborators.BrandingService.getBrand(name), availableBrands: () => collaborators.BrandingService.getAvailable() });
   });
 
   afterEach(function () {
@@ -198,7 +198,7 @@ describe('TranslationService', function () {
       expect(result).to.be.an('array');
       expect(result.length).to.be.greaterThan(0);
       const calls = ['warn', 'debug', 'verbose'].flatMap(level => fixture.log[level].getCalls());
-      expect(calls.some(call => call.args.some(arg => String(arg).includes('private-translation-provider-secret')))).to.equal(false);
+      expect(calls.some(call => call.args.some((arg: any) => String(arg).includes('private-translation-provider-secret')))).to.equal(false);
     });
   });
 

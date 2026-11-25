@@ -33,13 +33,13 @@ describe('AgendaQueueService', function () {
 
   let queueNumber = 0;
   function createQueue(owner = environment) {
-    const handlers = {
-      'fixture.noop': (...args) => owner.collaborators.fixture?.noop(...args),
-      'fixture.work': (...args) => owner.collaborators.fixture?.work(...args),
-      'completionFixture.handler': (...args) => owner.collaborators.completionFixture?.handler(...args),
-      'testservice.defaultJob': (...args) => owner.collaborators.testservice?.defaultJob(...args),
-      'testservice.overrideJob': (...args) => owner.collaborators.testservice?.overrideJob(...args),
-      'testservice.process': (...args) => owner.collaborators.testservice?.process(...args),
+    const handlers: Record<string, (...args: any[]) => any> = {
+      'fixture.noop': (...args: any[]) => owner.collaborators.fixture?.noop(...args),
+      'fixture.work': (...args: any[]) => owner.collaborators.fixture?.work(...args),
+      'completionFixture.handler': (...args: any[]) => owner.collaborators.completionFixture?.handler(...args),
+      'testservice.defaultJob': (...args: any[]) => owner.collaborators.testservice?.defaultJob(...args),
+      'testservice.overrideJob': (...args: any[]) => owner.collaborators.testservice?.overrideJob(...args),
+      'testservice.process': (...args: any[]) => owner.collaborators.testservice?.process(...args),
     };
     const service = new AgendaQueue({ owner, get config() { return owner.config.agendaQueue ?? { options: {}, jobs: {} }; }, log: owner.log,
       handler: name => handlers[name],
@@ -56,7 +56,7 @@ describe('AgendaQueueService', function () {
   function auditInput() {
     return { log: environment.log, environment: environment.config.environment,
       storage: environment.collaborators.auditstorage ?? {},
-      enqueue: (name, data) => collaborators.AgendaQueueService.now(name, data) };
+      enqueue: (name: string, data: Record<string, unknown>) => collaborators.AgendaQueueService.now(name, data) };
   }
   function createAgendaStub(overrides: any = {}) {
     return {

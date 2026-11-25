@@ -6,7 +6,8 @@ import { ApplicationRuntime } from '../../src/application';
 import type { ApplicationInitialization } from '../../src/application';
 
 function application(initialization: ApplicationInitialization) {
-  return new ApplicationRuntime({ config: {}, log: { warn() {}, error() {} } }, [], initialization);
+  const log = { warn() {}, error() {} };
+  return new ApplicationRuntime({ config: {}, log }, [], initialization);
 }
 
 describe('owned bootstrap stages without generated shims', () => {

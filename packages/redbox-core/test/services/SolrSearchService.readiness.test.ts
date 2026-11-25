@@ -35,11 +35,11 @@ describe('SolrSearchService bootstrap readiness', function () {
     });
     writes = sinon.stub().resolves({});
     sinon.stub(axios, 'create').returns({ post: writes });
-    gets = sinon.stub(axios, 'get').callsFake(async (url: string) => ({
+    gets = sinon.stub(axios, 'get').callsFake((async (url: string) => ({
       data: url.includes('action=STATUS')
         ? { status: { redbox: { instanceDir: '/redbox' }, other: { instanceDir: '/other' } } }
         : { schema: { fields: [], dynamicFields: [], copyFields: [] } },
-    }));
+    })) as typeof axios.get);
     schemaPosts = sinon.stub(axios, 'post').resolves({ data: {} });
     service = new Services.SolrSearchService({ config: sailsMock.config.solr, log: sailsMock.log, retainFollowup: work => work });
     await (service as any).processDynamicImports();
@@ -199,7 +199,7 @@ describe('SolrSearchService bootstrap readiness', function () {
   it('does not initialize an unselected default search factory', async function () {
     const { portalDomain } = require('../../src/application/portal/domain');
     const constructed = sinon.spy(() => service);
-    const plan = portalDomain('search', [], constructed, value => ({ initialize: () => value.initialize(), close: async () => {} }), (_value): _value is Services.SolrSearchService => true, () => undefined);
+    const plan = portalDomain('search', [], constructed, (value: any) => ({ initialize: () => value.initialize(), close: async () => {} }), (_value: unknown): _value is Services.SolrSearchService => true, () => undefined);
     const custom = { initialize: sinon.stub().resolves(), close: sinon.stub().resolves(), value: service };
     const selected = plan.bind({ declaration: { name: 'search', create: () => custom } } as any)();
     gets.rejects(new Error('unused default Solr offline'));

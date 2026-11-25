@@ -4,8 +4,27 @@
     "composite": false,
     "outDir": "../dist-test",
     "rootDir": "..",
-    "types": ["node", "mocha", "chai", "sinon"]
+    "types": [
+      "node",
+      "mocha",
+      "chai",
+      "sinon"
+    ],
+    "tsBuildInfoFile": "../dist-test/tsconfig.tsbuildinfo",
+    "incremental": true,
+    "noEmitOnError": true,
+    "declaration": false,
+    "declarationMap": false,
+    "inlineSourceMap": true,
+    "inlineSources": true
   },
-  "include": ["../src/**/*.ts", "**/*.ts"],
-  "exclude": ["../node_modules", "../dist", "../dist-test"]
+  "include": [
+    "../src/**/*.ts",
+    "**/*.ts"
+  ],
+  "exclude": [
+    "../node_modules",
+    "../dist",
+    "../dist-test"
+  ]
 }

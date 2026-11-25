@@ -97,7 +97,7 @@ describe('FormsService', function () {
     repositoryFixtures.RecordType = mockRecordType;
 
     const { Forms } = require('../../src/services/FormsService');
-    FormsService = new Forms({ repository: referenceFixtures(), log: fixture.log, config: fixture.config, get records() { return collaborators.RecordsService ?? fixture.collaborators.recordsservice; }, get validation() { return collaborators.RecordValidationService ?? fixture.collaborators.recordvalidationservice; }, get recordTypes() { return collaborators.RecordTypesService; }, get workflowSteps() { return collaborators.WorkflowStepsService; }, vocabulary: { getEntries: (...args) => collaborators.VocabularyService.getEntries(...args), defaultBrand: () => collaborators.BrandingService.getDefault().name }, formRegistry: () => fixture.config.form?.formConfigRegistry ?? {}, defaultBrand: () => collaborators.BrandingService.getDefault(), translate: (...args) => collaborators.TranslationService?.t(...args) });
+    FormsService = new Forms({ repository: referenceFixtures(), log: fixture.log, config: fixture.config, get records() { return collaborators.RecordsService ?? fixture.collaborators.recordsservice; }, get validation() { return collaborators.RecordValidationService ?? fixture.collaborators.recordvalidationservice; }, get recordTypes() { return collaborators.RecordTypesService; }, get workflowSteps() { return collaborators.WorkflowStepsService; }, vocabulary: { getEntries: (...args: any[]) => collaborators.VocabularyService.getEntries(...args), defaultBrand: () => collaborators.BrandingService.getDefault().name }, formRegistry: () => fixture.config.form?.formConfigRegistry ?? {}, defaultBrand: () => collaborators.BrandingService.getDefault(), translate: (...args: any[]) => collaborators.TranslationService?.t(...args) });
   });
 
   afterEach(function () {
@@ -543,10 +543,10 @@ describe('FormsService', function () {
       await FormsService.bootstrap({ id: 'step-1', config: { form: 'default-form' } }, 'brand-1');
       const configuration = mockForm.create.firstCall.args[0].configuration;
       assertJsonValue(configuration);
-      assert.deepEqual(configuration.defaultComponentConfig, {
+      assert.deepEqual((configuration as { defaultComponentConfig: unknown }).defaultComponentConfig, {
         at: '1970-01-01T00:00:00.000Z', pattern: {}, values: [null, null, false, 0, ''],
       });
-      assert.equal(Object.hasOwn(configuration, 'domId'), false);
+      assert.equal(Object.hasOwn(configuration as object, 'domId'), false);
       assert(defaults.at instanceof Date);
       assert(defaults.pattern instanceof RegExp);
       assert.equal(Object.hasOwn(defaults, 'omitted'), true);

@@ -1,10 +1,11 @@
+import { sourceDirectory } from '../../support/source-paths';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const root = path.resolve(__dirname, '../../../../..');
+const root = path.resolve(sourceDirectory(__dirname), '../../../../..');
 const script = 'packages/redbox-core/scripts/http-namespaces.cjs';
 const manifest = 'packages/redbox-core/scripts/http-asset-sources.json';
 const catalog = 'packages/redbox-core/src/http/fastify/coreNamespaces.ts';

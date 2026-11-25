@@ -1,3 +1,4 @@
+import { sourceDirectory } from '../support/source-paths';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { Writable } from 'node:stream';
@@ -27,11 +28,11 @@ describe('executable startup diagnostics', () => {
       try {
         sandbox.stub(process, 'chdir');
         const exit = sandbox.stub(process, 'exit').throws(exited);
-        sandbox.stub(pino, 'destination').returns(destination as ReturnType<typeof pino.destination>);
+        sandbox.stub(pino, 'destination').returns(destination as unknown as ReturnType<typeof pino.destination>);
         sandbox.stub(defaults, 'createDefaultPortalApplication').rejects(error);
         await assert.rejects(
           runPortalCli({
-            appPath: path.resolve(__dirname, '../../../..'),
+            appPath: path.resolve(sourceDirectory(__dirname), '../../../..'),
             argv: ['--maintenance=indexes:ensure'],
             env: {},
           }),

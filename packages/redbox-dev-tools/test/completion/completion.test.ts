@@ -1,6 +1,5 @@
 const { expect } = require('chai');
-const loadTs = require('../support/load-ts.cjs');
-const completionModule = loadTs(module, '../../src/completion');
+const completionModule = require('../../src/completion');
 
 describe('completion scripts', () => {
   it('should generate bash completion script', () => {

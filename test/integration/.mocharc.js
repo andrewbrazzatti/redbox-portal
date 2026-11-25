@@ -1,8 +1,9 @@
 "use strict";
 
 module.exports = {
-    require: ["chai", "ts-node/register"],
-    extension: ["ts", "js"],
+    require: ["chai"],
+    extension: ["js", "cjs"],
+    "fail-zero": true,
     recursive: true,
     slow: 2000,
     timeout: "30s",

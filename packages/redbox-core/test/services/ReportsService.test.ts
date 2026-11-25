@@ -64,7 +64,7 @@ describe('ReportsService', function () {
     };
 
     const { Services } = require('../../src/services/ReportsService');
-    ReportsService = new Services.Reports({ reports: referenceFixtures().reports, get namedQueries() { return collaborators.NamedQueryService; }, get search() { return fixture.collaborators.solrsearchservice; }, config: fixture.config, log: fixture.log, portalUrl: parameters => collaborators.BrandingService.getFullPath(parameters.branding, parameters.portal) });
+    ReportsService = new Services.Reports({ reports: referenceFixtures().reports, get namedQueries() { return collaborators.NamedQueryService; }, get search() { return fixture.collaborators.solrsearchservice; }, config: fixture.config, log: fixture.log, portalUrl: (parameters: Record<string, unknown>) => collaborators.BrandingService.getFullPath(parameters.branding, parameters.portal) });
   });
 
   afterEach(function () {

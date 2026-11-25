@@ -62,7 +62,7 @@ describe('ControllerGenerator API2', () => {
           webservice,
         }).generate();
       await new ControllerGenerator({ root, paths, name: 'Other', actions: ['read'] }).generate();
-      fs.symlinkSync(path.resolve(__dirname, '../../../../node_modules'), path.join(root, 'node_modules'), 'dir');
+      fs.symlinkSync(path.resolve(__dirname, '../../../../../node_modules'), path.join(root, 'node_modules'), 'dir');
       const config = ts.parseJsonConfigFileContent(
         {
           compilerOptions: {

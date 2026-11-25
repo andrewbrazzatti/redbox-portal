@@ -4,23 +4,15 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const packageRoot = path.resolve(__dirname, '..');
-const cliPath = path.join(packageRoot, 'src', 'cli.ts');
-const tsNodeRegister = require.resolve('ts-node/register');
-const tsNodeProject = path.join(packageRoot, 'tsconfig.json');
+const packageRoot = path.resolve(__dirname, '../..');
+const cliPath = path.join(packageRoot, 'bin', 'cli.js');
 
 // Runs the real CLI entry in a subprocess so the commander dependency is
 // exercised through the same CommonJS require path the published bin uses.
-// dist/ is not built during tests, so the TS source is run via ts-node.
 function runCli(args: string[], cwd = packageRoot) {
-  return spawnSync(process.execPath, ['--require', tsNodeRegister, cliPath, ...args], {
+  return spawnSync(process.execPath, [cliPath, ...args], {
     cwd,
     encoding: 'utf8' as const,
-    env: {
-      ...process.env,
-      TS_NODE_PROJECT: tsNodeProject,
-      TS_NODE_TRANSPILE_ONLY: 'true',
-    },
   });
 }
 
@@ -48,8 +40,8 @@ describe('cli smoke test', function () {
     const config = {extends:'@tsconfig/node24/tsconfig.json',compilerOptions:{outDir:'dist',types:[]},include:['src/**/*.ts']};
     const file = path.join(tempRoot,'tsconfig.json');
     const compile = () => spawnSync(process.execPath,
-      ['--require',tsNodeRegister,path.join(packageRoot,'src/bin/run-hook-tsc.ts'),'-p','tsconfig.json'],
-      {cwd:tempRoot,encoding:'utf8',env:{...process.env,TS_NODE_PROJECT:tsNodeProject,TS_NODE_TRANSPILE_ONLY:'true'}});
+      [path.join(packageRoot,'bin/run-hook-tsc.js'),'-p','tsconfig.json'],
+      {cwd:tempRoot,encoding:'utf8',env:process.env});
     fs.writeFileSync(file,JSON.stringify(config));
     const legacy = compile();
     expect(legacy.status).to.not.equal(0);
@@ -215,7 +207,7 @@ describe('cli smoke test', function () {
     const migrated = JSON.parse(fs.readFileSync(path.join(tempRoot, 'package.json'), 'utf8'));
     expect(migrated.peerDependencies['@researchdatabox/redbox-core']).to.equal(require('@researchdatabox/redbox-core/package.json').version);
     expect(migrated.devDependencies['@researchdatabox/redbox-core']).to.equal(require('@researchdatabox/redbox-core/package.json').version);
-    expect(migrated.devDependencies['@researchdatabox/redbox-dev-tools']).to.equal(require('../package.json').version);
+    expect(migrated.devDependencies['@researchdatabox/redbox-dev-tools']).to.equal(require(path.join(packageRoot, 'package.json')).version);
     expect(runCli(['check'], tempRoot).status).to.equal(0);
   });
 
