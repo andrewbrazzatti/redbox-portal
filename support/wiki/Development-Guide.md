@@ -32,12 +32,15 @@ Read [cache architecture and build guidance](Cache-Persistence.md) before rebuil
 
 ## v6 toolchain and startup
 
-Use Node **26.12.1**, npm **11.20.0** and exact package pins. `npm run compile:all`
-installs/builds all selected packages and browser assets; `npm run dev:run` mounts the compiled tree
-and `npm run dev:run:build` exercises image mode. Export `REDBOX_SESSION_SECRET`
+Use Node **26.12.1**, npm **11.20.0** and exact package pins. Run
+`npm ci --ignore-scripts --strict-peer-deps` at the repository root to install all
+backend workspaces from the root lockfile. `npm run compile:server` builds the
+TypeScript project references and packages the core declarations. `npm run compile:all`
+also builds the browser assets. Angular and the Bruno runners have separate lockfiles.
+`npm run dev:run` mounts the compiled tree and `npm run dev:run:build` exercises image mode.
+Export `REDBOX_SESSION_SECRET`
 (at least 32 characters) before either command; the complete sequence is in
-[the development workflow](../development/README.md). Core must finish its clean build
-before compiling dependents. `npm start` runs the same Fastify executable
+[the development workflow](../development/README.md). `npm start` runs the same Fastify executable
 (`node app.js`) as the production image.
 
 For a standalone portal asset build, run `npm run compile:dev-tools` before

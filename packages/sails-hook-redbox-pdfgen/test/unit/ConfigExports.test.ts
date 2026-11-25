@@ -82,10 +82,11 @@ describe('Config exports', () => {
   });
 
   it('declares redbox-core as its runtime compatibility peer', () => {
+    const { version } = require('@researchdatabox/redbox-core/package.json');
     expect(packageJson.peerDependencies).to.deep.equal({
-      '@researchdatabox/redbox-core': 'file:../redbox-core',
+      '@researchdatabox/redbox-core': version,
     });
-    expect(packageJson.devDependencies['@researchdatabox/redbox-core']).to.equal('file:../redbox-core');
+    expect(packageJson.devDependencies['@researchdatabox/redbox-core']).to.equal(version);
     expect(packageJson.peerDependencies).to.not.have.property('@researchdatabox/redbox-core-types');
   });
 

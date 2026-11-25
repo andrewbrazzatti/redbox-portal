@@ -28,6 +28,7 @@ const roots = [
   'app.ts',
   'app.js',
   'tsconfig.json',
+  'tsconfig.build.json',
 ];
 
 function files(relative) {
@@ -41,7 +42,7 @@ function files(relative) {
   if (!stat.isDirectory()) return [relative];
   return fs
     .readdirSync(absolute)
-    .filter(name => !excluded.has(name))
+    .filter(name => !excluded.has(name) && !name.endsWith('.tsbuildinfo'))
     .flatMap(name => files(path.join(relative, name)));
 }
 

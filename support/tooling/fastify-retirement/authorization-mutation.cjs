@@ -356,7 +356,6 @@ for (const file of [
   path.join(__dirname, 'authorization-requests.cjs'),
   mappingFile,
   path.join(repo, 'package-lock.json'),
-  path.join(core, 'package-lock.json'),
 ])
   fingerprint.update(fs.readFileSync(file));
 for (const directory of ['src', 'test'])

@@ -134,7 +134,7 @@ async function replacementPortal(
     `const assert = require('node:assert/strict');
 const storage = require(${JSON.stringify(path.resolve(__dirname, '../../../../sails-hook-redbox-storage-mongo/dist/extension.js'))});
 const { bindControllerFactory } = require(${JSON.stringify(modulePath('http/controllers'))});
-const { z } = require(${JSON.stringify(path.resolve(__dirname, '../../../node_modules/zod'))});
+const { z } = require(${JSON.stringify(require.resolve('zod'))});
 const source = require(${JSON.stringify(family === 'progress' ? modulePath('http/progressRoutes') : modulePath('api-routes/groups/records'))})[${JSON.stringify(family === 'upload' ? 'addDataStreamsRoute' : family === 'metadata' ? 'updateMetaRoute' : 'progressSocketGrantRoute')}];
 const { receiveMultipart } = require(${JSON.stringify(modulePath('http/fastify/rawMultipart'))});
 exports.inspectPrismaStagedStorage = storage.inspectPrismaStagedStorage;

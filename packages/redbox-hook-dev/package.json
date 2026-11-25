@@ -28,7 +28,7 @@
   },
   "scripts": {
     "compile": "npm run build",
-    "build": "tsc -p tsconfig.json"
+    "build": "tsc -b"
   },
   "keywords": [
     "sails",
@@ -39,11 +39,11 @@
   "author": "QCIF Engineering dev@redboxresearchdata.com.au",
   "license": "GPL-3.0",
   "dependencies": {
-    "@researchdatabox/redbox-core": "file:../redbox-core",
-    "@researchdatabox/sails-ng-common": "file:../sails-ng-common"
+    "@researchdatabox/redbox-core": "0.0.1-beta.9022",
+    "@researchdatabox/sails-ng-common": "0.2.1"
   },
   "devDependencies": {
-    "@researchdatabox/redbox-dev-tools": "file:../redbox-dev-tools",
+    "@researchdatabox/redbox-dev-tools": "4.5.1",
     "@types/node": "24.12.4",
     "typescript": "5.9.3"
   }

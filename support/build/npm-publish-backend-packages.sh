@@ -103,28 +103,21 @@ final_version() {
 }
 
 build_packages() {
-  log "Building backend packages in dependency order."
-  npm run compile:raido
-  npm run compile:rva
-  npm run compile:sails-ng-common
-  npm run compile:agenda-sqs
-  npm run compile:core
-  npm run compile:storage-mongo
-  npm run compile:dev-tools
-  npm run compile:pdfgen-hook
+  log "Building the backend workspace graph."
+  # The server build discards prior outputs before staging the release.
+  npm run compile:server
 }
 
 stage_packages() {
   local version="$1"
 
   validate_staging_root
-  rm -rf "$STAGING_ROOT"
+  node -e 'require("node:fs").rmSync(process.argv[1], { recursive: true, force: true })' "$STAGING_ROOT"
   mkdir -p "$STAGING_ROOT"
 
   for package_path in "${PACKAGE_PATHS[@]}"; do
-    mkdir -p "$STAGING_ROOT/$(dirname "$package_path")"
-    cp -R "$package_path" "$STAGING_ROOT/$package_path"
-    rm -rf "$STAGING_ROOT/$package_path/node_modules"
+    tar --exclude=node_modules --exclude='*.tsbuildinfo' -cf - "$package_path" |
+      tar -xf - -C "$STAGING_ROOT"
   done
 
   mkdir -p "$STAGING_ROOT/$(dirname "$GENERATED_CORE_TYPES_PACKAGE_PATH")"
@@ -144,9 +137,11 @@ function rewriteDependencyBlock(pkg, blockName) {
   const block = pkg[blockName];
   if (!block) return;
 
-  for (const packageName of internalPackages) {
-    if (Object.prototype.hasOwnProperty.call(block, packageName)) {
+  for (const [packageName, spec] of Object.entries(block)) {
+    if (internalPackages.includes(packageName)) {
       block[packageName] = version;
+    } else if (/^(?:file:|workspace:|\.\.?[\/\\]|\/)/.test(spec)) {
+      throw new Error(`${pkg.name} has an unpublished local ${blockName} entry for ${packageName}: ${spec}`);
     }
   }
 }
@@ -207,15 +202,6 @@ package_name() {
 
 package_version() {
   node -e "const fs=require('fs'); console.log(JSON.parse(fs.readFileSync(process.argv[1], 'utf8')).version)" "$1/package.json"
-}
-
-assert_no_staged_file_dependencies() {
-  local package_path
-  for package_path in "${STAGED_PACKAGE_PATHS[@]}"; do
-    if grep -R '"file:' "$STAGING_ROOT/$package_path/package.json" >/dev/null; then
-      fail "Staged $package_path/package.json still contains a file: dependency."
-    fi
-  done
 }
 
 registry_integrity() {
@@ -358,7 +344,6 @@ main() {
 
   build_packages
   stage_packages "$version"
-  assert_no_staged_file_dependencies
   pack_dry_run
   publish_packages
 

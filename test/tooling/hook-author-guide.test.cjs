@@ -24,7 +24,7 @@ test('the hook author wiki builds and packs its documented v6 extension outside 
     assert.equal(result.status, 0, result.stdout + result.stderr);
     const hook = path.join(directory, 'redbox-hook-demo-client');
     const registration = require(path.join(hook, 'dist/index.js')).registerRedboxExtension();
-    assert.equal(registration.apiVersion, 1);
+    assert.equal(registration.apiVersion, 2);
     assert.ok(fs.readdirSync(hook).some(file => file.endsWith('.tgz')));
   } finally {
     fs.rmSync(directory, {recursive: true, force: true});

@@ -50,7 +50,7 @@ describe('PDF startup configuration consumed by the service', () => {
   });
 
   it('accepts native Puppeteer paper names and numeric pixel dimensions without coercion', async () => {
-    const { parsePDFOptions } = await import('../../node_modules/puppeteer-core/lib/puppeteer/common/util.js');
+    const { parsePDFOptions } = await import(require.resolve('puppeteer-core/internal/common/util.js'));
     for (const options of [
       { format: 'a4' },
       { format: 'LETTER' },

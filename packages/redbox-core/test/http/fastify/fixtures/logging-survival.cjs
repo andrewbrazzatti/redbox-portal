@@ -3,10 +3,8 @@
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
 const { Writable, PassThrough } = require('node:stream');
-const path = require('node:path');
-const pino = require(
-  process.argv[3] === 'root' ? path.resolve(__dirname, '../../../../../../node_modules/pino') : 'pino'
-);
+// Retain the older external logger independently of the workspace's Pino pin.
+const pino = require(process.argv[3] === 'root' ? 'pino-fm016-fixture' : 'pino');
 const { ApplicationRuntime } = require('../../../../dist/application');
 const { FastifyHost } = require('../../../../dist/http/fastify/FastifyHost');
 const { httpLogStats } = require('../../../../dist/http/fastify/logging');
@@ -67,7 +65,7 @@ const logger =
   shape === 'root'
     ? pino({ level: 'trace' }, destination)
     : log.createNamespaceLogger('fm016-stream', log.createPinoLogger('trace', destination));
-if (shape === 'root') assert.equal(require('../../../../../../node_modules/pino/package.json').version, '10.3.1');
+if (shape === 'root') assert.equal(require('pino-fm016-fixture/package.json').version, '10.3.1');
 let host;
 
 async function start() {

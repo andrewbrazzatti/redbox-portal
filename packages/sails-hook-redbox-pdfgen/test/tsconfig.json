@@ -1,7 +1,9 @@
 {
   "extends": "../tsconfig.json",
   "compilerOptions": {
+    "composite": false,
     "noEmit": true,
+    "rootDir": "..",
     "module": "CommonJS",
     "moduleResolution": "Node",
     "types": [

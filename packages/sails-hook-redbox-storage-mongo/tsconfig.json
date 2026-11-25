@@ -7,7 +7,8 @@
     "declaration": true,
     "strict": false,
     "outDir": "./dist",
-    "rootDir": "./src"
+    "rootDir": "./src",
+    "composite": true
   },
   "exclude": [
     "node_modules/**",
@@ -28,5 +29,10 @@
     "include": [
       "lodash"
     ]
-  }
+  },
+  "references": [
+    {
+      "path": "../redbox-core"
+    }
+  ]
 }

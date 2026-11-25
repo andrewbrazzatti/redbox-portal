@@ -10,7 +10,7 @@ const file = join(root, 'src/configuration/portal-domains.schema.json');
 const config = readConfigFile(join(root, 'tsconfig.json'), sys.readFile);
 if (config.error) throw new Error('Cannot read core TypeScript configuration');
 const options = parseJsonConfigFileContent(config.config, sys, root).options;
-const program = createProgram([input], { ...options, noEmit: true });
+const program = createProgram([input], { ...options, composite: false, noEmit: true });
 const schema = generateSchema(program, 'PortalDomainConfiguration', {
   required: true,
   strictNullChecks: true,

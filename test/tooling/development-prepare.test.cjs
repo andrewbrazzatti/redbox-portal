@@ -6,7 +6,7 @@ const { spawnSync } = require('node:child_process');
 const { test } = require('node:test');
 
 const root = path.resolve(__dirname, '../..');
-test('development preparation runs declared build scripts and builds the host', t => {
+test('development preparation installs the workspaces and builds the host before Angular', t => {
   fs.mkdirSync(path.join(root, '.tmp'), { recursive: true });
   const fixture = fs.mkdtempSync(path.join(root, '.tmp', 'development-prepare-'));
   t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
@@ -19,9 +19,10 @@ test('development preparation runs declared build scripts and builds the host', 
     `#!/usr/bin/env node
 const fs = require('node:fs');
 const scripts = JSON.parse(fs.readFileSync('package.json', 'utf8')).scripts;
-const name = process.argv[3];
-if (process.argv[2] !== 'run' || !Object.hasOwn(scripts, name)) process.exit(1);
-fs.appendFileSync('builds.log', name + '\\n');
+const args = process.argv.slice(2);
+const [command, name] = args;
+if (command !== 'ci' && (command !== 'run' || !Object.hasOwn(scripts, name))) process.exit(1);
+fs.appendFileSync('npm.log', JSON.stringify(args) + '\\n');
 `,
     { mode: 0o755 }
   );
@@ -31,8 +32,14 @@ fs.appendFileSync('builds.log', name + '\\n');
     encoding: 'utf8',
   });
   assert.equal(result.status, 0, result.stderr + result.stdout);
-  const builds = fs.readFileSync(path.join(fixture, 'builds.log'), 'utf8').trim().split('\n');
-  assert(builds.includes('compile:host'));
-  assert(builds.indexOf('compile:host') < builds.indexOf('compile:ng-apps'));
-  assert.equal(builds.at(-1), 'webpack');
+  const calls = fs.readFileSync(path.join(fixture, 'npm.log'), 'utf8').trim().split('\n')
+    .map(line => JSON.parse(line));
+  assert.deepEqual(calls, [
+    ['ci', '--ignore-scripts', '--strict-peer-deps'],
+    ['run', 'compile:server'],
+    ['run', 'compile:ng-apps'],
+    ['run', 'webpack'],
+  ]);
+  const { scripts } = JSON.parse(fs.readFileSync(path.join(fixture, 'package.json'), 'utf8'));
+  assert.match(scripts['compile:server'], /(?:^|&&)\s*npm run compile:host\s*(?:&&|$)/);
 });

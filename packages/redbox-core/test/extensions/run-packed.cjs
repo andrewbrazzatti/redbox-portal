@@ -53,7 +53,7 @@ const packed = [
   pack(path.join(__dirname, '../maintenance/fixtures/probe')),
 ];
 const dependencies = Object.fromEntries(packed.map(item => [item.name, item.spec]));
-const overrides = { ...JSON.parse(fs.readFileSync(path.join(repo, 'packages/redbox-core/package.json'))).overrides };
+const overrides = { ...JSON.parse(fs.readFileSync(path.join(repo, 'package.json'))).overrides };
 for (const item of packed) overrides[item.name] = '$' + item.name;
 fs.writeFileSync(
   path.join(sandbox, 'package.json'),

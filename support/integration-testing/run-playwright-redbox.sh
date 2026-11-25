@@ -64,23 +64,8 @@ if [[ "$mode" == "mount" ]]; then (
   # Compilers need more heap than the running portal. Keep its runtime limit.
   export NODE_OPTIONS=--max-old-space-size=4096
   npm ci --include=dev --ignore-scripts --strict-peer-deps --no-audit
-  # Build the mounted graph in dependency order using its committed locks.
-  # Remove generated output so renamed/deleted source files cannot survive.
-  prepare_package() (
-    cd "packages/$1"
-    npm ci --include=dev --ignore-scripts --strict-peer-deps --no-audit
-    rm -rf dist
-    npm run "$2"
-  )
-  prepare_package raido build
-  prepare_package rva-registry build
-  prepare_package agenda-sqs-backend build
-  prepare_package sails-ng-common compile
-  prepare_package redbox-core build
-  prepare_package redbox-dev-tools build
-  prepare_package sails-hook-redbox-storage-mongo build
-  prepare_package redbox-hook-dev build
-  node_modules/.bin/tsc -p tsconfig.json
+  # The server build clears output left in the mount by earlier checkouts.
+  npm run compile:server
   (
       angular_node_version="$(cat .nvmrc)"
       if [[ -x "/opt/redbox-build-node/v${angular_node_version}/bin/node" ]]; then

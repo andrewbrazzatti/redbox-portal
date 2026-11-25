@@ -9,13 +9,19 @@
     "outDir": "./dist",
     "rootDir": "./src",
     "strict": true,
-    "types": ["node", "lodash"]
+    "types": ["node", "lodash"],
+    "composite": true
   },
-  "include": ["src/**/*.ts", "src/**/*.d.ts"],
+  "include": ["src/**/*.ts", "src/**/*.d.ts", "src/**/*.json"],
   "exclude": [
     "dist/**/*.ts",
     "dist/**/*.d.ts",
-    "src/persistence/prisma/contract.ts",
-    "src/persistence/prisma/storage-contract.ts"
+    "src/persistence/prisma/contract.ts"
+  ],
+  "references": [
+    { "path": "../agenda-sqs-backend" },
+    { "path": "../raido" },
+    { "path": "../rva-registry" },
+    { "path": "../sails-ng-common/tsconfig.prod.json" }
   ]
 }

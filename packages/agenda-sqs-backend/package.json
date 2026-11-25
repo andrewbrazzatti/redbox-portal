@@ -22,7 +22,7 @@
     "node": ">=18.0.0"
   },
   "scripts": {
-    "build": "rm -rf dist tsconfig.tsbuildinfo && tsc -b",
+    "build": "node ../../support/build/clean-backend-build.cjs && tsc -b",
     "typecheck": "tsc -b && tsc -p tsconfig.test.json",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage.enabled --coverage.provider=v8 --coverage.reporter=lcov --coverage.reportsDirectory=coverage/agenda-sqs-backend",
@@ -36,9 +36,9 @@
     "agenda": "6.2.6"
   },
   "devDependencies": {
-    "@tsconfig/node24": "24.0.5",
+    "@tsconfig/node24": "24.0.4",
     "@types/debug": "4.1.13",
-    "@types/node": "26.6.5",
+    "@types/node": "24.12.4",
     "@vitest/coverage-v8": "5.0.4",
     "typescript": "5.9.3",
     "vitest": "5.0.4"

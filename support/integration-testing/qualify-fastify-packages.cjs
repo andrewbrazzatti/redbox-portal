@@ -121,7 +121,7 @@ function writeManifest(directory, dependencies) {
   // Local monorepo file references are deliberately redirected to these exact
   // tarballs. Neither install may resolve a source directory or registry copy of
   // a first-party package; the installed lock and realpaths are audited below.
-  const overrides = { ...require(path.join(repo, 'packages/redbox-core/package.json')).overrides };
+  const overrides = { ...require(path.join(repo, 'package.json')).overrides };
   for (const name of Object.keys(dependencies)) overrides[name] = '$' + name;
   fs.writeFileSync(
     path.join(directory, 'package.json'),
@@ -205,7 +205,7 @@ function auditManifests() {
     for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'])
       for (const [name, version] of Object.entries(manifest[key] ?? {}))
         assert(
-          /^(?:\d+\.\d+\.\d+(?:-[\w.-]+)?|file:.+|workspace:.+|\.\.?\/.+)$/.test(version),
+          /^(?:(?:npm:(?:@[^/]+\/)?[^@]+@)?\d+\.\d+\.\d+(?:-[\w.-]+)?|file:.+|workspace:.+|\.\.?\/.+)$/.test(version),
           `${file} ${key} ${name}: unpinned ${version}`
         );
   fs.writeFileSync(path.join(output, 'repository-manifests.json'), JSON.stringify(repository, null, 2));

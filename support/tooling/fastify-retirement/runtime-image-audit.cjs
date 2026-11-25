@@ -1,6 +1,6 @@
 'use strict';
 // Feed the checked-in auditor to Node in the production image. The normal pass
-// is read-only and has no application/tooling mounts. The separate control uses
+// is read-only and receives its parser over stdin. The separate control uses
 // a disposable writable container overlay to exercise locked and standalone
 // build dependency leaks in that same image.
 const fs = require('node:fs');
@@ -32,6 +32,7 @@ const standaloneBuildTools = [
   'copy-webpack-plugin', 'mini-css-extract-plugin', 'css-minimizer-webpack-plugin',
   '@types/accepts', '@types/jsonwebtoken', '@types/lodash',
   'typescript-json-schema',
+  'typescript', 'ts-node', 'ts-json-schema-generator',
 ].map(name => {
   const file = path.join('/opt/redbox-portal', workspace, 'node_modules', name);
   fs.mkdirSync(file, { recursive: true });
@@ -73,6 +74,8 @@ writePackage('node_modules/fm044-wrong-override', {name:'fm044-wrong-override', 
 writePackage(workspace + '/node_modules/fm044-alias-dev', {name:'fm044-alias-dev', version:'1.0.0'});
 lock.packages[workspaceLink + '/node_modules/fm044-alias-dev'] = {version:'1.0.0', dev:true};
 writePackage('packages/redbox-dev-tools', {name:'@researchdatabox/redbox-dev-tools', version:'4.5.1', dev:true});
+if (lock.packages[''].workspaces && !manifest.dependencies['redbox-hook-dev'])
+  writePackage('packages/redbox-hook-dev', {name:'redbox-hook-dev', version:'1.0.0'});
 fs.writeFileSync(lockPath, JSON.stringify(lock));
 `;
 function run(control) {
@@ -81,10 +84,12 @@ const fs = require('node:fs'), Module = require('node:module');
 ${control ? copyBuildTree : ''}
 const sources = JSON.parse(fs.readFileSync(0, 'utf8'));
 function load(name) {
-  const filename = '/opt/redbox-portal/' + name + '.cjs';
+  const filename = '/tmp/' + name + '.cjs';
   const auditor = new Module(filename);
   auditor.filename = filename;
-  auditor.paths = Module._nodeModulePaths('/opt/redbox-portal');
+  const typescript = name === 'express-closure' ? load('typescript') : undefined;
+  const builtinRequire = auditor.require.bind(auditor);
+  auditor.require = specifier => specifier === 'typescript' ? typescript : builtinRequire(specifier);
   auditor._compile(sources[name], filename);
   return auditor.exports;
 }
@@ -112,6 +117,9 @@ for (const [name, reason] of [['fm044-dev','dev'], ['fm044-alias-dev','dev'], ['
   if (!flags.some(v => v.name === name && v.reason === reason)) throw new Error('Runtime negative control missed ' + name);
 for (const name of ['fm044-optional-child', 'fm044-overridden-peer'])
   if (flags.some(v => v.name === name)) throw new Error('An optional production dependency was rejected: ' + name);
+if (lock.packages[''].workspaces && !manifest.dependencies['redbox-hook-dev'] &&
+    !flags.some(v => v.name === 'redbox-hook-dev' && v.reason === 'workspace outside the runtime graph'))
+  throw new Error('Runtime negative control missed an unselected workspace');
 `
     : 'if (result.violations.length || developmentDependencies.violations.length) process.exitCode = 1;'
 }
@@ -141,14 +149,11 @@ main().catch(error => { console.error(error); process.exitCode = 1; });
       bootstrap,
     ],
     {
-      input: JSON.stringify(
-        Object.fromEntries(
-          ['express-closure', 'runtime-dependencies'].map(name => [
-            name,
-            fs.readFileSync(path.join(__dirname, name + '.cjs'), 'utf8'),
-          ])
-        )
-      ),
+      input: JSON.stringify({
+        'express-closure': fs.readFileSync(path.join(__dirname, 'express-closure.cjs'), 'utf8'),
+        'runtime-dependencies': fs.readFileSync(path.join(__dirname, 'runtime-dependencies.cjs'), 'utf8'),
+        ...(!dependenciesOnly && { typescript: fs.readFileSync(require.resolve('typescript'), 'utf8') }),
+      }),
       timeout: 540000,
       maxBuffer: 64 * 1024 * 1024,
     }

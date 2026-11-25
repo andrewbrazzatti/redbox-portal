@@ -28,50 +28,17 @@ SHELL ["bash", "-o", "pipefail", "-c"]
 # fixes must not invalidate the complete strict dependency tree during qualification.
 FROM base AS dependencies
 COPY package*.json .npmrc ./
-COPY packages/agenda-sqs-backend/package*.json ./packages/agenda-sqs-backend/
-COPY packages/sails-ng-common/package*.json ./packages/sails-ng-common/
-COPY packages/raido/package*.json ./packages/raido/
-COPY packages/rva-registry/package*.json ./packages/rva-registry/
-COPY packages/redbox-core/package*.json ./packages/redbox-core/
-COPY packages/redbox-dev-tools/package*.json ./packages/redbox-dev-tools/
-COPY packages/sails-hook-redbox-storage-mongo/package*.json ./packages/sails-hook-redbox-storage-mongo/
-COPY packages/redbox-hook-dev/package*.json ./packages/redbox-hook-dev/
-COPY packages/sails-hook-redbox-pdfgen/package*.json ./packages/sails-hook-redbox-pdfgen/
+COPY --parents packages/*/package.json ./
+# npm links workspace binaries during installation, so copy their wrappers too.
+COPY --parents packages/redbox-dev-tools/bin/*.js ./
 
-# Subproject npm invocations do not inherit the application's .npmrc. Keep the
-# same strict, script-free install policy at every package boundary; the explicit
-# builds below own compilation and Prisma generation.
+# The explicit build below owns compilation and Prisma generation.
 RUN npm ci --ignore-scripts --strict-peer-deps --legacy-peer-deps=false --no-audit
-RUN cd packages/agenda-sqs-backend && npm ci --ignore-scripts --strict-peer-deps --legacy-peer-deps=false --no-audit
-RUN cd packages/sails-ng-common && npm ci --ignore-scripts --strict-peer-deps --legacy-peer-deps=false --no-audit
-RUN cd packages/raido && npm ci --ignore-scripts --strict-peer-deps --legacy-peer-deps=false --no-audit
-RUN cd packages/rva-registry && npm ci --ignore-scripts --strict-peer-deps --legacy-peer-deps=false --no-audit
-RUN cd packages/redbox-core && npm ci --ignore-scripts --strict-peer-deps --legacy-peer-deps=false --no-audit
-RUN cd packages/sails-hook-redbox-storage-mongo && npm ci --ignore-scripts --strict-peer-deps --legacy-peer-deps=false --no-audit
-RUN cd packages/redbox-dev-tools && npm install --include=dev --no-save --ignore-scripts --strict-peer-deps --legacy-peer-deps=false --no-audit
-RUN cd packages/redbox-hook-dev && npm install --no-save --ignore-scripts --no-audit
-RUN cd packages/sails-hook-redbox-pdfgen && npm install --include=dev --no-save --ignore-scripts --legacy-peer-deps --no-audit
 
 FROM dependencies AS builder
 COPY . .
 
-RUN cd packages/agenda-sqs-backend && npm run build
-RUN cd packages/raido && npm run build
-RUN cd packages/rva-registry && npm run build
-RUN cd packages/sails-ng-common && npm run compile
-RUN --network=none cd packages/redbox-core && npm run check:prisma && npm run build
-RUN cd packages/redbox-dev-tools && npm run build
-RUN cd packages/sails-hook-redbox-storage-mongo && npm run compile
-# redbox-hook-dev is a devDependency that supplies the demo record types/forms.
-# Build its dist so the optional `test` image (below) can load it. It is pruned
-# from node_modules for the pristine runtime image.
-RUN cd packages/redbox-hook-dev && npm run build
-# Build the optional PDF hook from this checkout. The pdfgen runtime target
-# installs this local package, so it does not depend on a separately released
-# portal-core-compatible npm version.
-RUN cd packages/sails-hook-redbox-pdfgen && npm run compile
-
-RUN npx tsc --project tsconfig.json
+RUN --network=none npm run check:prisma && npm run compile:server
 
 RUN chmod +x support/build/compileProductionAngular.sh \
  && support/build/compileProductionAngular.sh
@@ -82,26 +49,22 @@ RUN chmod +x support/build/api-descriptors/generateAPIDescriptors.sh \
  && support/build/api-descriptors/generateAPIDescriptors.sh
 
 # Install native dependencies for the target even when the portable application
-# outputs were compiled on the worker's architecture. Start with a clean tree of
-# the six packages linked by the production lock and their shipped files.
+# outputs were compiled on the worker's architecture. npm validates the full
+# workspace lock before pruning, so include every manifest. Copy compiled
+# artifacts for the pristine runtime workspaces only.
 FROM node:26.12.1-bookworm@sha256:5c4012d11d9857c42713ba511fbc19645cac1706bb710d51d42b0d301dff7f88 AS production_dependencies
 WORKDIR /opt/redbox-portal
 COPY package*.json .npmrc ./
+COPY --parents packages/*/package.json ./
 COPY --parents --from=builder \
-    /opt/redbox-portal/./packages/agenda-sqs-backend/package.json \
     /opt/redbox-portal/./packages/agenda-sqs-backend/dist \
-    /opt/redbox-portal/./packages/raido/package.json \
     /opt/redbox-portal/./packages/raido/dist \
-    /opt/redbox-portal/./packages/redbox-core/package.json \
     /opt/redbox-portal/./packages/redbox-core/dist \
     /opt/redbox-portal/./packages/redbox-core/types \
     /opt/redbox-portal/./packages/redbox-core/bin \
     /opt/redbox-portal/./packages/redbox-core/logfmt-transport.cjs \
-    /opt/redbox-portal/./packages/rva-registry/package.json \
     /opt/redbox-portal/./packages/rva-registry/dist \
-    /opt/redbox-portal/./packages/sails-hook-redbox-storage-mongo/package.json \
     /opt/redbox-portal/./packages/sails-hook-redbox-storage-mongo/dist \
-    /opt/redbox-portal/./packages/sails-ng-common/package.json \
     /opt/redbox-portal/./packages/sails-ng-common/dist/src \
     /opt/redbox-portal/./packages/sails-ng-common/dist/esm \
     ./

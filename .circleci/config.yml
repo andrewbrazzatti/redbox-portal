@@ -22,6 +22,9 @@ jobs:
           name: Run lint
           command: npm run lint
       - run:
+          name: Test backend workspace lock and clean build
+          command: timeout 300s node --test test/tooling/local-lockfile-contract.test.cjs test/tooling/workspace-build.test.cjs
+      - run:
           name: Test npm publish version handling
           command: bash support/build/npm-publish-backend-packages.test.sh
       - run:
@@ -94,10 +97,6 @@ jobs:
       - run:
           name: Build redbox-core assets
           command: |
-            npm run compile:raido
-            npm run compile:rva
-            npm run compile:sails-ng-common
-            npm run compile:agenda-sqs
             npm run compile:core
       - run:
           name: Validate API route contracts
@@ -120,14 +119,7 @@ jobs:
           destination: documentation-health
       - run:
           name: Enforce first-party Express retirement
-          command: |
-            # The compile steps install package-local development trees, and the
-            # route/docs steps above use them. Root npm ci does not replace them,
-            # so remove them before restoring the application lock layout;
-            # otherwise npm ls reports Companion's root dependencies as extraneous.
-            rm -rf packages/*/node_modules
-            timeout 600s npm ci --ignore-scripts --strict-peer-deps --no-audit
-            timeout 300s npm run test:express-closure
+          command: timeout 300s npm run test:express-closure
       - save_cache:
           key: v1-npm-cache-{{ arch }}-{{ .Branch }}-{{ checksum "package-lock.json" }}
           paths:
@@ -147,21 +139,14 @@ jobs:
             git fetch origin "$CIRCLE_BRANCH"
             git checkout -B "$CIRCLE_BRANCH" "origin/$CIRCLE_BRANCH"
 
-            ./support/development/refreshRootPackageLock.sh \
-              . \
-              packages/agenda-sqs-backend \
-              packages/redbox-core \
-              packages/redbox-dev-tools \
-              packages/sails-hook-redbox-pdfgen \
-              packages/sails-ng-common \
-              packages/sails-hook-redbox-storage-mongo
+            ./support/development/refreshRootPackageLock.sh
       - run:
           name: Commit refreshed package locks
           command: |
             git config user.name 'ci-build'
             git config user.email 'ci-build@redboxresearchdata.com.au'
 
-            git add package-lock.json packages/*/package-lock.json
+            git add package-lock.json
 
             if git diff --cached --quiet; then
               echo 'Package locks are already up to date.'
@@ -518,7 +503,7 @@ jobs:
       - run:
           name: Install required ReDBox dependencies
           command: |
-            npm run compile:sails-ng-common && npm run compile:raido && npm run compile:rva && npm run compile:agenda-sqs && npm run compile:core && npm run compile:storage-mongo && npm run compile:host
+            npm run compile:server
       - run:
           name: Setup test directories
           command: |
@@ -610,8 +595,6 @@ jobs:
             nvm use
             npm install --global npm@11.20.0 --ignore-scripts --no-audit
             npm ci --ignore-scripts --strict-peer-deps
-            cd ./packages/sails-ng-common
-            npm ci --include=dev
       - run:
           name: Run Mocha tests
           no_output_timeout: 30m
@@ -676,24 +659,9 @@ jobs:
           command: |
             nvm install
             npm install --global npm@11.20.0 --ignore-scripts --no-audit
-            npm ci --ignore-scripts --strict-peer-deps && npm run compile:sails-ng-common && npm run compile:raido && npm run compile:rva && npm run compile:agenda-sqs
-      - run:
-          name: Install packages
-          command: |
-            nvm install
-            cd ./packages/redbox-core
-            npm ci --include=dev --ignore-scripts --strict-peer-deps
+            npm ci --ignore-scripts --strict-peer-deps
             npm run check:prisma
-            npm run build
-      - run:
-          name: Build bundled storage and development hooks
-          command: |
-            # Production-host and bundled-extension suites load these packages' dist output.
-            nvm install
-            npm run compile:dev-tools
-            npm run compile:storage-mongo
-            npm run compile:dev-hook
-            npm run compile:pdfgen-hook
+            npm run compile:server
       - run:
           name: Type-check Effect integrations and tests
           command: nvm install && npm --prefix packages/redbox-core run typecheck:effect
@@ -790,12 +758,7 @@ jobs:
             nvm install
             npm install --global npm@11.20.0 --ignore-scripts --no-audit
             npm ci --ignore-scripts --strict-peer-deps
-            npm run compile:sails-ng-common && npm run compile:raido && npm run compile:rva && npm run compile:agenda-sqs
-            (cd packages/redbox-core && npm ci --include=dev --ignore-scripts --strict-peer-deps && npm run build)
-            npm run compile:dev-tools
-            npm run compile:storage-mongo
-            npm run compile:dev-hook
-            npm run compile:pdfgen-hook
+            npm run compile:server
       - run:
           name: Run authorization witness suites (<< parameters.group >>)
           no_output_timeout: 30m
@@ -840,12 +803,10 @@ jobs:
       - checkout
       - attach_workspace:
           at: /tmp
-      - run:
+      - run: &installAuditTypeScript
           name: Install the audit's TypeScript dependency
           command: |
-            # The audit only parses sources with TypeScript; a full root install
-            # exceeds this executor's memory.
-            version="$(node -p "require('./package-lock.json').packages['node_modules/typescript'].version")"
+            version="$(node -p "require('./package.json').devDependencies.typescript")"
             npm install --prefix /tmp/audit-deps --no-audit --no-fund --ignore-scripts "typescript@$version"
             echo 'export NODE_PATH=/tmp/audit-deps/node_modules' >> "$BASH_ENV"
       - run:
@@ -881,8 +842,7 @@ jobs:
       - run:
           name: Install agenda SQS backend dependencies
           command: |
-            cd ./packages/agenda-sqs-backend
-            npm ci --include=dev --ignore-scripts --strict-peer-deps
+            npm ci --ignore-scripts --strict-peer-deps
       - run:
           <<: *installCodecov
       - run:
@@ -921,8 +881,7 @@ jobs:
       - run:
           name: Install RVA registry dependencies
           command: |
-            cd ./packages/rva-registry
-            npm ci --include=dev --ignore-scripts --strict-peer-deps
+            npm ci --ignore-scripts --strict-peer-deps
       - run:
           name: Run deterministic RVA registry client tests with coverage
           command: |
@@ -963,13 +922,7 @@ jobs:
           name: Compile shared packages
           command: |
             nvm install
-            npm run compile:raido && npm run compile:rva && npm run compile:sails-ng-common && npm run compile:agenda-sqs && npm run compile:core
-      - run:
-          name: Install redbox-dev-tools dependencies
-          command: |
-            nvm install
-            cd ./packages/redbox-dev-tools
-            npm ci --include=dev
+            npm run compile:core
       - run:
           name: Run hook-kit CLI tests with coverage
           no_output_timeout: 30m
@@ -986,7 +939,7 @@ jobs:
               echo "----- support/junit/mocha.xml -----"
               cat support/junit/mocha.xml || true
               echo "----- re-running with spec reporter for diagnostics -----"
-              CI=false TS_NODE_PROJECT=test/tsconfig.json node -r ts-node/register ./node_modules/mocha/bin/_mocha --exit test/**/*.test.ts || true
+              CI=false TS_NODE_PROJECT=test/tsconfig.json node -r ts-node/register ../../node_modules/mocha/bin/_mocha --exit test/**/*.test.ts || true
             fi
             exit "$status"
       - run:
@@ -1036,19 +989,9 @@ jobs:
       - run:
           <<: *installCodecov
       - run:
-          name: Install storage-mongo package dependencies
-          command: |
-            nvm install
-            cd ./packages/sails-hook-redbox-storage-mongo
-            npm ci --include=dev --ignore-scripts --strict-peer-deps
-      - run:
           name: Compile storage-mongo test dependencies
           command: |
             nvm install
-            npm run compile:raido
-            npm run compile:rva
-            npm run compile:sails-ng-common
-            npm run compile:agenda-sqs
             npm run compile:core
       - run:
           name: Run storage-mongo package tests with coverage
@@ -1213,6 +1156,8 @@ jobs:
             RBPORTAL_FILENAME=$(ls redbox-portal-*.tgz)
             curl -v -u $MAVEN_USER:$MAVEN_PASSWORD --upload-file $RBPORTAL_FILENAME "https://nexus-prod.redboxresearchdata.com.au/nexus/repository/maven-snapshots/au/edu/qcif/redbox-portal/${PACKAGE_VERSION}-SNAPSHOT/redbox-portal-${PACKAGE_VERSION}-SNAPSHOT.tgz"
       - run:
+          <<: *installAuditTypeScript
+      - run:
           name: Publish amd64 runtime image
           command: |
             docker load -i /tmp/docker-images/redbox-portal-runtime.tar
@@ -1233,6 +1178,8 @@ jobs:
       - checkout
       - setup_remote_docker
       - run:
+          <<: *installAuditTypeScript
+      - run:
           name: Publish amd64 runtime image
           no_output_timeout: 30m
           command: chmod +x support/build/docker-publish-amd64-variant.sh && support/build/docker-publish-amd64-variant.sh runtime ""
@@ -1249,6 +1196,8 @@ jobs:
       - run:
           <<: *selectPatchedNode
       - run:
+          <<: *installAuditTypeScript
+      - run:
           name: Publish arm64 runtime image
           no_output_timeout: 30m
           command: chmod +x support/build/docker-publish-arm64-variant.sh && support/build/docker-publish-arm64-variant.sh runtime ""
@@ -1263,6 +1212,8 @@ jobs:
     steps:
       - checkout
       - setup_remote_docker
+      - run:
+          <<: *installAuditTypeScript
       - run:
           name: Publish amd64 runtime pdfgen image
           no_output_timeout: 30m
@@ -1280,6 +1231,8 @@ jobs:
       - run:
           <<: *selectPatchedNode
       - run:
+          <<: *installAuditTypeScript
+      - run:
           name: Publish arm64 runtime pdfgen image
           no_output_timeout: 30m
           command: chmod +x support/build/docker-publish-arm64-variant.sh && support/build/docker-publish-arm64-variant.sh runtime_pdfgen "-pdfgen"
@@ -1295,6 +1248,8 @@ jobs:
       - setup_remote_docker
       - attach_workspace:
           at: /tmp
+      - run:
+          <<: *installAuditTypeScript
       - run:
           name: Load and push pdfgen image
           command: |
@@ -1318,6 +1273,8 @@ jobs:
       - run:
           <<: *selectPatchedNode
       - run:
+          <<: *installAuditTypeScript
+      - run:
           name: Build and push arm64 runtime image
           no_output_timeout: 30m
           command: chmod +x support/build/docker-publish-arm64-variant.sh && support/build/docker-publish-arm64-variant.sh runtime ""
@@ -1333,6 +1290,8 @@ jobs:
       - checkout
       - run:
           <<: *selectPatchedNode
+      - run:
+          <<: *installAuditTypeScript
       - run:
           name: Build and push arm64 pdfgen image
           no_output_timeout: 30m
@@ -1387,10 +1346,6 @@ jobs:
       - run:
           name: Build redbox-core assets
           command: |
-            npm run compile:raido
-            npm run compile:rva
-            npm run compile:sails-ng-common
-            npm run compile:agenda-sqs
             npm run compile:core
       - run:
           name: Generate extension, form, and REST references

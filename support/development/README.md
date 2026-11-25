@@ -12,6 +12,7 @@ compile/install the workspace dependencies before starting it.
 
 ```sh
 # From the repository root, with Node 26.12.1 / npm 11.20.0 selected:
+npm ci --ignore-scripts --strict-peer-deps
 npm run compile:all
 export REDBOX_SESSION_SECRET="$(openssl rand -hex 32)"
 npm run dev:run

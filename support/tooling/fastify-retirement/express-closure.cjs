@@ -41,11 +41,6 @@ const coreManifestFiles = new Set([
   'package-lock.json:', // Standalone core installation.
   'packages/redbox-core/package.json',
   'package-lock.json:packages/redbox-core',
-  'packages/redbox-core/package-lock.json:',
-  'packages/redbox-dev-tools/package-lock.json:../redbox-core',
-  'packages/redbox-hook-dev/package-lock.json:../redbox-core',
-  'packages/sails-hook-redbox-pdfgen/package-lock.json:../redbox-core',
-  'packages/sails-hook-redbox-storage-mongo/package-lock.json:../redbox-core',
 ]);
 function companionFile(file) {
   const match = file
@@ -435,7 +430,7 @@ function lockProblems(lock, file) {
       ...pkg.dependencies,
       ...pkg.optionalDependencies,
       ...pkg.peerDependencies,
-      ...(!key || key.startsWith('packages/') ? pkg.devDependencies : {}),
+      ...(!key || /^packages\/[^/]+$/.test(key) ? pkg.devDependencies : {}),
     };
     for (const name of Object.keys(deps)) {
       const target = resolve(key, name);

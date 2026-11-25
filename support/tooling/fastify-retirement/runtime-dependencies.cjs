@@ -15,7 +15,12 @@ const portalBuildOnly = new Set([
   'resolve-url-loader',
   'sass',
   'sass-loader',
+  'ts-node',
+  'ts-json-schema-generator',
+  'typescript',
   'typescript-json-schema',
+  'tsc',
+  'tsserver',
   'webpack',
 ]);
 const buildToolPattern =
@@ -75,18 +80,32 @@ async function productionPaths(root, packages) {
       pending.push({ node: node.target, optional });
       continue;
     }
-    for (const edge of node.edgesOut.values())
+    for (const edge of node.edgesOut.values()) {
+      // npm registers every present workspace as a root edge. Runtime profiles
+      // start from explicitly declared production dependencies instead.
+      if (
+        edge.type === 'workspace' &&
+        !Object.hasOwn(node.package.dependencies ?? {}, edge.name) &&
+        !Object.hasOwn(node.package.optionalDependencies ?? {}, edge.name)
+      ) continue;
+      // TypeScript's optional peer edges only support authoring. A hard runtime
+      // edge would retain the package and the build-tool audit would reject it.
+      if (edge.type === 'peerOptional' && edge.name === 'typescript') continue;
       if (!edge.dev && matches(edge, parse))
         pending.push({ node: edge.to, optional: optional || edge.optional });
+    }
   }
   return { reachable, optionalProduction };
 }
 
 async function installedDevelopmentPaths(root, packages) {
-  const { optionalProduction } = await productionPaths(root, packages);
+  const { reachable, optionalProduction } = await productionPaths(root, packages);
   return new Map(
     Object.entries(packages).flatMap(([key, record]) => {
       if (record.dev || (record.link && packages[record.resolved]?.dev)) return [[key, 'dev']];
+      const target = record.link ? record.resolved : key;
+      if (packages[''].workspaces && /^packages\/[^/]+$/.test(target) && !reachable.has(key))
+        return [[key, 'workspace outside the runtime graph']];
       if (record.devOptional && !optionalProduction.has(key)) return [[key, 'devOptional']];
       return [];
     })
