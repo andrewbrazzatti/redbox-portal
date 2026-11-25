@@ -31,6 +31,7 @@ const standaloneBuildTools = [
   'webpack', 'sass', 'css-loader', 'sass-loader', 'resolve-url-loader',
   'copy-webpack-plugin', 'mini-css-extract-plugin', 'css-minimizer-webpack-plugin',
   '@types/accepts', '@types/jsonwebtoken', '@types/lodash',
+  'typescript-json-schema',
 ].map(name => {
   const file = path.join('/opt/redbox-portal', workspace, 'node_modules', name);
   fs.mkdirSync(file, { recursive: true });

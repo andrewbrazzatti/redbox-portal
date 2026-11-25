@@ -6,49 +6,13 @@ describe('appConfigService', function () {
   let appConfigService;
   let originalBrandingAppConfigMap;
   let testStartTime;
-  let ConfigModels;
 
   beforeEach(() => {
     appConfigService = fixture.services.AppConfigService;
-    ConfigModels = appConfigService.input.models;
     // Save original state
     originalBrandingAppConfigMap = appConfigService.brandingAppConfigMap;
     // Generate unique suffix for test models to avoid conflicts
     testStartTime = Date.now();
-
-    // Cleanup Polluted Keys from previous runs (Fix for split-brain ConfigModels)
-    // We register safe dummies with schemas to prevent initAllConfigFormSchemas from crashing
-    // when accessing these keys on the internal ConfigModels instance.
-    const polluters = [
-      'testConfigWithGlob',
-      'testConfigWithMultipleGlobs',
-      'testSafeConfig',
-      'testNonOverrideConfig',
-      'testFilterGlobs',
-      'testNullMap',
-      'testSingleGlob',
-    ];
-    const safeSchema = { type: 'object', properties: {} };
-    class SafeDummy {
-      [key: string]: any;
-      static getFieldOrder() {
-        return [];
-      }
-    }
-
-    polluters.forEach(key => {
-      appConfigService.registerConfigModel({
-        key,
-        modelName: 'SafeDummy' + key,
-        class: SafeDummy,
-        schema: safeSchema,
-      });
-    });
-
-    // Clear extraTsGlobs to prevent TJS from looking for non-existent globs
-    if (appConfigService.extraTsGlobs) {
-      appConfigService.extraTsGlobs.clear();
-    }
   });
 
   afterEach(() => {
@@ -218,54 +182,15 @@ describe('appConfigService', function () {
 
     appConfigService.registerConfigModel(configInfo);
 
-    // Verify the schema is cached by checking if the method doesn't throw
+    // A repeated registration of the same model is allowed.
     expect(() => appConfigService.registerConfigModel(configInfo)).to.not.throw();
   });
 
-  it('should register a new config model with tsGlob', () => {
-    const mockClass = class TestModelWithGlob {
-      [key: string]: any;
-      constructor() {
-        this.testGlobProperty = 'default';
-      }
-      static getFieldOrder() {
-        return ['testGlobProperty'];
-      }
-    };
-
-    const configInfo = {
-      key: 'testConfigWithGlob',
-      modelName: 'TestModelWithGlob',
-      class: mockClass,
-      tsGlob: '/some/test/path/*.ts',
-    };
-
-    // Should not throw an error when registering with tsGlob
-    expect(() => appConfigService.registerConfigModel(configInfo)).to.not.throw();
-  });
-
-  it('should register a new config model with array of tsGlobs', () => {
-    const mockClass = class TestModelWithMultipleGlobs {
-      [key: string]: any;
-      constructor() {
-        this.testMultiProperty = 'default';
-      }
-      static getFieldOrder() {
-        return ['testMultiProperty'];
-      }
-    };
-
-    const configInfo = {
-      key: 'testConfigWithMultipleGlobs',
-      modelName: 'TestModelWithMultipleGlobs',
-      class: mockClass,
-      tsGlob: ['/path/one/*.ts', '/path/two/*.ts'],
-    };
-
-    appConfigService.registerConfigModel(configInfo);
-
-    // Should not throw an error when registering with array of globs
-    expect(() => appConfigService.registerConfigModel(configInfo)).to.not.throw();
+  it('rejects registrations that use tsGlob', () => {
+    for (const tsGlob of ['src/model.ts', ['src/model.ts']]) {
+      const configInfo = { key: 'legacy', modelName: 'LegacyModel', class: class {}, tsGlob };
+      expect(() => appConfigService.registerConfigModel(configInfo)).to.throw(/"legacy".*tsGlob.*register it as schema/);
+    }
   });
 
   it('should handle config model registration with class instantiation error', () => {
@@ -297,6 +222,7 @@ describe('appConfigService', function () {
       key: 'testSafeConfig',
       modelName: 'TestModelErrorHandling',
       class: mockClass,
+      schema: {},
     };
 
     // Should work without throwing an error
@@ -329,6 +255,7 @@ describe('appConfigService', function () {
       key: 'testNonOverrideConfig',
       modelName: 'TestModelNonOverride',
       class: mockClass,
+      schema: {},
     };
 
     appConfigService.registerConfigModel(configInfo);
@@ -337,77 +264,6 @@ describe('appConfigService', function () {
     expect(appConfigService.brandingAppConfigMap['testBrand']['testNonOverrideConfig'].nonOverrideProperty).to.equal(
       'existing value'
     );
-  });
-
-  it('should filter out falsy tsGlob values', () => {
-    const mockClass = class TestModelFilterGlobs {
-      [key: string]: any;
-      constructor() {
-        this.filterProperty = 'default';
-      }
-    };
-
-    const configInfo = {
-      key: 'testFilterGlobs',
-      modelName: 'TestModelFilterGlobs',
-      class: mockClass,
-      tsGlob: ['/valid/path/*.ts', null, '', '/another/valid/path/*.ts'],
-    };
-
-    // Should not throw an error when registering with mixed valid/falsy globs
-    expect(() => appConfigService.registerConfigModel(configInfo)).to.not.throw();
-  });
-
-  it('should handle initAllConfigFormSchemas with prebuilt schemas', async () => {
-    // Create a mock to avoid processing models from other tests
-    const originalGetConfigKeys = ConfigModels.getConfigKeys;
-    const originalGetModelInfo = ConfigModels.getModelInfo;
-
-    const mockClass = class TestModelWithPrebuiltSchema {
-      [key: string]: any;
-      constructor() {
-        this.prebuiltProperty = 'default';
-      }
-      static getFieldOrder() {
-        return ['prebuiltProperty'];
-      }
-    };
-
-    const prebuiltSchema = {
-      type: 'object',
-      properties: {
-        prebuiltProperty: { type: 'string' },
-      },
-    };
-
-    const testModelInfo = {
-      modelName: 'TestModelWithPrebuiltSchemaOnly',
-      class: mockClass,
-      schema: prebuiltSchema,
-    };
-
-    // Mock ConfigModels to only return our test model
-    ConfigModels.getConfigKeys = () => ['testPrebuiltSchemaOnly'];
-    ConfigModels.getModelInfo = key => {
-      if (key === 'testPrebuiltSchemaOnly') {
-        return testModelInfo;
-      }
-      return undefined;
-    };
-
-    // Call initAllConfigFormSchemas - this should not fail with prebuilt schemas
-    try {
-      await appConfigService.initAllConfigFormSchemas();
-      // If we get here, the method completed successfully
-      expect(true).to.be.true;
-    } catch (error) {
-      // Should not throw an error
-      expect.fail(`initAllConfigFormSchemas should not throw: ${error.message}`);
-    } finally {
-      // Restore original methods
-      ConfigModels.getConfigKeys = originalGetConfigKeys;
-      ConfigModels.getModelInfo = originalGetModelInfo;
-    }
   });
 
   it('should handle getAppConfigForm with prebuilt schema', async () => {
@@ -463,6 +319,7 @@ describe('appConfigService', function () {
       key: 'testNullMap',
       modelName: 'TestModelNullMap',
       class: mockClass,
+      schema: {},
     };
 
     // Should not throw an error when brandingAppConfigMap is null
@@ -470,30 +327,6 @@ describe('appConfigService', function () {
 
     // Restore original map
     appConfigService.brandingAppConfigMap = originalMap;
-  });
-
-  it('should handle single tsGlob string', () => {
-    const mockClass = class TestModelSingleGlob {
-      [key: string]: any;
-      constructor() {
-        this.singleGlobProperty = 'default';
-      }
-      static getFieldOrder() {
-        return ['singleGlobProperty'];
-      }
-    };
-
-    const configInfo = {
-      key: 'testSingleGlob',
-      modelName: 'TestModelSingleGlob',
-      class: mockClass,
-      tsGlob: '/single/path/*.ts',
-    };
-
-    appConfigService.registerConfigModel(configInfo);
-
-    // Should not throw an error when registering with single glob
-    expect(() => appConfigService.registerConfigModel(configInfo)).to.not.throw();
   });
 
   it('should preserve masked secret fields when updating figsharePublishing config', async () => {

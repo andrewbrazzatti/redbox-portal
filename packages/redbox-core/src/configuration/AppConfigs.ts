@@ -24,12 +24,10 @@ import { siemSecretPaths, existingSiemSecretPath } from '../services/siem/SiemCo
 
 import { BrandingModel } from '../model/storage/BrandingModel';
 import type { AppConfiguration as AppConfigAttributes } from '../persistence/configuration/ConfigurationRepositories';
-import { ConfigModelRegistry, type ConfigModelInfo, type ConfigModelFormAdapter } from './ConfigModelRegistry';
+import type { ConfigModelRegistry, ConfigModelInfo } from './ConfigModelRegistry';
 import type { BrandingConfigurationDefaultsConfig } from '../config/brandingConfigurationDefaults.config';
 import { RESERVED_DASHBOARD_APP_CONFIG_KEYS } from './dashboardKeys';
 import type { AuthorizedDomainsEmails } from '../configmodels/AuthorizedDomainsEmails';
-import * as TJS from 'typescript-json-schema';
-import { globSync } from 'glob';
 import { AppConfigSecrets, isAppConfigSecretReference, type AppConfigBundleLease } from './AppConfigSecrets';
 import { appConfigSecrets } from '../config/appConfigSecrets.config';
 
@@ -68,15 +66,12 @@ export class AppConfigs {
   public async close(): Promise<void> {
     this.secretStore?.close();
     this.brandingAppConfigMap = {};
-    this.modelSchemaMap = {};
   }
 
   brandingAppConfigMap: Record<
     string,
     BrandingConfigurationDefaultsConfig & { authorizedDomainsEmails?: AuthorizedDomainsEmails }
   > = {};
-  modelSchemaMap: Record<string, unknown> = {};
-  private extraTsGlobs: Set<string> = new Set();
   private secretStore?: AppConfigSecrets;
   private configWriteGates = new Map<string, Promise<void>>();
 
@@ -86,9 +81,6 @@ export class AppConfigs {
   };
 
   private async bootstrapAsync() {
-    // Schema readiness is part of the application's awaited bootstrap.
-    await this.initAllConfigFormSchemas();
-    this.input.log.info('Config Form Schemas Loaded');
     const availableBrandings = this.input.availableBrands();
     for (const availableBranding of availableBrandings) {
       const branding: BrandingModel = this.input.getBrand(availableBranding);
@@ -96,28 +88,6 @@ export class AppConfigs {
       this.brandingAppConfigMap[availableBranding] = appConfigObject as BrandingConfigurationDefaultsConfig & {
         authorizedDomainsEmails?: AuthorizedDomainsEmails;
       };
-    }
-  }
-
-  async initAllConfigFormSchemas(): Promise<void> {
-    const configKeys: string[] = this.input.models.getConfigKeys();
-
-    // First pass: collect all TS globs before generating any schemas
-    for (const configKey of configKeys) {
-      const modelDefinition: ConfigModelInfo | undefined = this.input.models.getModelInfo(configKey);
-      if (modelDefinition?.tsGlob) {
-        const globs = Array.isArray(modelDefinition.tsGlob) ? modelDefinition.tsGlob : [modelDefinition.tsGlob];
-        globs.filter(Boolean).forEach((g: string) => this.extraTsGlobs.add(g));
-      }
-    }
-
-    // Second pass: generate schemas (now all globs are available)
-    for (const configKey of configKeys) {
-      const modelDefinition: ConfigModelInfo | undefined = this.input.models.getModelInfo(configKey);
-      // Init schema and put it in the cache
-      if (modelDefinition) {
-        this.getJsonSchema(modelDefinition);
-      }
     }
   }
 
@@ -717,111 +687,35 @@ export class AppConfigs {
     if (!modelDefinition) {
       throw new Error(`Config model not found for form ${configForm}`);
     }
-    const modelCtor = modelDefinition.class as { new (...args: never[]): object; getFieldOrder?: () => string[] };
+    const modelCtor = modelDefinition.class;
     const model = _.get(appConfig, configForm, new modelCtor()) as object;
-    const jsonSchema = this.getJsonSchema(modelDefinition);
     const fieldOrder = typeof modelCtor.getFieldOrder === 'function' ? modelCtor.getFieldOrder() : [];
     const preparedModel = this.prepareConfigModelForForm(configForm, model);
     const configData = {
       model: this.maskSecretFields(configForm, preparedModel),
-      schema: jsonSchema,
+      schema: modelDefinition.schema,
       fieldOrder: fieldOrder,
     };
     return configData;
   }
 
-  private getJsonSchema(modelDefinition: ConfigModelInfo): unknown {
-    // Check if schema is already cached
-    if (this.modelSchemaMap[modelDefinition.modelName] != undefined) {
-      return this.modelSchemaMap[modelDefinition.modelName];
-    }
-
-    if (modelDefinition.schema) {
-      this.input.log.verbose(
-        'A schema was provided for model, using it instead of generating it from the typescript model. Model name:',
-        modelDefinition.modelName
-      );
-      this.modelSchemaMap[modelDefinition.modelName] = modelDefinition.schema;
-      return modelDefinition.schema;
-    }
-
-    this.input.log.verbose(
-      'No schema was provided for model, generating it from the typescript model. Model name:',
-      modelDefinition.modelName
-    );
-    // const wildcardPath = `${this.input.config.appPath}/typescript/api/configmodels/*.ts`;
-    const extraGlobs = Array.from(this.extraTsGlobs.values());
-    const filePaths = Array.from(
-      new Set([
-        // ...globSync(wildcardPath),
-        ...extraGlobs.flatMap(g => globSync(g)),
-      ])
-    );
-    if (filePaths.length === 0) {
-      this.input.log.warn(`No source files found for schema generation for model ${modelDefinition.modelName}`);
-    }
-    const typeName = modelDefinition.modelName;
-
-    const program = TJS.getProgramFromFiles(filePaths);
-    const settings: TJS.PartialArgs = {
-      // TODO: enabling the 'titles' setting seems to mean that
-      //  the generated titles cannot be overridden.
-      //  This is a problem when the generated title (field name) is not clear.
-      //  Fixed for now by declaring titles for all the model fields and turning this setting off.
-      // titles: true,
-    };
-
-    // Generate the schema and cache it
-    const schema = TJS.generateSchema(program, typeName, settings);
-    this.modelSchemaMap[modelDefinition.modelName] = schema;
-    return schema;
-  }
-
-  /**
-   * Public API for hooks/extensions to register additional config models.
-   * - If a prebuilt JSON schema is provided, it will be cached and preferred.
-   * - If a TS glob is provided, it will be used to find model types for schema generation.
-   */
-  public registerConfigModel(info: {
-    key: string;
-    modelName: string;
-    class: { new (...args: never[]): object; getFieldOrder?: () => string[] };
-    schema?: unknown;
-    tsGlob?: string | string[];
-    secretFields?: string[];
-    formAdapter?: ConfigModelFormAdapter;
-  }): void {
-    // persist in ConfigModels registry
-    this.input.models.register(info.key, {
-      modelName: info.modelName,
-      class: info.class,
-      schema: info.schema,
-      tsGlob: info.tsGlob,
-      secretFields: info.secretFields,
-      formAdapter: info.formAdapter,
-    });
-    // cache schema if provided
-    if (info.schema) {
-      this.modelSchemaMap[info.modelName] = info.schema;
-    }
-    // collect any extra TS globs
-    if (info.tsGlob) {
-      const globs = Array.isArray(info.tsGlob) ? info.tsGlob : [info.tsGlob];
-      globs.filter(g => g && typeof g === 'string' && g.trim().length > 0).forEach(g => this.extraTsGlobs.add(g));
-    }
+  /** Register a model and its static JSON Schema for the branding administration form. */
+  public registerConfigModel(info: ConfigModelInfo & { key: string }): void {
+    const { key } = info;
+    this.input.models.register(key, info);
     // ensure existing branding app configs get a default instance if not present
     if (this.brandingAppConfigMap) {
       try {
         const defaultInstance = new info.class();
         Object.keys(this.brandingAppConfigMap).forEach(brandName => {
           const brandConfig = this.brandingAppConfigMap[brandName] || {};
-          if (_.get(brandConfig, info.key) === undefined) {
-            _.set(brandConfig, info.key, defaultInstance);
+          if (_.get(brandConfig, key) === undefined) {
+            _.set(brandConfig, key, defaultInstance);
           }
           this.brandingAppConfigMap[brandName] = brandConfig;
         });
       } catch {
-        this.input.log.warn(`registerConfigModel: could not instantiate default for ${info.key}.`);
+        this.input.log.warn(`registerConfigModel: could not instantiate default for ${key}.`);
       }
     }
   }

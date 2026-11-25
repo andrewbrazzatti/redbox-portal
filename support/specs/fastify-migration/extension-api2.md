@@ -130,12 +130,16 @@ qualified core integration, without exposing Fastify/server registration to an
 extension. No Express middleware bridge is supplied.
 
 Keep `modules` (including service factories), `config`, `forms`, `workflows`, `jobs`,
-`configModels`, `contributors`, `migrations`, `bootstrap`, `views` and `assets`
+`contributors`, `migrations`, `bootstrap`, `views` and `assets`
 unchanged. The common resolver retains module/work prerequisites, cycle rejection,
 explicit replacements and package-relative path validation. Core is lowest priority;
 the first `hookLoadPriority` entry is highest, with deterministic package ordering
 for unlisted providers. Views/assets search highest first. CJS exports, ESM public
 exports, top-level await and async registration remain supported.
+
+Each `configModels` definition requires a static JSON Schema in `schema`. If a
+hook previously supplied `tsGlob`, generate its schema at build time and register
+the packaged schema using the [branding settings form guide](../../wiki/Configuration-Guide.md#branding-settings-forms-from-hooks).
 
 ## Worked example: bundled data-only hooks (FM-038)
 

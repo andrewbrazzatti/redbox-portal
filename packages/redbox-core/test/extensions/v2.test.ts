@@ -7,7 +7,9 @@ import tls from 'node:tls';
 import { MongoClient } from 'mongodb';
 import sinon from 'sinon';
 import { z } from 'zod';
+import { nothingLogger } from '@researchdatabox/sails-ng-common';
 import { ApplicationRuntime } from '../../dist/application';
+import { createDefaultPortalApplication } from '../../dist/application/portal';
 import {
   loadInstalledExtensionProvidersV2,
   resolveExtensionsV2,
@@ -74,6 +76,35 @@ describe('FM-017 installed API2 extension composition', function () {
       await rm(root, { recursive: true, force: true });
     }
   });
+  it('names the installed hook and model when startup rejects tsGlob', async () => {
+    const name = 'fm017-legacy-settings';
+    const directory = path.join(root, 'node_modules', name);
+    await mkdir(directory);
+    await writeFile(path.join(root, 'package.json'), JSON.stringify({ dependencies: { [name]: '1.0.0' } }));
+    await writeFile(
+      path.join(directory, 'package.json'),
+      JSON.stringify({ name, exports: './index.cjs', redbox: { extension: '.' } })
+    );
+    await writeFile(
+      path.join(directory, 'index.cjs'),
+      `exports.registerRedboxExtension = () => ({
+        apiVersion: 2,
+        configModels: [{
+          name: 'externalSettings',
+          definition: { modelName: 'ExternalSettings', class: class {}, tsGlob: ['src/settings.ts'] }
+        }]
+      });`
+    );
+    await assert.rejects(
+      createDefaultPortalApplication({
+        appPath: root,
+        log: nothingLogger,
+        env: { REDBOX_SESSION_SECRET: 'legacy-settings-test-secret-at-least-32-characters' },
+      }),
+      /Extension fm017-legacy-settings: Config model "externalSettings" uses tsGlob.*register it as schema/
+    );
+  });
+
   async function install(legacy = false) {
     const packages = legacy
       ? [['api1-http', 'fm017-api1-http']]

@@ -74,6 +74,13 @@ describe('Config exports', () => {
     expect(PDFGEN_CONFIG_MODEL.secretFields).to.deep.equal(['token']);
   });
 
+  it('registers the compiled form schema in the extension declaration', () => {
+    const [{ name, definition }] = registerRedboxExtension().configModels;
+    expect(name).to.equal('pdfgen');
+    expect(definition.schema).to.equal(PDFGEN_CONFIG_SCHEMA);
+    expect(definition).not.to.have.property('tsGlob');
+  });
+
   it('declares redbox-core as its runtime compatibility peer', () => {
     expect(packageJson.peerDependencies).to.deep.equal({
       '@researchdatabox/redbox-core': 'file:../redbox-core',

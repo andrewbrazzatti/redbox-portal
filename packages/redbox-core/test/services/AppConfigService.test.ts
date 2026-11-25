@@ -20,6 +20,7 @@ import {
   toDoiPublishingFormModel,
 } from '../../src/configmodels/DoiPublishing';
 import { normalizeSiemConfiguration, SiemConfigurationError } from '../../src/configmodels/SiemConfiguration';
+import { PDFGEN_CONFIG_MODEL } from '../../../sails-hook-redbox-pdfgen/src/api/configmodels/PDFGenConfig';
 import { createDomainFixture } from './testHelper';
 
 function makeConfig(fixture: any, models: ConfigModelRegistry, branding: any) {
@@ -1186,6 +1187,38 @@ describe('AppConfigService', function () {
       const savedConfig: any = await service.createConfig('default', 'doiPublishing', appConfigForm.model);
       expect(savedConfig.profiles.dataPublication).to.exist;
       expect(savedConfig.profiles.dataPublication.name).to.be.undefined;
+    });
+  });
+});
+
+describe('AppConfig form schemas', () => {
+  const branding = { getBrand: () => ({ id: 'brand', name: 'default' }), getAvailable: () => ['default'] };
+
+  it('rejects a legacy registration through the service before changing brand defaults', () => {
+    const models = new ConfigModelRegistry();
+    const service = makeConfig(createDomainFixture(), models, branding);
+    const legacy = { key: 'external', modelName: 'ExternalModel', class: class {}, schema: {}, tsGlob: ['src/*.ts'] };
+    expect(() => service.registerConfigModel(legacy)).to.throw(/"external".*tsGlob.*register it as schema/);
+    expect(models.getModelInfo('external')).to.equal(undefined);
+    expect(service.brandingAppConfigMap).to.deep.equal({});
+  });
+
+  it('serves the registered schemas and field order over the admin form route', async function () {
+    this.timeout(30_000);
+    const fixture = createDomainFixture();
+    const models = new ConfigModelRegistry();
+    const keys = [...models.getConfigKeys(), PDFGEN_CONFIG_MODEL.key];
+    const service = makeConfig(fixture, models, branding);
+    service.registerConfigModel(PDFGEN_CONFIG_MODEL);
+    await configurationHttp(service, fixture.log, async request => {
+      for (const key of keys) {
+        const { schema, class: modelClass } = models.getModelInfo(key)!;
+        const { status, body } = await request('GET', `/default/rdmp/appconfig/form/${key}`);
+        expect(status, key).to.equal(200);
+        expect(body, key).to.have.keys('schema', 'model', 'fieldOrder');
+        expect(body.schema, key).to.deep.equal(JSON.parse(JSON.stringify(schema)));
+        expect(body.fieldOrder, key).to.deep.equal(modelClass.getFieldOrder?.() ?? []);
+      }
     });
   });
 });

@@ -95,7 +95,6 @@ COPY --parents --from=builder \
     /opt/redbox-portal/./packages/redbox-core/package.json \
     /opt/redbox-portal/./packages/redbox-core/dist \
     /opt/redbox-portal/./packages/redbox-core/types \
-    /opt/redbox-portal/./packages/redbox-core/src \
     /opt/redbox-portal/./packages/redbox-core/bin \
     /opt/redbox-portal/./packages/redbox-core/logfmt-transport.cjs \
     /opt/redbox-portal/./packages/rva-registry/package.json \
@@ -202,7 +201,6 @@ FROM runtime_puppeteer_base AS runtime_pdfgen
 COPY --parents --from=builder --chown=node:node \
     /opt/redbox-portal/./packages/sails-hook-redbox-pdfgen/package.json \
     /opt/redbox-portal/./packages/sails-hook-redbox-pdfgen/dist \
-    /opt/redbox-portal/./packages/sails-hook-redbox-pdfgen/src/api/configmodels \
     ./
 RUN --mount=type=bind,source=support/tooling/fastify-retirement,target=/tmp/runtime-tools \
     npm install --omit=dev --ignore-scripts --save --package-lock=true --strict-peer-deps --legacy-peer-deps=false --no-audit \

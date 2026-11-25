@@ -32,7 +32,10 @@ exports.registerRedboxExtension = async () => ({
   forms: { example: { fields: [] } },
   workflows: { example: { steps: [] } },
   jobs: { example: { interval: 10 } },
-  configModels: [{ name: 'example', definition: { enabled: true } }],
+  configModels: [{
+    name: 'example',
+    definition: { modelName: 'ExampleSettings', class: class ExampleSettings {}, schema: { type: 'object' } },
+  }],
   contributors: [{ name: 'example', module: 'service' }],
   migrations: [{ name: 'fm017:001', requires: ['service'], run: input => input.acquire() }],
   bootstrap: [{ name: 'example', requires: ['service'], run: input => input.acquire() }],

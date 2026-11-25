@@ -134,6 +134,32 @@ the collector. A logging failure adds bounded counters to `GET /healthz` and
 degradation remains latched until restart.
 [Logging behavior](../specs/fastify-migration/logging.md) · [Startup and probes](Installation-Guide.md#startup-probes-and-shutdown)
 
+## Branding settings forms from hooks
+
+Register a branding settings form through the hook's API2
+`registerRedboxExtension()` declaration. Each `configModels` entry uses the
+configuration key as its `name`. Its `definition` includes the TypeScript
+model constructor as `class`, the `modelName` and a static JSON Schema object
+as `schema`.
+
+```ts
+configModels: [{
+  name: 'exampleSettings',
+  definition: {
+    modelName: 'ExampleSettings',
+    class: ExampleSettings,
+    schema: exampleSettingsSchema,
+  },
+}]
+```
+
+The admin form uses this schema for fields, validation and widget metadata.
+Keep the model's static `getFieldOrder()` and any `secretFields` or
+`formAdapter` entries when migrating. ReDBox v6 rejects `tsGlob` registrations
+at startup. Generate the schema during development or the hook build, review
+it for existing form metadata and ship it with the compiled hook. Hooks that
+call `AppConfigs.registerConfigModel()` also supply the static schema there.
+
 ## AppConfig secret storage
 
 [AppConfig secrets in AWS Secrets Manager](AppConfig-Secrets.md) describes optional AWS storage for branding-aware password and token fields, deployment setup, and migration behavior.

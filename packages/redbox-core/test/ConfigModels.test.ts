@@ -1,4 +1,10 @@
-import { ConfigModelRegistry } from '../src/configuration/ConfigModelRegistry';
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import * as TJS from 'typescript-json-schema';
+import { ConfigModelRegistry, type ConfigModelInfo } from '../src/configuration/ConfigModelRegistry';
+import { PDFGEN_CONFIG_MODEL } from '../../sails-hook-redbox-pdfgen/src/api/configmodels/PDFGenConfig';
+import generatedSchemas from './fixtures/app-config-tjs-schemas.json';
+
 let ConfigModels: ConfigModelRegistry;
 beforeEach(() => {
   ConfigModels = new ConfigModelRegistry();
@@ -30,23 +36,44 @@ describe('ConfigModels', function () {
     expect(modelInfo).to.be.undefined;
   });
 
-  it('should expose navigation config models with schema metadata', () => {
-    const models = ConfigModels.getConfigKeys();
-    expect(models).to.include('menu');
+  it('should expose a static schema for every bundled config model', () => {
+    for (const key of ConfigModels.getConfigKeys()) {
+      expect(ConfigModels.getModelInfo(key), key).to.have.property('schema').that.is.an('object');
+      expect(ConfigModels.getModelInfo(key), key).not.to.have.property('tsGlob');
+    }
+    expect(PDFGEN_CONFIG_MODEL).to.have.property('schema').that.is.an('object');
+    expect(PDFGEN_CONFIG_MODEL).not.to.have.property('tsGlob');
+  });
 
-    const menuModelInfo = ConfigModels.getModelInfo('menu');
-    expect(menuModelInfo.schema).to.not.be.undefined;
-    // Expect absolute path ending with src/configmodels/MenuConfig.ts
-    expect(menuModelInfo.tsGlob).to.contain('src/configmodels/MenuConfig.ts');
-
-    const homePanelsModelInfo = ConfigModels.getModelInfo('homePanels');
-    expect(homePanelsModelInfo.schema).to.not.be.undefined;
-    expect(homePanelsModelInfo.tsGlob).to.contain('src/configmodels/HomePanelConfig.ts');
-
-    const adminSidebarInfo = ConfigModels.getModelInfo('adminSidebar');
-    expect(adminSidebarInfo).to.not.be.undefined;
-    expect(adminSidebarInfo.schema).to.exist;
-    expect(adminSidebarInfo.tsGlob).to.contain('src/configmodels/AdminSidebarConfig.ts');
+  it('matches the historical TJS schema generation fixture for every bundled config model', function () {
+    this.timeout(120_000);
+    const models: { key: string; modelName: string; file: string }[] = ConfigModels.getConfigKeys().map(key => {
+      const { modelName } = ConfigModels.getModelInfo(key);
+      return { key, modelName, file: path.join(__dirname, '../src/configmodels', modelName + '.ts') };
+    });
+    const { key, modelName } = PDFGEN_CONFIG_MODEL;
+    models.push({
+      key,
+      modelName,
+      file: path.join(__dirname, '../../sails-hook-redbox-pdfgen/src/api/configmodels/PDFGenConfig.ts'),
+    });
+    // The default TJS compiler options cannot resolve the model imports with today's dependencies.
+    // Keep the old schema settings while enabling lodash interop and Puppeteer's private fields.
+    const program = TJS.getProgramFromFiles(
+      models.map(model => model.file),
+      { esModuleInterop: true, target: 'ES2022' }
+    );
+    const generator = TJS.buildGenerator(program, {});
+    assert(generator);
+    assert.deepEqual(Object.keys(generatedSchemas).sort(), models.map(model => model.key).sort());
+    for (const { key, modelName } of models) {
+      // Compare JSON values, which omit undefined properties on the generator's internal objects.
+      assert.deepEqual(
+        JSON.parse(JSON.stringify(generator.getSchemaForSymbol(modelName))),
+        Reflect.get(generatedSchemas, key),
+        key
+      );
+    }
   });
 
   it('should register a new config model', () => {
@@ -61,6 +88,7 @@ describe('ConfigModels', function () {
       modelName: 'TestConfigModel',
       title: 'Test Config Model',
       class: mockClass,
+      schema: {},
     };
 
     ConfigModels.register('testConfig', modelInfo);
@@ -99,45 +127,20 @@ describe('ConfigModels', function () {
     expect(retrievedInfo?.schema).to.deep.equal(mockSchema);
   });
 
-  it('should register a config model with tsGlob', () => {
-    const mockClass = class TestConfigWithGlob {
-      [key: string]: any;
-      constructor() {
-        this.globProperty = 'test';
-      }
-    };
-
-    const modelInfo = {
-      modelName: 'TestConfigWithGlob',
-      class: mockClass,
-      tsGlob: '/some/path/*.ts',
-    };
-
-    ConfigModels.register('testConfigWithGlob', modelInfo);
-
-    const retrievedInfo = ConfigModels.getModelInfo('testConfigWithGlob');
-    expect(retrievedInfo?.tsGlob).to.equal('/some/path/*.ts');
+  it('rejects tsGlob even when the registration includes a schema', () => {
+    for (const tsGlob of ['src/model.ts', ['src/model.ts'], undefined]) {
+      const legacyInfo = { modelName: 'LegacyModel', class: class {}, schema: {}, tsGlob };
+      assert.throws(() => ConfigModels.register('legacy', legacyInfo), /"legacy".*tsGlob.*register it as schema/);
+    }
+    assert.equal(ConfigModels.getModelInfo('legacy'), undefined);
   });
 
-  it('should register a config model with array of tsGlobs', () => {
-    const mockClass = class TestConfigWithMultipleGlobs {
-      [key: string]: any;
-      constructor() {
-        this.multiGlobProperty = 'test';
-      }
-    };
-
-    const tsGlobs = ['/path/one/*.ts', '/path/two/*.ts'];
-    const modelInfo = {
-      modelName: 'TestConfigWithMultipleGlobs',
-      class: mockClass,
-      tsGlob: tsGlobs,
-    };
-
-    ConfigModels.register('testConfigWithMultipleGlobs', modelInfo);
-
-    const retrievedInfo = ConfigModels.getModelInfo('testConfigWithMultipleGlobs');
-    expect(retrievedInfo!.tsGlob).to.deep.equal(tsGlobs);
+  it('rejects an undeclared or malformed schema', () => {
+    for (const schema of [undefined, null, 'schema.json', []]) {
+      const invalid = { modelName: 'MissingSchema', class: class {}, schema } as ConfigModelInfo;
+      assert.throws(() => ConfigModels.register('invalid', invalid), /"invalid".*requires a static JSON Schema/);
+    }
+    assert.equal(ConfigModels.getModelInfo('invalid'), undefined);
   });
 
   it('should overwrite existing config model by default', () => {
@@ -160,11 +163,13 @@ describe('ConfigModels', function () {
     ConfigModels.register('overwriteTest', {
       modelName: 'OriginalModel',
       class: originalClass,
+      schema: {},
     });
 
     ConfigModels.register('overwriteTest', {
       modelName: 'NewModel',
       class: newClass,
+      schema: {},
     });
 
     const retrievedInfo = ConfigModels.getModelInfo('overwriteTest');
@@ -191,6 +196,7 @@ describe('ConfigModels', function () {
     ConfigModels.register('preventOverrideTest', {
       modelName: 'OriginalPreventModel',
       class: originalClass,
+      schema: {},
     });
 
     ConfigModels.register(
@@ -198,6 +204,7 @@ describe('ConfigModels', function () {
       {
         modelName: 'NewPreventModel',
         class: newClass,
+        schema: {},
       },
       { preventOverride: true }
     );
@@ -227,6 +234,7 @@ describe('ConfigModels', function () {
       {
         modelName: 'PreventNewModel',
         class: mockClass,
+        schema: {},
       },
       { preventOverride: true }
     );
@@ -240,6 +248,7 @@ describe('ConfigModels', function () {
       {
         modelName: 'PreventNewModelDuplicate',
         class: mockClassDifferent,
+        schema: {},
       },
       { preventOverride: true }
     );
@@ -268,6 +277,7 @@ describe('ConfigModels', function () {
     ConfigModels.register('explicitOverrideTest', {
       modelName: 'OriginalExplicitModel',
       class: originalClass,
+      schema: {},
     });
 
     ConfigModels.register(
@@ -275,6 +285,7 @@ describe('ConfigModels', function () {
       {
         modelName: 'NewExplicitModel',
         class: newClass,
+        schema: {},
       },
       { preventOverride: false }
     );

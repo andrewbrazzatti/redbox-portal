@@ -62,6 +62,13 @@ renderer (`prepareNativePage`, `renderPageShell`, `sendPageResponse`) and sessio
 CSRF operation. It passes the generated EJS view/title explicitly; it needs no globals. Non-HTTP modules, work,
 configuration, package-relative views and assets retain their lifecycle owners.
 
+To expose a branding settings form, add a `configModels` entry to
+`registerRedboxExtension()`. Its `definition` needs a `modelName`, the config
+model `class` and a static JSON Schema object in `schema`. Import the schema
+from your hook's compiled package. If your existing hook uses `tsGlob`,
+generate the JSON Schema during your build, package it with the hook and
+replace `tsGlob` with `schema`.
+
 The source-linked production qualification is
 `packages/redbox-core/test/http/fastify/GeneratedExtensionMongo.test.ts` in the
 portal. Clean packed-consumer qualification belongs to FM-039. A generated

@@ -1,6 +1,7 @@
 import type { HttpHookContribution, HttpFallbackContribution } from '../http/contracts';
 import type { ApplicationModule } from '../application';
 import type { ControllerRegistration, HttpRouteDeclaration } from '../http/contracts';
+import type { ConfigModelInfo } from '../configuration/ConfigModelRegistry';
 
 /**
  * Offline factory declaration with a concrete, application-bound input.
@@ -37,7 +38,7 @@ export interface ExtensionData {
   readonly jobs?: Readonly<Record<string, unknown>>;
   readonly forms?: Readonly<Record<string, unknown>>;
   readonly workflows?: Readonly<Record<string, unknown>>;
-  readonly configModels?: readonly { readonly name: string; readonly definition: Readonly<Record<string, unknown>> }[];
+  readonly configModels?: readonly { readonly name: string; readonly definition: Readonly<ConfigModelInfo> }[];
   readonly contributors?: readonly { readonly name: string; readonly module: string }[];
   /** Package-relative directories, resolved against the installed artifact. */
   readonly views?: readonly string[];

@@ -5,7 +5,7 @@ import type { ILogger } from '@researchdatabox/sails-ng-common';
 import { ApplicationRuntime, type ApplicationModule, type ApplicationWork } from '../Application';
 import { runApplicationMigrations } from '../migrations';
 import { loadPortalConfiguration } from '../../configuration/portal';
-import { ConfigModelRegistry, type ConfigModelInfo } from '../../configuration/ConfigModelRegistry';
+import { ConfigModelRegistry } from '../../configuration/ConfigModelRegistry';
 import type { PersistenceOwner } from '../../persistence/owner';
 import * as persistence from '../../persistence/runtime';
 import { initializeCachePersistence } from '../../persistence/cache/runtime';
@@ -27,6 +27,7 @@ import { portalProviderPlan } from './providers';
 import { portalRecordOperations } from './recordOperations';
 import { FormConfigExports as coreForms } from '../../form-config';
 import { loadInstalledExtensionProvidersV2 } from '../../extensions/v2';
+import { ExtensionError } from '../../extensions/loading';
 import { resolvePortalInstallation, type PortalFastifySelection } from './installation';
 import type { ProductionExtensionLoadingOptions } from './compositionInputs';
 
@@ -142,8 +143,12 @@ async function buildPortalApplication<R extends LifecycleResolution>(
       const definition = item.definition;
       if (typeof definition.modelName !== 'string' || typeof definition.class !== 'function')
         throw new Error('Invalid extension configuration model declaration: ' + provider.name);
-      // Structural validation at the erased extension boundary; model validation remains with its registry.
-      models.register(item.name, definition as unknown as ConfigModelInfo);
+      try {
+        models.register(item.name, definition);
+      } catch (error) {
+        if (!(error instanceof TypeError)) throw error;
+        throw new ExtensionError(provider.name, error.message);
+      }
     }
   }
   const pending = new Set<Promise<unknown>>();

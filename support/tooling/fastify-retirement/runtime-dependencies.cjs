@@ -15,6 +15,7 @@ const portalBuildOnly = new Set([
   'resolve-url-loader',
   'sass',
   'sass-loader',
+  'typescript-json-schema',
   'webpack',
 ]);
 const buildToolPattern =

@@ -46,6 +46,11 @@ and HTTP, and owns drain and close. Use `generate controller` for named Fastify
 actions and explicit route declarations. EJS receives `page`. Supply
 configuration and services as explicit inputs.
 
+For a branding settings form, contribute a model through
+`registerRedboxExtension().configModels` with a static JSON Schema. See the
+[configuration guide](Configuration-Guide.md#branding-settings-forms-from-hooks)
+for the declaration and migration steps.
+
 Follow the [complete conversion guide](../specs/fastify-migration/extension-api2.md)
 for compiler conversion, factory/work bindings, policies, persisted expressions,
 packaged pages and installed verification. The [loading guide](Redbox-Loader.md)

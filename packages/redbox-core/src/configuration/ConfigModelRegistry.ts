@@ -22,7 +22,6 @@ import {
 } from '../configmodels/IntegrationNotificationConfig';
 import { RaidPublishing, RAID_PUBLISHING_SCHEMA } from '../configmodels/RaidPublishing';
 import { WebAnalytics, WEB_ANALYTICS_SCHEMA } from '../configmodels/WebAnalytics';
-import * as path from 'path';
 
 export interface ConfigModelFormAdapter {
   toForm?: (model: unknown) => unknown;
@@ -32,9 +31,9 @@ export interface ConfigModelFormAdapter {
 export interface ConfigModelInfo {
   modelName: string;
   title?: string;
-  class: new (...args: never[]) => object;
-  schema?: unknown;
-  tsGlob?: string | string[];
+  class: { new (...args: never[]): object; getFieldOrder?: () => string[] };
+  /** Static JSON Schema object used by the branding administration form. */
+  schema: object;
   secretFields?: string[];
   formAdapter?: ConfigModelFormAdapter;
 }
@@ -62,7 +61,6 @@ export class ConfigModelRegistry {
         title: 'System Messages',
         class: SystemMessage,
         schema: SYSTEM_MESSAGE_SCHEMA,
-        tsGlob: path.join(__dirname, '../../src/configmodels/SystemMessage.ts'),
       },
     ],
     [
@@ -72,7 +70,6 @@ export class ConfigModelRegistry {
         title: 'Authorized Domains and Emails',
         class: AuthorizedDomainsEmails,
         schema: AUTHORIZED_DOMAINS_EMAILS_SCHEMA,
-        tsGlob: path.join(__dirname, '../../src/configmodels/AuthorizedDomainsEmails.ts'),
       },
     ],
     [
@@ -82,7 +79,6 @@ export class ConfigModelRegistry {
         title: 'Menu Configuration',
         class: MenuConfig,
         schema: MENU_CONFIG_SCHEMA,
-        tsGlob: path.join(__dirname, '../../src/configmodels/MenuConfig.ts'),
       },
     ],
     [
@@ -92,7 +88,6 @@ export class ConfigModelRegistry {
         title: 'Home Panels Configuration',
         class: HomePanelConfig,
         schema: HOME_PANEL_CONFIG_SCHEMA,
-        tsGlob: path.join(__dirname, '../../src/configmodels/HomePanelConfig.ts'),
       },
     ],
     [
@@ -102,7 +97,6 @@ export class ConfigModelRegistry {
         title: 'Admin Sidebar Configuration',
         class: AdminSidebarConfig,
         schema: ADMIN_SIDEBAR_CONFIG_SCHEMA,
-        tsGlob: path.join(__dirname, '../../src/configmodels/AdminSidebarConfig.ts'),
       },
     ],
     [
@@ -112,7 +106,6 @@ export class ConfigModelRegistry {
         title: 'Figshare Publishing',
         class: FigsharePublishing,
         schema: FIGSHARE_PUBLISHING_SCHEMA,
-        tsGlob: path.join(__dirname, '../../src/configmodels/FigsharePublishing.ts'),
         secretFields: ['connection.token'],
       },
     ],
@@ -123,7 +116,6 @@ export class ConfigModelRegistry {
         title: 'Oni Publishing',
         class: OniPublishing,
         schema: ONI_PUBLISHING_SCHEMA,
-        tsGlob: path.join(__dirname, '../../src/configmodels/OniPublishing.ts'),
         secretFields: ['sites.*.ingestion.adminToken'],
       },
     ],
@@ -134,7 +126,6 @@ export class ConfigModelRegistry {
         title: 'DOI Publishing',
         class: DoiPublishing,
         schema: DOI_PUBLISHING_SCHEMA,
-        tsGlob: path.join(__dirname, '../../src/configmodels/DoiPublishing.ts'),
         secretFields: ['connection.password'],
         formAdapter: {
           toForm: toDoiPublishingFormModel,
@@ -162,7 +153,6 @@ export class ConfigModelRegistry {
             return config;
           },
         },
-        tsGlob: path.join(__dirname, '../../src/configmodels/SiemConfiguration.ts'),
         secretFields: ['destinations[].token', 'destinations[].password'],
       },
     ],
@@ -173,7 +163,6 @@ export class ConfigModelRegistry {
         title: 'Integration Notification',
         class: IntegrationNotificationConfig,
         schema: INTEGRATION_NOTIFICATION_SCHEMA,
-        tsGlob: path.join(__dirname, '../../src/configmodels/IntegrationNotificationConfig.ts'),
       },
     ],
     [
@@ -183,7 +172,6 @@ export class ConfigModelRegistry {
         title: 'RAiD Publishing',
         class: RaidPublishing,
         schema: RAID_PUBLISHING_SCHEMA,
-        tsGlob: path.join(__dirname, '../../src/configmodels/RaidPublishing.ts'),
         secretFields: ['connection.token', 'connection.oauth.password'],
       },
     ],
@@ -194,7 +182,6 @@ export class ConfigModelRegistry {
         title: 'Web Analytics',
         class: WebAnalytics,
         schema: WEB_ANALYTICS_SCHEMA,
-        tsGlob: path.join(__dirname, '../../src/configmodels/WebAnalytics.ts'),
       },
     ],
   ]);
@@ -214,6 +201,14 @@ export class ConfigModelRegistry {
    * If a key already exists, it will be overwritten unless preventOverride is true.
    */
   public register(key: string, modelInfo: ConfigModelInfo, options?: { preventOverride?: boolean }): void {
+    if ('tsGlob' in modelInfo) {
+      throw new TypeError(
+        `Config model "${key}" uses tsGlob, which was removed in ReDBox v6. Generate a JSON Schema at build time and register it as schema.`
+      );
+    }
+    if (modelInfo.schema === null || typeof modelInfo.schema !== 'object' || Array.isArray(modelInfo.schema)) {
+      throw new TypeError(`Config model "${key}" requires a static JSON Schema object in schema.`);
+    }
     const preventOverride = options?.preventOverride === true;
     if (preventOverride && this.modelsMap.has(key)) {
       return;

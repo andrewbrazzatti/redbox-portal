@@ -15,6 +15,7 @@ export { bindGeneratedControllers, type GeneratedControllerInputs } from './conf
 
 export const exampleModule = { name: 'Example{{hookPascalName}}', create: (input: ExampleInput) => new Example(input) };
 
+// Optional configModels entries provide a modelName, class and static JSON Schema in their definition.
 export function registerRedboxExtension(): RedboxExtensionV2 {
   return {
     apiVersion: 2,

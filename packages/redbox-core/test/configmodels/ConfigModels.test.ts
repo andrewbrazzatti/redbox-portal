@@ -50,7 +50,7 @@ describe('ConfigModels', function () {
 
   describe('register', function () {
     it('should register new model', function () {
-      ConfigModels.register('newModel', { modelName: 'NewModel', class: TestConfigClass });
+      ConfigModels.register('newModel', { modelName: 'NewModel', class: TestConfigClass, schema: {} });
       const info = ConfigModels.getModelInfo('newModel');
       expect(info).to.have.property('modelName', 'NewModel');
     });
@@ -58,7 +58,7 @@ describe('ConfigModels', function () {
     it('should override existing model if preventOverride is false', function () {
       const original = ConfigModels.getModelInfo('menu');
       try {
-        ConfigModels.register('menu', { modelName: 'Overridden', class: TestConfigClass });
+        ConfigModels.register('menu', { modelName: 'Overridden', class: TestConfigClass, schema: {} });
         const info = ConfigModels.getModelInfo('menu');
         expect(info).to.have.property('modelName', 'Overridden');
       } finally {
@@ -75,8 +75,8 @@ describe('ConfigModels', function () {
       // I can't easily revert static state without clearing the map, which is private.
       // But I can register a new key.
 
-      ConfigModels.register('uniqueKey', { modelName: 'Original', class: TestConfigClass });
-      ConfigModels.register('uniqueKey', { modelName: 'New', class: TestConfigClass }, { preventOverride: true });
+      ConfigModels.register('uniqueKey', { modelName: 'Original', class: TestConfigClass, schema: {} });
+      ConfigModels.register('uniqueKey', { modelName: 'New', class: TestConfigClass, schema: {} }, { preventOverride: true });
 
       const info = ConfigModels.getModelInfo('uniqueKey');
       expect(info).to.have.property('modelName', 'Original');
