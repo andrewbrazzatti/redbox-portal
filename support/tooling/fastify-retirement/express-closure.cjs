@@ -273,11 +273,15 @@ function manifestProblems(file, pkg) {
         violations.push({ file, section, name, reason: 'Aliased retired dependency: ' + alias });
         continue;
       }
+      // Core compiles the private Companion adapter with these types. The
+      // core-types compatibility package publishes core's authoring dependencies.
+      const boundarySection =
+        name === '@types/express' && pkg.name === '@researchdatabox/redbox-core' ? 'devDependencies' : 'dependencies';
       if (
         coreNames.has(pkg.name) &&
         coreManifestFiles.has(file) &&
         ['express', '@types/express'].includes(name) &&
-        section === 'dependencies' &&
+        section === boundarySection &&
         version === (name === 'express' ? '5.3.0' : '5.0.6')
       )
         allowed.push({ file, section, name, version, reason: 'Private Companion boundary only' });

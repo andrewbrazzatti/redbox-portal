@@ -162,6 +162,21 @@ describe('FM-043 Express closure controls', function () {
       }).violations.length
     );
   });
+  it('allows the pinned Companion types in core dev dependencies and the core-types compatibility package', () => {
+    const name = '@researchdatabox/redbox-core';
+    const types = { '@types/express': '5.0.6' };
+    assert.deepEqual(audit.manifestProblems('package.json', { name, devDependencies: types }).violations, []);
+    assert.deepEqual(
+      audit.manifestProblems('package.json', { name: name + '-types', dependencies: types }).violations,
+      []
+    );
+    assert.equal(audit.manifestProblems('package.json', { name, dependencies: types }).violations.length, 1);
+    assert.equal(
+      audit.manifestProblems('package.json', { name, devDependencies: { '@types/express': '5.0.5' } }).violations
+        .length,
+      1
+    );
+  });
   it('rejects retired Passport middleware types in source, manifests, locks and installed paths', () => {
     for (const name of [
       '@types/passport',
@@ -334,6 +349,11 @@ describe('physical Companion containment controls', () => {
     const rows: [string, string, string[]][] = [
       ['@fastify/session', '11.1.6', ['benchmark/bench.js', 'examples/redis.js', 'types/index.tst.ts']],
       ['@fastify/view', '12.0.1', ['benchmark/express.js']],
+      [
+        '@uppy/companion',
+        '7.1.1',
+        ['dist/server/controllers/googlePicker.d.ts', 'dist/server/controllers/url.d.ts', 'dist/standalone/index.d.ts'],
+      ],
       ['express-interceptor', '1.2.0', ['examples/json.js', 'test/issue35.js']],
       ['light-my-request', '6.8.0', ['test/index.test.js']],
       ['openid-client', '6.8.8', ['build/passport.js', 'build/passport.js.map', 'build/passport.d.ts']],

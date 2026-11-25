@@ -6,6 +6,18 @@ const path = require('node:path');
 const artifacts = new Map([
   ['@fastify/session', { version: '11.1.6', paths: ['benchmark', 'examples', 'types/index.tst.ts'] }],
   ['@fastify/view', { version: '12.0.1', paths: ['benchmark'] }],
+  [
+    '@uppy/companion',
+    {
+      version: '7.1.1',
+      // These declarations refer to Express types that core installs for compilation.
+      paths: [
+        'dist/server/controllers/googlePicker.d.ts',
+        'dist/server/controllers/url.d.ts',
+        'dist/standalone/index.d.ts',
+      ],
+    },
+  ],
   ['express-interceptor', { version: '1.2.0', paths: ['examples', 'test'] }],
   ['light-my-request', { version: '6.8.0', paths: ['test'] }],
   ['openid-client', { version: '6.8.8', paths: ['build/passport.js', 'build/passport.js.map', 'build/passport.d.ts'] }],

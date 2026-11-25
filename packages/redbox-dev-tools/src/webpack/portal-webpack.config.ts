@@ -1,8 +1,3 @@
-/**
- * Webpack Config
- * (configuration.webpack)
- */
-
 import * as path from 'path';
 import type { Configuration } from 'webpack';
 

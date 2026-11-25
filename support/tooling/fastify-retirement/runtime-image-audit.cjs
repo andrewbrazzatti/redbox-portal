@@ -1,8 +1,8 @@
 'use strict';
 // Feed the checked-in auditor to Node in the production image. The normal pass
 // is read-only and has no application/tooling mounts. The separate control uses
-// a disposable writable container overlay to copy the reviewer's invisible
-// standalone Angular install into that same image.
+// a disposable writable container overlay to exercise locked and standalone
+// build dependency leaks in that same image.
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
@@ -26,6 +26,17 @@ const lockPath = '/opt/redbox-portal/package-lock.json';
 const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8'));
 const workspace = 'packages/fm044-control';
 const workspaceLink = 'node_modules/fm044-control';
+// Package-local installs can be present without records in the application lock.
+const standaloneBuildTools = [
+  'webpack', 'sass', 'css-loader', 'sass-loader', 'resolve-url-loader',
+  'copy-webpack-plugin', 'mini-css-extract-plugin', 'css-minimizer-webpack-plugin',
+  '@types/accepts', '@types/jsonwebtoken', '@types/lodash',
+].map(name => {
+  const file = path.join('/opt/redbox-portal', workspace, 'node_modules', name);
+  fs.mkdirSync(file, { recursive: true });
+  fs.writeFileSync(path.join(file, 'package.json'), JSON.stringify({ name, version: '1.0.0' }));
+  return { file, name };
+});
 const writePackage = (key, entry) => {
   const directory = path.join('/opt/redbox-portal', key);
   fs.mkdirSync(directory, { recursive: true });
@@ -91,6 +102,9 @@ if (!result.violations.some(v => v.dependency === 'express' && v.file.endsWith('
   throw new Error('Runtime negative control missed physical require site');
 }
 const flags = developmentDependencies.violations;
+for (const { file, name } of standaloneBuildTools)
+  if (!flags.some(v => v.file === file && v.name === name && v.reason === 'build/test tooling'))
+    throw new Error('Runtime negative control missed package-local build tooling ' + name);
 for (const [name, reason] of [['fm044-dev','dev'], ['fm044-alias-dev','dev'], ['fm044-dev-optional','devOptional'],
   ['fm044-incompatible-peer','devOptional'], ['fm044-incompatible-child','devOptional'], ['fm044-wrong-override','devOptional'],
   ['@researchdatabox/redbox-dev-tools','dev'], ['@angular-devkit/build-angular','build/test tooling']])

@@ -245,6 +245,25 @@ async function main() {
   );
   writeManifest(author, { ...dependencies, ...fixtures });
   install(author);
+  run(
+    process.execPath,
+    [
+      '-e',
+      `
+    const assert = require('node:assert/strict');
+    const entry = require.resolve('@researchdatabox/redbox-dev-tools/dist/webpack/portal-webpack.config.js');
+    const core = require('@researchdatabox/redbox-core');
+    const legacy = require('@researchdatabox/redbox-core/dist/config');
+    assert.equal(core.Config.webpack, core.webpack);
+    assert.equal(legacy.Config.webpack, core.webpack);
+    assert.equal(require.cache[entry], undefined);
+    const configs = core.Config.webpack.config;
+    assert.equal(configs, require(entry).webpack.config);
+    assert.ok(configs.length);
+  `,
+    ],
+    author
+  );
   fs.copyFileSync(path.join(__dirname, 'packed-package-audit.cjs'), path.join(author, 'audit.cjs'));
   const audit = JSON.parse(run(process.execPath, ['audit.cjs'], author).trim());
   fs.writeFileSync(path.join(output, 'package-audit.json'), JSON.stringify(audit, null, 2));

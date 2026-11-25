@@ -8,6 +8,7 @@ const root = path.resolve(__dirname, '../../../../..');
 const script = 'packages/redbox-core/scripts/http-namespaces.cjs';
 const manifest = 'packages/redbox-core/scripts/http-asset-sources.json';
 const catalog = 'packages/redbox-core/src/http/fastify/coreNamespaces.ts';
+const webpackConfig = 'packages/redbox-dev-tools/src/webpack/portal-webpack.config.ts';
 const assets: string[] = JSON.parse(fs.readFileSync(path.join(root, manifest), 'utf8'));
 const inputs = [
   script,
@@ -16,7 +17,7 @@ const inputs = [
   catalog,
   'support/specs/fastify-migration/evidence/FM-002.inventory.json',
   'angular/angular.json',
-  'packages/redbox-core/src/config/webpack.config.ts',
+  webpackConfig,
   ...assets,
 ];
 
@@ -58,7 +59,13 @@ describe('FM-018 reproducible namespace source inputs', function () {
   });
   it('checks without Git, Angular output, Webpack output or dist, in Docker build order', () => {
     fixture();
-    for (const name of ['.git', 'assets/angular', '.tmp/public', 'packages/redbox-core/dist'])
+    for (const name of [
+      '.git',
+      'assets/angular',
+      '.tmp/public',
+      'packages/redbox-core/dist',
+      'packages/redbox-dev-tools/dist',
+    ])
       assert(!fs.existsSync(path.join(temporary, name)));
     assert.match(check(), /Core namespace inventory verified/);
     const content = fs.readFileSync(path.join(temporary, catalog), 'utf8');
@@ -99,9 +106,9 @@ describe('FM-018 reproducible namespace source inputs', function () {
         fs.writeFileSync(file, JSON.stringify(config));
       } else
         fs.writeFileSync(
-          path.join(temporary, 'packages/redbox-core/src/config/webpack.config.ts'),
+          path.join(temporary, webpackConfig),
           fs
-            .readFileSync(path.join(temporary, 'packages/redbox-core/src/config/webpack.config.ts'), 'utf8')
+            .readFileSync(path.join(temporary, webpackConfig), 'utf8')
             .replace("filename: 'icons/[hash].svg'", "filename: 'new-generated-icons/[hash].svg'")
         );
       const result = spawnSync(process.execPath, [path.join(temporary, script), '--check'], { encoding: 'utf8' });

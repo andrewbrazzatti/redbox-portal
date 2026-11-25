@@ -28,7 +28,6 @@ const roots = [
   'app.ts',
   'app.js',
   'tsconfig.json',
-  'webpack.config.js',
 ];
 
 function files(relative) {

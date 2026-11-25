@@ -22,7 +22,7 @@ async function runWebpack(webpack, options, env = process.env, log = console) {
   }
 }
 module.exports = { runWebpack };
-if (require.main === module) {
-  runWebpack(require('webpack'), require('@researchdatabox/redbox-core').Config.webpack)
+if (require.main === module && process.env.WEBPACK_SKIP !== 'true') {
+  runWebpack(require('webpack'), require('../dist/webpack/portal-webpack.config.js').webpack)
     .catch(error => { console.error(error); process.exitCode = 1; });
 }

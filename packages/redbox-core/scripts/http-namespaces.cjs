@@ -70,7 +70,7 @@ function collect() {
   }
   // Derive explicit AND implicit output names using the pinned public defaults.
   // Configuration is read as syntax; plugins/builds and emitted trees are never run/read.
-  const webpackFile = 'packages/redbox-core/src/config/webpack.config.ts';
+  const webpackFile = 'packages/redbox-dev-tools/src/webpack/portal-webpack.config.ts';
   const webpack = ts.createSourceFile(
     webpackFile,
     fs.readFileSync(path.join(root, webpackFile), 'utf8'),

@@ -63,9 +63,10 @@ describe('FM-018 generated static output reservations', function () {
   });
   it('derives effective resource patterns from tracked configuration, independent of emitted files', () => {
     const root = path.resolve(__dirname, '../../../../..');
+    const webpackFile = 'packages/redbox-dev-tools/src/webpack/portal-webpack.config.ts';
     const source = ts.createSourceFile(
-      'webpack.config.ts',
-      fs.readFileSync(path.join(root, 'packages/redbox-core/src/config/webpack.config.ts'), 'utf8'),
+      webpackFile,
+      fs.readFileSync(path.join(root, webpackFile), 'utf8'),
       ts.ScriptTarget.Latest,
       true
     );

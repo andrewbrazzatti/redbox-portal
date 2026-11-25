@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import type { Compiler } from 'webpack';
-import { webpack as configuration } from '../../src/config/webpack.config';
+import { webpack as configuration } from '../../../redbox-dev-tools/src/webpack/portal-webpack.config';
 const { runWebpack } = require('../../../redbox-dev-tools/bin/wrapper-webpack.js');
 const webpack: typeof import('webpack') = createRequire(
   require.resolve('../../../redbox-dev-tools/bin/wrapper-webpack.js')

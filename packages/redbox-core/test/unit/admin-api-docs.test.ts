@@ -100,7 +100,7 @@ describe('admin API docs', function () {
   });
 
   it('copies the redoc bundle into the webpack public output', function () {
-    const webpackConfigPath = path.resolve(__dirname, '../../../../packages/redbox-core/src/config/webpack.config.ts');
+    const webpackConfigPath = path.resolve(__dirname, '../../../redbox-dev-tools/src/webpack/portal-webpack.config.ts');
     const contents = fs.readFileSync(webpackConfigPath, 'utf8');
 
     expect(contents).to.include("from: './node_modules/redoc/bundles/redoc.standalone.js'");

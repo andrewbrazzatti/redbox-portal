@@ -77,6 +77,7 @@ if [[ "$mode" == "mount" ]]; then (
   prepare_package agenda-sqs-backend build
   prepare_package sails-ng-common compile
   prepare_package redbox-core build
+  prepare_package redbox-dev-tools build
   prepare_package sails-hook-redbox-storage-mongo build
   prepare_package redbox-hook-dev build
   node_modules/.bin/tsc -p tsconfig.json

@@ -48,7 +48,7 @@ export function sendFreshResponse(
   return false;
 }
 
-export const requestAccepts = (request: FastifyRequest) =>
+export const requestAccepts = (request: FastifyRequest): { types(formats: string[]): string | string[] | false } =>
   accepts({ headers: { accept: requestText(request.headers.accept) } } as Parameters<typeof accepts>[0]);
 
 /** Express Location encoding preserves URL punctuation and valid percent escapes. */

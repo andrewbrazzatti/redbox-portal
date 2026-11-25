@@ -40,6 +40,12 @@ and `npm run dev:run:build` exercises image mode. Export `REDBOX_SESSION_SECRET`
 before compiling dependents. `npm start` runs the same Fastify executable
 (`node app.js`) as the production image.
 
+For a standalone portal asset build, run `npm run compile:dev-tools` before
+`npm run webpack`. Build scripts that need the configuration object can import
+`@researchdatabox/redbox-dev-tools/dist/webpack/portal-webpack.config.js`.
+Legacy `Config.webpack` access requires the compiled dev-tools package alongside
+core and loads the configuration on first use.
+
 Startup reads explicit configuration modules and v6 declarations. It never
 creates service/controller/config shims. Run `redbox-dev-tools init NAME --template v6`
 for a new extension. Consult [Services Architecture](Services-Architecture.md),

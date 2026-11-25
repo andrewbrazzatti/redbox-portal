@@ -20,7 +20,7 @@ export function pageLocals(
   locals: Record<string, unknown>
 ): {
   page: PageLocalsInput & { base: string };
-  _: Pick<_.LoDashStatic, 'isUndefined'>;
+  _: { isUndefined(value: unknown): value is undefined };
   hasAdminRole(): boolean;
   hasRole(req: unknown, name: string): boolean;
   displayValue(name: string, fallback?: unknown): unknown;

@@ -422,7 +422,7 @@ export const coreHttpNamespaces = [
     "global": false,
     "sources": [
       "core-static-artifacts",
-      "packages/redbox-core/src/config/webpack.config.ts"
+      "packages/redbox-dev-tools/src/webpack/portal-webpack.config.ts"
     ]
   },
   {
@@ -538,7 +538,7 @@ export const coreHttpNamespaces = [
     "sources": [
       "core-http-get-2c5512aee88ec1f3",
       "core-static-artifacts",
-      "packages/redbox-core/src/config/webpack.config.ts"
+      "packages/redbox-dev-tools/src/webpack/portal-webpack.config.ts"
     ]
   },
   {
@@ -593,7 +593,7 @@ export const coreHttpNamespaces = [
     "kind": "pattern",
     "global": false,
     "sources": [
-      "packages/redbox-core/src/config/webpack.config.ts"
+      "packages/redbox-dev-tools/src/webpack/portal-webpack.config.ts"
     ]
   },
   {
@@ -603,7 +603,7 @@ export const coreHttpNamespaces = [
     "kind": "pattern",
     "global": false,
     "sources": [
-      "packages/redbox-core/src/config/webpack.config.ts"
+      "packages/redbox-dev-tools/src/webpack/portal-webpack.config.ts"
     ]
   },
   {
@@ -613,7 +613,7 @@ export const coreHttpNamespaces = [
     "kind": "pattern",
     "global": false,
     "sources": [
-      "packages/redbox-core/src/config/webpack.config.ts"
+      "packages/redbox-dev-tools/src/webpack/portal-webpack.config.ts"
     ]
   },
   {
@@ -709,7 +709,7 @@ export const coreHttpNamespaces = [
     "kind": "namespace",
     "global": false,
     "sources": [
-      "packages/redbox-core/src/config/webpack.config.ts"
+      "packages/redbox-dev-tools/src/webpack/portal-webpack.config.ts"
     ]
   },
   {

@@ -4,8 +4,22 @@ const fs = require('node:fs');
 const { createRequire } = require('node:module');
 const path = require('node:path');
 
-const buildTool =
+const portalBuildOnly = new Set([
+  '@types/accepts',
+  '@types/jsonwebtoken',
+  '@types/lodash',
+  'copy-webpack-plugin',
+  'css-loader',
+  'css-minimizer-webpack-plugin',
+  'mini-css-extract-plugin',
+  'resolve-url-loader',
+  'sass',
+  'sass-loader',
+  'webpack',
+]);
+const buildToolPattern =
   /^(?:@angular(?:-devkit)?\/(?:build(?:-angular|-webpack)?|cli|compiler-cli)|@oxlint\/[^/]+|@playwright\/[^/]+|@rolldown\/[^/]+|@vitest\/[^/]+|@researchdatabox\/redbox-dev-tools|redbox-dev-tools|_?mocha|chai|vite|vitest|rolldown|lightningcss(?:-.+)?|magicast|oxlint(?:-tsgolint)?|prettier|playwright(?:-core)?|karma(?:-.+)?|webpack-dev-server|nyc)$/;
+const isBuildTool = name => portalBuildOnly.has(name) || buildToolPattern.test(name);
 
 function readLock(root) {
   const lock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
@@ -103,13 +117,13 @@ async function auditRuntimeDependencies(root, applicationRoot = root) {
       const flag = development.get(key);
       if (flag) violations.push({ file, name: pkg.name ?? name, version: pkg.version, lockPath: key, reason: flag });
     }
-    if (buildTool.test(name) || buildTool.test(pkg.name ?? ''))
+    if (isBuildTool(name) || isBuildTool(pkg.name ?? ''))
       violations.push({ file, name: pkg.name ?? name, version: pkg.version, reason: 'build/test tooling' });
   }
 
   function walk(file, entry) {
     const bin = binPath.exec(file)?.[1];
-    if (bin && buildTool.test(bin)) violations.push({ file, name: bin, reason: 'build/test CLI' });
+    if (bin && isBuildTool(bin)) violations.push({ file, name: bin, reason: 'build/test CLI' });
     if (!entry.isDirectory() && !entry.isSymbolicLink()) return;
     const name = modulePath.exec(file)?.[1];
     const localPackage = /^packages\/[^/]+$/.test(path.relative(applicationRoot, file));

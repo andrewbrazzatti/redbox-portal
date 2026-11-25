@@ -55,6 +55,7 @@ sudo rm -r ../portal-ng-form-custom || true
 npm run compile:ng-apps
 
 show_step 'Compile frontend assets.'
+npm run compile:dev-tools
 npm run webpack
 
 show_step 'Finished.'

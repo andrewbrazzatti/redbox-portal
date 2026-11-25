@@ -34,7 +34,7 @@ export * from './jsonld.config';
 export * from './emailnotification.config';
 export * from './figshareDev.config';
 export * from './solr.config';
-export * from './webpack.config';
+export { webpack, type WebpackConfig } from './legacy-webpack';
 export * from './csp.config';
 export * from './dompurify.config';
 export * from './companion.config';
@@ -75,7 +75,7 @@ import { jsonld } from './jsonld.config';
 import { emailnotification } from './emailnotification.config';
 import { figshareDev } from './figshareDev.config';
 import { solr } from './solr.config';
-import { webpack } from './webpack.config';
+import { webpack } from './legacy-webpack';
 import { csp } from './csp.config';
 import { dompurify } from './dompurify.config';
 import { companion } from './companion.config';
@@ -117,6 +117,7 @@ export const Config = {
   emailnotification,
   figshareDev,
   solr,
+  /** @deprecated Import the portal webpack configuration from redbox-dev-tools. */
   webpack,
   csp,
   dompurify,
