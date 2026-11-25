@@ -1,3 +1,5 @@
+import { createRequire } from 'node:module';
+import { coreModuleUrl } from '../utilities/modulePaths.mjs';
 import { prepareSessionIndexes } from './sessions/indexes';
 import type { PersistenceOwner } from './owner';
 import { initializePersistence } from './runtime';
@@ -16,6 +18,8 @@ export interface StorageIndexPreparation {
   ensurePrismaStagedStorageIndexes(app: PersistenceOwner): Promise<unknown>;
 }
 
+const loadMaintenanceModule = createRequire(new URL('persistence/maintenance.js', coreModuleUrl));
+
 /** One entry per group; inspect every group before any explicit DDL. */
 export async function prepareSelectedPersistenceIndexes(
   app: PersistenceOwner,
@@ -23,20 +27,21 @@ export async function prepareSelectedPersistenceIndexes(
   selected: { storage?: StorageIndexPreparation; agenda?: AgendaQueueOptions; session?: Record<string, unknown> } = {}
 ): Promise<{ mode: string; ready: boolean; groups: IndexReport[] }> {
   await initializePersistence(app);
-  const cache = require('./cache/preflight') as typeof import('./cache/preflight');
-  const migration = require('./migration/preflight') as typeof import('./migration/preflight');
-  const reference = require('./reference/preflight') as typeof import('./reference/preflight');
-  const configuration = require('./configuration/preflight') as typeof import('./configuration/preflight');
-  const progress = require('./progress/preflight') as typeof import('./progress/preflight');
-  const harvest = require('./harvest/preflight') as typeof import('./harvest/preflight');
-  const siem = require('./siem/preflight') as typeof import('./siem/preflight');
-  const figshare = require('./figshare/preflight') as typeof import('./figshare/preflight');
-  const vocabulary = require('./vocabulary/preflight') as typeof import('./vocabulary/preflight');
-  const branding = require('./branding/preflight') as typeof import('./branding/preflight');
-  const identity = require('./identity/preflight') as typeof import('./identity/preflight');
-  const storage = require('./storage/preflight') as typeof import('./storage/preflight');
+  const cache = await import('./cache/preflight.js');
+  const migration = await import('./migration/preflight.js');
+  const reference = await import('./reference/preflight.js');
+  const configuration = await import('./configuration/preflight.js');
+  const progress = await import('./progress/preflight.js');
+  const harvest = await import('./harvest/preflight.js');
+  const siem = await import('./siem/preflight.js');
+  const figshare = await import('./figshare/preflight.js');
+  const vocabulary = await import('./vocabulary/preflight.js');
+  const branding = await import('./branding/preflight.js');
+  const identity = await import('./identity/preflight.js');
+  const storage = await import('./storage/preflight.js');
+  // The optional bundled hook uses the extension entry and its original CommonJS resolution errors.
   const hook: StorageIndexPreparation =
-    selected.storage ?? require('@researchdatabox/sails-hook-redbox-storage-mongo/extension');
+    selected.storage ?? loadMaintenanceModule('@researchdatabox/sails-hook-redbox-storage-mongo/extension');
   const scopes: Array<{
     group: IndexReport['group'];
     inspect(app: PersistenceOwner): Promise<Omit<IndexReport, 'group'>[]>;

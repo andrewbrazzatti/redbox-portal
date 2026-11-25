@@ -1,3 +1,4 @@
+import { requireFromCore } from '../utilities/modulePaths.mjs';
 import _ from 'lodash';
 import { Observable, of, from, throwError, firstValueFrom, defer } from 'rxjs';
 import { mergeMap as flatMap, map } from 'rxjs/operators';
@@ -1220,9 +1221,9 @@ export namespace Services {
             if (!_.isEmpty(password)) {
               let bcrypt: BcryptLike;
               try {
-                bcrypt = require('bcrypt') as BcryptLike;
+                bcrypt = requireFromCore('bcrypt') as BcryptLike;
               } catch (_err) {
-                bcrypt = require('bcryptjs') as BcryptLike;
+                bcrypt = requireFromCore('bcryptjs') as BcryptLike;
               }
               const salt = bcrypt.genSaltSync(10);
               update.password = bcrypt.hashSync(password, salt);

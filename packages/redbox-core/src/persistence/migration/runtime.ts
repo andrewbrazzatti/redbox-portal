@@ -3,12 +3,12 @@ import { definePersistenceGroup } from '../groupRuntime';
 import { prismaDatabase } from '../runtime';
 
 const group = definePersistenceGroup<MigrationLedgerRepository>('migration', async app => {
-  const { inspectMigrationPersistence }: typeof import('./preflight') = require('./preflight');
-  const { requirePersistenceIndex }: typeof import('../indexes') = require('../indexes');
+  const { inspectMigrationPersistence } = await import('./preflight.js');
+  const { requirePersistenceIndex } = await import('../indexes.js');
   requirePersistenceIndex(await inspectMigrationPersistence(app));
   const {
     PrismaMigrationLedgerRepository,
-  }: typeof import('./PrismaMigrationLedgerRepository') = require('./PrismaMigrationLedgerRepository');
+  } = await import('./PrismaMigrationLedgerRepository.js');
   const concrete: MigrationLedgerRepository = new PrismaMigrationLedgerRepository(await prismaDatabase(app, 'mongodb'));
   return concrete;
 });

@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
+import { registerHooks } from 'node:module';
+import { pathToFileURL } from 'node:url';
 import { serialize } from 'node:v8';
 import _ from 'lodash';
 import { RetainedNamedQueryParameters } from '../helpers/retainedNamedQueryParameters';
 import { NamedQueryParameterError } from '../../src/queries/namedQueryParameters';
 import { namedQueryDefaultDefinitions, namedQueryDefaultInputs } from '../helpers/namedQueryDefaults';
 const collaborators: any = {};
-import * as storageQueries from '../../src/persistence/storage/NamedQueryTargets';
+import type { PersistenceOwner } from '../../src/persistence/owner';
 import { repositoryFixtures } from '../helpers/repositoryFixtures';
 import { installIdentityRepositoryMock } from '../helpers/identityMock';
 import { registerNamedQueryTarget, namedQueryCriteria } from '../../src/persistence/reference/NamedQueryExecution';
@@ -18,6 +20,14 @@ import("chai").then(mod => expect = mod.expect);
 import * as sinon from 'sinon';
 import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture, createQueryObject } from './testHelper';
 
+const storageQueries = new WeakMap<PersistenceOwner, typeof executeStorageQuery>();
+export const executeStorageQuery: typeof import('../../src/persistence/storage/NamedQueryTargets').executeStorageQuery =
+  (app, request, count) => {
+    const query = storageQueries.get(app);
+    assert.ok(query, 'Expected a storage query fixture for this application');
+    return query(app, request, count);
+  };
+
 describe('NamedQueryService', function() {
   let fixture: any;
   let NamedQueryService: any;
@@ -29,6 +39,20 @@ describe('NamedQueryService', function() {
   let mockRecordNativeCollection: any;
   let mockRelatedRecordModel: any;
   let mockRecordsService: any;
+
+  let loader: ReturnType<typeof registerHooks>;
+  before(() => {
+    // Native imports can cache CommonJS named exports before a Sinon stub is installed.
+    const url = pathToFileURL(__filename).href;
+    loader = registerHooks({
+      resolve(specifier, context, nextResolve) {
+        if (specifier === '../storage/NamedQueryTargets.js' && context.parentURL?.endsWith('/NamedQueryExecution.js'))
+          return { url, shortCircuit: true };
+        return nextResolve(specifier, context);
+      },
+    });
+  });
+  after(() => loader.deregister());
 
   beforeEach(function() {
     installIdentityRepositoryMock();
@@ -134,7 +158,7 @@ describe('NamedQueryService', function() {
       });
     }
 
-    sinon.stub(storageQueries, 'executeStorageQuery').callsFake(async (_app, request) => {
+    storageQueries.set(fixture, async (_app, request) => {
       const where = namedQueryCriteria(request.expression, 'record');
       const total = await mockRecordNativeCollection.countDocuments(where);
       let cursor = mockRecordNativeCollection.find(where);

@@ -3,12 +3,12 @@ import { definePersistenceGroup } from '../groupRuntime';
 import { prismaDatabase } from '../runtime';
 
 const group = definePersistenceGroup<VocabularyRepositories>('vocabulary', async app => {
-  const { inspectVocabularyPersistence } = require('./preflight') as typeof import('./preflight');
-  const { requirePersistenceIndex } = require('../indexes') as typeof import('../indexes');
+  const { inspectVocabularyPersistence } = await import('./preflight.js');
+  const { requirePersistenceIndex } = await import('../indexes.js');
   (await inspectVocabularyPersistence(app)).forEach(requirePersistenceIndex);
   const { prismaVocabularyRepositories } =
-    require('./PrismaVocabularyRepositories') as typeof import('./PrismaVocabularyRepositories');
-  const { findVocabularyBrand } = require('./BrandingLookup') as typeof import('./BrandingLookup');
+    await import('./PrismaVocabularyRepositories.js');
+  const { findVocabularyBrand } = await import('./BrandingLookup.js');
   const repositories: VocabularyRepositories = prismaVocabularyRepositories(
     await prismaDatabase(app, 'mongodb'),
     name => findVocabularyBrand(app, name)

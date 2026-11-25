@@ -3,12 +3,12 @@ import { definePersistenceGroup } from '../groupRuntime';
 import { prismaDatabase } from '../runtime';
 
 const group = definePersistenceGroup<HarvestRepositories>('harvest', async app => {
-  const { inspectHarvestPersistence }: typeof import('./preflight') = require('./preflight');
-  const { requirePersistenceIndex }: typeof import('../indexes') = require('../indexes');
+  const { inspectHarvestPersistence } = await import('./preflight.js');
+  const { requirePersistenceIndex } = await import('../indexes.js');
   (await inspectHarvestPersistence(app)).forEach(requirePersistenceIndex);
   const {
     prismaHarvestRepositories,
-  }: typeof import('./PrismaHarvestRepositories') = require('./PrismaHarvestRepositories');
+  } = await import('./PrismaHarvestRepositories.js');
   const repositories: HarvestRepositories = prismaHarvestRepositories(await prismaDatabase(app, 'mongodb'));
   return repositories;
 });

@@ -3,11 +3,11 @@ import { definePersistenceGroup } from '../groupRuntime';
 import { prismaDatabase } from '../runtime';
 
 const group = definePersistenceGroup<BrandingRepository>('branding', async app => {
-  const { inspectBrandingPersistence } = require('./preflight') as typeof import('./preflight');
-  const { requirePersistenceIndex } = require('../indexes') as typeof import('../indexes');
+  const { inspectBrandingPersistence } = await import('./preflight.js');
+  const { requirePersistenceIndex } = await import('../indexes.js');
   (await inspectBrandingPersistence(app)).forEach(requirePersistenceIndex);
   const { prismaBrandingRepository } =
-    require('./PrismaBrandingRepository') as typeof import('./PrismaBrandingRepository');
+    await import('./PrismaBrandingRepository.js');
   const repository: BrandingRepository = prismaBrandingRepository(
     await prismaDatabase(app, 'mongodb'),
     await prismaDatabase(app, 'redboxStorage'),

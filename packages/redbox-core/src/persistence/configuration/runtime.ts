@@ -3,12 +3,12 @@ import { definePersistenceGroup } from '../groupRuntime';
 import { prismaDatabase } from '../runtime';
 
 const group = definePersistenceGroup<ConfigurationRepositories>('configuration', async app => {
-  const { inspectConfigurationPersistence }: typeof import('./preflight') = require('./preflight');
-  const { requirePersistenceIndex }: typeof import('../indexes') = require('../indexes');
+  const { inspectConfigurationPersistence } = await import('./preflight.js');
+  const { requirePersistenceIndex } = await import('../indexes.js');
   (await inspectConfigurationPersistence(app)).forEach(requirePersistenceIndex);
   const {
     prismaConfigurationRepositories,
-  }: typeof import('./PrismaConfigurationRepositories') = require('./PrismaConfigurationRepositories');
+  } = await import('./PrismaConfigurationRepositories.js');
   const repositories: ConfigurationRepositories = prismaConfigurationRepositories(await prismaDatabase(app, 'mongodb'));
   return repositories;
 });

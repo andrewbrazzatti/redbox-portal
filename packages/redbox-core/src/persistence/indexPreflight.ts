@@ -15,7 +15,7 @@ export async function inspectPersistenceCollections(
   const major = Number.parseInt(String((await db.command({ buildInfo: 1 })).version), 10);
   if (!Number.isInteger(major) || major < 8)
     throw new PersistenceError('server-version', 'Persistence requires the qualified MongoDB 8+ runtime.');
-  const { persistenceCollections } = require('./prisma/catalog') as typeof import('./prisma/catalog');
+  const { persistenceCollections } = await import('./prisma/catalog.js');
   const collections = await persistenceCollections(app, datastore);
   for (const name of names)
     if ((collections.find(row => row.name === name)?.options?.collation?.locale ?? 'simple') !== 'simple')

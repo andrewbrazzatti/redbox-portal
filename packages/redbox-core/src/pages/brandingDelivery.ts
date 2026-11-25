@@ -10,8 +10,9 @@ import type { StaticAssetsConfig } from '../config/static_assets.config';
 import * as crypto from 'node:crypto';
 import { buildMergedApiBlueprint, buildMergedApiOpenApiDocument } from '../api-routes';
 import { BrandingDeliveryCache } from '../http/brandingDeliveryCache';
-const CleanCSS = require('clean-css');
-const yaml = require('js-yaml');
+import CleanCSS from 'clean-css';
+import { dump } from 'js-yaml';
+
 const parameter = (req: FastifyRequest, name: string): string | undefined => {
   const value =
     (req.params as Record<string, unknown>)?.[name] ??
@@ -325,7 +326,7 @@ export class BrandingDelivery {
     return sendAssetBytes(
       req,
       res,
-      yaml.dump(
+      dump(
         buildMergedApiOpenApiDocument(
           {
             branding: parameter(req, 'branding') as string | undefined,

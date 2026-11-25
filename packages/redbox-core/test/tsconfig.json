@@ -26,6 +26,7 @@
     "./**/*.ts",
     "./**/*.d.ts",
     "../src/**/*.ts",
+    "../src/**/*.mts",
     "../src/**/*.d.ts",
     "../scripts/*.ts",
     "../../redbox-hook-dev/src/form-config/**/*.ts"

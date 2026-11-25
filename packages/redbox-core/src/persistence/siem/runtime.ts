@@ -3,10 +3,10 @@ import { definePersistenceGroup } from '../groupRuntime';
 import { prismaDatabase } from '../runtime';
 
 const group = definePersistenceGroup<SiemRepository>('siem', async app => {
-  const { inspectSiemPersistence } = require('./preflight') as typeof import('./preflight');
-  const { requirePersistenceIndex } = require('../indexes') as typeof import('../indexes');
+  const { inspectSiemPersistence } = await import('./preflight.js');
+  const { requirePersistenceIndex } = await import('../indexes.js');
   (await inspectSiemPersistence(app)).forEach(requirePersistenceIndex);
-  const { prismaSiemRepository } = require('./PrismaSiemRepository') as typeof import('./PrismaSiemRepository');
+  const { prismaSiemRepository } = await import('./PrismaSiemRepository.js');
   const repository: SiemRepository = prismaSiemRepository(await prismaDatabase(app, 'mongodb'));
   return repository;
 });

@@ -3,12 +3,11 @@ import type { ApiValidationIssue } from '../../api-routes/validation';
 import { apiNoCacheHeaders, safeApiVersion, safeValidationApiVersion } from '../apiResponses';
 import type { FastifyPreparation } from './preparation';
 import accepts from 'accepts';
+import fresh from 'fresh';
+import encodeUrl from 'encodeurl';
 import { requestText } from '../requestValues';
 import { safeHttpErrorStatus } from './errorBoundary';
 export { safeHttpErrorStatus, nativeClientErrors } from './errorBoundary';
-
-const fresh: (request: Record<string, unknown>, response: Record<string, unknown>) => boolean = require('fresh');
-const encodeUrl: (target: string) => string = require('encodeurl');
 
 /** JSON is serialized by the caller's action guard before freshness/HEAD handling. */
 export function sendSerializedJson(

@@ -1,4 +1,6 @@
-import fs from 'fs';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import { coreModuleUrl } from '../utilities/modulePaths.mjs';
 import { Services as Sanitizers } from '../forms/DomSanitizer';
 import { dompurify } from '../config/dompurify.config';
 import {
@@ -20,6 +22,8 @@ import { AttachmentFieldsVisitor } from './attachment-fields.visitor';
 import { reusableFormDefinitions } from '../config';
 import { cloneDeep as _cloneDeep } from 'lodash';
 import { QuestionTreeHelper } from '@researchdatabox/sails-ng-common';
+
+const loadLegacyConfig = createRequire(new URL('visitor/visitor-helpers.js', coreModuleUrl));
 
 export async function migrateFormConfigVerify(formConfig: FormConfigFrame, logger: ILogger) {
   console.log(`ℹ️ Run form visitors to confirm migrated config is valid.`);
@@ -78,8 +82,7 @@ export async function migrateFormConfigFile(
     throw new Error(`Input file does not exist: ${inputPath}`);
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const v4FormConfig = require(inputPath);
+  const v4FormConfig = loadLegacyConfig(inputPath);
   const migrated = await migrateVisitor.start({ data: v4FormConfig });
 
   let tsContent: string;
@@ -108,8 +111,7 @@ export function migrateDataClassification(
     throw new Error(`Input file does not exist: ${inputPath}`);
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const v4InputRequire = require(inputPath);
+  const v4InputRequire = loadLegacyConfig(inputPath);
   const migrated = migrateVisitor.migrateDataClassificationToQuestionTree(v4InputRequire);
 
   let tsContent: string;

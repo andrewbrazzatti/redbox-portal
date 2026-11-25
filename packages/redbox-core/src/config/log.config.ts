@@ -8,8 +8,9 @@
  */
 
 import * as _ from 'lodash';
-const pino = require('pino');
-import type { Logger, LoggerOptions, DestinationStream } from 'pino';
+import { fileURLToPath } from 'node:url';
+import pino, { type Logger, type LoggerOptions, type DestinationStream } from 'pino';
+import { coreModuleUrl } from '../utilities/modulePaths.mjs';
 import { AvailableLogLevels, ILogger, isLogger } from '@researchdatabox/sails-ng-common';
 import { isPinoLogger, rememberPinoLoggerDestination } from '../utilities/PinoLoggerUtils';
 import { defaultRequestChronicleSettings, RequestChronicleSettings } from '../utilities/RequestChronicleSettings';
@@ -53,7 +54,7 @@ export interface LogConfig {
 }
 
 /** The default transport is shipped as CommonJS so Pino workers can load it without a TypeScript loader. */
-export const logfmtTransportTarget = require.resolve('../../logfmt-transport.cjs');
+export const logfmtTransportTarget = fileURLToPath(new URL('../logfmt-transport.cjs', coreModuleUrl));
 /** The options for the default logfmt transport. */
 export const logfmtTransportOptions = Object.freeze({
   formatTime: true,

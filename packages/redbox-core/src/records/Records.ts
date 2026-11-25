@@ -128,14 +128,9 @@ import {
 } from '../model/storage/DeletedRecordModel';
 
 import axios from 'axios';
+import { escape as luceneEscapeQuery } from 'lucene-escape-query';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
-const luceneEscapeQueryModule = require('lucene-escape-query') as Record<string, unknown> | ((value: string) => string);
-const luceneEscapeQuery: (value: string) => string =
-  typeof luceneEscapeQueryModule === 'function'
-    ? luceneEscapeQueryModule
-    : (((luceneEscapeQueryModule as Record<string, unknown>).escape ||
-        (luceneEscapeQueryModule as Record<string, unknown>).default) as (value: string) => string);
 import { DateTime } from 'luxon';
 
 import { Readable } from 'node:stream';

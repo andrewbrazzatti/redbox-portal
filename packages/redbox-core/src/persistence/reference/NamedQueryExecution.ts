@@ -305,15 +305,15 @@ export async function executeNamedQuery(
   if (custom) return custom.execute(Object.freeze({ ...request, expression }));
   if (['user', 'role', 'pathrule'].includes(request.target)) {
     const { executeIdentityQuery } =
-      require('../identity/NamedQueryTargets') as typeof import('../identity/NamedQueryTargets');
+      await import('../identity/NamedQueryTargets.js');
     return executeIdentityQuery(app, { ...request, expression }, count);
   }
   if (['record', 'counter'].includes(request.target)) {
     const { executeStorageQuery } =
-      require('../storage/NamedQueryTargets') as typeof import('../storage/NamedQueryTargets');
+      await import('../storage/NamedQueryTargets.js');
     return executeStorageQuery(app, { ...request, expression }, count);
   }
   const { executePrismaNamedQuery } =
-    require('./PrismaNamedQueryTargets') as typeof import('./PrismaNamedQueryTargets');
+    await import('./PrismaNamedQueryTargets.js');
   return executePrismaNamedQuery(app, { ...request, expression }, count);
 }

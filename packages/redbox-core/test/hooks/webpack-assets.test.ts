@@ -3,15 +3,34 @@ import assert from 'node:assert/strict';
 import { mkdtemp, writeFile, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createRequire } from 'node:module';
+import { createRequire, registerHooks } from 'node:module';
 import type { Compiler } from 'webpack';
 import { webpack as configuration } from '../../../redbox-dev-tools/src/webpack/portal-webpack.config';
+import { webpack as legacyWebpack } from '../../src/config/legacy-webpack';
 const { runWebpack } = require(sourcePath(__dirname, '../../../redbox-dev-tools/bin/wrapper-webpack.js'));
 const webpack: typeof import('webpack') = createRequire(
   require.resolve(sourcePath(__dirname, '../../../redbox-dev-tools/bin/wrapper-webpack.js'))
 )('webpack');
 
 describe('production asset ownership', () => {
+  it('reports the missing optional dev-tools installation when reading legacy Webpack config', () => {
+    const missing = Object.assign(new Error('Missing dev-tools config'), { code: 'MODULE_NOT_FOUND' });
+    const loader = registerHooks({
+      resolve(specifier, context, nextResolve) {
+        if (specifier === '@researchdatabox/redbox-dev-tools/dist/webpack/portal-webpack.config.js') throw missing;
+        return nextResolve(specifier, context);
+      },
+    });
+    try {
+      assert.throws(() => legacyWebpack.config, {
+        message: 'Config.webpack requires a built @researchdatabox/redbox-dev-tools installation',
+        cause: missing,
+      });
+    } finally {
+      loader.deregister();
+    }
+  });
+
   it('preserves Angular HTML while minifying shared JavaScript and CSS', async function () {
     // This test runs a production Webpack compilation, including the minimizer workers.
     this.timeout(30_000);

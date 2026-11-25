@@ -29,6 +29,7 @@
     "../test/unit/record-contract/record-schema-rollout-evidence-command.test.ts",
     "../../redbox-hook-dev/src/form-config/**/*.ts",
     "generate-openapi.ts",
-    "../src/**/*.ts"
+    "../src/**/*.ts",
+    "../src/**/*.mts"
   ]
 }

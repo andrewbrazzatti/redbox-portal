@@ -446,11 +446,14 @@ describe('application ownership and lifecycle', () => {
         '-e',
         String.raw`
       const assert = require('node:assert/strict');
-      const Module = require('node:module'), load = Module._load;
-      Module._load = function(name, ...args) {
-        assert(!/^sails(?:\/|$)/.test(name));
-        return load.call(this, name, ...args);
-      };
+      const { registerHooks } = require('node:module');
+      const guard = registerHooks({
+        load(url, context, nextLoad) {
+          assert(!/\/node_modules\/(?:sails|mongodb|@prisma\/orm-mongo)\//.test(url), url);
+          assert(!/\/dist\/persistence\/(?:prisma\/|mongodb\/|indexes\.js|.*\/preflight\.js)/.test(url), url);
+          return nextLoad(url, context);
+        }
+      });
       assert.equal(global.sails, undefined);
       const events = ['SIGINT', 'SIGTERM', 'SIGUSR2'];
       const before = events.map(event => process.listeners(event));
@@ -464,7 +467,7 @@ describe('application ownership and lifecycle', () => {
         await app.stop();
         assert.deepEqual(events.map(event => process.listeners(event)), before);
         assert(!Object.keys(require.cache).some(path => path.includes('/compat/sails/') || path === require.resolve('./dist/index.js')));
-      })().catch(error => { console.error(error); process.exitCode = 1; });
+      })().catch(error => { console.error(error); process.exitCode = 1; }).finally(() => guard.deregister());
     `,
       ],
       { stdio: 'pipe' }

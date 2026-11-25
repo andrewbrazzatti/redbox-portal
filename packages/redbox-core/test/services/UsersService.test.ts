@@ -1,3 +1,6 @@
+import assert from 'node:assert/strict';
+import { registerHooks } from 'node:module';
+import { compareSync } from 'bcryptjs';
 import { bootstrapDefaultAdministrator } from '../../src/identity/bootstrap';
 import { AuthenticationAccounts } from '../../src/authentication/Accounts';
 import { getIdentityRepositories } from '../../src/persistence/identity/runtime';
@@ -1036,14 +1039,51 @@ describe('UsersService', function () {
       expect(result).to.exist;
     });
 
-    it('should update password when provided', async function () {
+    it('hashes the password with bcryptjs when native bcrypt is missing', async function () {
       const user = { id: 'user-1', username: 'testuser', roles: [] };
       configureModelMethod(mockUser.findOne, user);
       configureModelMethod(mockUser.update, [{ id: 'user-1', name: 'Name', password: 'hashedpw' }]);
 
-      const result = await UsersService.updateUserDetails('user-1', 'Name', '', 'newpassword').toPromise();
+      const missing = Object.assign(new Error('Missing native bcrypt'), { code: 'MODULE_NOT_FOUND' });
+      let nativeAttempts = 0;
+      const loader = registerHooks({
+        resolve(specifier, context, nextResolve) {
+          if (specifier === 'bcrypt') {
+            nativeAttempts++;
+            throw missing;
+          }
+          return nextResolve(specifier, context);
+        },
+      });
+      try {
+        const result = await UsersService.updateUserDetails('user-1', 'Name', '', 'newpassword').toPromise();
 
-      expect(result).to.exist;
+        expect(result).to.exist;
+        assert.equal(nativeAttempts, 1);
+        assert.equal(compareSync('newpassword', mockUser.update.firstCall.args[1].password), true);
+      } finally {
+        loader.deregister();
+      }
+    });
+
+    it('propagates a missing bcryptjs fallback without updating the user', async function () {
+      configureModelMethod(mockUser.findOne, { id: 'user-1', username: 'testuser', roles: [] });
+      const missing = Object.assign(new Error('Missing bcryptjs fallback'), { code: 'MODULE_NOT_FOUND' });
+      const loader = registerHooks({
+        resolve(specifier, context, nextResolve) {
+          if (specifier === 'bcrypt' || specifier === 'bcryptjs') throw missing;
+          return nextResolve(specifier, context);
+        },
+      });
+      try {
+        await assert.rejects(
+          UsersService.updateUserDetails('user-1', 'Name', '', 'newpassword').toPromise(),
+          error => error === missing
+        );
+        assert.equal(mockUser.update.callCount, 0);
+      } finally {
+        loader.deregister();
+      }
     });
   });
 

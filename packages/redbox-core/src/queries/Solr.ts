@@ -31,6 +31,7 @@ import type {
 import { RecordModel } from '../model/storage/RecordModel';
 import { SolrDocument } from '../model/SolrDocument';
 import _ from 'lodash';
+import axios from 'axios';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import { recordServiceChronicle } from '../utilities/serviceChronicle';
 import { hasEditAccess } from '../records/access';
@@ -40,7 +41,6 @@ type SolrOptions = SolrCoreOptions;
 type SolrCore = SolrCoreConfig;
 type SolrConfig = SolrSearchConfig;
 
-const axios = require('axios');
 function solrSetupRequestOptions(config: SolrConfig): { timeout: number; signal: AbortSignal } {
   const configured = Number(config.waitTime);
   const timeout = Number.isFinite(configured) && configured > 0 ? Math.ceil(configured) : 5000;

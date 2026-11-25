@@ -1,5 +1,6 @@
 import _ from 'lodash';
 import axios from 'axios';
+import { escape as luceneEscapeQuery } from 'lucene-escape-query';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import type {
   SolrSearchConfig as SolrConfig,
@@ -21,14 +22,6 @@ type SolrResponse = {
   response: { numFound: number; docs: Array<Record<string, unknown>> };
   facet_counts?: { facet_fields?: Record<string, Array<string | number>> };
 };
-type LuceneEscapeQueryModule =
-  | ((value: string) => string)
-  | { escape?: (value: string) => string; default?: (value: string) => string };
-const luceneEscapeQueryModule: LuceneEscapeQueryModule = require('lucene-escape-query');
-const luceneEscapeQuery: (value: string) => string =
-  typeof luceneEscapeQueryModule === 'function'
-    ? luceneEscapeQueryModule
-    : luceneEscapeQueryModule?.escape || luceneEscapeQueryModule?.default || ((value: string) => value);
 
 export class SolrReads {
   public constructor(private readonly input: SolrReadsInput) {}

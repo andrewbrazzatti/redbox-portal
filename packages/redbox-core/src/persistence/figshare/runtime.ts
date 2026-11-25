@@ -3,11 +3,11 @@ import { definePersistenceGroup } from '../groupRuntime';
 import { prismaDatabase } from '../runtime';
 
 const group = definePersistenceGroup<FigshareSyncRepository>('figshare', async app => {
-  const { inspectFigsharePersistence } = require('./preflight') as typeof import('./preflight');
-  const { requirePersistenceIndex } = require('../indexes') as typeof import('../indexes');
+  const { inspectFigsharePersistence } = await import('./preflight.js');
+  const { requirePersistenceIndex } = await import('../indexes.js');
   (await inspectFigsharePersistence(app)).forEach(requirePersistenceIndex);
   const { prismaFigshareRepository } =
-    require('./PrismaFigshareRepository') as typeof import('./PrismaFigshareRepository');
+    await import('./PrismaFigshareRepository.js');
   const repository: FigshareSyncRepository = prismaFigshareRepository(await prismaDatabase(app, 'mongodb'));
   return repository;
 });

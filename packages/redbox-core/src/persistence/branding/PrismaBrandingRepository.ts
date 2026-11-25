@@ -138,9 +138,8 @@ export function prismaBrandingRepository(
   // Explicit U-owned projection through the identity repository.
   const withRoles = async (brand: BrandRow | null): Promise<BrandRow | null> => {
     if (!brand) return null;
-    brand.roles = (await (require('../runtime') as typeof import('../runtime'))
-      .getIdentityRepositories(app)
-      .list('role', { branding: brand.id })) as RoleModel[];
+    const { getIdentityRepositories } = await import('../identity/runtime.js');
+    brand.roles = (await getIdentityRepositories(app).list('role', { branding: brand.id })) as RoleModel[];
     return brand;
   };
   return {

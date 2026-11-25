@@ -9,13 +9,13 @@ const audits = new WeakMap<PersistenceOwner, AttachmentAuditInput>();
 const group = definePersistenceGroup<StorageRepositories>(
   'storage',
   async app => {
-    const { inspectStoragePersistence } = require('./preflight') as typeof import('./preflight');
-    const { requirePersistenceIndex } = require('../indexes') as typeof import('../indexes');
+    const { inspectStoragePersistence } = await import('./preflight.js');
+    const { requirePersistenceIndex } = await import('../indexes.js');
     (await inspectStoragePersistence(app)).forEach(requirePersistenceIndex);
-    const { Services: Native } = require('./PrismaAttachments') as typeof import('./PrismaAttachments');
+    const { Services: Native } = await import('./PrismaAttachments.js');
     const { prismaCounterRepository } =
-      require('./PrismaCounterRepository') as typeof import('./PrismaCounterRepository');
-    const { prismaRecordRepository } = require('./PrismaRecordRepository') as typeof import('./PrismaRecordRepository');
+      await import('./PrismaCounterRepository.js');
+    const { prismaRecordRepository } = await import('./PrismaRecordRepository.js');
     const repository: StorageRepositories = {
       attachments: new Native.PrismaAttachmentRepository(
         await prismaDatabase(app, 'mongodb'),

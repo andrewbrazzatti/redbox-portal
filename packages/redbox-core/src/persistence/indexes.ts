@@ -65,8 +65,8 @@ export function inspectPersistenceIndex(
         'An index descriptor requires an explicit collection, name and ordered keys.'
       );
     const db = await mongoDatabase(app, descriptor.datastore);
-    const control: typeof import('@prisma/orm-mongo/adapter/control') = require('@prisma/orm-mongo/adapter/control');
-    const commands: typeof import('@prisma/orm-mongo/query-ast/control') = require('@prisma/orm-mongo/query-ast/control');
+    const control = await import('@prisma/orm-mongo/adapter/control');
+    const commands = await import('@prisma/orm-mongo/query-ast/control');
     const inspection = new control.MongoInspectionExecutor(db);
     const info = (await inspection.listCollections(new commands.ListCollectionsCommand())).find(
       row => row.name === descriptor.collection
@@ -180,11 +180,11 @@ export async function ensurePersistenceIndex(
         } else {
           const {
             MongoControlAdapterImpl,
-          }: typeof import('@prisma/orm-mongo/adapter/control') = require('@prisma/orm-mongo/adapter/control');
-          const { MongoDriverImpl }: typeof import('@prisma/orm-mongo/driver') = require('@prisma/orm-mongo/driver');
+          } = await import('@prisma/orm-mongo/adapter/control');
+          const { MongoDriverImpl } = await import('@prisma/orm-mongo/driver');
           const {
             CreateIndexCommand,
-          }: typeof import('@prisma/orm-mongo/query-ast/control') = require('@prisma/orm-mongo/query-ast/control');
+          } = await import('@prisma/orm-mongo/query-ast/control');
           await new MongoControlAdapterImpl().executeDdl(
             MongoDriverImpl.fromDb(db),
             new CreateIndexCommand(

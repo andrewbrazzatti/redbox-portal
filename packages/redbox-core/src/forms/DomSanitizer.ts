@@ -1,7 +1,8 @@
 import _ from 'lodash';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import { safeSvgUriRegexp, type DomPurifyConfig } from '../config/dompurify.config';
-import domPurify = require('dompurify');
+import domPurify from 'dompurify';
+import { requireFromCore } from '../utilities/modulePaths.mjs';
 import { Buffer } from 'node:buffer';
 export interface DomSanitizerInput {
   readonly config: { readonly record?: unknown; readonly dompurify?: DomPurifyConfig };
@@ -125,7 +126,7 @@ export namespace Services {
     public constructor(private readonly input: DomSanitizerInput) {}
     private createPurifier(): DomPurifyInstance {
       if (!this.window) {
-        const { JSDOM } = require('jsdom') as typeof import('jsdom');
+        const { JSDOM } = requireFromCore('jsdom') as typeof import('jsdom');
         this.window = new JSDOM('', { pretendToBeVisual: true }).window;
       }
       return domPurify(this.window) as unknown as DomPurifyInstance;

@@ -12,7 +12,8 @@
     "types": ["node", "lodash"],
     "composite": true
   },
-  "include": ["src/**/*.ts", "src/**/*.d.ts", "src/**/*.json"],
+  "files": ["src/lucene-escape-query.d.ts", "src/untyped-dependencies.d.ts"],
+  "include": ["src/**/*.ts", "src/**/*.mts", "src/**/*.d.ts", "src/**/*.json"],
   "exclude": [
     "dist/**/*.ts",
     "dist/**/*.d.ts",

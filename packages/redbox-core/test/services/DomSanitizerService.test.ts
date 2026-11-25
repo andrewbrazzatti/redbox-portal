@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import {createSinonStubLogger} from "../logger.test";
 
 let expect: Chai.ExpectStatic;
@@ -7,6 +8,35 @@ import { createDomainFixture } from './testHelper';
 import { dompurify as dompurifyConfig, safeHtmlUriRegexp, safeSvgUriRegexp } from '../../src/config/dompurify.config';
 
 describe('DomSanitizerService', function() {
+  it('defers jsdom until synchronous sanitization and propagates missing jsdom', () => {
+    execFileSync(process.execPath, ['-e', String.raw`
+      const assert = require('node:assert/strict');
+      const { registerHooks } = require('node:module');
+      const missing = Object.assign(new Error('Missing jsdom'), { code: 'MODULE_NOT_FOUND' });
+      let attempts = 0;
+      const loader = registerHooks({
+        resolve(specifier, context, nextResolve) {
+          if (specifier === 'jsdom') {
+            attempts++;
+            throw missing;
+          }
+          return nextResolve(specifier, context);
+        }
+      });
+      try {
+        const { Services } = require('./dist/forms/DomSanitizer.js');
+        const { sanitizeTranslationHtml } = require('./dist/utilities/TranslationHtml.js');
+        const sanitizer = new Services.DomSanitizer({ config: {}, log: {} });
+        assert.equal(attempts, 0);
+        assert.throws(() => sanitizer.getPurifier(), error => error === missing);
+        assert.throws(() => sanitizeTranslationHtml('<p>Hello</p>'), error => error === missing);
+        assert.equal(attempts, 2);
+      } finally {
+        loader.deregister();
+      }
+    `], { stdio: 'pipe' });
+  });
+
   let fixture: any;
   let DomSanitizerService: any;
 

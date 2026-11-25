@@ -1,4 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
+import { createRequire } from 'node:module';
+import { getCallSites } from 'node:util';
 import type { PersistenceOwner } from './owner';
 import type { Db, MongoClient } from 'mongodb';
 import { PersistenceError, safePersistenceFailure } from './errors';
@@ -6,6 +8,9 @@ import { assertPersistenceConfiguration } from './selection';
 import type { PersistenceResource } from './types';
 import type { PersistenceIndexInspection } from './indexes';
 import type { CorePrismaClient, StoragePrismaClient } from './prisma/client';
+
+// Anchor to the emitted file in either module format using only built-ins on the offline path.
+const loadPreflight = createRequire(getCallSites(1, { sourceMap: false })[0].scriptName);
 
 export { initializeReferencePersistence } from './reference/runtime';
 
@@ -17,51 +22,52 @@ export { initializeMigrationPersistence } from './migration/runtime';
 export { getMigrationLedgerRepository } from './migration/runtime';
 
 export function inspectMigrationPersistence(app: PersistenceOwner): Promise<PersistenceIndexInspection> {
-  return (require('./migration/preflight') as typeof import('./migration/preflight')).inspectMigrationPersistence(app);
+  const preflight: typeof import('./migration/preflight') = loadPreflight('./migration/preflight');
+  return preflight.inspectMigrationPersistence(app);
 }
 
 export function ensureMigrationPersistenceIndex(app: PersistenceOwner): Promise<PersistenceIndexInspection> {
-  return (require('./migration/preflight') as typeof import('./migration/preflight')).ensureMigrationPersistenceIndex(
-    app
-  );
+  const preflight: typeof import('./migration/preflight') = loadPreflight('./migration/preflight');
+  return preflight.ensureMigrationPersistenceIndex(app);
 }
 
 export function inspectReferencePersistence(app: PersistenceOwner): Promise<PersistenceIndexInspection[]> {
-  return (require('./reference/preflight') as typeof import('./reference/preflight')).inspectReferencePersistence(app);
+  const preflight: typeof import('./reference/preflight') = loadPreflight('./reference/preflight');
+  return preflight.inspectReferencePersistence(app);
 }
 export function ensureReferencePersistenceIndexes(app: PersistenceOwner): Promise<PersistenceIndexInspection[]> {
-  return (require('./reference/preflight') as typeof import('./reference/preflight')).ensureReferencePersistenceIndexes(
-    app
-  );
+  const preflight: typeof import('./reference/preflight') = loadPreflight('./reference/preflight');
+  return preflight.ensureReferencePersistenceIndexes(app);
 }
 export { registerNamedQueryTarget } from './reference/NamedQueryExecution';
 
 export { initializeConfigurationPersistence } from './configuration/runtime';
 export { getConfigurationRepositories } from './configuration/runtime';
 export function inspectConfigurationPersistence(app: PersistenceOwner): Promise<PersistenceIndexInspection[]> {
-  return (
-    require('./configuration/preflight') as typeof import('./configuration/preflight')
-  ).inspectConfigurationPersistence(app);
+  const preflight: typeof import('./configuration/preflight') = loadPreflight('./configuration/preflight');
+  return preflight.inspectConfigurationPersistence(app);
 }
 export function ensureConfigurationPersistenceIndexes(app: PersistenceOwner): Promise<PersistenceIndexInspection[]> {
-  return (
-    require('./configuration/preflight') as typeof import('./configuration/preflight')
-  ).ensureConfigurationPersistenceIndexes(app);
+  const preflight: typeof import('./configuration/preflight') = loadPreflight('./configuration/preflight');
+  return preflight.ensureConfigurationPersistenceIndexes(app);
 }
 
 export { initializeProgressPersistence } from './progress/runtime';
 export { getProgressRepositories } from './progress/runtime';
 export function inspectProgressPersistence(app: PersistenceOwner): Promise<PersistenceIndexInspection[]> {
-  return (require('./progress/preflight') as typeof import('./progress/preflight')).inspectProgressPersistence(app);
+  const preflight: typeof import('./progress/preflight') = loadPreflight('./progress/preflight');
+  return preflight.inspectProgressPersistence(app);
 }
 
 export { initializeHarvestPersistence } from './harvest/runtime';
 export { getHarvestRepositories } from './harvest/runtime';
 export function inspectHarvestPersistence(app: PersistenceOwner): Promise<PersistenceIndexInspection[]> {
-  return (require('./harvest/preflight') as typeof import('./harvest/preflight')).inspectHarvestPersistence(app);
+  const preflight: typeof import('./harvest/preflight') = loadPreflight('./harvest/preflight');
+  return preflight.inspectHarvestPersistence(app);
 }
 export function ensureHarvestPersistenceIndexes(app: PersistenceOwner): Promise<PersistenceIndexInspection[]> {
-  return (require('./harvest/preflight') as typeof import('./harvest/preflight')).ensureHarvestPersistenceIndexes(app);
+  const preflight: typeof import('./harvest/preflight') = loadPreflight('./harvest/preflight');
+  return preflight.ensureHarvestPersistenceIndexes(app);
 }
 
 interface Pool {
@@ -137,9 +143,10 @@ export function registerPersistenceResource(app: PersistenceOwner, name: string,
  * repositories; this seam does not authorize new pools or transactional units.
  */
 export async function mongoDatabase(app: PersistenceOwner, name: string): Promise<Db> {
-  const { resolveApplicationDatastore } =
-    require('./mongodb/configuration') as typeof import('./mongodb/configuration');
-  return ownedDatabase(app, name, () => resolveApplicationDatastore(app, name));
+  return ownedDatabase(app, name, async () => {
+    const { resolveApplicationDatastore } = await import('./mongodb/configuration.js');
+    return resolveApplicationDatastore(app, name);
+  });
 }
 
 /** Internal native session owner. The session URL keeps its existing configuration key. */
@@ -153,14 +160,16 @@ export async function mongoResourceDatabase(
   name: string,
   config: Record<string, unknown>
 ): Promise<Db> {
-  const { resolveSessionDatastore } = require('./mongodb/configuration') as typeof import('./mongodb/configuration');
-  return ownedDatabase(app, 'native:' + name, () => resolveSessionDatastore(config));
+  return ownedDatabase(app, 'native:' + name, async () => {
+    const { resolveSessionDatastore } = await import('./mongodb/configuration.js');
+    return resolveSessionDatastore(config);
+  });
 }
 
 async function ownedDatabase(
   app: PersistenceOwner,
   name: string,
-  resolve: () => import('./mongodb/configuration').ResolvedDatastore
+  resolve: () => Promise<import('./mongodb/configuration').ResolvedDatastore>
 ): Promise<Db> {
   const state = stateFor(app);
   if (!operationAdmitted(state))
@@ -171,7 +180,7 @@ async function ownedDatabase(
   let database = state.databases.get(name);
   if (!database) {
     database = (async () => {
-      const resolved = resolve();
+      const resolved = await resolve();
       const { MongoClient } = await import('mongodb');
       let pool = state.pools.get(resolved.poolKey);
       if (!pool) {
@@ -238,8 +247,8 @@ export function prismaDatabase(
       )
     );
   if (!entry) {
-    const client = mongoDatabase(app, datastore).then(db => {
-      const factories: typeof import('./prisma/client') = require('./prisma/client');
+    const client = mongoDatabase(app, datastore).then(async db => {
+      const factories = await import('./prisma/client.js');
       return name === 'mongodb'
         ? factories.createCorePrismaClient(db.client, db.databaseName)
         : factories.createStoragePrismaClient(db.client, db.databaseName);
@@ -480,42 +489,44 @@ export { initializeSiemPersistence } from './siem/runtime';
 export { getSiemRepository } from './siem/runtime';
 
 export function inspectSiemPersistence(app: PersistenceOwner): Promise<PersistenceIndexInspection[]> {
-  return (require('./siem/preflight') as typeof import('./siem/preflight')).inspectSiemPersistence(app);
+  const preflight: typeof import('./siem/preflight') = loadPreflight('./siem/preflight');
+  return preflight.inspectSiemPersistence(app);
 }
 export function ensureSiemPersistenceIndexes(app: PersistenceOwner): Promise<PersistenceIndexInspection[]> {
-  return (require('./siem/preflight') as typeof import('./siem/preflight')).ensureSiemPersistenceIndexes(app);
+  const preflight: typeof import('./siem/preflight') = loadPreflight('./siem/preflight');
+  return preflight.ensureSiemPersistenceIndexes(app);
 }
 
 export { initializeFigsharePersistence } from './figshare/runtime';
 export { getFigshareSyncRepository } from './figshare/runtime';
 
 export function inspectFigsharePersistence(app: PersistenceOwner): Promise<PersistenceIndexInspection[]> {
-  return (require('./figshare/preflight') as typeof import('./figshare/preflight')).inspectFigsharePersistence(app);
+  const preflight: typeof import('./figshare/preflight') = loadPreflight('./figshare/preflight');
+  return preflight.inspectFigsharePersistence(app);
 }
 export function ensureFigsharePersistenceIndexes(app: PersistenceOwner): Promise<PersistenceIndexInspection[]> {
-  return (require('./figshare/preflight') as typeof import('./figshare/preflight')).ensureFigsharePersistenceIndexes(
-    app
-  );
+  const preflight: typeof import('./figshare/preflight') = loadPreflight('./figshare/preflight');
+  return preflight.ensureFigsharePersistenceIndexes(app);
 }
 
 export function inspectStoragePersistence(app: PersistenceOwner): Promise<PersistenceIndexInspection[]> {
-  return (require('./storage/preflight') as typeof import('./storage/preflight')).inspectStoragePersistence(app);
+  const preflight: typeof import('./storage/preflight') = loadPreflight('./storage/preflight');
+  return preflight.inspectStoragePersistence(app);
 }
 export function ensureStoragePersistenceIndexes(app: PersistenceOwner): Promise<PersistenceIndexInspection[]> {
-  return (require('./storage/preflight') as typeof import('./storage/preflight')).ensureStoragePersistenceIndexes(app);
+  const preflight: typeof import('./storage/preflight') = loadPreflight('./storage/preflight');
+  return preflight.ensureStoragePersistenceIndexes(app);
 }
 
 export { initializeVocabularyPersistence } from './vocabulary/runtime';
 export { getVocabularyRepositories } from './vocabulary/runtime';
 export function inspectVocabularyPersistence(app: PersistenceOwner): Promise<PersistenceIndexInspection[]> {
-  return (require('./vocabulary/preflight') as typeof import('./vocabulary/preflight')).inspectVocabularyPersistence(
-    app
-  );
+  const preflight: typeof import('./vocabulary/preflight') = loadPreflight('./vocabulary/preflight');
+  return preflight.inspectVocabularyPersistence(app);
 }
 export function ensureVocabularyPersistenceIndexes(app: PersistenceOwner): Promise<PersistenceIndexInspection[]> {
-  return (
-    require('./vocabulary/preflight') as typeof import('./vocabulary/preflight')
-  ).ensureVocabularyPersistenceIndexes(app);
+  const preflight: typeof import('./vocabulary/preflight') = loadPreflight('./vocabulary/preflight');
+  return preflight.ensureVocabularyPersistenceIndexes(app);
 }
 
 export { initializeBrandingPersistence } from './branding/runtime';
@@ -523,22 +534,22 @@ export { initializeBrandingPersistence } from './branding/runtime';
 export { getBrandingRepository } from './branding/runtime';
 
 export function inspectBrandingPersistence(app: PersistenceOwner): Promise<PersistenceIndexInspection[]> {
-  return (require('./branding/preflight') as typeof import('./branding/preflight')).inspectBrandingPersistence(app);
+  const preflight: typeof import('./branding/preflight') = loadPreflight('./branding/preflight');
+  return preflight.inspectBrandingPersistence(app);
 }
 
 export function ensureBrandingPersistenceIndexes(app: PersistenceOwner): Promise<PersistenceIndexInspection[]> {
-  return (require('./branding/preflight') as typeof import('./branding/preflight')).ensureBrandingPersistenceIndexes(
-    app
-  );
+  const preflight: typeof import('./branding/preflight') = loadPreflight('./branding/preflight');
+  return preflight.ensureBrandingPersistenceIndexes(app);
 }
 
 export { initializeIdentityPersistence } from './identity/runtime';
 export { getIdentityRepositories } from './identity/runtime';
 export function inspectIdentityPersistence(app: PersistenceOwner): Promise<PersistenceIndexInspection[]> {
-  return (require('./identity/preflight') as typeof import('./identity/preflight')).inspectIdentityPersistence(app);
+  const preflight: typeof import('./identity/preflight') = loadPreflight('./identity/preflight');
+  return preflight.inspectIdentityPersistence(app);
 }
 export function ensureIdentityPersistenceIndexes(app: PersistenceOwner): Promise<PersistenceIndexInspection[]> {
-  return (require('./identity/preflight') as typeof import('./identity/preflight')).ensureIdentityPersistenceIndexes(
-    app
-  );
+  const preflight: typeof import('./identity/preflight') = loadPreflight('./identity/preflight');
+  return preflight.ensureIdentityPersistenceIndexes(app);
 }

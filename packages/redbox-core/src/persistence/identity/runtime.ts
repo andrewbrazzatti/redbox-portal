@@ -10,15 +10,18 @@ const inputKey = Symbol.for('@researchdatabox/redbox-core/identity-persistence-i
 type IdentityOwner = PersistenceOwner & { readonly [inputKey]?: IdentityPersistenceInput };
 
 const group = definePersistenceGroup<IdentityRepositories>('identity', async app => {
-  const { inspectIdentityPersistence } = require('./preflight') as typeof import('./preflight');
-  const { requirePersistenceIndex } = require('../indexes') as typeof import('../indexes');
+  const { inspectIdentityPersistence } = await import('./preflight.js');
+  const { requirePersistenceIndex } = await import('../indexes.js');
   (await inspectIdentityPersistence(app)).forEach(requirePersistenceIndex);
   const { prismaIdentityRepositories } =
-    require('./PrismaIdentityRepositories') as typeof import('./PrismaIdentityRepositories');
+    await import('./PrismaIdentityRepositories.js');
   const repository: IdentityRepositories = prismaIdentityRepositories(
     await prismaDatabase(app, 'mongodb'),
     async user => (app as IdentityOwner)[inputKey]?.assignPendingAccess(user),
-    async id => (require('../runtime') as typeof import('../runtime')).getBrandingRepository(app).getBrand({ id })
+    async id => {
+      const { getBrandingRepository } = await import('../branding/runtime.js');
+      return getBrandingRepository(app).getBrand({ id });
+    }
   );
   return repository;
 });

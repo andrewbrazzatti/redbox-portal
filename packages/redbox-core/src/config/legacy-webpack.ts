@@ -1,3 +1,4 @@
+import { requireFromCore } from '../utilities/modulePaths.mjs';
 /** @deprecated Use the typed portal configuration from redbox-dev-tools. */
 export interface WebpackConfig {
   // Legacy callers can pass this array to webpack without making its types a
@@ -15,11 +16,11 @@ export interface WebpackConfig {
 function loadWebpackConfig(): WebpackConfig {
   let entry: string;
   try {
-    entry = require.resolve('@researchdatabox/redbox-dev-tools/dist/webpack/portal-webpack.config.js');
+    entry = requireFromCore.resolve('@researchdatabox/redbox-dev-tools/dist/webpack/portal-webpack.config.js');
   } catch (cause) {
     throw new Error('Config.webpack requires a built @researchdatabox/redbox-dev-tools installation', { cause });
   }
-  return require(entry).webpack;
+  return requireFromCore(entry).webpack;
 }
 
 /** @deprecated Import the portal webpack configuration from redbox-dev-tools. */

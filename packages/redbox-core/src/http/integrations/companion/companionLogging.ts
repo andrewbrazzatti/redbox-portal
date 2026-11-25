@@ -1,3 +1,4 @@
+import { requireFromCore } from '../../../utilities/modulePaths.mjs';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { registerHooks } from 'node:module';
@@ -20,7 +21,7 @@ export default { setMaskables, setProcessName, debug, info, warn, error };
 `;
 
 export async function loadCompanionWithSafeLogging(): Promise<typeof import('@uppy/companion')> {
-  const manifest = require.resolve('@uppy/companion/package.json');
+  const manifest = requireFromCore.resolve('@uppy/companion/package.json');
   const installed = JSON.parse(await readFile(manifest, 'utf8')) as { version: string };
   const logger = pathToFileURL(path.join(path.dirname(manifest), 'dist/server/logger.js')).href;
   if (

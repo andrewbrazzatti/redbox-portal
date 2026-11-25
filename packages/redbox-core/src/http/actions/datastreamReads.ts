@@ -6,8 +6,9 @@ import type { DatastreamService } from '../../DatastreamService';
 import { BrandingModel } from '../../model/storage/BrandingModel';
 import { referenceData, referenceErrors, type ReferenceRequest, type ReferenceResult } from './reference';
 
-const disposition: { create(name: string): string } = require('content-disposition');
-const mime: { contentType(extension: string): string | false } = require('mime-types');
+import { create as contentDisposition } from 'content-disposition';
+import mime from 'mime-types';
+
 export interface DatastreamReadInput {
   readonly records: Pick<RecordsService, 'getMeta' | 'getAttachments' | 'hasViewAccess'>;
   readonly datastream: Pick<DatastreamService, 'getDatastream'>;
@@ -106,7 +107,7 @@ export async function executeDatastreamRead(
         : action === 'doAttachment'
           ? String(mime.contentType(String(found.mimeType ?? 'application/octet-stream')))
           : 'application/octet-stream',
-      'Content-Disposition': disposition.create(name),
+      'Content-Disposition': contentDisposition(name),
     };
     if (found.size !== undefined && Number.isSafeInteger(Number(found.size)) && Number(found.size) >= 0)
       headers['Content-Length'] = String(found.size);

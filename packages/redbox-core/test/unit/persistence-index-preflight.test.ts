@@ -3,7 +3,6 @@ import { strict as assert } from 'node:assert';
 import * as sinon from 'sinon';
 import * as runtime from '../../src/persistence/runtime';
 import * as indexes from '../../src/persistence/indexes';
-import * as catalog from '../../src/persistence/prisma/catalog';
 import { persistenceIndexPreflight } from '../../src/persistence/indexPreflight';
 
 /** A late failure must leave earlier, otherwise safe indexes untouched. */
@@ -12,8 +11,10 @@ describe('shared persistence index barrier', () => {
   afterEach(() => sandbox.restore());
   it('refuses all DDL when the last inspected index conflicts or its audit finds duplicates', async () => {
     sandbox.stub(runtime, 'persistenceOperation').callsFake(async (_app, run) => run());
-    sandbox.stub(runtime, 'mongoDatabase').resolves({ command: async () => ({ version: '9.0.4' }) } as never);
-    sandbox.stub(catalog, 'persistenceCollections').resolves([]);
+    sandbox.stub(runtime, 'mongoDatabase').resolves({
+      command: async () => ({ version: '9.0.4' }),
+      listCollections: () => ({ toArray: async () => [] }),
+    } as never);
     const inspect = sandbox.stub(indexes, 'inspectPersistenceIndex');
     const ensure = sandbox.stub(indexes, 'ensurePersistenceIndex');
     const descriptors: indexes.PersistenceIndex[] = ['first', 'last'].map(name => ({

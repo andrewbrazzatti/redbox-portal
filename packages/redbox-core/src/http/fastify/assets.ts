@@ -8,15 +8,8 @@ import { sendSerializedJson, sendFreshResponse } from './responses';
 import { pagePreparationFailure } from './pages';
 import { sendReadStream } from './readStreams';
 import { requestPathname } from './router';
-const mime = require('mime-types') as {
-  lookup(name: string): string | false;
-  contentType(type: string): string | false;
-};
-const ranges = require('range-parser') as (
-  size: number,
-  value: string,
-  options: { combine: boolean }
-) => -1 | -2 | (Array<{ start: number; end: number }> & { type: string });
+import mime from 'mime-types';
+import ranges from 'range-parser';
 import { markImmutableAsset } from './assetCookies';
 import { preserveAssetFailureHeaders, httpReplySubmitted } from './errorBoundary';
 /** Publish representation bytes through the native freshness and HEAD boundary. */

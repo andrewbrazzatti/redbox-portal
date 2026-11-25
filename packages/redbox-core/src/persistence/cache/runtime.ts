@@ -10,7 +10,7 @@ const group = definePersistenceGroup<CacheEntryRepository>('cache', async app =>
   const client = await prismaDatabase(app, 'mongodb');
   const {
     PrismaCacheEntryRepository,
-  }: typeof import('./PrismaCacheEntryRepository') = require('./PrismaCacheEntryRepository');
+  } = await import('./PrismaCacheEntryRepository.js');
   return new PrismaCacheEntryRepository(client);
 });
 
