@@ -1,11 +1,11 @@
 import type { FastifyRequest, FastifyReply } from 'fastify';
-import { defineController } from '../controllers';
-import { readAction } from '../fastify/readActions';
-import { resolvedRequestContract } from '../fastify/validation';
-import * as users from '../actions/identityAdministration';
-import * as links from '../actions/identityLinks';
-import * as admin from '../actions/administration';
-import { ApiSiemReadController, apiSiemReadController, type ApiSiemReadControllerInput } from './ReadControllers';
+import { defineController } from '../controllers.js';
+import { readAction } from '../fastify/readActions.js';
+import { resolvedRequestContract } from '../fastify/validation.js';
+import * as users from '../actions/identityAdministration.js';
+import * as links from '../actions/identityLinks.js';
+import * as admin from '../actions/administration.js';
+import { ApiSiemReadController, apiSiemReadController, type ApiSiemReadControllerInput } from './ReadControllers.js';
 
 export type ApiUserManagementControllerInput = users.IdentityAdministrationInput & links.IdentityLinksInput;
 export class ApiUserManagementController {

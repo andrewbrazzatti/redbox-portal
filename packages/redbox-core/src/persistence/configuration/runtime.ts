@@ -1,6 +1,6 @@
-import type { ConfigurationRepositories } from './ConfigurationRepositories';
-import { definePersistenceGroup } from '../groupRuntime';
-import { prismaDatabase } from '../runtime';
+import type { ConfigurationRepositories } from './ConfigurationRepositories.js';
+import { definePersistenceGroup } from '../groupRuntime.js';
+import { prismaDatabase } from '../runtime.js';
 
 const group = definePersistenceGroup<ConfigurationRepositories>('configuration', async app => {
   const { inspectConfigurationPersistence } = await import('./preflight.js');

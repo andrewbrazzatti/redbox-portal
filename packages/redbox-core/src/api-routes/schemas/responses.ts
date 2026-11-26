@@ -1,7 +1,7 @@
-import { z } from '../zod-openapi';
+import { z } from '../zod-openapi.js';
 import type { ZodType } from 'zod';
 
-import { ApiSchemaField } from '../types';
+import { ApiSchemaField } from '../types.js';
 import {
   RECORD_CONCURRENCY_RESOLUTIONS,
   RECORD_CONCURRENT_MODIFICATION_MODES,

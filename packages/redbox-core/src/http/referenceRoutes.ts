@@ -1,8 +1,8 @@
-import { recordTypeApiRoutes } from '../api-routes/groups/recordtypes';
-import { dashboardConfigApiRoutes } from '../api-routes/groups/dashboard-config';
-import { getAppConfigByIdRoute } from '../api-routes/groups/appconfig';
-import { listEntriesRoute, getEntryRoute, getBundleRoute } from '../api-routes/groups/translation';
-import { formApiRoutes } from '../api-routes/groups/forms';
+import { recordTypeApiRoutes } from '../api-routes/groups/recordtypes.js';
+import { dashboardConfigApiRoutes } from '../api-routes/groups/dashboard-config.js';
+import { getAppConfigByIdRoute } from '../api-routes/groups/appconfig.js';
+import { listEntriesRoute, getEntryRoute, getBundleRoute } from '../api-routes/groups/translation.js';
+import { formApiRoutes } from '../api-routes/groups/forms.js';
 const browserReads = [
   ['/record/type', 'RecordController', 'getAllTypes'],
   ['/record/type/:recordType', 'RecordController', 'getType'],

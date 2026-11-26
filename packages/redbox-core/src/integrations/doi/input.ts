@@ -1,9 +1,9 @@
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { RecordsService } from '../../RecordsService';
-import type { BrandingModel } from '../../model/storage/BrandingModel';
-import type { DoiRecordModel, DoiPublishing, DoiRunContext, DoiOperationResult } from '../../services/doi-v2/types';
-import type { IntegrationAuditContext } from '../../queries/IntegrationAudits';
-import type { IntegrationAuditAction } from '../../model/storage/IntegrationAuditModel';
+import type { RecordsService } from '../../RecordsService.js';
+import type { BrandingModel } from '../../model/storage/BrandingModel.js';
+import type { DoiRecordModel, DoiPublishing, DoiRunContext, DoiOperationResult } from '../../services/doi-v2/types.js';
+import type { IntegrationAuditContext } from '../../queries/IntegrationAudits.js';
+import type { IntegrationAuditAction } from '../../model/storage/IntegrationAuditModel.js';
 
 export interface DoiAudit {
   start(

@@ -1,16 +1,16 @@
-import type { FigshareAdminInput } from './worker-input';
+import type { FigshareAdminInput } from './worker-input.js';
 import { randomUUID } from 'node:crypto';
-import type { RecordModel, FigshareArticle } from '../../services/figshare-v2/types';
-import { getRecordField } from '../../services/figshare-v2/types';
-import { makeLiveClient, makeFixtureClient } from '../../services/figshare-v2/http';
-import { recoverCreate, apiNamespace, observedPublished } from '../../services/figshare-v2/identity';
-import { figshareExecution, FigshareRepairRequired } from '../../services/figshare-v2/execution';
-import { isCurationLocked } from './runtime';
+import type { RecordModel, FigshareArticle } from '../../services/figshare-v2/types.js';
+import { getRecordField } from '../../services/figshare-v2/types.js';
+import { makeLiveClient, makeFixtureClient } from '../../services/figshare-v2/http.js';
+import { recoverCreate, apiNamespace, observedPublished } from '../../services/figshare-v2/identity.js';
+import { figshareExecution, FigshareRepairRequired } from '../../services/figshare-v2/execution.js';
+import { isCurationLocked } from './runtime.js';
 import type {
   FigshareSyncModel,
   FigshareBinding,
   FigshareCreateOperation,
-} from '../../model/storage/FigshareSyncModel';
+} from '../../model/storage/FigshareSyncModel.js';
 
 export type FigshareAdminAction =
   | 'inspect'

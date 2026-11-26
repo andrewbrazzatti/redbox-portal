@@ -23,16 +23,16 @@ import {
   type RecordConcurrentModificationConfig,
   type RecordConcurrentModificationMode,
 } from '@researchdatabox/sails-ng-common';
-import type { RecordTypeDefinition } from '../config/recordtype.config';
-import type { RecordTypeRepository } from '../persistence/reference/ReferenceRepositories';
-import type { BrandingModel } from '../model/storage/BrandingModel';
-import type { RecordTypeModel } from '../model/storage/RecordTypeModel';
-import { assertStorageConcurrencyCapabilityForMode, type StorageCapabilityProvider } from '../RecordStorageConcurrency';
+import type { RecordTypeDefinition } from '../config/recordtype.config.js';
+import type { RecordTypeRepository } from '../persistence/reference/ReferenceRepositories.js';
+import type { BrandingModel } from '../model/storage/BrandingModel.js';
+import type { RecordTypeModel } from '../model/storage/RecordTypeModel.js';
+import { assertStorageConcurrencyCapabilityForMode, type StorageCapabilityProvider } from '../RecordStorageConcurrency.js';
 import {
   isRecordSchemaEnabled,
   validateRecordTypeRecordSchemaConfig,
   type RecordSchemaConfigurationProblem,
-} from '../config/recordSchema.config';
+} from '../config/recordSchema.config.js';
 
 export class RecordTypeRecordSchemaConfigurationError extends TypeError {
   public readonly problems: readonly RecordSchemaConfigurationProblem[];

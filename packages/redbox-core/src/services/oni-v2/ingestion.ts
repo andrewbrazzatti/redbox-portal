@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { OniIngestionConfig } from '../../configmodels/OniPublishing';
+import type { OniIngestionConfig } from '../../configmodels/OniPublishing.js';
 
 export type OniIndexType = 'structural' | 'search';
 

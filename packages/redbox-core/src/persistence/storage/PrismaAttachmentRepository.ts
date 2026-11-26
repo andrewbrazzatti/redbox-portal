@@ -1,1 +1,1 @@
-export { Services } from './PrismaAttachments';
+export { Services } from './PrismaAttachments.js';

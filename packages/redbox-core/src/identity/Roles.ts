@@ -1,4 +1,4 @@
-import type { IdentityRepositories } from '../persistence/identity/IdentityRepositories';
+import type { IdentityRepositories } from '../persistence/identity/IdentityRepositories.js';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import _ from 'lodash';
 import { defer } from 'rxjs';
@@ -24,8 +24,8 @@ import { defer } from 'rxjs';
 import { Observable, of, from, firstValueFrom } from 'rxjs';
 import { mergeMap as flatMap, last, map } from 'rxjs/operators';
 
-import { BrandingModel } from '../model/storage/BrandingModel';
-import { RoleModel } from '../model/storage/RoleModel';
+import { BrandingModel } from '../model/storage/BrandingModel.js';
+import { RoleModel } from '../model/storage/RoleModel.js';
 
 export namespace Services {
   interface AuthRoleConfig {

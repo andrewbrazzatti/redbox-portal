@@ -1,15 +1,15 @@
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { Services as Branding } from '../../branding/Branding';
-import { mapBrandingError } from '../../branding/HttpErrors';
-import type { ApiRouteDefinition } from '../../api-routes/types';
-import { validateApiRouteRequest } from '../../api-routes/validation';
-import { referenceData, referenceValidationErrors, type ReferenceRequest, type ReferenceResult } from './reference';
-import { integrationAdministratorPrelude } from './integrationGuard';
-import type { AuthenticatedActor } from '../context';
+import type { Services as Branding } from '../../branding/Branding.js';
+import { mapBrandingError } from '../../branding/HttpErrors.js';
+import type { ApiRouteDefinition } from '../../api-routes/types.js';
+import { validateApiRouteRequest } from '../../api-routes/validation.js';
+import { referenceData, referenceValidationErrors, type ReferenceRequest, type ReferenceResult } from './reference.js';
+import { integrationAdministratorPrelude } from './integrationGuard.js';
+import type { AuthenticatedActor } from '../context.js';
 type Contract = Pick<ApiRouteDefinition, 'request'>;
-import { prepareReferenceRequest, type RequestPreparation } from './requestPreparation';
-import { apiNoCacheHeaders, safeApiVersion } from '../apiResponses';
-import { jsonResult } from './reference';
+import { prepareReferenceRequest, type RequestPreparation } from './requestPreparation.js';
+import { apiNoCacheHeaders, safeApiVersion } from '../apiResponses.js';
+import { jsonResult } from './reference.js';
 export interface BrandingOperationsInput {
   readonly branding: Pick<
     Branding.Branding,

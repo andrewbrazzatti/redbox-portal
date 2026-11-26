@@ -2,8 +2,8 @@ import * as Effect from 'effect/Effect';
 import * as Cause from 'effect/Cause';
 import * as Fiber from 'effect/Fiber';
 import { randomUUID } from 'node:crypto';
-import { ActionInterruptedFailure, ActionTimeoutFailure, normalizeActionFailure } from './failure';
-import { retryDelayMs, validateActionExecutionPolicy } from './policy';
+import { ActionInterruptedFailure, ActionTimeoutFailure, normalizeActionFailure } from './failure.js';
+import { retryDelayMs, validateActionExecutionPolicy } from './policy.js';
 import type {
   ActionExecutionAction,
   ActionExecutionContext,
@@ -16,7 +16,7 @@ import type {
   ActionFailureKind,
   ActionSkippedReason,
   SafeActionFailure,
-} from './types';
+} from './types.js';
 
 /** A single attempt that fulfilled. */
 interface AttemptSuccess {

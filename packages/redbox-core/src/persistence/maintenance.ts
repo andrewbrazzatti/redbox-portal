@@ -1,13 +1,13 @@
 import { createRequire } from 'node:module';
 import { coreModuleUrl } from '../utilities/modulePaths.mjs';
-import { prepareSessionIndexes } from './sessions/indexes';
-import type { PersistenceOwner } from './owner';
-import { initializePersistence } from './runtime';
-import { PersistenceError } from './errors';
-import type { PersistenceGroup } from './types';
-import { prepareAgendaIndexes } from '../queues/indexes';
-import type { AgendaQueueOptions } from '../config/agendaQueue.config';
-import type { PersistenceIndexInspection } from './indexes';
+import { prepareSessionIndexes } from './sessions/indexes.js';
+import type { PersistenceOwner } from './owner.js';
+import { initializePersistence } from './runtime.js';
+import { PersistenceError } from './errors.js';
+import type { PersistenceGroup } from './types.js';
+import { prepareAgendaIndexes } from '../queues/indexes.js';
+import type { AgendaQueueOptions } from '../config/agendaQueue.config.js';
+import type { PersistenceIndexInspection } from './indexes.js';
 
 export interface IndexReport extends Omit<PersistenceIndexInspection, 'datastore'> {
   group: PersistenceGroup | 'cache' | 'agenda' | 'sessions';

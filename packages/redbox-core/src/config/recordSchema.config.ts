@@ -1,5 +1,5 @@
-import { RECORD_SCHEMA_PROBLEM_CODES } from '../record-contract/codes';
-import type { RecordContractSchemaKind } from '../record-contract/types';
+import { RECORD_SCHEMA_PROBLEM_CODES } from '../record-contract/codes.js';
+import type { RecordContractSchemaKind } from '../record-contract/types.js';
 
 export type RecordSchemaUnknownProperties = 'allow' | 'declared';
 

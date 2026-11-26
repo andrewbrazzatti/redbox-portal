@@ -1,4 +1,4 @@
-import type { PersistenceIndex } from '../indexes';
+import type { PersistenceIndex } from '../indexes.js';
 /** Safe-mode Waterline supplied only _id. Keep duplicates; accept existing operator uniqueness. */
 export const brandingIndexes: readonly PersistenceIndex[] = [
   { datastore: 'mongodb', collection: 'brandingconfig', name: 'name_1', keys: { name: 1 }, unique: false },

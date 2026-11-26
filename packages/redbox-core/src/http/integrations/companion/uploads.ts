@@ -1,5 +1,5 @@
-import { ownUpgrade } from '../upgrades';
-import { requestPathname } from '../../fastify/router';
+import { ownUpgrade } from '../upgrades.js';
+import { requestPathname } from '../../fastify/router.js';
 import { EventEmitter } from 'node:events';
 import type { Server, IncomingMessage } from 'node:http';
 import type { Duplex } from 'node:stream';
@@ -7,12 +7,12 @@ import { mkdir, access } from 'node:fs/promises';
 import { constants } from 'node:fs';
 import type { Request, Response, NextFunction } from 'express';
 import type * as Companion from '@uppy/companion';
-import type { PersistenceOwner } from '../../../persistence/owner';
-import { registerPersistenceResource } from '../../../persistence/runtime';
-import { beginHttpRequest, retainHttpCallback, trackHttpRequestWork } from '../../../middleware/requestLifetime';
-import { HttpFailure, writeHttpError } from '../../fastify/errorBoundary';
-import { loadCompanionWithSafeLogging } from './companionLogging';
-import type { CompanionConfig } from '../../../config/companionDefaults';
+import type { PersistenceOwner } from '../../../persistence/owner.js';
+import { registerPersistenceResource } from '../../../persistence/runtime.js';
+import { beginHttpRequest, retainHttpCallback, trackHttpRequestWork } from '../../../middleware/requestLifetime.js';
+import { HttpFailure, writeHttpError } from '../../fastify/errorBoundary.js';
+import { loadCompanionWithSafeLogging } from './companionLogging.js';
+import type { CompanionConfig } from '../../../config/companionDefaults.js';
 
 /** The explicit deployment selection feeds the Companion boundary. Vendor optional
  * values stay undefined; the pinned provider owns their documented defaults. */

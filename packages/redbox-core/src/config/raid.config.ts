@@ -1,4 +1,4 @@
-import type { RaidContributorMapping } from '../configmodels/RaidPublishing';
+import type { RaidContributorMapping } from '../configmodels/RaidPublishing.js';
 
 /**
  * RAiD Config Interface

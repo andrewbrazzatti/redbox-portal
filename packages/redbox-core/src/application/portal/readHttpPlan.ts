@@ -1,24 +1,24 @@
-import { combineBrowserInput } from './pageHttpPlan';
-import * as browserControllers from '../../http/controllers/BrowserControllers';
-import type { BrowserPageBinding } from '../../http/controllers/BrowserControllers';
-import type { PortalApplicationContext } from './application';
-import type { RecordReadInput } from '../../http/actions/recordReads';
-import type { QueryReadInput } from '../../http/actions/queryReads';
-import { ContextVariables } from '../../forms/ContextVariables';
-import { RecordAuditViews } from '../../queries/RecordAuditViews';
-import { SiemReads } from '../../queries/SiemReads';
-import { summarizeFigshareStatus } from '../../queries/FigshareStatus';
+import { combineBrowserInput } from './pageHttpPlan.js';
+import * as browserControllers from '../../http/controllers/BrowserControllers.js';
+import type { BrowserPageBinding } from '../../http/controllers/BrowserControllers.js';
+import type { PortalApplicationContext } from './application.js';
+import type { RecordReadInput } from '../../http/actions/recordReads.js';
+import type { QueryReadInput } from '../../http/actions/queryReads.js';
+import { ContextVariables } from '../../forms/ContextVariables.js';
+import { RecordAuditViews } from '../../queries/RecordAuditViews.js';
+import { SiemReads } from '../../queries/SiemReads.js';
+import { summarizeFigshareStatus } from '../../queries/FigshareStatus.js';
 import { diffRecordValues } from '@researchdatabox/sails-ng-common';
-import * as persistence from '../../persistence/runtime';
+import * as persistence from '../../persistence/runtime.js';
 import type { FastifyRequest, FastifyReply } from 'fastify';
 import {
   DatastreamController,
   type DatastreamControllerInput,
-} from '../../http/controllers/webservice/DatastreamController';
-import { defineController, bindControllerFactory } from '../../http/controllers';
-import * as c from '../../http/controllers/ReadControllers';
-import { portalHttpPlan } from './httpPlan';
-import { portalReferenceHttpInputs } from './referenceHttpPlan';
+} from '../../http/controllers/webservice/DatastreamController.js';
+import { defineController, bindControllerFactory } from '../../http/controllers.js';
+import * as c from '../../http/controllers/ReadControllers.js';
+import { portalHttpPlan } from './httpPlan.js';
+import { portalReferenceHttpInputs } from './referenceHttpPlan.js';
 /** Offline domain selection for the production Fastify host. Getters borrow only
  * initialized modules; no connection, controller or domain is acquired here. */
 export function portalReadHttpInputs(portal: PortalApplicationContext) {

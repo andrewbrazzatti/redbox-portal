@@ -1,5 +1,5 @@
-import { PersistenceError } from './errors';
-import { normalizePersistenceField } from './scalars';
+import { PersistenceError } from './errors.js';
+import { normalizePersistenceField } from './scalars.js';
 
 /** Schema order makes field diagnostics stable; callbacks own domain/enum rules. */
 export function normalizePersistenceFields(

@@ -1,9 +1,9 @@
-import type { ReferenceRepositories } from '../persistence/reference/ReferenceRepositories';
+import type { ReferenceRepositories } from '../persistence/reference/ReferenceRepositories.js';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import _ from 'lodash';
 import { defer } from 'rxjs';
-import { PersistenceError } from '../persistence/errors';
-import type { JsonValue } from '../persistence/types';
+import { PersistenceError } from '../persistence/errors.js';
+import type { JsonValue } from '../persistence/types.js';
 // Copyright (c) 2017 Queensland Cyber Infrastructure Foundation (http://www.qcif.edu.au/)
 //
 // GNU GENERAL PUBLIC LICENSE
@@ -25,11 +25,11 @@ import type { JsonValue } from '../persistence/types';
 
 import { Observable, of, firstValueFrom } from 'rxjs';
 import { mergeMap as flatMap, take, tap, map, catchError } from 'rxjs/operators';
-import { BrandingModel } from '../model/storage/BrandingModel';
-import { UserModel } from '../model/storage/UserModel';
-import { FormAttributes } from '../persistence/rows';
+import { BrandingModel } from '../model/storage/BrandingModel.js';
+import { UserModel } from '../model/storage/UserModel.js';
+import { FormAttributes } from '../persistence/rows/index.js';
 import { createSchema } from 'genson-js';
-import { VocabInlineFormConfigVisitor } from './VocabInlineFormConfigVisitor';
+import { VocabInlineFormConfigVisitor } from './VocabInlineFormConfigVisitor.js';
 import {
   FormConfigFrame,
   FormConfigOutline,
@@ -41,19 +41,19 @@ import {
   RECORD_VALIDATION_REFERENCE_PATTERN,
   sanitizeValidationOperationDiscovery,
 } from '@researchdatabox/sails-ng-common';
-import { ClientFormConfigVisitor } from '../visitor/client.visitor';
-import { ConstructFormConfigVisitor } from '../visitor/construct.visitor';
-import { ContextVariablesFormConfigVisitor } from '../visitor/context-variables.visitor';
-import { TemplateFormConfigVisitor } from '../visitor/template.visitor';
+import { ClientFormConfigVisitor } from '../visitor/client.visitor.js';
+import { ConstructFormConfigVisitor } from '../visitor/construct.visitor.js';
+import { ContextVariablesFormConfigVisitor } from '../visitor/context-variables.visitor.js';
+import { TemplateFormConfigVisitor } from '../visitor/template.visitor.js';
 import type { TemplateCompileInput } from '@researchdatabox/sails-ng-common';
-import { RelatedObjectDataInlineFormConfigVisitor } from '../visitor/related-object-data-inline.visitor';
-import type { RecordsService } from '../RecordsService';
-import type { RecordValidationCandidate, RecordValidationOperationDiscoveryRequest } from './RecordValidation';
-import type { RecordContractContext, RecordContractFormBuildResult } from '../record-contract/record-contract-context';
+import { RelatedObjectDataInlineFormConfigVisitor } from '../visitor/related-object-data-inline.visitor.js';
+import type { RecordsService } from '../RecordsService.js';
+import type { RecordValidationCandidate, RecordValidationOperationDiscoveryRequest } from './RecordValidation.js';
+import type { RecordContractContext, RecordContractFormBuildResult } from '../record-contract/record-contract-context.js';
 import {
   CORE_RECORD_CONTRACT_COMPONENT_INVENTORY,
   type CoreRecordContractComponentType,
-} from '../record-contract/core-contributors';
+} from '../record-contract/core-contributors.js';
 
 type WorkflowStepLike = {
   id: string;
@@ -206,13 +206,13 @@ export interface FormsInput {
     'getMeta' | 'hasViewAccess' | 'hasEditAccess' | 'hasTransitionRoleAuthorization'
   >;
   readonly validation: RecordValidationDiscoveryService;
-  readonly recordTypes: Pick<import('../recordTypes').RecordTypes, 'get'>;
+  readonly recordTypes: Pick<import('../recordTypes/index.js').RecordTypes, 'get'>;
   readonly workflowSteps: {
     getAllForRecordType(
-      recordType?: (Partial<import('../model/storage/RecordTypeModel').RecordTypeModel> & { id?: string }) | null
+      recordType?: (Partial<import('../model/storage/RecordTypeModel.js').RecordTypeModel> & { id?: string }) | null
     ): Observable<readonly { name?: string; starting?: boolean; config?: unknown }[]>;
   };
-  readonly vocabulary: import('./VocabInlineFormConfigVisitor').InlineVocabularyInput;
+  readonly vocabulary: import('./VocabInlineFormConfigVisitor.js').InlineVocabularyInput;
   formRegistry(): Record<string, unknown>;
   defaultBrand(): BrandingModel;
   translate?(key: string, brand: string): unknown;

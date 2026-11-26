@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import type { IncomingMessage } from 'node:http';
 import { Transform, Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
-import type { Services as Disks } from '../../storage/StorageManager';
+import type { Services as Disks } from '../../storage/StorageManager.js';
 export interface MultipartFile {
   key: string;
   field: string;

@@ -1,6 +1,6 @@
-import type { VocabularyRepositories } from '../persistence/vocabulary/VocabularyRepositories';
+import type { VocabularyRepositories } from '../persistence/vocabulary/VocabularyRepositories.js';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { ResolvedFigsharePublishingConfigData } from '../queries/FigshareStatus';
+import type { ResolvedFigsharePublishingConfigData } from '../queries/FigshareStatus.js';
 import type {
   CategoryRow as FigshareVocabularyCategoryAttributes,
   CrosswalkRow as FigshareVocabularyCrosswalkAttributes,
@@ -9,15 +9,15 @@ import type {
   SyncRunRow as FigshareVocabularySyncRunAttributes,
   VocabularyRow as VocabularyAttributes,
   EntryRow as VocabularyEntryAttributes,
-} from '../persistence/vocabulary/VocabularyRepositories';
-import { isAllowedSyncRunTransition } from '../persistence/vocabulary/normalization';
-import { promiseWithTimeout } from '../utilities/PromiseUtils';
+} from '../persistence/vocabulary/VocabularyRepositories.js';
+import { isAllowedSyncRunTransition } from '../persistence/vocabulary/normalization.js';
+import { promiseWithTimeout } from '../utilities/PromiseUtils.js';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import _ from 'lodash';
-import type { FigshareClient } from '../services/figshare-v2/http';
-import { FigshareHttpError, makeFixtureClient, makeLiveClient } from '../services/figshare-v2/http';
-import type { FigshareCategoryScope, FigshareRunContext } from '../services/figshare-v2/types';
+import type { FigshareClient } from '../services/figshare-v2/http.js';
+import { FigshareHttpError, makeFixtureClient, makeLiveClient } from '../services/figshare-v2/http.js';
+import type { FigshareCategoryScope, FigshareRunContext } from '../services/figshare-v2/types.js';
 import {
   assertSnapshotWithinLimits,
   buildIdentityProposals,
@@ -36,7 +36,7 @@ import {
   normalizeCategoryCode,
   normalizeFigshareCategories,
   NormalizedFigshareCategory,
-} from '../services/figshare-v2/categories';
+} from '../services/figshare-v2/categories.js';
 import {
   CatalogueInvalidError,
   CrosswalkRevisionError,
@@ -44,7 +44,7 @@ import {
   PreviewExpiredError,
   RelationshipBoundaryError,
   StalePreviewError,
-} from '../services/figshare-v2/vocabulary-errors';
+} from '../services/figshare-v2/vocabulary-errors.js';
 
 export namespace Services {
   const PREVIEW_TTL_MS = 24 * 60 * 60 * 1000;
@@ -1275,7 +1275,7 @@ export namespace Services {
       ctx: ActorContext
     ): Promise<{ data: unknown[]; meta: { total: number; limit: number; offset: number } }> {
       const { limit, offset } = this.parsePaging(query?.limit, query?.offset, 25);
-      const where: import('../persistence/vocabulary/VocabularyRepositories').SourceFilter = { branding: ctx.brandId };
+      const where: import('../persistence/vocabulary/VocabularyRepositories.js').SourceFilter = { branding: ctx.brandId };
       if (query?.scope === 'public' || query?.scope === 'account') {
         where.scope = query.scope;
       }
@@ -1310,7 +1310,7 @@ export namespace Services {
       const source = await this.requireSource(sourceId, ctx.brandId);
       const { limit, offset } = this.parsePaging(query?.limit, query?.offset, 25);
 
-      const where: import('../persistence/vocabulary/VocabularyRepositories').CategoryFilter = {
+      const where: import('../persistence/vocabulary/VocabularyRepositories.js').CategoryFilter = {
         source: String(source.id),
       };
       if (query?.includeHistorical !== true) {
@@ -1382,7 +1382,7 @@ export namespace Services {
       ctx: ActorContext
     ): Promise<{ data: unknown[]; meta: { total: number; limit: number; offset: number } }> {
       const { limit, offset } = this.parsePaging(query?.limit, query?.offset, 25);
-      const where: import('../persistence/vocabulary/VocabularyRepositories').RunFilter = { branding: ctx.brandId };
+      const where: import('../persistence/vocabulary/VocabularyRepositories.js').RunFilter = { branding: ctx.brandId };
       const sourceId = String(query?.sourceId ?? '').trim();
       if (sourceId) {
         where.source = sourceId;
@@ -1527,7 +1527,7 @@ export namespace Services {
       ctx: ActorContext
     ): Promise<{ data: CrosswalkSummary[]; meta: { total: number; limit: number; offset: number } }> {
       const { limit, offset } = this.parsePaging(query?.limit, query?.offset, 25);
-      const where: import('../persistence/vocabulary/VocabularyRepositories').CrosswalkFilter = {
+      const where: import('../persistence/vocabulary/VocabularyRepositories.js').CrosswalkFilter = {
         branding: ctx.brandId,
       };
       if (query?.status) {
@@ -1711,7 +1711,7 @@ export namespace Services {
       const { limit, offset } = this.parsePaging(query?.limit, query?.offset);
       const revision = Number(query?.revision ?? crosswalk.workingRevision);
 
-      const where: import('../persistence/vocabulary/VocabularyRepositories').MappingFilter = {
+      const where: import('../persistence/vocabulary/VocabularyRepositories.js').MappingFilter = {
         crosswalk: String(crosswalk.id),
         revision,
       };

@@ -2,57 +2,57 @@ import { z } from 'zod';
 import Ajv from 'ajv';
 import { DateTime } from 'luxon';
 import domainSchema from './portal-domains.schema.json';
-import type { PortalDomainConfiguration } from './PortalDomainConfiguration';
-import { appmode } from '../config/appmode.config';
-import { api } from '../config/api.config';
-import { record } from '../config/record.config';
-import { recordValidation } from '../config/recordValidation.config';
-import { recordSchema } from '../config/recordSchema.config';
-import { recordtype } from '../config/recordtype.config';
-import { workflow } from '../config/workflow.config';
-import { dashboardtype } from '../config/dashboardtype.config';
-import { dashboardview } from '../config/dashboardview.config';
-import { workspacetype } from '../config/workspacetype.config';
-import { i18n } from '../config/i18n.config';
-import { vocab } from '../config/vocab.config';
-import { solr } from '../config/solr.config';
-import { search } from '../config/search.config';
-import { namedQuery } from '../config/namedQuery.config';
-import { action } from '../config/action.config';
-import { jsonld } from '../config/jsonld.config';
-import { emailnotification } from '../config/emailnotification.config';
-import { appConfigSecrets } from '../config/appConfigSecrets.config';
-import { branding } from '../config/branding.config';
-import { brandingConfigurationDefaults } from '../config/brandingConfigurationDefaults.config';
-import { auth } from '../config/auth.config';
-import { csp } from '../config/csp.config';
-import { dompurify } from '../config/dompurify.config';
-import { reusableFormDefinitions } from '../config/reusableFormDefinitions.config';
-import { custom } from '../config/custom.config';
-import { custom_cache } from '../config/custom_cache.config';
-import { static_assets } from '../config/static_assets.config';
-import { ng2 } from '../config/ng2.config';
-import { harvestRuns } from '../config/harvestRuns.config';
-import { resolveCompanionConfiguration } from '../config/companionDefaults';
-import { orcid } from '../config/orcid.config';
-import { mint } from '../config/mint.config';
-import { peopleSearch } from '../config/peopleSearch.config';
-import { figshareDev } from '../config/figshareDev.config';
-import { agendaQueueDefaultJobs } from '../config/agendaQueueJobs';
+import type { PortalDomainConfiguration } from './PortalDomainConfiguration.js';
+import { appmode } from '../config/appmode.config.js';
+import { api } from '../config/api.config.js';
+import { record } from '../config/record.config.js';
+import { recordValidation } from '../config/recordValidation.config.js';
+import { recordSchema } from '../config/recordSchema.config.js';
+import { recordtype } from '../config/recordtype.config.js';
+import { workflow } from '../config/workflow.config.js';
+import { dashboardtype } from '../config/dashboardtype.config.js';
+import { dashboardview } from '../config/dashboardview.config.js';
+import { workspacetype } from '../config/workspacetype.config.js';
+import { i18n } from '../config/i18n.config.js';
+import { vocab } from '../config/vocab.config.js';
+import { solr } from '../config/solr.config.js';
+import { search } from '../config/search.config.js';
+import { namedQuery } from '../config/namedQuery.config.js';
+import { action } from '../config/action.config.js';
+import { jsonld } from '../config/jsonld.config.js';
+import { emailnotification } from '../config/emailnotification.config.js';
+import { appConfigSecrets } from '../config/appConfigSecrets.config.js';
+import { branding } from '../config/branding.config.js';
+import { brandingConfigurationDefaults } from '../config/brandingConfigurationDefaults.config.js';
+import { auth } from '../config/auth.config.js';
+import { csp } from '../config/csp.config.js';
+import { dompurify } from '../config/dompurify.config.js';
+import { reusableFormDefinitions } from '../config/reusableFormDefinitions.config.js';
+import { custom } from '../config/custom.config.js';
+import { custom_cache } from '../config/custom_cache.config.js';
+import { static_assets } from '../config/static_assets.config.js';
+import { ng2 } from '../config/ng2.config.js';
+import { harvestRuns } from '../config/harvestRuns.config.js';
+import { resolveCompanionConfiguration } from '../config/companionDefaults.js';
+import { orcid } from '../config/orcid.config.js';
+import { mint } from '../config/mint.config.js';
+import { peopleSearch } from '../config/peopleSearch.config.js';
+import { figshareDev } from '../config/figshareDev.config.js';
+import { agendaQueueDefaultJobs } from '../config/agendaQueueJobs.js';
 import {
   deploymentDefaults,
   deploymentSchema,
   deploymentEnvironmentInputs,
   deploymentCommandLineInputs,
-} from './deployment';
-import { loadStartupConfiguration } from './loading';
+} from './deployment.js';
+import { loadStartupConfiguration } from './loading.js';
 import {
   ConfigurationError,
   resolveStartupConfiguration,
   type ConfigurationLayer,
   type ConfigurationInput,
-} from './resolution';
-import type { ConfigurationExtensions } from './resolution';
+} from './resolution.js';
+import type { ConfigurationExtensions } from './resolution.js';
 
 const positive = z.number().int().positive();
 const nonnegative = z.number().int().nonnegative();

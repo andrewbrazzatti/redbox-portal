@@ -1,1 +1,1 @@
-export * from '../integrations/Doi';
+export * from '../integrations/Doi.js';

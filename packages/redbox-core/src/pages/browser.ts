@@ -1,14 +1,14 @@
-import { preparePageRendering, renderPageShell, type PageRenderingInput, type PageRenderingFacts } from './rendering';
-import type { Forms } from '../forms/Forms';
-import type { Services as Dashboards } from '../dashboards/DashboardTypes';
-import type { Services as Reports } from '../queries/Reports';
-import type { RecordModel } from '../model/storage/RecordModel';
-import { BrandingModel } from '../model/storage/BrandingModel';
-import { hasViewAccess, hasEditAccess } from '../records/access';
-import { referenceValue as singleHttpResult } from '../http/actions/reference';
-import { recordServiceChronicle } from '../utilities/serviceChronicle';
-import { HttpFailure } from '../http/fastify/errorBoundary';
-import type { pageRoutes } from '../http/pageRoutes';
+import { preparePageRendering, renderPageShell, type PageRenderingInput, type PageRenderingFacts } from './rendering.js';
+import type { Forms } from '../forms/Forms.js';
+import type { Services as Dashboards } from '../dashboards/DashboardTypes.js';
+import type { Services as Reports } from '../queries/Reports.js';
+import type { RecordModel } from '../model/storage/RecordModel.js';
+import { BrandingModel } from '../model/storage/BrandingModel.js';
+import { hasViewAccess, hasEditAccess } from '../records/access.js';
+import { referenceValue as singleHttpResult } from '../http/actions/reference.js';
+import { recordServiceChronicle } from '../utilities/serviceChronicle.js';
+import { HttpFailure } from '../http/fastify/errorBoundary.js';
+import type { pageRoutes } from '../http/pageRoutes.js';
 
 export interface BrowserPageInput extends PageRenderingInput {
   forms: Pick<Forms, 'getFormByStartingWorkflowStep' | 'getFormByName'>;

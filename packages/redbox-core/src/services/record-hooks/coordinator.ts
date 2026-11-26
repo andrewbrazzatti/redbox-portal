@@ -4,9 +4,9 @@ import {
   createPhaseContext,
   dispatchDetachedActionPlan,
   runSequentialActionPlan,
-} from '../../action-execution/executor';
-import { legacyHookToEffect } from '../../action-execution/legacy-result';
-import { resolveActionId, validateActionExecutionPolicy } from '../../action-execution/policy';
+} from '../../action-execution/executor.js';
+import { legacyHookToEffect } from '../../action-execution/legacy-result.js';
+import { resolveActionId, validateActionExecutionPolicy } from '../../action-execution/policy.js';
 import type {
   ActionExecutionAction,
   ActionExecutionContext,
@@ -15,8 +15,8 @@ import type {
   ActionExecutionOperation,
   ActionExecutionPhase,
   ActionExecutionReport,
-} from '../../action-execution/types';
-import type { RecordHookDefinition } from '../../config/recordtype.config';
+} from '../../action-execution/types.js';
+import type { RecordHookDefinition } from '../../config/recordtype.config.js';
 
 type AnyRecord = Record<string, unknown>;
 

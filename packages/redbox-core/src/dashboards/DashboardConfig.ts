@@ -1,10 +1,10 @@
 import { firstValueFrom } from 'rxjs';
 import _ from 'lodash';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { ReferenceRepositories } from '../persistence/reference/ReferenceRepositories';
-import { BrandingModel } from '../model/storage/BrandingModel';
-import type { DashboardViewDefinition } from '../config/dashboardview.config';
-import type { DashboardAggregate as DashboardConfigurationAttributes } from '../persistence/configuration/ConfigurationRepositories';
+import type { ReferenceRepositories } from '../persistence/reference/ReferenceRepositories.js';
+import { BrandingModel } from '../model/storage/BrandingModel.js';
+import type { DashboardViewDefinition } from '../config/dashboardview.config.js';
+import type { DashboardAggregate as DashboardConfigurationAttributes } from '../persistence/configuration/ConfigurationRepositories.js';
 import {
   DASHBOARD_CONFIGURATION_SCHEMA_VERSION,
   DashboardConfigurationData,
@@ -31,7 +31,7 @@ import {
   targetKey,
   targetLabel,
   validateDashboardSettings,
-} from '../configmodels/DashboardSettings';
+} from '../configmodels/DashboardSettings.js';
 import {
   DASHBOARD_SYSTEM_FIELDS,
   DashboardFieldCatalogue,
@@ -39,9 +39,9 @@ import {
   flattenRecordJsonSchema,
   isKnownFieldPath,
   labelForFieldPath,
-} from '../configmodels/DashboardFieldCatalogue';
-import type { FormRecordAccessContext } from '../forms/Forms';
-import type { DescribeRecordStageSchemaRequest, DescribeRecordStageSchemaResult } from '../recordSchema/RecordSchema';
+} from '../configmodels/DashboardFieldCatalogue.js';
+import type { FormRecordAccessContext } from '../forms/Forms.js';
+import type { DescribeRecordStageSchemaRequest, DescribeRecordStageSchemaResult } from '../recordSchema/RecordSchema.js';
 import {
   LegacyCaptureInput,
   LegacyConversionResult,
@@ -51,7 +51,7 @@ import {
   LegacyRecordTypeInput,
   convertLegacyDashboardConfiguration,
   summariseLegacyConversion,
-} from './DashboardLegacyConversion';
+} from './DashboardLegacyConversion.js';
 
 type AnyRecord = Record<string, unknown>;
 
@@ -81,12 +81,12 @@ export {
   DASHBOARD_LEGACY_SNAPSHOT_KEY,
   DASHBOARD_LEGACY_OVERRIDE_KEY,
   RESERVED_DASHBOARD_APP_CONFIG_KEYS,
-} from '../configuration/dashboardKeys';
+} from '../configuration/dashboardKeys.js';
 import {
   DASHBOARD_LEGACY_SNAPSHOT_KEY,
   DASHBOARD_LEGACY_OVERRIDE_KEY,
   RESERVED_DASHBOARD_APP_CONFIG_KEYS,
-} from '../configuration/dashboardKeys';
+} from '../configuration/dashboardKeys.js';
 /** Headroom below MongoDB's 16MB document limit. */
 const MAX_DOCUMENT_BYTES = 15 * 1024 * 1024;
 /** Field catalogues are an authoring aid; a short cache avoids recompiling schemas for every validation. */
@@ -94,20 +94,20 @@ const FIELD_CATALOGUE_TTL_MS = 60 * 1000;
 
 export interface DashboardConfigInput {
   readonly references: Pick<ReferenceRepositories, 'recordTypes' | 'workflows' | 'dashboardTypes'>;
-  readonly configuration: import('../persistence/configuration/ConfigurationRepositories').ConfigurationRepositories;
-  readonly brands: Pick<import('../persistence/branding/BrandingRepository').BrandingRepository, 'listBrands'>;
+  readonly configuration: import('../persistence/configuration/ConfigurationRepositories.js').ConfigurationRepositories;
+  readonly brands: Pick<import('../persistence/branding/BrandingRepository.js').BrandingRepository, 'listBrands'>;
   readonly migrations: { isExecuted(name: string): Promise<boolean> };
   readonly config: {
-    dashboardview?: import('../config/dashboardview.config').DashboardViewConfig;
+    dashboardview?: import('../config/dashboardview.config.js').DashboardViewConfig;
     dashboardtype?: unknown;
     auth?: { defaultPortal?: string };
     brandingConfigurationDefaults?: unknown;
     dashboardMigrationResolutions?: unknown;
   };
   readonly log: ILogger;
-  readonly recordTypes: Pick<import('../recordTypes/RecordTypes').RecordTypes, 'getAll'>;
+  readonly recordTypes: Pick<import('../recordTypes/RecordTypes.js').RecordTypes, 'getAll'>;
   readonly workflowSteps: Pick<
-    import('../workflows/WorkflowSteps').Services.WorkflowSteps,
+    import('../workflows/WorkflowSteps.js').Services.WorkflowSteps,
     'getAllForRecordTypeIncludingHidden'
   >;
   readonly schema: {

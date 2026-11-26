@@ -1,5 +1,5 @@
-import type { ApiRequestInput } from '../../api-routes/types';
-import { apiNoCacheHeaders, apiVersion } from '../apiResponses';
+import type { ApiRequestInput } from '../../api-routes/types.js';
+import { apiNoCacheHeaders, apiVersion } from '../apiResponses.js';
 /** One JSON publication while the action still owns serialization failures.
  * This is an output value capability, with no request/response emulation. */
 export interface JsonOutput {
@@ -8,7 +8,7 @@ export interface JsonOutput {
 }
 export interface ActionRequest extends ApiRequestInput {
   readonly headers: NonNullable<ApiRequestInput['headers']>;
-  context(): import('../context').HttpRequestContext;
+  context(): import('../context.js').HttpRequestContext;
   readonly sessionId?: string;
 }
 export function actionApiData(req: ApiRequestInput, output: JsonOutput, data: unknown, status = 200): void {

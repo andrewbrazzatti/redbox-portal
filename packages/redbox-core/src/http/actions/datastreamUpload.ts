@@ -1,20 +1,20 @@
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { RecordsService } from '../../RecordsService';
-import type { DatastreamService } from '../../DatastreamService';
-import { RECORD_SCHEMA_WRITE_PRECONDITION_HEADER } from '../../api-routes/schemas/common';
-import Datastream from '../../Datastream';
-import { BrandingModel } from '../../model/storage/BrandingModel';
-import type { ApiRouteDefinition } from '../../api-routes/types';
+import type { RecordsService } from '../../RecordsService.js';
+import type { DatastreamService } from '../../DatastreamService.js';
+import { RECORD_SCHEMA_WRITE_PRECONDITION_HEADER } from '../../api-routes/schemas/common.js';
+import Datastream from '../../Datastream.js';
+import { BrandingModel } from '../../model/storage/BrandingModel.js';
+import type { ApiRouteDefinition } from '../../api-routes/types.js';
 import {
   validateApiRequest,
   validateApiRouteRequest,
   type ValidatedApiRouteRequest,
-} from '../../api-routes/validation';
+} from '../../api-routes/validation.js';
 import {
   parsePublicRecordConcurrencyRequest,
   recordRepresentationConcurrency,
   recordSaveResultHeaders,
-} from '../../RecordHttpConcurrency';
+} from '../../RecordHttpConcurrency.js';
 import {
   createRecordSaveContext,
   isRecordConflictStatus,
@@ -22,10 +22,10 @@ import {
   recordSaveDisplayErrors,
   recordSaveFailureStatus,
   recordSaveProblem,
-} from '../../RecordSaveResponse';
-import { MultipartError, type MultipartResult } from '../integrations/multipart';
-import { apiVersion, apiNoCacheHeaders } from '../apiResponses';
-import { actionApiErrors, type JsonOutput, type ActionRequest } from './jsonOutput';
+} from '../../RecordSaveResponse.js';
+import { MultipartError, type MultipartResult } from '../integrations/multipart.js';
+import { apiVersion, apiNoCacheHeaders } from '../apiResponses.js';
+import { actionApiErrors, type JsonOutput, type ActionRequest } from './jsonOutput.js';
 export interface DatastreamUploadInput {
   readonly records: Pick<
     RecordsService,

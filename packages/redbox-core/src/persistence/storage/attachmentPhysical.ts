@@ -1,12 +1,12 @@
-import { normalizePersistenceField } from '../scalars';
-import { persistenceStringTimestamps } from '../timestamps';
-import { persistenceObjectId } from '../mongodb/identity';
+import { normalizePersistenceField } from '../scalars.js';
+import { persistenceStringTimestamps } from '../timestamps.js';
+import { persistenceObjectId } from '../mongodb/identity.js';
 import { ObjectId } from 'mongodb';
 import type { Document } from 'mongodb';
-import { PersistenceError } from '../errors';
-import { assertJsonValue } from '../cache/validation';
-import { attachmentFields } from './attachmentFields';
-import { normalizeAttachmentMetadata } from './attachmentNormalization';
+import { PersistenceError } from '../errors.js';
+import { assertJsonValue } from '../cache/validation.js';
+import { attachmentFields } from './attachmentFields.js';
+import { normalizeAttachmentMetadata } from './attachmentNormalization.js';
 
 function validateJson(value: unknown, code: string): void {
   try {

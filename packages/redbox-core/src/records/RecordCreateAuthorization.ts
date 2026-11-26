@@ -1,13 +1,13 @@
-import { RECORD_VALIDATION_DIAGNOSTIC_CODES } from '../forms/RecordValidation';
+import { RECORD_VALIDATION_DIAGNOSTIC_CODES } from '../forms/RecordValidation.js';
 import { RECORD_VALIDATION_REFERENCE_PATTERN } from '@researchdatabox/sails-ng-common';
 import _ from 'lodash';
 import { firstValueFrom } from 'rxjs';
-import type { BrandingModel } from '../model/storage/BrandingModel';
-import type { RecordTypeModel } from '../model/storage/RecordTypeModel';
-import type { WorkflowStepModel } from '../model/storage/WorkflowStepModel';
-import type { RecordTypes } from '../recordTypes/RecordTypes';
-import type { Services as Workflow } from '../workflows/WorkflowSteps';
-import { hasEditAccess, hasTransitionRoleAuthorization } from './access';
+import type { BrandingModel } from '../model/storage/BrandingModel.js';
+import type { RecordTypeModel } from '../model/storage/RecordTypeModel.js';
+import type { WorkflowStepModel } from '../model/storage/WorkflowStepModel.js';
+import type { RecordTypes } from '../recordTypes/RecordTypes.js';
+import type { Services as Workflow } from '../workflows/WorkflowSteps.js';
+import { hasEditAccess, hasTransitionRoleAuthorization } from './access.js';
 
 type AnyRecord = Record<string, unknown>;
 type RecordTypeLike = Partial<RecordTypeModel>;

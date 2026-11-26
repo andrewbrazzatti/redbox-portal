@@ -1,11 +1,11 @@
-import { domainOperation } from '../domainOperation';
-import { suppliedDataProperties } from '../suppliedDataProperties';
-import { persistenceObjectId, persistenceObjectIdField } from '../mongodb/identity';
-import { persistenceStringTimestamps } from '../timestamps';
+import { domainOperation } from '../domainOperation.js';
+import { suppliedDataProperties } from '../suppliedDataProperties.js';
+import { persistenceObjectId, persistenceObjectIdField } from '../mongodb/identity.js';
+import { persistenceStringTimestamps } from '../timestamps.js';
 import { ObjectId } from 'mongodb';
-import { PersistenceError } from '../errors';
-import { assertJsonValue } from '../cache/validation';
-import { normalizePersistenceField } from '../scalars';
+import { PersistenceError } from '../errors.js';
+import { assertJsonValue } from '../cache/validation.js';
+import { normalizePersistenceField } from '../scalars.js';
 
 export type SiemCollection = 'securityevent' | 'siemdeliveryattempt';
 interface Field {

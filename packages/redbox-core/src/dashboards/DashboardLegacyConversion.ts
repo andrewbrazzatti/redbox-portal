@@ -18,7 +18,7 @@
  * It is not a runtime fallback. Pure functions only; callers supply captured
  * inputs and persist the result.
  */
-import type { DashboardViewConfig, DashboardViewDefinition } from '../config/dashboardview.config';
+import type { DashboardViewConfig, DashboardViewDefinition } from '../config/dashboardview.config.js';
 import {
   DashboardConfigurationData,
   DashboardModeContext,
@@ -36,7 +36,7 @@ import {
   setTargetSettings,
   targetKey,
   targetLabel,
-} from '../configmodels/DashboardSettings';
+} from '../configmodels/DashboardSettings.js';
 
 type AnyRecord = Record<string, unknown>;
 

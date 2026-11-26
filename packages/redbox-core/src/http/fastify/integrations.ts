@@ -1,9 +1,9 @@
 import type { FastifyRequest, FastifyReply } from 'fastify';
-import type { RouteBinding } from './routes';
-import { readRequest, readAction } from './readActions';
-import { integrationAdministratorPrelude } from '../actions/integrationGuard';
-import { formVocabularyPrelude, formVocabularyFailure } from '../actions/formVocabulary';
-import { formVocabularyRoutes } from '../integrationRoutes';
+import type { RouteBinding } from './routes.js';
+import { readRequest, readAction } from './readActions.js';
+import { integrationAdministratorPrelude } from '../actions/integrationGuard.js';
+import { formVocabularyPrelude, formVocabularyFailure } from '../actions/formVocabulary.js';
+import { formVocabularyRoutes } from '../integrationRoutes.js';
 const lookups = new Set(formVocabularyRoutes.map(route => route.controller + '\0' + route.action));
 /** Final executable targets retain their shared actor prelude before host validation. */
 export async function integrationGuard(binding: RouteBinding, request: FastifyRequest, reply: FastifyReply) {

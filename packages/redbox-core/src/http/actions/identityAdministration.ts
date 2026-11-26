@@ -1,13 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import { hasForeignBrandRoles, type Services as Users } from '../../identity/Users';
-import type { Services as Roles } from '../../identity/Roles';
-import { BrandingModel } from '../../model/storage/BrandingModel';
-import type { RoleModel } from '../../model/storage/RoleModel';
-import type { AuthenticatedActor } from '../context';
-import { administratorRefusal } from '../actors';
-import { validateApiRouteRequest } from '../../api-routes/validation';
-import type { ApiRouteDefinition } from '../../api-routes/types';
+import { hasForeignBrandRoles, type Services as Users } from '../../identity/Users.js';
+import type { Services as Roles } from '../../identity/Roles.js';
+import { BrandingModel } from '../../model/storage/BrandingModel.js';
+import type { RoleModel } from '../../model/storage/RoleModel.js';
+import type { AuthenticatedActor } from '../context.js';
+import { administratorRefusal } from '../actors.js';
+import { validateApiRouteRequest } from '../../api-routes/validation.js';
+import type { ApiRouteDefinition } from '../../api-routes/types.js';
 import {
   referenceData,
   referenceErrors,
@@ -15,7 +15,7 @@ import {
   referenceValue,
   type ReferenceRequest,
   type ReferenceResult,
-} from './reference';
+} from './reference.js';
 
 export interface IdentityAdministrationInput {
   readonly users: Pick<

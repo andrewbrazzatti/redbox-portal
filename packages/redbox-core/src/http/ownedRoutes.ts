@@ -1,20 +1,20 @@
-import { registerCoreApiRoutes } from '../api-routes/route-registry';
-import { referenceReadDeclarations, appConfigFormReadRoute } from './referenceRoutes';
-import { authenticationRoutes } from './authenticationRoutes';
-import { pageRoutes } from './pageRoutes';
-import { formVocabularyRoutes } from './integrationRoutes';
-import { configuredActionRoutes } from './mutationRoutes';
-import { resumableUploadRoutes } from './uploadRoutes';
-import { addDataStreamsRoute } from '../api-routes/groups/records';
+import { registerCoreApiRoutes } from '../api-routes/route-registry.js';
+import { referenceReadDeclarations, appConfigFormReadRoute } from './referenceRoutes.js';
+import { authenticationRoutes } from './authenticationRoutes.js';
+import { pageRoutes } from './pageRoutes.js';
+import { formVocabularyRoutes } from './integrationRoutes.js';
+import { configuredActionRoutes } from './mutationRoutes.js';
+import { resumableUploadRoutes } from './uploadRoutes.js';
+import { addDataStreamsRoute } from '../api-routes/groups/records.js';
 const datastreamWriteRoutes = [addDataStreamsRoute];
 const csrfTokenRoute = { method: 'get', path: '/csrfToken' };
-import { progressOperationRoutes, progressSocketGrantRoute } from './progressRoutes';
-import { brandingDeliveryRoutes, fontDeliveryRoute, dynamicAssetRoutes } from './assetRoutes';
-import { datastreamReadRoutes } from './datastreamRoutes';
-import { recordQueryReadDeclarations } from './readRoutes';
-import { mutationDeclarations } from './mutationRoutes';
-import { identityAdministrationDeclarations } from './identityRoutes';
-import { integrationDeclarations } from './integrationRoutes';
+import { progressOperationRoutes, progressSocketGrantRoute } from './progressRoutes.js';
+import { brandingDeliveryRoutes, fontDeliveryRoute, dynamicAssetRoutes } from './assetRoutes.js';
+import { datastreamReadRoutes } from './datastreamRoutes.js';
+import { recordQueryReadDeclarations } from './readRoutes.js';
+import { mutationDeclarations } from './mutationRoutes.js';
+import { identityAdministrationDeclarations } from './identityRoutes.js';
+import { integrationDeclarations } from './integrationRoutes.js';
 const pageRootRoute = { method: 'all', path: '/' };
 // Deduplicate API declarations that also participate in a browser family.
 const ownedHttpDeclarations = [
@@ -36,7 +36,7 @@ export interface DeclaredHttpOwner {
   readonly path: string;
   readonly controller?: string;
   readonly action?: string;
-  readonly policy?: import('../api-routes/types').ApiRouteDefinition['policy'];
+  readonly policy?: import('../api-routes/types.js').ApiRouteDefinition['policy'];
 }
 export interface HttpOwnerDeclaration {
   readonly route: DeclaredHttpOwner;

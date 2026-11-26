@@ -8,11 +8,11 @@ import type {
   DoiGeoLocationMapping,
   DoiProfile,
   DoiRelatedItemMapping,
-} from '../../configmodels/DoiPublishing';
-import { RBValidationError } from '../../model/RBValidationError';
-import { asStringArray, asTrimmedString, evaluateBinding } from './bindings';
-import { createBindingContext } from './context';
-import type { DoiAction, DoiRecordModel } from './types';
+} from '../../configmodels/DoiPublishing.js';
+import { RBValidationError } from '../../model/RBValidationError.js';
+import { asStringArray, asTrimmedString, evaluateBinding } from './bindings.js';
+import { createBindingContext } from './context.js';
+import type { DoiAction, DoiRecordModel } from './types.js';
 
 type JsonObject = Record<string, unknown>;
 

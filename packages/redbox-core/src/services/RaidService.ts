@@ -1,1 +1,1 @@
-export * from '../integrations/Raid';
+export * from '../integrations/Raid.js';

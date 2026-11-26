@@ -1,9 +1,9 @@
 import type { FastifyRequest, FastifyReply } from 'fastify';
-import { requestContext } from '../context';
-import { requestAccepts, sendSerializedJson, sendApiErrors } from './responses';
-import { preparePageRendering, type PageRenderingInput, type PageResponse } from '../../pages/rendering';
-import { HttpFailure, safeHttpErrorStatus, httpReplySubmitted } from './errorBoundary';
-import { requestPathname } from './router';
+import { requestContext } from '../context.js';
+import { requestAccepts, sendSerializedJson, sendApiErrors } from './responses.js';
+import { preparePageRendering, type PageRenderingInput, type PageResponse } from '../../pages/rendering.js';
+import { HttpFailure, safeHttpErrorStatus, httpReplySubmitted } from './errorBoundary.js';
+import { requestPathname } from './router.js';
 
 /** Native transport facts are read at invocation, after beforeAction hooks. */
 export function nativePageRenderingFacts(request: FastifyRequest, input: PageRenderingInput, csrfToken: () => string) {

@@ -1,4 +1,4 @@
-import type { AgendaJobsConfig } from './agendaQueue.config';
+import type { AgendaJobsConfig } from './agendaQueue.config.js';
 
 export const RECORD_POST_COMMIT_RECONCILIATION_JOB_NAME = 'RecordsService-ReconcilePostCommitSave';
 

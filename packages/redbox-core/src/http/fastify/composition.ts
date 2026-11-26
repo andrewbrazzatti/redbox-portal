@@ -1,33 +1,33 @@
-import { createBrandingUploadBoundary } from './brandingUploads';
-import type { BrandingUploadInput } from '../actions/brandingUploads';
+import { createBrandingUploadBoundary } from './brandingUploads.js';
+import type { BrandingUploadInput } from '../actions/brandingUploads.js';
 import type { FastifyRequest, FastifyReply } from 'fastify';
 import {
   prepareDatastreamUploads,
   createDatastreamUploadBoundary,
   type DatastreamUploadBoundaryInput,
-} from './datastreamUploads';
-import type { Application } from '../../application';
-import type { ResolvedRegistration } from '../../extensions/resolution';
-import type { HttpHookContribution, HttpFallbackContribution, ControllerRegistration } from '../contracts';
-import type { BoundControllerFactory } from '../controllers';
-import { FastifyHost, type FastifyHostOptions } from './FastifyHost';
-import { composeControllers } from './registration';
-import { composeRoutes, type ResolvedHttpRoute, type RouteGuards, type RouteRegistration } from './routes';
-import { bindNativeRouteSecurity, type NativePolicy } from './policies';
-import type { createNativeCsrf } from './csrf';
-import { installSafeHttpErrors, type SafeHttpObservers } from './responses';
-import { prepareNativeParsers, type NativeParserOptions } from './parsers';
-import type { FastifyPreparation } from './preparation';
-import { httpReplySubmitted } from './errorBoundary';
-import { composeHttpHooks } from './hooks';
-import { composeHttpFallbacks } from './fallbacks';
-import { validateRouteRequest } from './validation';
-import { HttpRouteRegistry, type CoreNamespaceConfiguration } from './registry';
-import { StaticOwnershipTable } from './staticOwnership';
-import type { HttpOwnerDeclaration } from '../ownedRoutes';
-import type { PoliciesConfig } from '../../config/policies.config';
-import { requestContext } from '../context';
-import { sendApiErrors } from './responses';
+} from './datastreamUploads.js';
+import type { Application } from '../../application/index.js';
+import type { ResolvedRegistration } from '../../extensions/resolution.js';
+import type { HttpHookContribution, HttpFallbackContribution, ControllerRegistration } from '../contracts.js';
+import type { BoundControllerFactory } from '../controllers.js';
+import { FastifyHost, type FastifyHostOptions } from './FastifyHost.js';
+import { composeControllers } from './registration.js';
+import { composeRoutes, type ResolvedHttpRoute, type RouteGuards, type RouteRegistration } from './routes.js';
+import { bindNativeRouteSecurity, type NativePolicy } from './policies.js';
+import type { createNativeCsrf } from './csrf.js';
+import { installSafeHttpErrors, type SafeHttpObservers } from './responses.js';
+import { prepareNativeParsers, type NativeParserOptions } from './parsers.js';
+import type { FastifyPreparation } from './preparation.js';
+import { httpReplySubmitted } from './errorBoundary.js';
+import { composeHttpHooks } from './hooks.js';
+import { composeHttpFallbacks } from './fallbacks.js';
+import { validateRouteRequest } from './validation.js';
+import { HttpRouteRegistry, type CoreNamespaceConfiguration } from './registry.js';
+import { StaticOwnershipTable } from './staticOwnership.js';
+import type { HttpOwnerDeclaration } from '../ownedRoutes.js';
+import type { PoliciesConfig } from '../../config/policies.config.js';
+import { requestContext } from '../context.js';
+import { sendApiErrors } from './responses.js';
 
 /** Internal prototype inputs, not an extension loader or production host selector. */
 export interface ControllerHostOptions extends Omit<FastifyHostOptions, 'prepare'> {
@@ -43,7 +43,7 @@ export interface ControllerHostOptions extends Omit<FastifyHostOptions, 'prepare
   brandingUploadInput?(): BrandingUploadInput;
   prepareIntegrations?(server: import('node:http').Server): Promise<void>;
   readonly composition?: Pick<
-    Awaited<ReturnType<typeof import('../../extensions/v2').resolveExtensionsV2>>,
+    Awaited<ReturnType<typeof import('../../extensions/v2.js').resolveExtensionsV2>>,
     'routePlan' | 'controllerPlan' | 'hookPlan' | 'fallbackPlan' | 'registry'
   >;
   readonly controllers: readonly ResolvedRegistration<ControllerRegistration>[];
@@ -126,7 +126,7 @@ export async function createControllerHost(
   const brandingBoundary = brandingUploadInput && createBrandingUploadBoundary(brandingUploadInput);
   const brandingUploadNames = new Set(brandingUploadRoutes.map(route => route.declaration.name));
   const boundary = (request: FastifyRequest) => {
-    const binding = (request.routeOptions.config as { redboxRoute?: import('./routes').RouteBinding }).redboxRoute;
+    const binding = (request.routeOptions.config as { redboxRoute?: import('./routes.js').RouteBinding }).redboxRoute;
     return binding && brandingUploadNames.has(binding.route.declaration.name) ? brandingBoundary : uploadBoundary;
   };
   const registry =

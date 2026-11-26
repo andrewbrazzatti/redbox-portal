@@ -3,7 +3,7 @@
  * Auto-generated from config/vocab.js
  */
 
-import { BrandingModel } from '../model/storage/BrandingModel';
+import { BrandingModel } from '../model/storage/BrandingModel.js';
 
 export interface VocabExternalEndpoint {
     method: 'get' | 'post';

@@ -1,11 +1,11 @@
-import type { RecordFieldWriteResult } from './RecordWriteOptions';
-import StorageServiceResponse from './StorageServiceResponse';
+import type { RecordFieldWriteResult } from './RecordWriteOptions.js';
+import StorageServiceResponse from './StorageServiceResponse.js';
 import { cloneDeep, isEqual } from 'lodash';
-import { DatastreamRequestContext } from './DatastreamService';
-import { DeletedRecordModel, RecordModel, UserModel } from './model';
-import type { FormAttributes } from './persistence/rows';
-import { NormalizedRecordRelation } from './config/recordtype.config';
-import type { RecordSaveContext, RecordSaveResponse } from './RecordSaveResponse';
+import { DatastreamRequestContext } from './DatastreamService.js';
+import { DeletedRecordModel, RecordModel, UserModel } from './model/index.js';
+import type { FormAttributes } from './persistence/rows/index.js';
+import { NormalizedRecordRelation } from './config/recordtype.config.js';
+import type { RecordSaveContext, RecordSaveResponse } from './RecordSaveResponse.js';
 
 type AnyRecord = Record<string, unknown>;
 type RecordInput = RecordModel | Record<string, unknown>;
@@ -331,7 +331,7 @@ export interface RecordsService {
     brand?: unknown,
     context?: RecordSaveContext
   ): Promise<RecordSaveResponse>;
-  getFigshareIntentStorage(): import('./StorageService').StorageService;
+  getFigshareIntentStorage(): import('./StorageService.js').StorageService;
   setRecordFields(
     oid: string,
     fields: AnyRecord,

@@ -1,6 +1,6 @@
 import { FormConfigFrame } from '@researchdatabox/sails-ng-common';
 
-import generatedViewOnly from './generated-view-only';
+import generatedViewOnly from './generated-view-only.js';
 
 /**
  * Core form configurations.

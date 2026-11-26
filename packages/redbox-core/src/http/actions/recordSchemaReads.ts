@@ -1,6 +1,6 @@
-import { normalizeRedboxCanonicalJsonV1 } from '../../record-contract/canonical-json';
-import type { Services as Schemas } from '../../recordSchema/RecordSchema';
-import { validateApiRouteRequest } from '../../api-routes/validation';
+import { normalizeRedboxCanonicalJsonV1 } from '../../record-contract/canonical-json.js';
+import type { Services as Schemas } from '../../recordSchema/RecordSchema.js';
+import { validateApiRouteRequest } from '../../api-routes/validation.js';
 import {
   buildRecordSchemaInvalidRequestProblem,
   RECORD_SCHEMA_RESPONSE_MEDIA_TYPE,
@@ -8,18 +8,18 @@ import {
   RECORD_SCHEMA_RESPONSE_CACHE_CONTROL,
   RECORD_SCHEMA_RESPONSE_VARY,
   recordSchemaImmutableUrl,
-} from '../../api-routes/record-schema-response';
+} from '../../api-routes/record-schema-response.js';
 import {
   schemaProblem,
   createSchemaFailure,
   updateSchemaFailure,
   immutableSchemaFailure,
   schemaResponseHeaders,
-} from '../../api-routes/schemaDelivery';
-import { BrandingModel } from '../../model/storage/BrandingModel';
-import { UserModel } from '../../model/storage/UserModel';
-import { jsonResult, type ReferenceRequest, type ReferenceResult } from './reference';
-import type { ApiRouteDefinition } from '../../api-routes/types';
+} from '../../api-routes/schemaDelivery.js';
+import { BrandingModel } from '../../model/storage/BrandingModel.js';
+import { UserModel } from '../../model/storage/UserModel.js';
+import { jsonResult, type ReferenceRequest, type ReferenceResult } from './reference.js';
+import type { ApiRouteDefinition } from '../../api-routes/types.js';
 export interface RecordSchemaReadInput {
   readonly schemas: Pick<Schemas.RecordSchema, 'resolveCreate' | 'resolveUpdate' | 'resolveImmutable'>;
   readonly rootContext?: string;

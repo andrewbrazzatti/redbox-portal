@@ -1,12 +1,12 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { ExtensionError } from '../../extensions/loading';
-import type { ResolvedRegistration } from '../../extensions/resolution';
-import type { HttpHookContribution, HttpObservationRequest, SafeHttpError } from '../contracts';
-import type { FastifyPreparation } from './preparation';
-import { httpReplySubmitted, normalizeHttpError, safeHttpErrorStatus } from './errorBoundary';
-import { requestPathname } from './router';
-import { trackHttpRequestWork } from '../../middleware/requestLifetime';
-import { assertPublicHttpName, type HttpTargetNamespace } from './targetNames';
+import { ExtensionError } from '../../extensions/loading.js';
+import type { ResolvedRegistration } from '../../extensions/resolution.js';
+import type { HttpHookContribution, HttpObservationRequest, SafeHttpError } from '../contracts.js';
+import type { FastifyPreparation } from './preparation.js';
+import { httpReplySubmitted, normalizeHttpError, safeHttpErrorStatus } from './errorBoundary.js';
+import { requestPathname } from './router.js';
+import { trackHttpRequestWork } from '../../middleware/requestLifetime.js';
+import { assertPublicHttpName, type HttpTargetNamespace } from './targetNames.js';
 
 /** Callback continuation preserves synchronous native response error handling.
  * Track stage work separately: a terminal response can release the callback lease. */

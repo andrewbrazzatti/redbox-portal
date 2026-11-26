@@ -1,13 +1,13 @@
-import { sendPageError } from '../fastify/pages';
+import { sendPageError } from '../fastify/pages.js';
 import type { FastifyRequest, FastifyReply } from 'fastify';
-import { defineController } from '../controllers';
-import { runNativePage, type PageControllerInput } from './PageController';
-import { shellPage, editPage, dashboardPage, dashboardViewPage, appConfigPage, reportsPage } from '../../pages/browser';
-import type { NativeAuthenticationActions } from '../fastify/authentication';
-import * as m from './MutationControllers';
-import * as i from './IntegrationControllers';
-import * as a from './IdentityAdministrationControllers';
-import * as r from './ReadControllers';
+import { defineController } from '../controllers.js';
+import { runNativePage, type PageControllerInput } from './PageController.js';
+import { shellPage, editPage, dashboardPage, dashboardViewPage, appConfigPage, reportsPage } from '../../pages/browser.js';
+import type { NativeAuthenticationActions } from '../fastify/authentication.js';
+import * as m from './MutationControllers.js';
+import * as i from './IntegrationControllers.js';
+import * as a from './IdentityAdministrationControllers.js';
+import * as r from './ReadControllers.js';
 
 export interface BrowserPageBinding {
   readonly pages: PageControllerInput;

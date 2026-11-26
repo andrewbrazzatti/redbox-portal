@@ -1,6 +1,6 @@
-import type { AuthenticatedActor } from '../authentication/HttpIdentity';
-import { UserModel } from '../model/storage/UserModel';
-import { BrandingModel } from '../model/storage/BrandingModel';
+import type { AuthenticatedActor } from '../authentication/HttpIdentity.js';
+import { UserModel } from '../model/storage/UserModel.js';
+import { BrandingModel } from '../model/storage/BrandingModel.js';
 
 /** Shared action guard; run before route-specific validation/error mapping. */
 export function administratorRefusal(actor: AuthenticatedActor | undefined, brandId: string) {

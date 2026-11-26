@@ -1,5 +1,5 @@
-import type { RecordHookDefinition, RecordHooksConfig, RecordTypeConfig } from '../config/recordtype.config';
-import { validateActionExecutionPolicy, validateActionId } from '../action-execution/policy';
+import type { RecordHookDefinition, RecordHooksConfig, RecordTypeConfig } from '../config/recordtype.config.js';
+import { validateActionExecutionPolicy, validateActionId } from '../action-execution/policy.js';
 
 /** Deliberate migration of known built-in expressions, never service-path dispatch. */
 const builtins: Readonly<Record<string, string>> = Object.freeze({

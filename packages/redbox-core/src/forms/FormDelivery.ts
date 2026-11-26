@@ -1,15 +1,15 @@
 import _ from 'lodash';
 import { firstValueFrom } from 'rxjs';
-import type { Forms } from './Forms';
-import type { Services as Prehydrate } from './FormPayloadPrehydrate';
-import type { Services as Workflows } from '../workflows/WorkflowSteps';
-import type { RecordTypes } from '../recordTypes';
-import type { BrandingModel } from '../model/storage/BrandingModel';
-import type { RecordModel } from '../model/storage/RecordModel';
-import type { UserModel } from '../model/storage/UserModel';
-import type { FormAttributes } from '../persistence/rows';
+import type { Forms } from './Forms.js';
+import type { Services as Prehydrate } from './FormPayloadPrehydrate.js';
+import type { Services as Workflows } from '../workflows/WorkflowSteps.js';
+import type { RecordTypes } from '../recordTypes/index.js';
+import type { BrandingModel } from '../model/storage/BrandingModel.js';
+import type { RecordModel } from '../model/storage/RecordModel.js';
+import type { UserModel } from '../model/storage/UserModel.js';
+import type { FormAttributes } from '../persistence/rows/index.js';
 import type { ReusableFormDefinitions } from '@researchdatabox/sails-ng-common';
-import { recordRepresentationConcurrency } from '../RecordHttpConcurrency';
+import { recordRepresentationConcurrency } from '../RecordHttpConcurrency.js';
 
 type FingerprintRecord = Record<string, unknown>;
 export interface FormDeliveryInput {

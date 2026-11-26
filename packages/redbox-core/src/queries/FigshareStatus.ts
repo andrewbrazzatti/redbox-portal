@@ -4,10 +4,10 @@ import {
   resolveFigshareConnectionToken,
   type FigshareFixtureConfig,
   type FigsharePublishingConfigData,
-} from '../configmodels/FigsharePublishing';
-import type { FigshareDevConfig } from '../config/figshareDev.config';
-import type { FigshareSourceIntent, FigshareSyncModel } from '../model/storage/FigshareSyncModel';
-import type { IntegrationStatusSummary } from './IntegrationAudits';
+} from '../configmodels/FigsharePublishing.js';
+import type { FigshareDevConfig } from '../config/figshareDev.config.js';
+import type { FigshareSourceIntent, FigshareSyncModel } from '../model/storage/FigshareSyncModel.js';
+import type { IntegrationStatusSummary } from './IntegrationAudits.js';
 export interface ResolvedFigsharePublishingConfigData extends FigsharePublishingConfigData {
   processingError?: string;
   runtime: { mode: 'live' | 'fixture'; fixtures?: FigshareFixtureConfig };

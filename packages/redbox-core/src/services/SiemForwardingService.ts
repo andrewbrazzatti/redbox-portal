@@ -1,1 +1,1 @@
-export * from '../integrations/SiemForwarding';
+export * from '../integrations/SiemForwarding.js';

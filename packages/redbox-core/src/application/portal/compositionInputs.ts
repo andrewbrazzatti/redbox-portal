@@ -1,13 +1,13 @@
-import type { ExtensionResolutionV2Options } from '../../extensions/v2';
-import type { ControllerHostOptions } from '../../http/fastify/composition';
-import type { NativePolicyInput } from '../../http/fastify/policies';
-import type { NativeCsrfInput } from '../../http/fastify/csrf';
-import type { NativeAuthenticationRoutesInput } from '../../http/fastify/authentication';
-import type { NativeParserOptions } from '../../http/fastify/parsers';
-import type { SafeHttpObservers } from '../../http/fastify/responses';
-import type { apiRouteRegistrations } from '../../http/fastify/routes';
-import type { loadInstalledExtensionProvidersV2 } from '../../extensions/v2';
-import type { CoreNamespaceConfiguration } from '../../http/fastify/registry';
+import type { ExtensionResolutionV2Options } from '../../extensions/v2.js';
+import type { ControllerHostOptions } from '../../http/fastify/composition.js';
+import type { NativePolicyInput } from '../../http/fastify/policies.js';
+import type { NativeCsrfInput } from '../../http/fastify/csrf.js';
+import type { NativeAuthenticationRoutesInput } from '../../http/fastify/authentication.js';
+import type { NativeParserOptions } from '../../http/fastify/parsers.js';
+import type { SafeHttpObservers } from '../../http/fastify/responses.js';
+import type { apiRouteRegistrations } from '../../http/fastify/routes.js';
+import type { loadInstalledExtensionProvidersV2 } from '../../extensions/v2.js';
+import type { CoreNamespaceConfiguration } from '../../http/fastify/registry.js';
 
 /** Production must select every option, including an explicit undefined for a
  * deliberately disabled callback. Prototype defaults remain available to fixtures.

@@ -1,55 +1,55 @@
 import path from 'node:path';
-import { retainHttpRequestFollowup } from '../../middleware/requestLifetime';
+import { retainHttpRequestFollowup } from '../../middleware/requestLifetime.js';
 import type { Observable } from 'rxjs';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import { ApplicationRuntime, type ApplicationModule, type ApplicationWork } from '../Application';
-import { runApplicationMigrations } from '../migrations';
-import { loadPortalConfiguration } from '../../configuration/portal';
-import { ConfigModelRegistry } from '../../configuration/ConfigModelRegistry';
-import type { PersistenceOwner } from '../../persistence/owner';
-import * as persistence from '../../persistence/runtime';
-import { initializeCachePersistence } from '../../persistence/cache/runtime';
-import { initializeStoragePersistence } from '../../persistence/storage/runtime';
-import { prepareSelectedPersistenceIndexes, type StorageIndexPreparation } from '../../persistence/maintenance';
-import { type ExtensionFactory, type ExtensionWork, type ResolvedRegistration } from '../../extensions';
-import type { ResolvedExtensionData } from '../../extensions/resolution';
-import type { AgendaJobHandler } from '../../queues/AgendaQueue';
-import { ScheduledWork } from '../../queues/ScheduledWork';
-import { selectedAgendaMongoOptions } from '../../queues/indexes';
+import { ApplicationRuntime, type ApplicationModule, type ApplicationWork } from '../Application.js';
+import { runApplicationMigrations } from '../migrations.js';
+import { loadPortalConfiguration } from '../../configuration/portal.js';
+import { ConfigModelRegistry } from '../../configuration/ConfigModelRegistry.js';
+import type { PersistenceOwner } from '../../persistence/owner.js';
+import * as persistence from '../../persistence/runtime.js';
+import { initializeCachePersistence } from '../../persistence/cache/runtime.js';
+import { initializeStoragePersistence } from '../../persistence/storage/runtime.js';
+import { prepareSelectedPersistenceIndexes, type StorageIndexPreparation } from '../../persistence/maintenance.js';
+import { type ExtensionFactory, type ExtensionWork, type ResolvedRegistration } from '../../extensions/index.js';
+import type { ResolvedExtensionData } from '../../extensions/resolution.js';
+import type { AgendaJobHandler } from '../../queues/AgendaQueue.js';
+import { ScheduledWork } from '../../queues/ScheduledWork.js';
+import { selectedAgendaMongoOptions } from '../../queues/indexes.js';
 import {
   convertQueuedRecordHookData,
   migrateQueuedRecordHooks,
   QUEUED_PAYLOAD_OPERATIONS_MIGRATION_NAME,
-} from '../../queues/migrateRecordHooks';
-import type { RecordModel } from '../../model/storage/RecordModel';
-import { portalDataPlan } from './data';
-import { portalProviderPlan } from './providers';
-import { portalRecordOperations } from './recordOperations';
-import { FormConfigExports as coreForms } from '../../form-config';
-import { loadInstalledExtensionProvidersV2 } from '../../extensions/v2';
-import { ExtensionError } from '../../extensions/loading';
-import { resolvePortalInstallation, type PortalFastifySelection } from './installation';
-import type { ProductionExtensionLoadingOptions } from './compositionInputs';
+} from '../../queues/migrateRecordHooks.js';
+import type { RecordModel } from '../../model/storage/RecordModel.js';
+import { portalDataPlan } from './data.js';
+import { portalProviderPlan } from './providers.js';
+import { portalRecordOperations } from './recordOperations.js';
+import { FormConfigExports as coreForms } from '../../form-config/index.js';
+import { loadInstalledExtensionProvidersV2 } from '../../extensions/v2.js';
+import { ExtensionError } from '../../extensions/loading.js';
+import { resolvePortalInstallation, type PortalFastifySelection } from './installation.js';
+import type { ProductionExtensionLoadingOptions } from './compositionInputs.js';
 
 export interface PortalApplicationContext {
   readonly models: ConfigModelRegistry;
   readonly owner: PersistenceOwner;
-  readonly config: Readonly<import('../../configuration/portal').PortalConfiguration>;
+  readonly config: Readonly<import('../../configuration/portal.js').PortalConfiguration>;
   readonly data: ReturnType<typeof portalDataPlan>;
   readonly providers: ReturnType<typeof portalProviderPlan>;
   readonly log: ILogger;
 }
 type LifecycleResolution = {
-  readonly raw?: import('./rawHttp').PortalRawHttp;
+  readonly raw?: import('./rawHttp.js').PortalRawHttp;
   readonly rawDeclaration?: ExtensionFactory;
-  readonly pages?: import('./pageHttpPlan').PortalPages;
+  readonly pages?: import('./pageHttpPlan.js').PortalPages;
   readonly pageDeclaration?: ExtensionFactory;
 } & Pick<ResolvedExtensionData, 'modules' | 'migrations' | 'bootstrap' | 'views' | 'assets'>;
 type InstalledContributions = {
   readonly providers: readonly {
     readonly name: string;
     readonly declaration: Pick<
-      import('../../extensions').ExtensionData,
+      import('../../extensions/index.js').ExtensionData,
       'forms' | 'configModels' | 'contributors' | 'config' | 'workflows' | 'jobs'
     >;
   }[];
@@ -66,7 +66,7 @@ export interface PortalPdfInput {
     'startAudit' | 'completeAudit' | 'failAudit'
   >;
   runAcceptedWork<T>(operation: () => Promise<T>): Promise<T>;
-  brandById(id: string): import('../../model/storage/BrandingModel').BrandingModel | undefined;
+  brandById(id: string): import('../../model/storage/BrandingModel.js').BrandingModel | undefined;
   optionsForBrand(name: string): Readonly<Record<string, unknown>>;
   stagingDisk(): ReturnType<ReturnType<ReturnType<typeof portalDataPlan>['disks']['get']>['stagingDisk']>;
 }
@@ -93,7 +93,7 @@ export interface PortalApplicationOptions {
     readonly emailOperations?: Readonly<Record<string, (...args: unknown[]) => unknown>>;
     readonly jobs?: Readonly<Record<string, AgendaJobHandler>>;
     readonly schedules?: Readonly<Record<string, () => Promise<void>>>;
-    readonly contributors?: Readonly<Record<string, import('../../record-contract').RecordContractContributor>>;
+    readonly contributors?: Readonly<Record<string, import('../../record-contract/index.js').RecordContractContributor>>;
     readonly vocabularyLookups?: Readonly<
       Record<string, ReturnType<Parameters<typeof portalDataPlan>[3]['resolveVocabularyLookup']>>
     >;

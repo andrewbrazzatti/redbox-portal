@@ -1,17 +1,17 @@
-import { referenceErrors } from '../actions/reference';
+import { referenceErrors } from '../actions/reference.js';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
-import { PageArtifacts } from '../../pages/Artifacts';
-import { applyPageHeaders, isImmutableAssetPath, type PageHeaderInput } from '../../pages/headers';
-import { sendSerializedJson, sendFreshResponse } from './responses';
-import { pagePreparationFailure } from './pages';
-import { sendReadStream } from './readStreams';
-import { requestPathname } from './router';
+import { PageArtifacts } from '../../pages/Artifacts.js';
+import { applyPageHeaders, isImmutableAssetPath, type PageHeaderInput } from '../../pages/headers.js';
+import { sendSerializedJson, sendFreshResponse } from './responses.js';
+import { pagePreparationFailure } from './pages.js';
+import { sendReadStream } from './readStreams.js';
+import { requestPathname } from './router.js';
 import mime from 'mime-types';
 import ranges from 'range-parser';
-import { markImmutableAsset } from './assetCookies';
-import { preserveAssetFailureHeaders, httpReplySubmitted } from './errorBoundary';
+import { markImmutableAsset } from './assetCookies.js';
+import { preserveAssetFailureHeaders, httpReplySubmitted } from './errorBoundary.js';
 /** Publish representation bytes through the native freshness and HEAD boundary. */
 export function sendAssetBytes(request: FastifyRequest, reply: FastifyReply, body: string | Buffer) {
   let type = String(

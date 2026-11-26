@@ -1,28 +1,28 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 // Loads the Session field augmentation for programs that do not reach authentication.ts.
-import type {} from './authentication';
-import type { BrandingRepository, BrandRow } from '../../persistence/branding/BrandingRepository';
-import type { PathRules, RuleRole } from '../../authorization/PathRules';
-import { schemaProblem } from '../../api-routes/schemaDelivery';
+import type {} from './authentication.js';
+import type { BrandingRepository, BrandRow } from '../../persistence/branding/BrandingRepository.js';
+import type { PathRules, RuleRole } from '../../authorization/PathRules.js';
+import { schemaProblem } from '../../api-routes/schemaDelivery.js';
 import {
   buildRecordSchemaForbiddenProblem,
   RECORD_SCHEMA_PROBLEM_MEDIA_TYPE,
   RECORD_SCHEMA_RESPONSE_CACHE_CONTROL,
   RECORD_SCHEMA_RESPONSE_VARY,
-} from '../../api-routes/record-schema-response';
+} from '../../api-routes/record-schema-response.js';
 import {
   requestContext,
   resolveRequestActor,
   resolveRequestBrand,
   clearRequestActor,
   type AuthenticatedActor,
-} from '../context';
-import type { RouteComposition, RouteGuards } from './routes';
-import type { createNativeCsrf } from './csrf';
-import { requestPathname } from './router';
-import { sendLoginRedirect } from './responses';
-import { requestString } from '../requestValues';
-import { httpReplySubmitted } from './errorBoundary';
+} from '../context.js';
+import type { RouteComposition, RouteGuards } from './routes.js';
+import type { createNativeCsrf } from './csrf.js';
+import { requestPathname } from './router.js';
+import { sendLoginRedirect } from './responses.js';
+import { requestString } from '../requestValues.js';
+import { httpReplySubmitted } from './errorBoundary.js';
 
 export type NativePolicy = (request: FastifyRequest, reply: FastifyReply) => unknown | Promise<unknown>;
 export interface NativePolicyInput {

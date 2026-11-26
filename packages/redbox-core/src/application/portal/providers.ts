@@ -1,9 +1,9 @@
-import { hasActiveHttpRequest, drainHttpRequests } from '../../middleware/requestLifetime';
+import { hasActiveHttpRequest, drainHttpRequests } from '../../middleware/requestLifetime.js';
 import { firstValueFrom } from 'rxjs';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { PortalConfiguration } from '../../configuration/portal';
-import type { PersistenceOwner } from '../../persistence/owner';
-import { getCacheEntryRepository } from '../../persistence/cache/runtime';
+import type { PortalConfiguration } from '../../configuration/portal.js';
+import type { PersistenceOwner } from '../../persistence/owner.js';
+import { getCacheEntryRepository } from '../../persistence/cache/runtime.js';
 import {
   getVocabularyRepositories,
   getFigshareSyncRepository,
@@ -11,32 +11,32 @@ import {
   runAcceptedPersistenceWork,
   hasActivePersistenceWork,
   drainAcceptedPersistenceWork,
-} from '../../persistence/runtime';
-import { Services as Email } from '../../integrations/Email';
-import { Services as Notifications } from '../../integrations/IntegrationNotifications';
-import { integrationNotificationState } from '../../integrations/IntegrationNotificationState';
-import { Services as Audits } from '../../queries/IntegrationAudits';
-import { Services as Security } from '../../integrations/SecurityEvents';
-import { Services as Siem } from '../../integrations/SiemForwarding';
-import { Services as Doi } from '../../integrations/Doi';
-import { Services as Raid } from '../../integrations/Raid';
-import { Services as Oni } from '../../integrations/Oni';
-import { Services as Orcid } from '../../integrations/Orcid';
-import { Services as Figshare } from '../../integrations/Figshare';
-import { Services as FigshareVocabulary } from '../../vocabulary/FigshareVocabulary';
-import { createFigshareProvider } from '../../integrations/figshare/provider';
-import { createFigshareConfiguration } from '../../integrations/figshare/config';
-import { doiAudit } from '../../integrations/doi/audit';
-import * as doiConfiguration from '../../integrations/doi/config';
-import * as doiRuntime from '../../integrations/doi/runtime';
-import { makeClientLayer } from '../../services/doi-v2/http';
-import * as oniConfiguration from '../../integrations/oni/config';
-import { createOniRepository } from '../../integrations/oni/repository';
-import { runPublishDatasetProgram } from '../../integrations/oni/runtime';
-import { makeOniAuditService } from '../../integrations/oni/audit';
-import { RaidPublishing } from '../../configmodels/RaidPublishing';
-import { portalDomain, noDomainResources } from './domain';
-import type { portalDataPlan } from './data';
+} from '../../persistence/runtime.js';
+import { Services as Email } from '../../integrations/Email.js';
+import { Services as Notifications } from '../../integrations/IntegrationNotifications.js';
+import { integrationNotificationState } from '../../integrations/IntegrationNotificationState.js';
+import { Services as Audits } from '../../queries/IntegrationAudits.js';
+import { Services as Security } from '../../integrations/SecurityEvents.js';
+import { Services as Siem } from '../../integrations/SiemForwarding.js';
+import { Services as Doi } from '../../integrations/Doi.js';
+import { Services as Raid } from '../../integrations/Raid.js';
+import { Services as Oni } from '../../integrations/Oni.js';
+import { Services as Orcid } from '../../integrations/Orcid.js';
+import { Services as Figshare } from '../../integrations/Figshare.js';
+import { Services as FigshareVocabulary } from '../../vocabulary/FigshareVocabulary.js';
+import { createFigshareProvider } from '../../integrations/figshare/provider.js';
+import { createFigshareConfiguration } from '../../integrations/figshare/config.js';
+import { doiAudit } from '../../integrations/doi/audit.js';
+import * as doiConfiguration from '../../integrations/doi/config.js';
+import * as doiRuntime from '../../integrations/doi/runtime.js';
+import { makeClientLayer } from '../../services/doi-v2/http.js';
+import * as oniConfiguration from '../../integrations/oni/config.js';
+import { createOniRepository } from '../../integrations/oni/repository.js';
+import { runPublishDatasetProgram } from '../../integrations/oni/runtime.js';
+import { makeOniAuditService } from '../../integrations/oni/audit.js';
+import { RaidPublishing } from '../../configmodels/RaidPublishing.js';
+import { portalDomain, noDomainResources } from './domain.js';
+import type { portalDataPlan } from './data.js';
 
 function dictionary(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);

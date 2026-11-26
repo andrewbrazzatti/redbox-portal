@@ -1,20 +1,20 @@
-import { SiemReads } from '../queries/SiemReads';
+import { SiemReads } from '../queries/SiemReads.js';
 import * as Effect from 'effect/Effect';
-import type { SiemRepository } from '../persistence/siem/SiemRepository';
-import type { SiemDeliveryConfig, SiemDestinationConfig, SiemRedactionConfig } from '../configmodels/SiemConfiguration';
+import type { SiemRepository } from '../persistence/siem/SiemRepository.js';
+import type { SiemDeliveryConfig, SiemDestinationConfig, SiemRedactionConfig } from '../configmodels/SiemConfiguration.js';
 import {
   DEFAULT_SIEM_DELIVERY,
   DEFAULT_SIEM_REDACTION,
   SiemConfiguration,
   normalizeSiemConfiguration,
-} from '../configmodels/SiemConfiguration';
-import type { SecurityEventRow as SecurityEventAttributes } from '../persistence/siem/SiemRepository';
-import { buildSiemPayload, deliverSiemPayload, SiemHttpError, SiemAdapterError } from '../services/siem/SiemAdapters';
-import { redactForSiem } from '../services/siem/SiemPayloadRedactor';
-import type { SiemDeliveryResult, SiemTestInput } from '../services/siem/SiemTypes';
+} from '../configmodels/SiemConfiguration.js';
+import type { SecurityEventRow as SecurityEventAttributes } from '../persistence/siem/SiemRepository.js';
+import { buildSiemPayload, deliverSiemPayload, SiemHttpError, SiemAdapterError } from '../services/siem/SiemAdapters.js';
+import { redactForSiem } from '../services/siem/SiemPayloadRedactor.js';
+import type { SiemDeliveryResult, SiemTestInput } from '../services/siem/SiemTypes.js';
 
-import { readProgress } from '../services/siem/SiemDeliveryStore';
-import type { DestinationProgress } from '../services/siem/SiemDeliveryStore';
+import { readProgress } from '../services/siem/SiemDeliveryStore.js';
+import type { DestinationProgress } from '../services/siem/SiemDeliveryStore.js';
 
 type AgendaJobLike = { attrs?: { data?: unknown } };
 

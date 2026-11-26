@@ -1,13 +1,13 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import type { ApiValidationIssue } from '../../api-routes/validation';
-import { apiNoCacheHeaders, safeApiVersion, safeValidationApiVersion } from '../apiResponses';
-import type { FastifyPreparation } from './preparation';
+import type { ApiValidationIssue } from '../../api-routes/validation.js';
+import { apiNoCacheHeaders, safeApiVersion, safeValidationApiVersion } from '../apiResponses.js';
+import type { FastifyPreparation } from './preparation.js';
 import accepts from 'accepts';
 import fresh from 'fresh';
 import encodeUrl from 'encodeurl';
-import { requestText } from '../requestValues';
-import { safeHttpErrorStatus } from './errorBoundary';
-export { safeHttpErrorStatus, nativeClientErrors } from './errorBoundary';
+import { requestText } from '../requestValues.js';
+import { safeHttpErrorStatus } from './errorBoundary.js';
+export { safeHttpErrorStatus, nativeClientErrors } from './errorBoundary.js';
 
 /** JSON is serialized by the caller's action guard before freshness/HEAD handling. */
 export function sendSerializedJson(

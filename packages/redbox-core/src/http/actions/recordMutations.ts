@@ -1,24 +1,24 @@
-import { recordMetadataActorPrelude } from './recordMetadata';
+import { recordMetadataActorPrelude } from './recordMetadata.js';
 import _ from 'lodash';
 import type { ILogger, ReusableFormDefinitions } from '@researchdatabox/sails-ng-common';
-import type { RecordsService, RecordMetadataSubmission } from '../../RecordsService';
-import type { RecordTypes } from '../../recordTypes/RecordTypes';
-import type { Services as Workflow } from '../../workflows/WorkflowSteps';
-import type { Forms } from '../../forms/Forms';
-import type { ContextVariables } from '../../forms/ContextVariables';
-import { FormProjection } from '../../forms/FormProjection';
-import { BrandingModel } from '../../model/storage/BrandingModel';
-import { userFromActor } from '../actors';
-import type { RecordModel } from '../../model/storage/RecordModel';
-import { RECORD_SCHEMA_WRITE_PRECONDITION_HEADER } from '../../api-routes/schemas/common';
-import { validateApiRouteRequest } from '../../api-routes/validation';
-import type { ApiRouteDefinition } from '../../api-routes/types';
-import { recordSchemaImmutableUrl, recordSchemaDescribedByLink } from '../../api-routes/record-schema-response';
+import type { RecordsService, RecordMetadataSubmission } from '../../RecordsService.js';
+import type { RecordTypes } from '../../recordTypes/RecordTypes.js';
+import type { Services as Workflow } from '../../workflows/WorkflowSteps.js';
+import type { Forms } from '../../forms/Forms.js';
+import type { ContextVariables } from '../../forms/ContextVariables.js';
+import { FormProjection } from '../../forms/FormProjection.js';
+import { BrandingModel } from '../../model/storage/BrandingModel.js';
+import { userFromActor } from '../actors.js';
+import type { RecordModel } from '../../model/storage/RecordModel.js';
+import { RECORD_SCHEMA_WRITE_PRECONDITION_HEADER } from '../../api-routes/schemas/common.js';
+import { validateApiRouteRequest } from '../../api-routes/validation.js';
+import type { ApiRouteDefinition } from '../../api-routes/types.js';
+import { recordSchemaImmutableUrl, recordSchemaDescribedByLink } from '../../api-routes/record-schema-response.js';
 import {
   parsePublicRecordConcurrencyRequest,
   recordSaveResultHeaders,
   recordRepresentationConcurrency,
-} from '../../RecordHttpConcurrency';
+} from '../../RecordHttpConcurrency.js';
 import {
   createRecordSaveContext,
   readSaveRequestId,
@@ -30,7 +30,7 @@ import {
   recordSaveProblem,
   type RecordSaveResponse,
   type RecordSaveOperation,
-} from '../../RecordSaveResponse';
+} from '../../RecordSaveResponse.js';
 import {
   referenceValue as singleHttpResult,
   jsonResult,
@@ -38,8 +38,8 @@ import {
   referenceValidationErrors,
   type ReferenceRequest,
   type ReferenceResult,
-} from './reference';
-import { safeApiVersion as apiVersion, apiNoCacheHeaders } from '../apiResponses';
+} from './reference.js';
+import { safeApiVersion as apiVersion, apiNoCacheHeaders } from '../apiResponses.js';
 
 export interface RecordMutationInput {
   readonly records: Pick<

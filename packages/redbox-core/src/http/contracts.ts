@@ -1,6 +1,6 @@
 import type { FastifyReply, FastifyRequest, RouteGenericInterface } from 'fastify';
-import type { ExtensionFactory } from '../extensions/contract';
-import type { ApiRouteDefinition } from '../api-routes/types';
+import type { ExtensionFactory } from '../extensions/contract.js';
+import type { ApiRouteDefinition } from '../api-routes/types.js';
 
 /** RouteAccess authoring contract.
  * @extensionPoint Use through the public HTTP or extensions entrypoint; bind concrete application inputs and preserve route security.

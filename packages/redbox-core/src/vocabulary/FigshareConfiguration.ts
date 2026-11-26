@@ -3,9 +3,9 @@ import {
   FigsharePublishing,
   resolveFigshareConnectionToken,
   type FigsharePublishingConfigData,
-} from '../configmodels/FigsharePublishing';
-import type { FigshareDevConfig } from '../config/figshareDev.config';
-import type { ResolvedFigsharePublishingConfigData } from '../queries/FigshareStatus';
+} from '../configmodels/FigsharePublishing.js';
+import type { FigshareDevConfig } from '../config/figshareDev.config.js';
+import type { ResolvedFigsharePublishingConfigData } from '../queries/FigshareStatus.js';
 export function resolveFigshareVocabularyConfigData(
   brandConfig: unknown,
   figshareDev: FigshareDevConfig,

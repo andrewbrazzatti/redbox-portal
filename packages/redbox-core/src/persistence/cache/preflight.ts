@@ -1,9 +1,9 @@
-import type { PersistenceOwner } from '../owner';
-import { initializePersistence, persistenceOperation } from '../runtime';
-import { inspectPersistenceCollections } from '../indexPreflight';
-import { inspectPersistenceIndex, ensurePersistenceIndex } from '../indexes';
-import type { PersistenceIndex, PersistenceIndexInspection } from '../indexes';
-import { CachePersistenceError, safePersistenceFailure } from './errors';
+import type { PersistenceOwner } from '../owner.js';
+import { initializePersistence, persistenceOperation } from '../runtime.js';
+import { inspectPersistenceCollections } from '../indexPreflight.js';
+import { inspectPersistenceIndex, ensurePersistenceIndex } from '../indexes.js';
+import type { PersistenceIndex, PersistenceIndexInspection } from '../indexes.js';
+import { CachePersistenceError, safePersistenceFailure } from './errors.js';
 
 export interface CacheIndexInspection {
   mongoMajor: number;

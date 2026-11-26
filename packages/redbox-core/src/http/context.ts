@@ -1,6 +1,6 @@
 import type { FastifyRequest } from 'fastify';
-import type { BrandRow } from '../persistence/branding/BrandingRepository';
-import type { AuthenticatedActor } from '../authentication/HttpIdentity';
+import type { BrandRow } from '../persistence/branding/BrandingRepository.js';
+import type { AuthenticatedActor } from '../authentication/HttpIdentity.js';
 
 export type { BrandRow, AuthenticatedActor };
 /** HttpRequestContext authoring contract.

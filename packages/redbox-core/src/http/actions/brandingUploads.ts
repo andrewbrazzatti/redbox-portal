@@ -1,14 +1,14 @@
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { Services as Branding } from '../../branding/Branding';
-import type { Services as Logo } from '../../branding/BrandingLogo';
-import type { Services as Disks } from '../../storage/StorageManager';
-import type { ApiRouteDefinition } from '../../api-routes/types';
-import { BRANDING_TYPEFACE_FACE_MAX_BYTES } from '../../model/BrandingTypeface';
-import { mapBrandingError } from '../../branding/HttpErrors';
-import { validateApiRouteRequest, validateApiRouteFiles } from '../../api-routes/validation';
-import { administratorRefusal } from '../actors';
-import { StreamingMultipart, MultipartError, type MultipartResult } from '../integrations/multipart';
-import { actionApiData, actionApiErrors, type ActionRequest, type JsonOutput } from './jsonOutput';
+import type { Services as Branding } from '../../branding/Branding.js';
+import type { Services as Logo } from '../../branding/BrandingLogo.js';
+import type { Services as Disks } from '../../storage/StorageManager.js';
+import type { ApiRouteDefinition } from '../../api-routes/types.js';
+import { BRANDING_TYPEFACE_FACE_MAX_BYTES } from '../../model/BrandingTypeface.js';
+import { mapBrandingError } from '../../branding/HttpErrors.js';
+import { validateApiRouteRequest, validateApiRouteFiles } from '../../api-routes/validation.js';
+import { administratorRefusal } from '../actors.js';
+import { StreamingMultipart, MultipartError, type MultipartResult } from '../integrations/multipart.js';
+import { actionApiData, actionApiErrors, type ActionRequest, type JsonOutput } from './jsonOutput.js';
 export interface BrandingUploadInput {
   readonly branding: Pick<Branding.Branding, 'uploadTypefaceFace'>;
   readonly logos: Pick<Logo.BrandingLogo, 'putLogo' | 'putFavicon'>;

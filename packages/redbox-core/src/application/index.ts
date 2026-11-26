@@ -8,11 +8,11 @@ export {
   type ApplicationInitialization,
   type ApplicationWork,
   type ApplicationStatus,
-} from './Application';
+} from './Application.js';
 
 export {
   runApplicationMigrations,
   toRunnableMigrations,
   type ApplicationMigration,
   type MigrationInputs,
-} from './migrations';
+} from './migrations.js';

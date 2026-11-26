@@ -1,7 +1,7 @@
 import axios, { AxiosError } from 'axios';
 import * as Context from 'effect/Context';
 import * as Layer from 'effect/Layer';
-import type { DoiPublishing, DoiHttpResult, DoiRunContext } from './types';
+import type { DoiPublishing, DoiHttpResult, DoiRunContext } from './types.js';
 
 export class DoiHttpError extends Error {
   statusCode?: number;

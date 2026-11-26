@@ -2,13 +2,13 @@ import {
   deliverForm,
   FormDeliveryError,
   type FormDeliveryInput as DomainFormDeliveryInput,
-} from '../../forms/FormDelivery';
-import type { ContextVariables } from '../../forms/ContextVariables';
-import { BrandingModel } from '../../model/storage/BrandingModel';
-import { UserModel } from '../../model/storage/UserModel';
-import { requestString } from '../requestValues';
-import { apiNoCacheHeaders, safeApiVersion } from '../apiResponses';
-import { referenceErrors, jsonResult, type ReferenceRequest, type ReferenceResult } from './reference';
+} from '../../forms/FormDelivery.js';
+import type { ContextVariables } from '../../forms/ContextVariables.js';
+import { BrandingModel } from '../../model/storage/BrandingModel.js';
+import { UserModel } from '../../model/storage/UserModel.js';
+import { requestString } from '../requestValues.js';
+import { apiNoCacheHeaders, safeApiVersion } from '../apiResponses.js';
+import { referenceErrors, jsonResult, type ReferenceRequest, type ReferenceResult } from './reference.js';
 export interface FormDeliveryInput {
   readonly delivery: DomainFormDeliveryInput;
   readonly contextVariables: Pick<ContextVariables, 'evaluateContextVariables'>;

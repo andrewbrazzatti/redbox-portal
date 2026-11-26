@@ -1,12 +1,12 @@
-import type { PersistenceOwner } from '../owner';
+import type { PersistenceOwner } from '../owner.js';
 import { ObjectId } from 'mongodb';
-import type { NamedQueryRequest, NamedQueryPage } from './NamedQueryExecution';
-import { namedQueryCriteria, namedQueryScalar, namedQueryFieldType } from './NamedQueryExecution';
-import { projectNamedQueryRecords } from './projection';
-import type { Definition, DefinitionValues } from './ReferenceRepositories';
-import type { DocumentCollection } from '../prisma/documents';
-import type { LogicalDatastore } from '../types';
-import { PersistenceError } from '../errors';
+import type { NamedQueryRequest, NamedQueryPage } from './NamedQueryExecution.js';
+import { namedQueryCriteria, namedQueryScalar, namedQueryFieldType } from './NamedQueryExecution.js';
+import { projectNamedQueryRecords } from './projection.js';
+import type { Definition, DefinitionValues } from './ReferenceRepositories.js';
+import type { DocumentCollection } from '../prisma/documents.js';
+import type { LogicalDatastore } from '../types.js';
+import { PersistenceError } from '../errors.js';
 import {
   prismaDatabase,
   persistenceOperation,
@@ -15,19 +15,19 @@ import {
   getProgressRepositories,
   getVocabularyRepositories,
   getBrandingRepository,
-} from '../runtime';
-import { referenceFields, referenceId, decodeReference, referenceOperation } from './physical';
+} from '../runtime.js';
+import { referenceFields, referenceId, decodeReference, referenceOperation } from './physical.js';
 import {
   configurationFields,
   configurationId,
   decodeConfiguration,
   configurationOperation,
-} from '../configuration/physical';
-import { progressFields, progressId, decodeProgress, progressOperation } from '../progress/physical';
-import { vocabularyFields } from '../vocabulary/fields';
-import { vocabularyId, decodeVocabulary, vocabularyOperation } from '../vocabulary/physical';
-import { brandingFields } from '../branding/fields';
-import { decodeBranding } from '../branding/PrismaBrandingRepository';
+} from '../configuration/physical.js';
+import { progressFields, progressId, decodeProgress, progressOperation } from '../progress/physical.js';
+import { vocabularyFields } from '../vocabulary/fields.js';
+import { vocabularyId, decodeVocabulary, vocabularyOperation } from '../vocabulary/physical.js';
+import { brandingFields } from '../branding/fields.js';
+import { decodeBranding } from '../branding/PrismaBrandingRepository.js';
 
 interface Target {
   datastore: LogicalDatastore;

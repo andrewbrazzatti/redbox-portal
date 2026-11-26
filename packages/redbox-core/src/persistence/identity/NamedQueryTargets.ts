@@ -1,8 +1,8 @@
-import type { PersistenceOwner } from '../owner';
-import { projectNamedQueryRecords } from '../reference/projection';
-import type { NamedQueryRequest, NamedQueryPage } from '../reference/NamedQueryExecution';
-import { namedQueryCriteria } from '../reference/NamedQueryExecution';
-import { getIdentityRepositories } from '../runtime';
+import type { PersistenceOwner } from '../owner.js';
+import { projectNamedQueryRecords } from '../reference/projection.js';
+import type { NamedQueryRequest, NamedQueryPage } from '../reference/NamedQueryExecution.js';
+import { namedQueryCriteria } from '../reference/NamedQueryExecution.js';
+import { getIdentityRepositories } from '../runtime.js';
 
 /** Identity-owned named queries; tenant membership filtering precedes count and paging. */
 export async function executeIdentityQuery(

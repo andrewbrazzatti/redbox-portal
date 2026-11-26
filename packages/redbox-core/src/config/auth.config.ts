@@ -6,7 +6,7 @@
  * Brand-specific auth configuration is in brandingConfigurationDefaults.config.ts
  */
 
-import { AuthBootstrapConfig, PathRuleConfig, AuthRoleConfig } from './brandingConfigurationDefaults.config';
+import { AuthBootstrapConfig, PathRuleConfig, AuthRoleConfig } from './brandingConfigurationDefaults.config.js';
 
 // Re-export the types for consumers
 export { AuthBootstrapConfig, PathRuleConfig, AuthRoleConfig };

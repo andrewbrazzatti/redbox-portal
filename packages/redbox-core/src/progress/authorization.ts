@@ -1,8 +1,8 @@
-import type { RecordsService } from '../RecordsService';
-import type { Services as Progress } from './Asynchs';
-import type { RecordModel } from '../model/storage/RecordModel';
-import type { AuthenticatedActor } from '../authentication/HttpIdentity';
-import { BrandingModel } from '../model/storage/BrandingModel';
+import type { RecordsService } from '../RecordsService.js';
+import type { Services as Progress } from './Asynchs.js';
+import type { RecordModel } from '../model/storage/RecordModel.js';
+import type { AuthenticatedActor } from '../authentication/HttpIdentity.js';
+import { BrandingModel } from '../model/storage/BrandingModel.js';
 import { firstValueFrom } from 'rxjs';
 
 /** Resolve persisted room relationships; hyphens alone never establish a task binding. */

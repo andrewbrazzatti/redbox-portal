@@ -2,7 +2,7 @@ import type {
   FigshareSyncModel,
   FigshareIntentKind,
   FigshareSourceIntent,
-} from '../../model/storage/FigshareSyncModel';
+} from '../../model/storage/FigshareSyncModel.js';
 /** Durable single-record job state. All times used for ownership/dispatch are milliseconds. */
 export interface FigshareSyncRepository {
   assertReady(): Promise<void>;

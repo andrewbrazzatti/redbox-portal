@@ -1,9 +1,9 @@
 import type { FastifyRequest, FastifyReply } from 'fastify';
-import { readRequest, readAction } from './readActions';
-import { identityAdministrationPrelude, identityAdministrationFailure } from '../actions/identityAdministration';
-import { identityLinkPrelude } from '../actions/identityLinks';
-import { administrationPrelude } from '../actions/administration';
-import type { RouteBinding } from './routes';
+import { readRequest, readAction } from './readActions.js';
+import { identityAdministrationPrelude, identityAdministrationFailure } from '../actions/identityAdministration.js';
+import { identityLinkPrelude } from '../actions/identityLinks.js';
+import { administrationPrelude } from '../actions/administration.js';
+import type { RouteBinding } from './routes.js';
 const linkActions = new Set([
   'listUsers',
   'getUser',

@@ -1,6 +1,6 @@
-import { persistenceIndexPreflight } from '../indexPreflight';
-import { brandingIndexes } from './indexDescriptors';
-export { brandingIndexes } from './indexDescriptors';
+import { persistenceIndexPreflight } from '../indexPreflight.js';
+import { brandingIndexes } from './indexDescriptors.js';
+export { brandingIndexes } from './indexDescriptors.js';
 
 const preflight = persistenceIndexPreflight({
   collections: { mongodb: ['brandingconfig'], redboxStorage: ['brandingconfighistory'] },

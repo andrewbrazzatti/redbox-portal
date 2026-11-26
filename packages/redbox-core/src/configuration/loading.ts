@@ -6,7 +6,7 @@ import {
   resolveStartupConfiguration,
   type ConfigurationLayer,
   type StartupConfigurationOptions,
-} from './resolution';
+} from './resolution.js';
 
 async function load(file: string | undefined, source: string): Promise<ConfigurationLayer | undefined> {
   if (file === undefined) return;

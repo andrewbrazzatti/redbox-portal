@@ -1,4 +1,4 @@
-import { isRecord } from '../helpers';
+import { isRecord } from '../helpers.js';
 
 type SearchQueryRecord = Record<string, unknown>;
 

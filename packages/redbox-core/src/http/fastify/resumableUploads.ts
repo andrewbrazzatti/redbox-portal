@@ -1,12 +1,12 @@
 import type { FastifyRequest, FastifyReply } from 'fastify';
-import type { ResumableUploads } from '../actions/resumableUploads';
-import { requestContext } from '../context';
-import { nativeJsonOutput } from './jsonOutput';
-import { requestPathname } from './router';
-import { commitNativeSessionForRawReply } from './session';
-import { linkHttpRequestLifetime, trackHttpRequestWork } from '../../middleware/requestLifetime';
-import { writeHttpError } from './errorBoundary';
-import type { RouteBinding } from './routes';
+import type { ResumableUploads } from '../actions/resumableUploads.js';
+import { requestContext } from '../context.js';
+import { nativeJsonOutput } from './jsonOutput.js';
+import { requestPathname } from './router.js';
+import { commitNativeSessionForRawReply } from './session.js';
+import { linkHttpRequestLifetime, trackHttpRequestWork } from '../../middleware/requestLifetime.js';
+import { writeHttpError } from './errorBoundary.js';
+import type { RouteBinding } from './routes.js';
 import type { ServerResponse } from 'node:http';
 
 /** srvx's bodyless response awaits end(callback), including after a cancelled

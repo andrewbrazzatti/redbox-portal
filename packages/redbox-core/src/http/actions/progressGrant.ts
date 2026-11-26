@@ -1,6 +1,6 @@
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { ProgressSockets } from '../integrations/progressSockets';
-import { actionApiData, actionApiErrors, type ActionRequest, type JsonOutput } from './jsonOutput';
+import type { ProgressSockets } from '../integrations/progressSockets.js';
+import { actionApiData, actionApiErrors, type ActionRequest, type JsonOutput } from './jsonOutput.js';
 export interface ProgressGrantInput {
   readonly sockets: Pick<ProgressSockets, 'issue'>;
   readonly log: Pick<ILogger, 'error'>;

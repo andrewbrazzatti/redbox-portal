@@ -12,44 +12,44 @@ export type {
   HttpFallbackContribution,
   HttpObservationRequest,
   SafeHttpError,
-} from './contracts';
-export { defineController, bindControllerFactory, type BoundControllerFactory } from './controllers';
-export { requestContext, type HttpRequestContext, type AuthenticatedActor, type BrandRow } from './context';
-export { resolveLanguage, type HttpLanguage, type LanguageInput } from './language';
+} from './contracts.js';
+export { defineController, bindControllerFactory, type BoundControllerFactory } from './controllers.js';
+export { requestContext, type HttpRequestContext, type AuthenticatedActor, type BrandRow } from './context.js';
+export { resolveLanguage, type HttpLanguage, type LanguageInput } from './language.js';
 export {
   ApplicationStatusController,
   applicationStatusController,
   type ApplicationStatusControllerInput,
-} from './controllers/ApplicationStatusController';
+} from './controllers/ApplicationStatusController.js';
 export {
   RecordController,
   recordController,
   type RecordControllerInput,
-} from './controllers/webservice/RecordController';
+} from './controllers/webservice/RecordController.js';
 export {
   DatastreamController,
   datastreamController,
   type DatastreamControllerInput,
-} from './controllers/webservice/DatastreamController';
-export { ProgressController, progressController } from './controllers/ProgressController';
-export type { ProgressOperationInput } from './actions/progressOperations';
-export type { ProgressGrantInput } from './actions/progressGrant';
+} from './controllers/webservice/DatastreamController.js';
+export { ProgressController, progressController } from './controllers/ProgressController.js';
+export type { ProgressOperationInput } from './actions/progressOperations.js';
+export type { ProgressGrantInput } from './actions/progressGrant.js';
 
-export * from './controllers/ReferenceControllers';
-export { referenceReadDeclarations } from './referenceRoutes';
-export { recordQueryReadDeclarations } from './readRoutes';
-export { identityAdministrationDeclarations } from './identityRoutes';
-export { mutationDeclarations } from './mutationRoutes';
-export { integrationDeclarations } from './integrationRoutes';
-export { uploadDeclarations } from './uploadRoutes';
+export * from './controllers/ReferenceControllers.js';
+export { referenceReadDeclarations } from './referenceRoutes.js';
+export { recordQueryReadDeclarations } from './readRoutes.js';
+export { identityAdministrationDeclarations } from './identityRoutes.js';
+export { mutationDeclarations } from './mutationRoutes.js';
+export { integrationDeclarations } from './integrationRoutes.js';
+export { uploadDeclarations } from './uploadRoutes.js';
 
-export * from './controllers/ReadControllers';
-export * from './controllers/IdentityAdministrationControllers';
+export * from './controllers/ReadControllers.js';
+export * from './controllers/IdentityAdministrationControllers.js';
 
-export * from './controllers/MutationControllers';
-export type { ConfiguredAction, ConfiguredActionContext } from './actions/configuredActions';
+export * from './controllers/MutationControllers.js';
+export type { ConfiguredAction, ConfiguredActionContext } from './actions/configuredActions.js';
 
-export * from './controllers/IntegrationControllers';
+export * from './controllers/IntegrationControllers.js';
 
 export {
   PageController,
@@ -58,18 +58,18 @@ export {
   pageRootController,
   type PageControllerInput,
   type PageRootControllerInput,
-} from './controllers/PageController';
+} from './controllers/PageController.js';
 export {
   preparePageRendering,
   renderPageShell,
   type PageRenderingInput,
   type PageRenderingFacts,
   type PageResponse,
-} from '../pages/rendering';
-export { prepareNativePage, sendPageResponse, sendPageError } from './fastify/pages';
-export { PageArtifacts } from '../pages/Artifacts';
+} from '../pages/rendering.js';
+export { prepareNativePage, sendPageResponse, sendPageError } from './fastify/pages.js';
+export { PageArtifacts } from '../pages/Artifacts.js';
 
-export * from './controllers/BrowserControllers';
+export * from './controllers/BrowserControllers.js';
 
 export {
   BrandingAssetController,
@@ -78,13 +78,13 @@ export {
   dynamicAssetController,
   type BrandingAssetControllerInput,
   type DynamicAssetControllerInput,
-} from './controllers/AssetControllers';
+} from './controllers/AssetControllers.js';
 
-export { datastreamReadRoutes } from './datastreamRoutes';
-export type { DatastreamReadInput } from './actions/datastreamReads';
-export * from './controllers/UploadControllers';
-export type { BrandingUploadInput } from './actions/brandingUploads';
+export { datastreamReadRoutes } from './datastreamRoutes.js';
+export type { DatastreamReadInput } from './actions/datastreamReads.js';
+export * from './controllers/UploadControllers.js';
+export type { BrandingUploadInput } from './actions/brandingUploads.js';
 /** Deliver an application-owned readable with retained cancellation/disposal and HEAD semantics. */
-export { sendReadStream } from './fastify/readStreams';
-export { sendLoginRedirect as sendRedirect } from './fastify/responses';
-export type { RoutePrecedence } from './fastify/routes';
+export { sendReadStream } from './fastify/readStreams.js';
+export { sendLoginRedirect as sendRedirect } from './fastify/responses.js';
+export type { RoutePrecedence } from './fastify/routes.js';

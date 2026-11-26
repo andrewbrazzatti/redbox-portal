@@ -1,4 +1,4 @@
-import { AppConfig } from './AppConfig.interface';
+import { AppConfig } from './AppConfig.interface.js';
 
 /**
  * Represents a single item within a home panel (mirrors menu link behavior)

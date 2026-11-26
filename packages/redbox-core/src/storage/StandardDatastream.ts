@@ -1,20 +1,20 @@
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { Forms } from '../forms/Forms';
-import { DatastreamRequestContext, DatastreamService } from '../DatastreamService';
-import { DatastreamServiceResponse } from '../DatastreamServiceResponse';
-import { Datastream } from '../Datastream';
+import type { Forms } from '../forms/Forms.js';
+import { DatastreamRequestContext, DatastreamService } from '../DatastreamService.js';
+import { DatastreamServiceResponse } from '../DatastreamServiceResponse.js';
+import { Datastream } from '../Datastream.js';
 import { Observable, of } from 'rxjs';
 import { mergeMap } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { Readable } from 'node:stream';
-import type { Services as StorageManagerServices } from './StorageManager';
-import type { AttachmentMetadataAttributes } from '../persistence/rows';
+import type { Services as StorageManagerServices } from './StorageManager.js';
+import type { AttachmentMetadataAttributes } from '../persistence/rows/index.js';
 import type {
   AttachmentMetadataInput,
   AttachmentMetadataServiceContract as AttachmentMetadataService,
-} from '../persistence/storage/StorageRepositories';
-import { normalizeAttachmentStagingFileId } from '../AttachmentStagingIdentity';
-import { TusStorageManagerDataStore } from './TusStorageManagerDataStore';
+} from '../persistence/storage/StorageRepositories.js';
+import { normalizeAttachmentStagingFileId } from '../AttachmentStagingIdentity.js';
+import { TusStorageManagerDataStore } from './TusStorageManagerDataStore.js';
 
 type IDisk = StorageManagerServices.IDisk;
 type AttachmentAccessAction = 'access' | 'download' | 'list' | 'upload' | 'remove';

@@ -1,11 +1,11 @@
 import fastify, { LogController, type FastifyInstance, type FastifyServerOptions } from 'fastify';
 import qs from 'qs';
 import Router from 'find-my-way';
-import { ExtensionError } from '../../extensions/loading';
+import { ExtensionError } from '../../extensions/loading.js';
 import { parse as parseUrl } from 'node:url';
-import { HttpFailure, normalizeHttpError, writeHttpError, httpSendState } from './errorBoundary';
-import { createHttpLogger, type HttpLogTarget } from './logging';
-import type { PersistenceOwner } from '../../persistence/owner';
+import { HttpFailure, normalizeHttpError, writeHttpError, httpSendState } from './errorBoundary.js';
+import { createHttpLogger, type HttpLogTarget } from './logging.js';
+import type { PersistenceOwner } from '../../persistence/owner.js';
 
 /** Express's extended query parser, with the FM-003 bounds/defaults explicit. */
 function querystringParser(query: string): Record<string, unknown> {

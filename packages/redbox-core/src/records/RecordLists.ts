@@ -1,9 +1,9 @@
 import _ from 'lodash';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { RecordsService } from '../RecordsService';
-import type { BrandingModel } from '../model/storage/BrandingModel';
-import { ListAPIResponse } from '../model/ListAPIResponse';
-import { recordRepresentationRevision } from '../RecordHttpConcurrency';
+import type { RecordsService } from '../RecordsService.js';
+import type { BrandingModel } from '../model/storage/BrandingModel.js';
+import { ListAPIResponse } from '../model/ListAPIResponse.js';
+import { recordRepresentationRevision } from '../RecordHttpConcurrency.js';
 type AnyRecord = Record<string, unknown>;
 export class RecordLists {
   public constructor(

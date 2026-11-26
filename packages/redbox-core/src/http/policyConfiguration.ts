@@ -1,5 +1,5 @@
-import type { ApiRouteDefinition } from '../api-routes/types';
-import type { PoliciesConfig, PolicyChain } from '../config/policies.config';
+import type { ApiRouteDefinition } from '../api-routes/types.js';
+import type { PoliciesConfig, PolicyChain } from '../config/policies.config.js';
 
 function normalizeTarget(target: string): string {
   return target.replace(/Controller(?=\/|$)/g, '').toLowerCase();

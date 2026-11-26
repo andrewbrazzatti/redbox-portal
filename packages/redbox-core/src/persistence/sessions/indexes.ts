@@ -1,6 +1,6 @@
-import type { PersistenceOwner } from '../owner';
-import { mongoSessionDatabase } from '../runtime';
-import type { PersistenceIndexInspection } from '../indexes';
+import type { PersistenceOwner } from '../owner.js';
+import { mongoSessionDatabase } from '../runtime.js';
+import type { PersistenceIndexInspection } from '../indexes.js';
 
 /** The connect-mongo TTL index is prepared explicitly, never by HTTP startup. */
 export async function prepareSessionIndexes(

@@ -1,8 +1,8 @@
-import type { PersistenceOwner } from './owner';
+import type { PersistenceOwner } from './owner.js';
 import type { CollationOptions } from 'mongodb';
-import type { JsonValue, LogicalDatastore } from './types';
-import { mongoDatabase, persistenceOperation } from './runtime';
-import { PersistenceError } from './errors';
+import type { JsonValue, LogicalDatastore } from './types.js';
+import { mongoDatabase, persistenceOperation } from './runtime.js';
+import { PersistenceError } from './errors.js';
 
 /** Operator-owned, collection-scoped intent. No driver options escape this boundary. */
 export interface PersistenceIndex {

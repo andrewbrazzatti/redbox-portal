@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
-import type { Values } from './IdentityRepositories';
-import { identityFields } from './fields';
+import type { Values } from './IdentityRepositories.js';
+import { identityFields } from './fields.js';
 
 /** Only submitted profile changes; never round-trip nulls materialized by model reads. */
 export function identityProfilePatch(profile: Values, original?: Values): Values {

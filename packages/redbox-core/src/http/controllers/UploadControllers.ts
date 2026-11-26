@@ -1,5 +1,5 @@
 import type { FastifyRequest, FastifyReply } from 'fastify';
-import { defineController } from '../controllers';
+import { defineController } from '../controllers.js';
 import {
   ApiBrandingController,
   apiBrandingController,
@@ -7,7 +7,7 @@ import {
   BrandingAppController,
   brandingAppController,
   type BrandingAppControllerInput,
-} from './IntegrationControllers';
+} from './IntegrationControllers.js';
 import {
   RecordMutationController,
   ApiRecordMutationController,
@@ -15,17 +15,17 @@ import {
   type ApiRecordMutationControllerInput,
   recordMutationController,
   type RecordMutationControllerInput,
-} from './MutationControllers';
+} from './MutationControllers.js';
 import {
   RecordBrowserController,
   recordMutationBrowserController,
   type RecordBrowserControllerInput,
-} from './BrowserControllers';
-import { DatastreamController, type DatastreamControllerInput } from './webservice/DatastreamController';
-import type { BrandingUploadInput } from '../actions/brandingUploads';
-import type { ResumableUploads } from '../actions/resumableUploads';
-import { brandingUploadAction } from '../fastify/brandingUploads';
-import { isResumableUpload, resumableUploadAction } from '../fastify/resumableUploads';
+} from './BrowserControllers.js';
+import { DatastreamController, type DatastreamControllerInput } from './webservice/DatastreamController.js';
+import type { BrandingUploadInput } from '../actions/brandingUploads.js';
+import type { ResumableUploads } from '../actions/resumableUploads.js';
+import { brandingUploadAction } from '../fastify/brandingUploads.js';
+import { isResumableUpload, resumableUploadAction } from '../fastify/resumableUploads.js';
 export interface ResumableControllerInput {
   readonly resumable: Pick<ResumableUploads, 'handle'>;
   readonly rootContext: string;

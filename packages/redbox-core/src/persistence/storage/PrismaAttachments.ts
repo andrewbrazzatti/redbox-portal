@@ -1,13 +1,13 @@
-import { prismaModelRow } from '../prisma/modelRow';
-import { normalizeMetadataRow, optionalIdentifier, normalizeAccessEvent, optionalString } from './attachmentValues';
+import { prismaModelRow } from '../prisma/modelRow.js';
+import { normalizeMetadataRow, optionalIdentifier, normalizeAccessEvent, optionalString } from './attachmentValues.js';
 import { createHash, randomUUID } from 'node:crypto';
 import type { Document } from 'mongodb';
-import type { CorePrismaClient } from '../prisma/client';
-import { prismaModelValues } from '../prisma/modelValues';
-import { prismaModelFilter } from '../prisma/modelFilter';
-import { attachmentObjectId, encodeAttachment, encodeAttachmentAudit } from './attachmentPhysical';
-import { AttachmentAccessAuditAttributes, AttachmentMetadataAttributes } from '../rows';
-import { normalizeAttachmentStagingFileId } from '../../AttachmentStagingIdentity';
+import type { CorePrismaClient } from '../prisma/client.js';
+import { prismaModelValues } from '../prisma/modelValues.js';
+import { prismaModelFilter } from '../prisma/modelFilter.js';
+import { attachmentObjectId, encodeAttachment, encodeAttachmentAudit } from './attachmentPhysical.js';
+import { AttachmentAccessAuditAttributes, AttachmentMetadataAttributes } from '../rows/index.js';
+import { normalizeAttachmentStagingFileId } from '../../AttachmentStagingIdentity.js';
 
 import type {
   AttachmentMetadataInput,
@@ -15,7 +15,7 @@ import type {
   AttachmentAccessAuditInput,
   AttachmentStagingCleanupClaim,
   AttachmentMutationState,
-} from './StorageRepositories';
+} from './StorageRepositories.js';
 
 export interface AttachmentAuditInput {
   readonly log: { error(message: string): void };

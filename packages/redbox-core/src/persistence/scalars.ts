@@ -1,5 +1,5 @@
-import { assertJsonValue } from './cache/validation';
-import { PersistenceError } from './errors';
+import { assertJsonValue } from './cache/validation.js';
+import { PersistenceError } from './errors.js';
 
 /** Explicit scalar codecs for the persisted domain contract. */
 export function coercePersistenceScalar(value: unknown, type: string): unknown {

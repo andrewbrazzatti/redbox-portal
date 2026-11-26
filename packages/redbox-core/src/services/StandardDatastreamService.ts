@@ -1,1 +1,1 @@
-export * from '../storage/StandardDatastream';
+export * from '../storage/StandardDatastream.js';

@@ -1,4 +1,4 @@
-import type { DashboardTableSeedConfig } from './workflow.config';
+import type { DashboardTableSeedConfig } from './workflow.config.js';
 
 export type DashboardViewFetchMode = 'allForRecordType' | 'workflowStage';
 

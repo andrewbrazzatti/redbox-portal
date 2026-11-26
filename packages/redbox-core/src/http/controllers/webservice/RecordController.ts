@@ -1,15 +1,15 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { requestContext } from '../../context';
-import { defineController } from '../../controllers';
+import { requestContext } from '../../context.js';
+import { defineController } from '../../controllers.js';
 import {
   readRecordMetadata,
   recordMetadataActorPrelude,
   updateRecordMetadata,
   type RecordMetadataInput,
   type RecordActionResponse,
-} from '../../actions/recordMetadata';
-import { sendApiErrors, sendSerializedJson } from '../../fastify/responses';
-import { resolvedRequestContract } from '../../fastify/validation';
+} from '../../actions/recordMetadata.js';
+import { sendApiErrors, sendSerializedJson } from '../../fastify/responses.js';
+import { resolvedRequestContract } from '../../fastify/validation.js';
 
 /** Selected production domain ports. Constructors borrow; they acquire nothing. */
 export interface RecordControllerInput extends RecordMetadataInput {}

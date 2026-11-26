@@ -1,4 +1,4 @@
-import {AppConfig} from './AppConfig.interface';
+import {AppConfig} from './AppConfig.interface.js';
 
 /**
  * Branding-aware web analytics configuration.

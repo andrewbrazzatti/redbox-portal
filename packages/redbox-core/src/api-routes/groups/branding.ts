@@ -1,4 +1,4 @@
-import { apiRoute } from '../route-factory';
+import { apiRoute } from '../route-factory.js';
 import {
   arrayField,
   brandingAdminStateSchema,
@@ -18,7 +18,7 @@ import {
   faviconUploadBody,
   logoUploadBody,
   responseField,
-} from '../schemas/common';
+} from '../schemas/common.js';
 
 export const brandingConfigRoute = apiRoute(
   'get',

@@ -22,8 +22,8 @@ import {
   StorageMutationApplicationState,
   type RecordConcurrencyResolution,
 } from '@researchdatabox/sails-ng-common';
-import type { RecordModel } from './model';
-import type { StorageMutationNonApplicationReason } from './RecordStorageConcurrency';
+import type { RecordModel } from './model/index.js';
+import type { StorageMutationNonApplicationReason } from './RecordStorageConcurrency.js';
 
 /**
  * Response class for StorageService methods.

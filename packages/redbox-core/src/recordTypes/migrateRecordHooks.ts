@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
-import type { BrandingRepository } from '../persistence/branding/BrandingRepository';
-import type { RecordTypeRepository } from '../persistence/reference/ReferenceRepositories';
-import { convertBuiltinRecordHooks } from './RecordHookNames';
+import type { BrandingRepository } from '../persistence/branding/BrandingRepository.js';
+import type { RecordTypeRepository } from '../persistence/reference/ReferenceRepositories.js';
+import { convertBuiltinRecordHooks } from './RecordHookNames.js';
 
 export const RECORD_HOOK_OPERATIONS_MIGRATION_NAME = '20261024T000000-v6-record-hook-operations';
 /** Also repairs checkpoints already marked complete by the initial internal v6 converter. */

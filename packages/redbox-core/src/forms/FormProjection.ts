@@ -10,9 +10,9 @@ import {
   type RecordValuePath,
   type RecordValueChange,
 } from '@researchdatabox/sails-ng-common';
-import { ConstructFormConfigVisitor } from '../visitor/construct.visitor';
-import { DataValueFormConfigVisitor } from '../visitor/data-value.visitor';
-import { JsonTypeDefSchemaFormConfigVisitor } from '../visitor/json-type-def.visitor';
+import { ConstructFormConfigVisitor } from '../visitor/construct.visitor.js';
+import { DataValueFormConfigVisitor } from '../visitor/data-value.visitor.js';
+import { JsonTypeDefSchemaFormConfigVisitor } from '../visitor/json-type-def.visitor.js';
 type BasicRedboxRecord = {
   redboxOid: string;
   metadata: Record<string, unknown>;

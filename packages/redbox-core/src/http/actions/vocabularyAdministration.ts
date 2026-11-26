@@ -1,18 +1,18 @@
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { Services as Vocabulary } from '../../vocabulary/Vocabulary';
-import type { ApiRouteDefinition } from '../../api-routes/types';
-import { validateApiRouteRequest } from '../../api-routes/validation';
+import type { Services as Vocabulary } from '../../vocabulary/Vocabulary.js';
+import type { ApiRouteDefinition } from '../../api-routes/types.js';
+import { validateApiRouteRequest } from '../../api-routes/validation.js';
 import {
   referenceData,
   referenceErrors,
   referenceValidationErrors,
   type ReferenceRequest,
   type ReferenceResult,
-} from './reference';
-import { integrationAdministratorPrelude } from './integrationGuard';
-import type { AuthenticatedActor } from '../context';
+} from './reference.js';
+import { integrationAdministratorPrelude } from './integrationGuard.js';
+import type { AuthenticatedActor } from '../context.js';
 type Contract = Pick<ApiRouteDefinition, 'request'>;
-import { apiNoCacheHeaders } from '../apiResponses';
+import { apiNoCacheHeaders } from '../apiResponses.js';
 export interface VocabularyAdministrationInput {
   readonly vocabulary: Pick<
     Vocabulary.VocabularyService,

@@ -1,17 +1,17 @@
-import { sendAssetFile } from '../../http/fastify/assets';
-import { BrandingDelivery } from '../../pages/brandingDelivery';
-import { Services as Logos } from '../../branding/BrandingLogo';
-import { Services as Templates } from '../../pages/Templates';
-import { getBrandingRepository } from '../../persistence/branding/runtime';
-import { mongoDatabase } from '../../persistence/runtime';
-import type { DynamicPageAssetsInput } from '../../pages/dynamicAssets';
+import { sendAssetFile } from '../../http/fastify/assets.js';
+import { BrandingDelivery } from '../../pages/brandingDelivery.js';
+import { Services as Logos } from '../../branding/BrandingLogo.js';
+import { Services as Templates } from '../../pages/Templates.js';
+import { getBrandingRepository } from '../../persistence/branding/runtime.js';
+import { mongoDatabase } from '../../persistence/runtime.js';
+import type { DynamicPageAssetsInput } from '../../pages/dynamicAssets.js';
 import path from 'node:path';
-import type { ApplicationModule } from '../Application';
-import type { PortalApplicationContext } from './application';
-import { PageArtifacts } from '../../pages/Artifacts';
-import type { BrowserPageInput } from '../../pages/browser';
+import type { ApplicationModule } from '../Application.js';
+import type { PortalApplicationContext } from './application.js';
+import { PageArtifacts } from '../../pages/Artifacts.js';
+import type { BrowserPageInput } from '../../pages/browser.js';
 import { firstValueFrom } from 'rxjs';
-import { BrandingModel } from '../../model/storage/BrandingModel';
+import { BrandingModel } from '../../model/storage/BrandingModel.js';
 
 export interface PortalPageOptions {
   readonly viewRoots?: readonly string[];
@@ -77,13 +77,13 @@ export class PortalPages implements ApplicationModule {
   dynamic!: DynamicPageAssetsInput;
   private logos?: Logos.BrandingLogo;
   rendering!: BrowserPageInput;
-  authentication!: import('../../http/fastify/authentication').NativeAuthenticationActions;
+  authentication!: import('../../http/fastify/authentication.js').NativeAuthenticationActions;
   constructor(
     private readonly portal: PortalApplicationContext,
     private readonly appPath: string,
     private readonly roots: { readonly views: readonly string[]; readonly assets: readonly string[] },
     private readonly options: PortalPageOptions,
-    private readonly assetCache: import('../../http/brandingDeliveryCache').BrandingDeliveryCache
+    private readonly assetCache: import('../../http/brandingDeliveryCache.js').BrandingDeliveryCache
   ) {}
   get noCache() {
     return this.portal.config.page.noCache;
@@ -150,9 +150,9 @@ export class PortalPages implements ApplicationModule {
 /** Preserve lazy domain getters while binding an optional browser surface. */
 export function combineBrowserInput<T extends object>(
   input: T,
-  browser: import('../../http/controllers/BrowserControllers').BrowserPageBinding
-): T & { readonly browser: import('../../http/controllers/BrowserControllers').BrowserPageBinding } {
+  browser: import('../../http/controllers/BrowserControllers.js').BrowserPageBinding
+): T & { readonly browser: import('../../http/controllers/BrowserControllers.js').BrowserPageBinding } {
   return Object.defineProperties({ browser }, Object.getOwnPropertyDescriptors(input)) as T & {
-    readonly browser: import('../../http/controllers/BrowserControllers').BrowserPageBinding;
+    readonly browser: import('../../http/controllers/BrowserControllers.js').BrowserPageBinding;
   };
 }

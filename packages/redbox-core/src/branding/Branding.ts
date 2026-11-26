@@ -19,17 +19,17 @@
 
 import { Observable, of, throwError, defer } from 'rxjs';
 import { mergeMap as flatMap } from 'rxjs/operators';
-import { BrandingModel } from '../model/storage/BrandingModel';
+import { BrandingModel } from '../model/storage/BrandingModel.js';
 import type {
   BrandRow as BrandingConfigAttributes,
   BrandingHistoryRow as BrandingConfigHistoryAttributes,
-} from '../persistence/branding/BrandingRepository';
-import type { BrandingRepository } from '../persistence/branding/BrandingRepository';
+} from '../persistence/branding/BrandingRepository.js';
+import type { BrandingRepository } from '../persistence/branding/BrandingRepository.js';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import _ from 'lodash';
 import * as crypto from 'crypto';
-import * as BrandingThemeCssServiceModule from './BrandingThemeCss';
-import * as BrandingTypefaceServiceModule from './BrandingTypeface';
+import * as BrandingThemeCssServiceModule from './BrandingThemeCss.js';
+import * as BrandingTypefaceServiceModule from './BrandingTypeface.js';
 import {
   BRANDING_HISTORY_MAX_VERSIONS,
   BRANDING_TYPEFACE_FACE_MAX_BYTES,
@@ -40,8 +40,8 @@ import {
   orderedTypefaceFaces,
   type BrandingTypefaceSlot,
   type BrandingTypefaceState,
-} from '../model/BrandingTypeface';
-import type { CacheEntryRepository } from '../persistence/cache/CacheEntryRepository';
+} from '../model/BrandingTypeface.js';
+import type { CacheEntryRepository } from '../persistence/cache/CacheEntryRepository.js';
 
 /** Canonical Admin configuration response (design.md section 5.3). */
 export interface BrandingVersionEntry {

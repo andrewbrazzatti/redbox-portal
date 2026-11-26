@@ -1,15 +1,15 @@
 import type { FastifyRequest, FastifyReply } from 'fastify';
-import { sendAssetBytes, assetMediaType } from '../http/fastify/assets';
+import { sendAssetBytes, assetMediaType } from '../http/fastify/assets.js';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { BrandingRepository } from '../persistence/branding/BrandingRepository';
-import type { Services as Branding } from '../branding/Branding';
-import type { Services as Logos } from '../branding/BrandingLogo';
-import type { Services as Typeface } from '../branding/BrandingTypeface';
-import type { Services as Theme } from '../branding/BrandingThemeCss';
-import type { StaticAssetsConfig } from '../config/static_assets.config';
+import type { BrandingRepository } from '../persistence/branding/BrandingRepository.js';
+import type { Services as Branding } from '../branding/Branding.js';
+import type { Services as Logos } from '../branding/BrandingLogo.js';
+import type { Services as Typeface } from '../branding/BrandingTypeface.js';
+import type { Services as Theme } from '../branding/BrandingThemeCss.js';
+import type { StaticAssetsConfig } from '../config/static_assets.config.js';
 import * as crypto from 'node:crypto';
-import { buildMergedApiBlueprint, buildMergedApiOpenApiDocument } from '../api-routes';
-import { BrandingDeliveryCache } from '../http/brandingDeliveryCache';
+import { buildMergedApiBlueprint, buildMergedApiOpenApiDocument } from '../api-routes/index.js';
+import { BrandingDeliveryCache } from '../http/brandingDeliveryCache.js';
 import CleanCSS from 'clean-css';
 import { dump } from 'js-yaml';
 
@@ -22,7 +22,7 @@ const parameter = (req: FastifyRequest, name: string): string | undefined => {
 };
 export interface BrandingDeliveryInput {
   cache?: BrandingDeliveryCache;
-  apiConfiguration?: import('../api-routes').ApiRouteConfiguration;
+  apiConfiguration?: import('../api-routes/index.js').ApiRouteConfiguration;
   repository(): Pick<BrandingRepository, 'getBrand'>;
   theme: Pick<Theme.BrandingThemeCss, 'generate'>;
   typeface: Pick<Typeface.BrandingTypeface, 'readFace'>;

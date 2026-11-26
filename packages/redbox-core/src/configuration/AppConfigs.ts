@@ -1,8 +1,8 @@
-import type { ConfigurationRepositories } from '../persistence/configuration/ConfigurationRepositories';
+import type { ConfigurationRepositories } from '../persistence/configuration/ConfigurationRepositories.js';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import _ from 'lodash';
-import { AppConfigAlreadyExistsError } from '../configuration/brand';
-import { siemSecretPaths, existingSiemSecretPath } from '../services/siem/SiemConfigSecrets';
+import { AppConfigAlreadyExistsError } from './brand.js';
+import { siemSecretPaths, existingSiemSecretPath } from '../services/siem/SiemConfigSecrets.js';
 // Copyright (c) 2017 Queensland Cyber Infrastructure Foundation (http://www.qcif.edu.au/)
 //
 // GNU GENERAL PUBLIC LICENSE
@@ -22,14 +22,14 @@ import { siemSecretPaths, existingSiemSecretPath } from '../services/siem/SiemCo
 // with this program; if not, write to the Free Software Foundation, Inc.,
 // 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
-import { BrandingModel } from '../model/storage/BrandingModel';
-import type { AppConfiguration as AppConfigAttributes } from '../persistence/configuration/ConfigurationRepositories';
-import type { ConfigModelRegistry, ConfigModelInfo } from './ConfigModelRegistry';
-import type { BrandingConfigurationDefaultsConfig } from '../config/brandingConfigurationDefaults.config';
-import { RESERVED_DASHBOARD_APP_CONFIG_KEYS } from './dashboardKeys';
-import type { AuthorizedDomainsEmails } from '../configmodels/AuthorizedDomainsEmails';
-import { AppConfigSecrets, isAppConfigSecretReference, type AppConfigBundleLease } from './AppConfigSecrets';
-import { appConfigSecrets } from '../config/appConfigSecrets.config';
+import { BrandingModel } from '../model/storage/BrandingModel.js';
+import type { AppConfiguration as AppConfigAttributes } from '../persistence/configuration/ConfigurationRepositories.js';
+import type { ConfigModelRegistry, ConfigModelInfo } from './ConfigModelRegistry.js';
+import type { BrandingConfigurationDefaultsConfig } from '../config/brandingConfigurationDefaults.config.js';
+import { RESERVED_DASHBOARD_APP_CONFIG_KEYS } from './dashboardKeys.js';
+import type { AuthorizedDomainsEmails } from '../configmodels/AuthorizedDomainsEmails.js';
+import { AppConfigSecrets, isAppConfigSecretReference, type AppConfigBundleLease } from './AppConfigSecrets.js';
+import { appConfigSecrets } from '../config/appConfigSecrets.config.js';
 
 export const APP_CONFIG_SECRET_MASK = '__REDACTED__';
 export const APP_CONFIG_SECRET_CLEAR = '__CLEAR_SECRET__';
@@ -43,7 +43,7 @@ export interface AppConfigsInput {
   readonly models: Pick<ConfigModelRegistry, 'getConfigKeys' | 'getModelInfo' | 'register'>;
   readonly config: {
     readonly brandingConfigurationDefaults?: BrandingConfigurationDefaultsConfig;
-    readonly appConfigSecrets?: Partial<import('../config/appConfigSecrets.config').AppConfigSecretsConfig>;
+    readonly appConfigSecrets?: Partial<import('../config/appConfigSecrets.config.js').AppConfigSecretsConfig>;
   };
   readonly log: ILogger;
   availableBrands(): readonly string[];

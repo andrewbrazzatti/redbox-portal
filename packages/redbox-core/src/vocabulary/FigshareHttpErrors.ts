@@ -1,4 +1,4 @@
-import { FigshareVocabularyError } from '../services/figshare-v2/vocabulary-errors';
+import { FigshareVocabularyError } from '../services/figshare-v2/vocabulary-errors.js';
 
 export interface FigshareVocabularyErrorResponse {
   status: number;

@@ -1,4 +1,4 @@
-import { PersistenceError } from './errors';
+import { PersistenceError } from './errors.js';
 
 /** Inspect descriptors before copying; never evaluate getters or admit symbol keys. */
 export function suppliedDataProperties(input: object, errorCode: string): Record<string, unknown> {

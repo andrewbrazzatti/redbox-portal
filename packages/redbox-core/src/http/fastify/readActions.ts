@@ -1,16 +1,16 @@
 import type { FastifyRequest, FastifyReply } from 'fastify';
 import type { Readable } from 'node:stream';
-import { executeReferenceRead, type ReferenceRequest, type ReferenceResult } from '../actions/reference';
-import type { ValidatedApiRouteRequest } from '../../api-routes/validation';
-import { validateApiRouteRequest } from '../../api-routes/validation';
-import { requestContext } from '../context';
-import { resolvedRequestContract } from './validation';
-import { sendSerializedJson, sendLoginRedirect } from './responses';
-import { invalidSchemaRead } from '../actions/recordSchemaReads';
-import { sendReadStream } from './readStreams';
-import { inheritRequestPreparation } from '../actions/requestPreparation';
-import { RequestChronicleHelper } from '../../utilities/RequestChronicle';
-import { requestPathname } from './router';
+import { executeReferenceRead, type ReferenceRequest, type ReferenceResult } from '../actions/reference.js';
+import type { ValidatedApiRouteRequest } from '../../api-routes/validation.js';
+import { validateApiRouteRequest } from '../../api-routes/validation.js';
+import { requestContext } from '../context.js';
+import { resolvedRequestContract } from './validation.js';
+import { sendSerializedJson, sendLoginRedirect } from './responses.js';
+import { invalidSchemaRead } from '../actions/recordSchemaReads.js';
+import { sendReadStream } from './readStreams.js';
+import { inheritRequestPreparation } from '../actions/requestPreparation.js';
+import { RequestChronicleHelper } from '../../utilities/RequestChronicle.js';
+import { requestPathname } from './router.js';
 /** Derive action facts from the live request; hook replacements must remain visible. */
 export function readRequest(request: FastifyRequest): ReferenceRequest {
   const facts: ReferenceRequest = {

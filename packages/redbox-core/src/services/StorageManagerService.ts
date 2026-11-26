@@ -1,1 +1,1 @@
-export * from '../storage/StorageManager';
+export * from '../storage/StorageManager.js';

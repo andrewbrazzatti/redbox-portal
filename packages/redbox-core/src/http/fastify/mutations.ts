@@ -1,12 +1,12 @@
 import type { FastifyRequest, FastifyReply } from 'fastify';
-import type { RouteBinding } from './routes';
-import { readRequest, readAction } from './readActions';
-import { recordMutationPrelude, recordMutationFailure } from '../actions/recordMutations';
-import { recordMetadataActorPrelude } from '../actions/recordMetadata';
-import { queryWritePrelude } from '../actions/queryWrites';
-import { harvestMutationPrelude } from '../actions/harvestMutations';
-import { configurationWritePrelude, configurationWriteFailure } from '../actions/configurationWrites';
-import { configurationWriteRoutes, queryWriteRoutes, harvestMutationRoutes } from '../mutationRoutes';
+import type { RouteBinding } from './routes.js';
+import { readRequest, readAction } from './readActions.js';
+import { recordMutationPrelude, recordMutationFailure } from '../actions/recordMutations.js';
+import { recordMetadataActorPrelude } from '../actions/recordMetadata.js';
+import { queryWritePrelude } from '../actions/queryWrites.js';
+import { harvestMutationPrelude } from '../actions/harvestMutations.js';
+import { configurationWritePrelude, configurationWriteFailure } from '../actions/configurationWrites.js';
+import { configurationWriteRoutes, queryWriteRoutes, harvestMutationRoutes } from '../mutationRoutes.js';
 const configurationControllers = new Set(configurationWriteRoutes.map(route => route.controller));
 const queryControllers = new Set(queryWriteRoutes.map(route => route.controller));
 /** Shared preludes stay ahead of declared validation and extension dispatch.

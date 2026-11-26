@@ -1,5 +1,5 @@
-import type { SecurityEventRow as SecurityEventAttributes } from '../../persistence/siem/SiemRepository';
-import type { SiemRedactionConfig } from '../../configmodels/SiemConfiguration';
+import type { SecurityEventRow as SecurityEventAttributes } from '../../persistence/siem/SiemRepository.js';
+import type { SiemRedactionConfig } from '../../configmodels/SiemConfiguration.js';
 
 const REDACTED = '[REDACTED]';
 const CONTENT_FIELDS = ['actor', 'subject', 'resource', 'requestContext', 'payload'];

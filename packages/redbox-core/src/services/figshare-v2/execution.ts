@@ -1,8 +1,8 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import type { FigshareBinding } from '../../model/storage/FigshareSyncModel';
-import type { FigshareOperation } from '../../configmodels/FigsharePublishing';
-import type { FigshareArticle, FigshareArticlePayload } from './types';
-import type { FigshareClient } from './http';
+import type { FigshareBinding } from '../../model/storage/FigshareSyncModel.js';
+import type { FigshareOperation } from '../../configmodels/FigsharePublishing.js';
+import type { FigshareArticle, FigshareArticlePayload } from './types.js';
+import type { FigshareClient } from './http.js';
 
 export interface FigshareExecution {
   binding?: FigshareBinding;

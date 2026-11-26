@@ -1,9 +1,9 @@
 import type { FastifyRequest, FastifyReply } from 'fastify';
 import type { Readable } from 'node:stream';
-import { executeDatastreamRead, datastreamReadPrelude, type DatastreamReadInput } from '../actions/datastreamReads';
-import { readRequest } from './readActions';
-import { sendReadStream } from './readStreams';
-import { sendSerializedJson } from './responses';
+import { executeDatastreamRead, datastreamReadPrelude, type DatastreamReadInput } from '../actions/datastreamReads.js';
+import { readRequest } from './readActions.js';
+import { sendReadStream } from './readStreams.js';
+import { sendSerializedJson } from './responses.js';
 
 /** No second stream owner: the existing qualified helper owns delivery,
  * cancellation and asynchronous disposal, including generated HEAD responses. */

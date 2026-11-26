@@ -1,6 +1,6 @@
-import type { BrandingRepository } from './BrandingRepository';
-import { definePersistenceGroup } from '../groupRuntime';
-import { prismaDatabase } from '../runtime';
+import type { BrandingRepository } from './BrandingRepository.js';
+import { definePersistenceGroup } from '../groupRuntime.js';
+import { prismaDatabase } from '../runtime.js';
 
 const group = definePersistenceGroup<BrandingRepository>('branding', async app => {
   const { inspectBrandingPersistence } = await import('./preflight.js');

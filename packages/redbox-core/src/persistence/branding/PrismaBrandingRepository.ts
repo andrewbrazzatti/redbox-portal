@@ -1,18 +1,18 @@
-import type { PersistenceOwner } from '../owner';
-import { brandingThemeAllowedVariableNames } from '../../services/BrandingThemeTokens';
+import type { PersistenceOwner } from '../owner.js';
+import { brandingThemeAllowedVariableNames } from '../../services/BrandingThemeTokens.js';
 import { ObjectId } from 'mongodb';
-import type { CorePrismaClient, StoragePrismaClient } from '../prisma/client';
-import { prismaModelValues } from '../prisma/modelValues';
-import { prismaModelFilter } from '../prisma/modelFilter';
+import type { CorePrismaClient, StoragePrismaClient } from '../prisma/client.js';
+import { prismaModelValues } from '../prisma/modelValues.js';
+import { prismaModelFilter } from '../prisma/modelFilter.js';
 import { MongoExistsExpr, MongoFieldFilter } from '@prisma/orm-mongo/query-ast';
-import { migrateBrandingSidebar } from './sidebarMigration';
-import type { BrandingRepository, BrandRow, BrandingHistoryRow, BrandingValues } from './BrandingRepository';
-import { normalizeBrandingFields } from './validation';
-import { normalizeBrandingVariables } from './normalization';
-import { persistenceStringTimestamps } from '../timestamps';
-import { assertJsonValue } from '../cache/validation';
-import { PersistenceError } from '../errors';
-import type { RoleModel } from '../../model/storage/RoleModel';
+import { migrateBrandingSidebar } from './sidebarMigration.js';
+import type { BrandingRepository, BrandRow, BrandingHistoryRow, BrandingValues } from './BrandingRepository.js';
+import { normalizeBrandingFields } from './validation.js';
+import { normalizeBrandingVariables } from './normalization.js';
+import { persistenceStringTimestamps } from '../timestamps.js';
+import { assertJsonValue } from '../cache/validation.js';
+import { PersistenceError } from '../errors.js';
+import type { RoleModel } from '../../model/storage/RoleModel.js';
 
 function id(value: unknown): ObjectId | unknown {
   return typeof value === 'string' && /^[a-fA-F0-9]{24}$/.test(value) ? new ObjectId(value) : value;

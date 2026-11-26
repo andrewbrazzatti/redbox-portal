@@ -6,20 +6,20 @@ import type {
   CrosswalkRow,
   MappingRow,
   SyncRunRow,
-} from '../vocabulary/VocabularyRepositories';
+} from '../vocabulary/VocabularyRepositories.js';
 // Repository rows admit extension keys; public attributes expose only declared fields.
 type RowFields<T> = { [K in keyof T as string extends K ? never : number extends K ? never : K]: T[K] };
 /** Plain repository data contracts. No runtime model registration or query methods. */
-import type { BrandingTypefaceState } from '../../model/BrandingTypeface';
-import type { DashboardConfigurationData } from '../../configmodels/DashboardSettings';
-import type { DashboardTableConfig } from '../../config/workflow.config';
+import type { BrandingTypefaceState } from '../../model/BrandingTypeface.js';
+import type { DashboardConfigurationData } from '../../configmodels/DashboardSettings.js';
+import type { DashboardTableConfig } from '../../config/workflow.config.js';
 import type { FormConfigFrame } from '@researchdatabox/sails-ng-common';
-import type { HarvestOperation, HarvestOutcome } from '../../model/storage/HarvestRunModel';
-import type { HarvestRunStatus } from '../../model/storage/HarvestRunModel';
-import type { HarvestChunkStatus } from '../../model/storage/HarvestRunModel';
-import type { RecordTypeValidationConfig } from '../../config/recordtype.config';
+import type { HarvestOperation, HarvestOutcome } from '../../model/storage/HarvestRunModel.js';
+import type { HarvestRunStatus } from '../../model/storage/HarvestRunModel.js';
+import type { HarvestChunkStatus } from '../../model/storage/HarvestRunModel.js';
+import type { RecordTypeValidationConfig } from '../../config/recordtype.config.js';
 import type { RecordConcurrentModificationConfig } from '@researchdatabox/sails-ng-common';
-import type { RecordTypeRecordSchemaConfig } from '../../config/recordSchema.config';
+import type { RecordTypeRecordSchemaConfig } from '../../config/recordSchema.config.js';
 export type JsonMap = Record<string, unknown>;
 export interface PersistenceRow {
   id: string;

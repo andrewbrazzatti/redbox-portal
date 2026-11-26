@@ -7,24 +7,24 @@ import { of } from 'rxjs';
 import axios from 'axios';
 import _ from 'lodash';
 import { toBoolean } from '@researchdatabox/sails-ng-common';
-import { metTriggerCondition } from '../utilities/metTriggerCondition';
-import type { DoiInput } from './doi/input';
-import { RBValidationError } from '../model/RBValidationError';
-import { BrandingModel } from '../model/storage/BrandingModel';
+import { metTriggerCondition } from '../utilities/metTriggerCondition.js';
+import type { DoiInput } from './doi/input.js';
+import { RBValidationError } from '../model/RBValidationError.js';
+import { BrandingModel } from '../model/storage/BrandingModel.js';
 import type {
   VocabServiceLookupOption,
   VocabServiceLookupRequest,
   VocabServiceLookupResponse,
-} from '../config/vocab.config';
-import { evaluateBinding, asTrimmedString } from '../services/doi-v2/bindings';
-import { createBindingContext, createRunContext } from '../services/doi-v2/context';
-import { buildDoiPayload } from '../services/doi-v2/payload';
-import { resolveProfile } from '../services/doi-v2/profiles';
-import type { DoiRecordModel } from '../services/doi-v2/types';
-import { IntegrationAuditAction } from '../model/storage/IntegrationAuditModel';
-import type { DoiPublishing } from '../services/doi-v2/types';
-import type { IntegrationAuditContext } from '../queries/IntegrationAudits';
-import { createRecordMetadataDelta } from '../RecordsService';
+} from '../config/vocab.config.js';
+import { evaluateBinding, asTrimmedString } from '../services/doi-v2/bindings.js';
+import { createBindingContext, createRunContext } from '../services/doi-v2/context.js';
+import { buildDoiPayload } from '../services/doi-v2/payload.js';
+import { resolveProfile } from '../services/doi-v2/profiles.js';
+import type { DoiRecordModel } from '../services/doi-v2/types.js';
+import { IntegrationAuditAction } from '../model/storage/IntegrationAuditModel.js';
+import type { DoiPublishing } from '../services/doi-v2/types.js';
+import type { IntegrationAuditContext } from '../queries/IntegrationAudits.js';
+import { createRecordMetadataDelta } from '../RecordsService.js';
 
 type DoiAction = 'create' | 'update';
 type DoiAuditOptions = Record<string, unknown> & {

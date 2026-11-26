@@ -3,10 +3,10 @@ import {
   OniPublishing,
   type OniPublishingConfigData,
   type OniPublishingSiteConfig,
-} from '../../configmodels/OniPublishing';
-import { BrandingModel } from '../../model/storage/BrandingModel';
-import { RBValidationError } from '../../model/RBValidationError';
-import type { OniRecordModel, ResolvedOniPublishingConfigData } from '../../services/oni-v2/types';
+} from '../../configmodels/OniPublishing.js';
+import { BrandingModel } from '../../model/storage/BrandingModel.js';
+import { RBValidationError } from '../../model/RBValidationError.js';
+import type { OniRecordModel, ResolvedOniPublishingConfigData } from '../../services/oni-v2/types.js';
 
 const APP_CONFIG_PRESENT_KEYS_SYMBOL = Symbol.for('redbox.appConfig.presentKeys');
 type BrandConfigRecord = {

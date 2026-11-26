@@ -1,1 +1,1 @@
-export * from '../forms/ValidatorFormConfigVisitor';
+export * from '../forms/ValidatorFormConfigVisitor.js';

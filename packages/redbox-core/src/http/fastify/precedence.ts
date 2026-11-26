@@ -1,4 +1,4 @@
-import type { RoutePrecedence } from './routes';
+import type { RoutePrecedence } from './routes.js';
 
 /** Individually inventoried source-declaration precedence, across every method.
  * Named intent never bypasses native ownership proof. Attachment GET precedes

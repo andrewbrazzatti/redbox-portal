@@ -1,20 +1,20 @@
-import { apiBrandingUploadController, brandingAppUploadController } from '../../http/controllers/UploadControllers';
-import type { BrandingUploadInput } from '../../http/actions/brandingUploads';
-import { brandingAssetController } from '../../http/controllers/AssetControllers';
-import { combineBrowserInput } from './pageHttpPlan';
-import * as browserControllers from '../../http/controllers/BrowserControllers';
-import type { BrowserPageBinding } from '../../http/controllers/BrowserControllers';
-import { integrationDeclarations } from '../../http/integrationRoutes';
-import { prepareReferenceRequest } from '../../http/actions/requestPreparation';
-import { readRequest, applyPreparedReadRequest, readAction } from '../../http/fastify/readActions';
-import type { RouteBinding } from '../../http/fastify/routes';
+import { apiBrandingUploadController, brandingAppUploadController } from '../../http/controllers/UploadControllers.js';
+import type { BrandingUploadInput } from '../../http/actions/brandingUploads.js';
+import { brandingAssetController } from '../../http/controllers/AssetControllers.js';
+import { combineBrowserInput } from './pageHttpPlan.js';
+import * as browserControllers from '../../http/controllers/BrowserControllers.js';
+import type { BrowserPageBinding } from '../../http/controllers/BrowserControllers.js';
+import { integrationDeclarations } from '../../http/integrationRoutes.js';
+import { prepareReferenceRequest } from '../../http/actions/requestPreparation.js';
+import { readRequest, applyPreparedReadRequest, readAction } from '../../http/fastify/readActions.js';
+import type { RouteBinding } from '../../http/fastify/routes.js';
 import type { FastifyRequest, FastifyReply } from 'fastify';
-import type { PortalApplicationContext } from './application';
-import { bindControllerFactory } from '../../http/controllers';
-import * as c from '../../http/controllers/IntegrationControllers';
-import { combineHttpInputs, portalReadHttpInputs } from './readHttpPlan';
-import { portalIdentityHttpInputs } from './identityHttpPlan';
-import type { BrandingDeliveryCache } from '../../http/brandingDeliveryCache';
+import type { PortalApplicationContext } from './application.js';
+import { bindControllerFactory } from '../../http/controllers.js';
+import * as c from '../../http/controllers/IntegrationControllers.js';
+import { combineHttpInputs, portalReadHttpInputs } from './readHttpPlan.js';
+import { portalIdentityHttpInputs } from './identityHttpPlan.js';
+import type { BrandingDeliveryCache } from '../../http/brandingDeliveryCache.js';
 /** Resolve concrete inputs offline; borrow initialized owners on each request. */
 export function portalIntegrationHttpInputs(portal: PortalApplicationContext) {
   const { data, providers, log } = portal,
@@ -88,7 +88,7 @@ export function portalIntegrationControllers(
   selected: ReadonlySet<string>,
   cache: BrandingDeliveryCache,
   browser?: BrowserPageBinding,
-  delivery?: { readonly delivery: import('../../pages/brandingDelivery').BrandingDelivery },
+  delivery?: { readonly delivery: import('../../pages/brandingDelivery.js').BrandingDelivery },
   uploads?: BrandingUploadInput
 ) {
   const input = portalIntegrationHttpInputs(portal),

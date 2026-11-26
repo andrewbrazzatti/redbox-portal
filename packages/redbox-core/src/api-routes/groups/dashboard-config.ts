@@ -1,5 +1,5 @@
-import { apiRoute } from '../route-factory';
-import { anyField, arrayField, booleanField, integerField, objectField, responseField, stringField } from '../schemas/common';
+import { apiRoute } from '../route-factory.js';
+import { anyField, arrayField, booleanField, integerField, objectField, responseField, stringField } from '../schemas/common.js';
 
 const controller = 'webservice/DashboardConfigController';
 const tags = ['DashboardConfig'];

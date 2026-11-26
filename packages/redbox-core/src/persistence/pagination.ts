@@ -1,4 +1,4 @@
-import { PersistenceError } from './errors';
+import { PersistenceError } from './errors.js';
 
 /** Shared validation after each domain has applied its qualified paging policy. */
 export function assertPersistencePage(values: readonly unknown[], code: string): void {

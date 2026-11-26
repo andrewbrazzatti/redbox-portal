@@ -1,7 +1,7 @@
 import _ from 'lodash';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { StorageService } from '../StorageService';
-import type { RecordAuditParams } from '../RecordAuditParams';
+import type { StorageService } from '../StorageService.js';
+import type { RecordAuditParams } from '../RecordAuditParams.js';
 type AnyRecord = Record<string, unknown>;
 export interface RecordAuditReaderInput {
   readonly storage: Pick<StorageService, 'getMeta' | 'getRecordAudit'>;

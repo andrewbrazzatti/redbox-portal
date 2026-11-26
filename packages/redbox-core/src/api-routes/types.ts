@@ -12,7 +12,7 @@ export interface ApiRequestInput {
   readonly originalUrl?: string;
   readonly route?: unknown;
   readonly options?: Record<string, unknown>;
-  readonly apiRequest?: import('./validation').ValidatedApiRouteRequest;
+  readonly apiRequest?: import('./validation.js').ValidatedApiRouteRequest;
 }
 
 export type HttpMethod = 'get' | 'post' | 'put' | 'delete' | 'patch' | 'head';

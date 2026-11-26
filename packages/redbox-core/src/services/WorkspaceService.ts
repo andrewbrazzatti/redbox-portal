@@ -1,1 +1,1 @@
-export * from '../workspaces/Workspaces';
+export * from '../workspaces/Workspaces.js';

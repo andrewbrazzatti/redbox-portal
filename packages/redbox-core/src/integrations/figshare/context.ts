@@ -1,6 +1,6 @@
-import { FigsharePublishingConfigData } from '../../configmodels/FigsharePublishing';
-import { AnyRecord, FigshareRunContext, RecordModel, getRecordField } from '../../services/figshare-v2/types';
-import type { BrandingModel } from '../../model/storage/BrandingModel';
+import { FigsharePublishingConfigData } from '../../configmodels/FigsharePublishing.js';
+import { AnyRecord, FigshareRunContext, RecordModel, getRecordField } from '../../services/figshare-v2/types.js';
+import type { BrandingModel } from '../../model/storage/BrandingModel.js';
 
 /**
  * Ambient information a binding may need that cannot be read off its evaluation

@@ -1,16 +1,16 @@
 import checkDiskSpace from 'check-disk-space';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { ActionRequest, JsonOutput } from './jsonOutput';
-import { actionApiErrors } from './jsonOutput';
-import type { HttpRequestContext } from '../context';
+import type { ActionRequest, JsonOutput } from './jsonOutput.js';
+import { actionApiErrors } from './jsonOutput.js';
+import type { HttpRequestContext } from '../context.js';
 import { Server as TusServer } from '@tus/server';
-import type { Services as Disks } from '../../storage/StorageManager';
-import { TusStorageManagerDataStore } from '../../storage/TusStorageManagerDataStore';
-import type { RecordsService } from '../../RecordsService';
+import type { Services as Disks } from '../../storage/StorageManager.js';
+import { TusStorageManagerDataStore } from '../../storage/TusStorageManagerDataStore.js';
+import type { RecordsService } from '../../RecordsService.js';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import { BrandingModel } from '../../model/storage/BrandingModel';
-import type { AuthenticatedActor } from '../context';
+import { BrandingModel } from '../../model/storage/BrandingModel.js';
+import type { AuthenticatedActor } from '../context.js';
 
 interface UploadContext {
   actor: AuthenticatedActor;

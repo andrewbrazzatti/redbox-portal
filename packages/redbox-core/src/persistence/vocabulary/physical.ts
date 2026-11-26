@@ -1,11 +1,11 @@
 import { ObjectId } from 'mongodb';
-import { vocabularyFields } from './fields';
-import { coercePersistenceQueryScalar } from '../scalars';
-import { normalizeVocabularyFields } from './validation';
-import { persistenceStringTimestamps } from '../timestamps';
-import { assertJsonValue } from '../cache/validation';
-import { PersistenceError } from '../errors';
-import { buildInvalidNewRecordError, buildInvalidUpdateRecordError } from '../validationErrors';
+import { vocabularyFields } from './fields.js';
+import { coercePersistenceQueryScalar } from '../scalars.js';
+import { normalizeVocabularyFields } from './validation.js';
+import { persistenceStringTimestamps } from '../timestamps.js';
+import { assertJsonValue } from '../cache/validation.js';
+import { PersistenceError } from '../errors.js';
+import { buildInvalidNewRecordError, buildInvalidUpdateRecordError } from '../validationErrors.js';
 import {
   normalizeVocabulary,
   normalizeEntry,
@@ -14,8 +14,8 @@ import {
   normalizeCrosswalk,
   normalizeMapping,
   normalizeSyncRun,
-} from './normalization';
-import type { EntryLookup, EntryRow, VocabularyPage, VocabularyValues } from './VocabularyRepositories';
+} from './normalization.js';
+import type { EntryLookup, EntryRow, VocabularyPage, VocabularyValues } from './VocabularyRepositories.js';
 
 function assertVocabularyData(value: unknown): void {
   try {

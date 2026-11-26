@@ -3,19 +3,19 @@ import type { MongoFilterExpr } from '@prisma/orm-mongo/query-ast';
 import { MongoParamRef } from '@prisma/orm-mongo/value';
 import { MONGO_OBJECTID_CODEC_ID } from '@prisma/orm-mongo/target/codec-ids';
 import { compare, genSalt, hash } from 'bcryptjs';
-import type { CorePrismaClient } from '../prisma/client';
-import { normalizePersistenceField, coercePersistenceQueryScalar } from '../scalars';
-import { persistenceStringTimestamps } from '../timestamps';
-import { PersistenceError } from '../errors';
-import { identityFields } from './fields';
-import { safeIdentityValue, safeIdentityRow, identityOperation } from './safety';
+import type { CorePrismaClient } from '../prisma/client.js';
+import { normalizePersistenceField, coercePersistenceQueryScalar } from '../scalars.js';
+import { persistenceStringTimestamps } from '../timestamps.js';
+import { PersistenceError } from '../errors.js';
+import { identityFields } from './fields.js';
+import { safeIdentityValue, safeIdentityRow, identityOperation } from './safety.js';
 import type {
   IdentityCollection,
   IdentityRows,
   IdentityRead,
   IdentityRepositories,
   Values,
-} from './IdentityRepositories';
+} from './IdentityRepositories.js';
 
 type MongoValue = Parameters<typeof MongoFieldFilter.eq>[1];
 const id = (value: unknown): string => {

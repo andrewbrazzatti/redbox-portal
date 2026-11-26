@@ -1,6 +1,6 @@
 import _ from 'lodash';
-import { FigsharePublishingConfigData } from '../../configmodels/FigsharePublishing';
-import { RecordModel, FigsharePublicationPlan, FigshareSyncState, DataLocationEntry, getRecordField } from './types';
+import { FigsharePublishingConfigData } from '../../configmodels/FigsharePublishing.js';
+import { RecordModel, FigsharePublicationPlan, FigshareSyncState, DataLocationEntry, getRecordField } from './types.js';
 
 export function getSelectedDataLocations(config: FigsharePublishingConfigData, record: RecordModel): DataLocationEntry[] {
   const dataLocations = (getRecordField(record, config.record.dataLocationsPath) ?? []) as DataLocationEntry[];

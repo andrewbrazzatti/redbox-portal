@@ -1,65 +1,65 @@
-import { portalCompanion } from './rawHttp';
-import { datastreamReadGuard } from '../../http/fastify/datastreamReads';
-import { datastreamReadRoutes } from '../../http/datastreamRoutes';
-import { serveStaticAsset } from '../../http/fastify/assets';
-import { sendPageError } from '../../http/fastify/pages';
-import { httpReplySubmitted } from '../../http/fastify/errorBoundary';
-import { requestContext } from '../../http/context';
-import { applyPageHeaders } from '../../pages/headers';
-import { requestPathname } from '../../http/fastify/router';
-import { integrationDeclarations } from '../../http/integrationRoutes';
-import { integrationGuard } from '../../http/fastify/integrations';
-import { mutationGuard } from '../../http/fastify/mutations';
-import { mutationDeclarations } from '../../http/mutationRoutes';
-import { recordQueryReadDeclarations } from '../../http/readRoutes';
-import { identityAdministrationDeclarations } from '../../http/identityRoutes';
-import { identityAdministrationGuard } from '../../http/fastify/identityAdministration';
-import { schemaReadPrelude } from '../../http/fastify/readActions';
-import { referenceReadDeclarations } from '../../http/referenceRoutes';
-import { coreRouteName } from '../../http/fastify/routes';
-import type { RouteBinding } from '../../http/fastify/routes';
-import type { Application } from '../Application';
-import { portalHttpSettings, type PortalMetadataContext } from './httpPlan';
-import type { PersistenceOwner } from '../../persistence/owner';
-import { recordMetadataBodyPrelude } from '../../http/controllers/webservice/RecordController';
-import { createControllerHost } from '../../http/fastify/composition';
-import { createNativePolicies, type NativePolicyInput } from '../../http/fastify/policies';
-import { createNativeCsrf } from '../../http/fastify/csrf';
-import { prepareNativeSessions, type NativeSessionConfiguration } from '../../http/fastify/session';
+import { portalCompanion } from './rawHttp.js';
+import { datastreamReadGuard } from '../../http/fastify/datastreamReads.js';
+import { datastreamReadRoutes } from '../../http/datastreamRoutes.js';
+import { serveStaticAsset } from '../../http/fastify/assets.js';
+import { sendPageError } from '../../http/fastify/pages.js';
+import { httpReplySubmitted } from '../../http/fastify/errorBoundary.js';
+import { requestContext } from '../../http/context.js';
+import { applyPageHeaders } from '../../pages/headers.js';
+import { requestPathname } from '../../http/fastify/router.js';
+import { integrationDeclarations } from '../../http/integrationRoutes.js';
+import { integrationGuard } from '../../http/fastify/integrations.js';
+import { mutationGuard } from '../../http/fastify/mutations.js';
+import { mutationDeclarations } from '../../http/mutationRoutes.js';
+import { recordQueryReadDeclarations } from '../../http/readRoutes.js';
+import { identityAdministrationDeclarations } from '../../http/identityRoutes.js';
+import { identityAdministrationGuard } from '../../http/fastify/identityAdministration.js';
+import { schemaReadPrelude } from '../../http/fastify/readActions.js';
+import { referenceReadDeclarations } from '../../http/referenceRoutes.js';
+import { coreRouteName } from '../../http/fastify/routes.js';
+import type { RouteBinding } from '../../http/fastify/routes.js';
+import type { Application } from '../Application.js';
+import { portalHttpSettings, type PortalMetadataContext } from './httpPlan.js';
+import type { PersistenceOwner } from '../../persistence/owner.js';
+import { recordMetadataBodyPrelude } from '../../http/controllers/webservice/RecordController.js';
+import { createControllerHost } from '../../http/fastify/composition.js';
+import { createNativePolicies, type NativePolicyInput } from '../../http/fastify/policies.js';
+import { createNativeCsrf } from '../../http/fastify/csrf.js';
+import { prepareNativeSessions, type NativeSessionConfiguration } from '../../http/fastify/session.js';
 import {
   prepareNativeAuthentication,
   installNativeAuthenticationRoutes,
   createNativeAuthenticationActions,
   type NativeAuthentication,
   type NativeAuthenticationRoutesInput,
-} from '../../http/fastify/authentication';
-import type { NativeIdentityProvidersInput } from '../../http/fastify/identityProviders';
-import type { HttpIdentity } from '../../authentication/HttpIdentity';
-import type { FastifyPreparation } from '../../http/fastify/preparation';
-import { ownerHttpLogger } from '../../http/fastify/logging';
+} from '../../http/fastify/authentication.js';
+import type { NativeIdentityProvidersInput } from '../../http/fastify/identityProviders.js';
+import type { HttpIdentity } from '../../authentication/HttpIdentity.js';
+import type { FastifyPreparation } from '../../http/fastify/preparation.js';
+import { ownerHttpLogger } from '../../http/fastify/logging.js';
 import type {
   ProductionControllerHostOptions,
   ProductionPolicyInput,
   ProductionCsrfInput,
   ProductionAuthenticationRoutesInput,
-} from './compositionInputs';
+} from './compositionInputs.js';
 
-import { progressOperationRoutes, progressSocketGrantRoute } from '../../http/progressRoutes';
-import { prepareCompanionRoutes } from '../../http/integrations/companion/fastify';
+import { progressOperationRoutes, progressSocketGrantRoute } from '../../http/progressRoutes.js';
+import { prepareCompanionRoutes } from '../../http/integrations/companion/fastify.js';
 
 /** Production Fastify portal assembly with explicit declarations and bindings. */
 export async function createPortalFastifyHost(
   portal: PortalMetadataContext & {
-    readonly installation: import('./installation').ResolvedPortalInstallation;
+    readonly installation: import('./installation.js').ResolvedPortalInstallation;
     readonly application: Application;
     readonly owner: PersistenceOwner;
-    readonly data: { readonly users: import('./application').PortalApplicationContext['data']['users'] };
+    readonly data: { readonly users: import('./application.js').PortalApplicationContext['data']['users'] };
     readonly config: {
-      readonly companion: import('../../config/companionDefaults').CompanionConfig;
-      readonly server: import('../../configuration/deployment').DeploymentConfiguration['server'];
+      readonly companion: import('../../config/companionDefaults.js').CompanionConfig;
+      readonly server: import('../../configuration/deployment.js').DeploymentConfiguration['server'];
       readonly redboxSession: NativeSessionConfiguration;
       readonly auth: Pick<
-        import('../../config/auth.config').AuthBootstrapConfig,
+        import('../../config/auth.config.js').AuthBootstrapConfig,
         'defaultBrand' | 'defaultPortal' | 'loginPath' | 'postLogoutRedir' | 'logoutOrigins'
       >;
     };

@@ -1,14 +1,14 @@
-import type { ApiRequestInput } from './types';
+import type { ApiRequestInput } from './types.js';
 import { ZodType } from 'zod';
 
-import { ApiRequestDefinition, ApiRequestSource } from './types';
+import { ApiRequestDefinition, ApiRequestSource } from './types.js';
 import {
   coerceValueForSchema,
   getObjectSchemaShape,
   getRequestFiles,
   isPassthroughObjectSchema,
   isRecord,
-} from './helpers';
+} from './helpers.js';
 
 export interface ApiRequestExtraction {
   params: Record<string, unknown>;

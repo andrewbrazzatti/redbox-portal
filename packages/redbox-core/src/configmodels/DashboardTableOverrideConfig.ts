@@ -1,5 +1,5 @@
-import { AppConfig } from './AppConfig.interface';
-import type { DashboardFormatRules, DashboardTableConfig } from '../config/workflow.config';
+import { AppConfig } from './AppConfig.interface.js';
+import type { DashboardFormatRules, DashboardTableConfig } from '../config/workflow.config.js';
 
 export interface WorkflowStateDashboardConfig {
   dashboardType: string;

@@ -1,15 +1,15 @@
-import { assertNamedQueryParameterSafe } from './namedQueryParameters';
-import { bootstrapFailureDetails } from './bootstrapDiagnostics';
+import { assertNamedQueryParameterSafe } from './namedQueryParameters.js';
+import { bootstrapFailureDetails } from './bootstrapDiagnostics.js';
 import _ from 'lodash';
 import { defer } from 'rxjs';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { ReferenceRepositories } from '../persistence/reference/ReferenceRepositories';
+import type { ReferenceRepositories } from '../persistence/reference/ReferenceRepositories.js';
 import type {
   NamedQueryRequest,
   NamedQueryPage,
   NamedQueryTargetMetadata,
-} from '../persistence/reference/NamedQueryExecution';
-import { recordServiceChronicle } from '../utilities/serviceChronicle';
+} from '../persistence/reference/NamedQueryExecution.js';
+import { recordServiceChronicle } from '../utilities/serviceChronicle.js';
 export interface NamedQueriesInput {
   readonly queries: ReferenceRepositories['namedQueries'];
   readonly log: ILogger;
@@ -18,7 +18,7 @@ export interface NamedQueriesInput {
   target(name: string): NamedQueryTargetMetadata;
   execute(request: NamedQueryRequest, count?: boolean): Promise<NamedQueryPage>;
 }
-import { assertNamedQueryPath } from '../persistence/reference/NamedQueryExecution';
+import { assertNamedQueryPath } from '../persistence/reference/NamedQueryExecution.js';
 
 // Copyright (c) 2017 Queensland Cyber Infrastructure Foundation (http://www.qcif.edu.au/)
 //
@@ -39,16 +39,16 @@ import { assertNamedQueryPath } from '../persistence/reference/NamedQueryExecuti
 // with this program; if not, write to the Free Software Foundation, Inc.,
 // 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
-import type { NamedQueryDefinition, NamedQueryParam } from '../config/namedQuery.config';
+import type { NamedQueryDefinition, NamedQueryParam } from '../config/namedQuery.config.js';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { DateTime } from 'luxon';
-import { ListAPIResponse } from '../model/ListAPIResponse';
+import { ListAPIResponse } from '../model/ListAPIResponse.js';
 import { firstValueFrom } from 'rxjs';
-import { BrandingModel } from '../model/storage/BrandingModel';
-import { RecordModel } from '../model/storage/RecordModel';
-import type { RecordsService } from '../RecordsService';
-import { NamedQueryAttributes } from '../persistence/rows';
+import { BrandingModel } from '../model/storage/BrandingModel.js';
+import { RecordModel } from '../model/storage/RecordModel.js';
+import type { RecordsService } from '../RecordsService.js';
+import { NamedQueryAttributes } from '../persistence/rows/index.js';
 import { handlebarsCompile } from '@researchdatabox/sails-ng-common';
 
 export type NamedQueryResponseMetadata = Record<string, unknown> | string | number | boolean | null;

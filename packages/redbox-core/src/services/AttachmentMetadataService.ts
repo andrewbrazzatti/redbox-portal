@@ -1,16 +1,16 @@
-import { Services as services } from '../CoreService';
-import type { AttachmentRepository } from '../persistence/storage/StorageRepositories';
+import { Services as services } from '../CoreService.js';
+import type { AttachmentRepository } from '../persistence/storage/StorageRepositories.js';
 export namespace Services {
-  export type AttachmentAccessAction = import('../persistence/storage/StorageRepositories').AttachmentAccessAction;
-  export type AttachmentMutationState = import('../persistence/storage/StorageRepositories').AttachmentMutationState;
-  export type AttachmentMetadataInput = import('../persistence/storage/StorageRepositories').AttachmentMetadataInput;
+  export type AttachmentAccessAction = import('../persistence/storage/StorageRepositories.js').AttachmentAccessAction;
+  export type AttachmentMutationState = import('../persistence/storage/StorageRepositories.js').AttachmentMutationState;
+  export type AttachmentMetadataInput = import('../persistence/storage/StorageRepositories.js').AttachmentMetadataInput;
   export type AttachmentAccessAuditInput =
-    import('../persistence/storage/StorageRepositories').AttachmentAccessAuditInput;
-  export type AttachmentAccessEvent = import('../persistence/storage/StorageRepositories').AttachmentAccessEvent;
+    import('../persistence/storage/StorageRepositories.js').AttachmentAccessAuditInput;
+  export type AttachmentAccessEvent = import('../persistence/storage/StorageRepositories.js').AttachmentAccessEvent;
   export type AttachmentStagingCleanupClaim =
-    import('../persistence/storage/StorageRepositories').AttachmentStagingCleanupClaim;
+    import('../persistence/storage/StorageRepositories.js').AttachmentStagingCleanupClaim;
   export type AttachmentMetadataServiceContract =
-    import('../persistence/storage/StorageRepositories').AttachmentMetadataServiceContract;
+    import('../persistence/storage/StorageRepositories.js').AttachmentMetadataServiceContract;
   export class AttachmentMetadataService extends services.Core.Service {
     protected override _exportedMethods = [
       'upsert',

@@ -1,8 +1,8 @@
 import type { FieldOperation } from '@prisma/orm-mongo/orm';
 import { MongoParamRef } from '@prisma/orm-mongo/value';
-import { PersistenceError } from '../errors';
-import type { StoragePrismaClient } from './client';
-import { prismaModelFilter } from './modelFilter';
+import { PersistenceError } from '../errors.js';
+import type { StoragePrismaClient } from './client.js';
+import { prismaModelFilter } from './modelFilter.js';
 /** Public model field-operation callback values. Scalar/Json codecs run in the model API. */
 export function prismaRecordFieldOperations(
   update: Record<string, unknown> | Record<string, unknown>[]

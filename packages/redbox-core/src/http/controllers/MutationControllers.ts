@@ -1,14 +1,14 @@
 import type { FastifyRequest, FastifyReply } from 'fastify';
-import { defineController } from '../controllers';
-import { readAction } from '../fastify/readActions';
-import { resolvedRequestContract } from '../fastify/validation';
-import * as r from '../actions/recordMutations';
-import * as c from '../actions/configurationWrites';
-import * as q from '../actions/queryWrites';
-import * as h from '../actions/harvestMutations';
-import * as a from '../actions/configuredActions';
-import * as reads from './ReadControllers';
-import * as refs from './ReferenceControllers';
+import { defineController } from '../controllers.js';
+import { readAction } from '../fastify/readActions.js';
+import { resolvedRequestContract } from '../fastify/validation.js';
+import * as r from '../actions/recordMutations.js';
+import * as c from '../actions/configurationWrites.js';
+import * as q from '../actions/queryWrites.js';
+import * as h from '../actions/harvestMutations.js';
+import * as a from '../actions/configuredActions.js';
+import * as reads from './ReadControllers.js';
+import * as refs from './ReferenceControllers.js';
 
 export type ApiRecordMutationControllerInput = r.RecordMutationInput &
   h.HarvestMutationInput &

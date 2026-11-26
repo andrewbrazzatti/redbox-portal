@@ -1,5 +1,5 @@
-import { brandingFaceUploadRoute, brandingLogoRoute, brandingFaviconRoute } from '../api-routes/groups/branding';
-import { addDataStreamsRoute } from '../api-routes/groups/records';
+import { brandingFaceUploadRoute, brandingLogoRoute, brandingFaviconRoute } from '../api-routes/groups/branding.js';
+import { addDataStreamsRoute } from '../api-routes/groups/records.js';
 export const resumableUploadRoutes = ['', '/:attachId'].flatMap(suffix =>
   [false, true].map(companion => ({
     method: 'all' as const,

@@ -1,10 +1,10 @@
-import { getBrandingPositiveInt } from '../../config/branding.config';
-import { validators } from '../../config/validators.config';
+import { getBrandingPositiveInt } from '../../config/branding.config.js';
+import { validators } from '../../config/validators.config.js';
 import path from 'node:path';
 import { firstValueFrom } from 'rxjs';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { PortalConfiguration } from '../../configuration/portal';
-import type { PersistenceOwner } from '../../persistence/owner';
+import type { PortalConfiguration } from '../../configuration/portal.js';
+import type { PersistenceOwner } from '../../persistence/owner.js';
 import {
   runAcceptedPersistenceWork,
   getReferenceRepositories,
@@ -13,49 +13,49 @@ import {
   getIdentityRepositories,
   getVocabularyRepositories,
   getMigrationLedgerRepository,
-} from '../../persistence/runtime';
-import type { StorageService } from '../../StorageService';
-import { getCacheEntryRepository } from '../../persistence/cache/runtime';
-import type { RecordsService } from '../../RecordsService';
-import type { Services as Disks } from '../../storage/StorageManager';
-import type { Services as Solr } from '../../queries/Solr';
+} from '../../persistence/runtime.js';
+import type { StorageService } from '../../StorageService.js';
+import { getCacheEntryRepository } from '../../persistence/cache/runtime.js';
+import type { RecordsService } from '../../RecordsService.js';
+import type { Services as Disks } from '../../storage/StorageManager.js';
+import type { Services as Solr } from '../../queries/Solr.js';
 import {
   RecordTypes,
   migrateRecordHooks,
   RECORD_HOOK_OPERATIONS_MIGRATION_NAME,
   QUEUED_RECORD_HOOK_OPERATIONS_MIGRATION_NAME,
   NOTIFICATION_RECORD_HOOK_OPERATIONS_MIGRATION_NAME,
-} from '../../recordTypes';
-import { Services as Branding } from '../../branding/Branding';
-import { Services as Typeface } from '../../branding/BrandingTypeface';
-import { Services as Theme } from '../../branding/BrandingThemeCss';
-import { Services as Roles } from '../../identity/Roles';
-import { Services as Workflows } from '../../workflows/WorkflowSteps';
-import { Services as Workspaces } from '../../workspaces/WorkspaceTypes';
-import { Services as Dashboards } from '../../dashboards/DashboardTypes';
-import { Services as DashboardConfig } from '../../dashboards/DashboardConfig';
-import { Services as Translation } from '../../translations/Translation';
-import { I18nEntries } from '../../translations/I18nEntries';
-import { Services as Vocabulary } from '../../vocabulary/Vocabulary';
-import type { VocabularyDependencies } from '../../vocabulary/Vocabulary';
-import { Services as Queries } from '../../queries/NamedQueries';
-import { Services as Reports } from '../../queries/Reports';
-import { namedQueryTarget, executeNamedQuery } from '../../persistence/reference/NamedQueryExecution';
-import { Forms } from '../../forms/Forms';
-import { RecordValidation } from '../../forms/RecordValidation';
-import { Services as Sanitizer } from '../../forms/DomSanitizer';
-import { Services as Schema } from '../../recordSchema/RecordSchema';
-import { RecordContractContributorRegistry, createCoreRecordContractContributors } from '../../record-contract';
-import { hasViewAccess, hasEditAccess, hasTransitionRoleAuthorization } from '../../records/access';
-import { ConfigModelRegistry } from '../../configuration/ConfigModelRegistry';
-import { AppConfigs } from '../../configuration/AppConfigs';
-import { bootstrapDefaultAdministrator, bootstrapPathRules } from '../../identity/bootstrap';
-import { PathRules } from '../../authorization/PathRules';
-import { portalDomain, noDomainResources, type PortalDomainPlan } from './domain';
-import type { ApplicationWork } from '../Application';
-import type { ApplicationMigration } from '../migrations';
-import { BRANDING_TYPEFACE_MIGRATION_NAME, migrateBrandingTypefaces } from '../../branding/typefaceMigration';
-import { DASHBOARD_CONFIGURATION_MIGRATION_NAME } from '../../dashboards/DashboardConfig';
+} from '../../recordTypes/index.js';
+import { Services as Branding } from '../../branding/Branding.js';
+import { Services as Typeface } from '../../branding/BrandingTypeface.js';
+import { Services as Theme } from '../../branding/BrandingThemeCss.js';
+import { Services as Roles } from '../../identity/Roles.js';
+import { Services as Workflows } from '../../workflows/WorkflowSteps.js';
+import { Services as Workspaces } from '../../workspaces/WorkspaceTypes.js';
+import { Services as Dashboards } from '../../dashboards/DashboardTypes.js';
+import { Services as DashboardConfig } from '../../dashboards/DashboardConfig.js';
+import { Services as Translation } from '../../translations/Translation.js';
+import { I18nEntries } from '../../translations/I18nEntries.js';
+import { Services as Vocabulary } from '../../vocabulary/Vocabulary.js';
+import type { VocabularyDependencies } from '../../vocabulary/Vocabulary.js';
+import { Services as Queries } from '../../queries/NamedQueries.js';
+import { Services as Reports } from '../../queries/Reports.js';
+import { namedQueryTarget, executeNamedQuery } from '../../persistence/reference/NamedQueryExecution.js';
+import { Forms } from '../../forms/Forms.js';
+import { RecordValidation } from '../../forms/RecordValidation.js';
+import { Services as Sanitizer } from '../../forms/DomSanitizer.js';
+import { Services as Schema } from '../../recordSchema/RecordSchema.js';
+import { RecordContractContributorRegistry, createCoreRecordContractContributors } from '../../record-contract/index.js';
+import { hasViewAccess, hasEditAccess, hasTransitionRoleAuthorization } from '../../records/access.js';
+import { ConfigModelRegistry } from '../../configuration/ConfigModelRegistry.js';
+import { AppConfigs } from '../../configuration/AppConfigs.js';
+import { bootstrapDefaultAdministrator, bootstrapPathRules } from '../../identity/bootstrap.js';
+import { PathRules } from '../../authorization/PathRules.js';
+import { portalDomain, noDomainResources, type PortalDomainPlan } from './domain.js';
+import type { ApplicationWork } from '../Application.js';
+import type { ApplicationMigration } from '../migrations.js';
+import { BRANDING_TYPEFACE_MIGRATION_NAME, migrateBrandingTypefaces } from '../../branding/typefaceMigration.js';
+import { DASHBOARD_CONFIGURATION_MIGRATION_NAME } from '../../dashboards/DashboardConfig.js';
 
 /** Internal composition ports; individual factories below receive only their concrete input. */
 export interface PortalReferencePorts {
@@ -67,7 +67,7 @@ export interface PortalReferencePorts {
   readonly localesDirectory: string;
   readonly formRegistry: Readonly<Record<string, unknown>>;
   readonly models: ConfigModelRegistry;
-  readonly contributors?: readonly import('../../record-contract').RecordContractContributorRegistration[];
+  readonly contributors?: readonly import('../../record-contract/index.js').RecordContractContributorRegistration[];
 }
 
 /** Bind real persisted reference domains and bootstrap. No synthetic seed records or startup DDL. */

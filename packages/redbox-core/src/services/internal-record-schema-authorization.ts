@@ -1,1 +1,1 @@
-export * from '../recordSchema/internal-authorization';
+export * from '../recordSchema/internal-authorization.js';

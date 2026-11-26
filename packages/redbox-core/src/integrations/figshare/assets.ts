@@ -2,11 +2,11 @@ import path from 'path';
 import _ from 'lodash';
 import { randomUUID } from 'node:crypto';
 import { Readable } from 'node:stream';
-import { FigsharePublishingConfigData } from '../../configmodels/FigsharePublishing';
-import { RBValidationError } from '../../model/RBValidationError';
-import type { Services as StorageManagerServices } from '../../storage/StorageManager';
-import { FigshareClient } from '../../services/figshare-v2/http';
-import { ResolvedFigsharePublishingConfigData } from './config';
+import { FigsharePublishingConfigData } from '../../configmodels/FigsharePublishing.js';
+import { RBValidationError } from '../../model/RBValidationError.js';
+import type { Services as StorageManagerServices } from '../../storage/StorageManager.js';
+import { FigshareClient } from '../../services/figshare-v2/http.js';
+import { ResolvedFigsharePublishingConfigData } from './config.js';
 import {
   RecordModel,
   FigshareArticle,
@@ -15,11 +15,11 @@ import {
   FigshareSyncState,
   DataLocationEntry,
   AssetSyncResult,
-} from '../../services/figshare-v2/types';
-import { setSyncState } from './config';
-import { getSelectedDataLocations } from '../../services/figshare-v2/plan';
+} from '../../services/figshare-v2/types.js';
+import { setSyncState } from './config.js';
+import { getSelectedDataLocations } from '../../services/figshare-v2/plan.js';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { DatastreamService } from '../../DatastreamService';
+import type { DatastreamService } from '../../DatastreamService.js';
 
 type IDisk = StorageManagerServices.IDisk;
 

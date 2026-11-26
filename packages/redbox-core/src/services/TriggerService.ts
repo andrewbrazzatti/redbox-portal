@@ -1,1 +1,1 @@
-export * from '../records/WorkflowTriggers';
+export * from '../records/WorkflowTriggers.js';

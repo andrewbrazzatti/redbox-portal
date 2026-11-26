@@ -1,4 +1,4 @@
-import { buildInvalidNewRecordError, buildInvalidUpdateRecordError } from '../validationErrors';
+import { buildInvalidNewRecordError, buildInvalidUpdateRecordError } from '../validationErrors.js';
 const normalizeRequiredString = (
   record: Record<string, unknown>,
   field: 'oid' | 'fileId' | 'storageKey',

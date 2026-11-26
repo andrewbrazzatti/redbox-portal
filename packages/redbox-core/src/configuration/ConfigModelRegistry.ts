@@ -1,27 +1,27 @@
-import { SystemMessage, SYSTEM_MESSAGE_SCHEMA } from '../configmodels/SystemMessage';
-import { AuthorizedDomainsEmails, AUTHORIZED_DOMAINS_EMAILS_SCHEMA } from '../configmodels/AuthorizedDomainsEmails';
-import { MenuConfig, MENU_CONFIG_SCHEMA } from '../configmodels/MenuConfig';
-import { HomePanelConfig, HOME_PANEL_CONFIG_SCHEMA } from '../configmodels/HomePanelConfig';
-import { AdminSidebarConfig, ADMIN_SIDEBAR_CONFIG_SCHEMA } from '../configmodels/AdminSidebarConfig';
-import { FigsharePublishing, FIGSHARE_PUBLISHING_SCHEMA } from '../configmodels/FigsharePublishing';
-import { OniPublishing, ONI_PUBLISHING_SCHEMA } from '../configmodels/OniPublishing';
+import { SystemMessage, SYSTEM_MESSAGE_SCHEMA } from '../configmodels/SystemMessage.js';
+import { AuthorizedDomainsEmails, AUTHORIZED_DOMAINS_EMAILS_SCHEMA } from '../configmodels/AuthorizedDomainsEmails.js';
+import { MenuConfig, MENU_CONFIG_SCHEMA } from '../configmodels/MenuConfig.js';
+import { HomePanelConfig, HOME_PANEL_CONFIG_SCHEMA } from '../configmodels/HomePanelConfig.js';
+import { AdminSidebarConfig, ADMIN_SIDEBAR_CONFIG_SCHEMA } from '../configmodels/AdminSidebarConfig.js';
+import { FigsharePublishing, FIGSHARE_PUBLISHING_SCHEMA } from '../configmodels/FigsharePublishing.js';
+import { OniPublishing, ONI_PUBLISHING_SCHEMA } from '../configmodels/OniPublishing.js';
 import {
   DoiPublishing,
   DOI_PUBLISHING_SCHEMA,
   fromDoiPublishingFormModel,
   toDoiPublishingFormModel,
-} from '../configmodels/DoiPublishing';
+} from '../configmodels/DoiPublishing.js';
 import {
   SIEM_CONFIGURATION_SCHEMA,
   SiemConfiguration,
   normalizeSiemConfiguration,
-} from '../configmodels/SiemConfiguration';
+} from '../configmodels/SiemConfiguration.js';
 import {
   IntegrationNotificationConfig,
   INTEGRATION_NOTIFICATION_SCHEMA,
-} from '../configmodels/IntegrationNotificationConfig';
-import { RaidPublishing, RAID_PUBLISHING_SCHEMA } from '../configmodels/RaidPublishing';
-import { WebAnalytics, WEB_ANALYTICS_SCHEMA } from '../configmodels/WebAnalytics';
+} from '../configmodels/IntegrationNotificationConfig.js';
+import { RaidPublishing, RAID_PUBLISHING_SCHEMA } from '../configmodels/RaidPublishing.js';
+import { WebAnalytics, WEB_ANALYTICS_SCHEMA } from '../configmodels/WebAnalytics.js';
 
 export interface ConfigModelFormAdapter {
   toForm?: (model: unknown) => unknown;

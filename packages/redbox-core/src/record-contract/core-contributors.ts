@@ -9,14 +9,14 @@ import type {
   ContractScalarNode,
   RecordContractDiagnostic,
   RecordContractPointer,
-} from './types';
+} from './types.js';
 import type {
   RecordContractComponentContribution,
   RecordContractComponentContributor,
   RecordContractContributorCompileContext,
   RecordContractContributorNullability,
-} from './contributor-registry';
-import { joinRecordContractPointer } from './json-pointer';
+} from './contributor-registry.js';
+import { joinRecordContractPointer } from './json-pointer.js';
 
 export type CoreRecordContractComponentClassification =
   'scalar' | 'object' | 'array' | 'specialized' | 'container' | 'non-persisting';

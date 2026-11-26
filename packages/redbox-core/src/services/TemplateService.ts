@@ -1,1 +1,1 @@
-export * from '../pages/Templates';
+export * from '../pages/Templates.js';

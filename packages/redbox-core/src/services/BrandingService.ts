@@ -1,1 +1,1 @@
-export * from '../branding/Branding';
+export * from '../branding/Branding.js';

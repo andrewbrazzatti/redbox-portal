@@ -1,8 +1,8 @@
 import _ from 'lodash';
 import { randomUUID } from 'node:crypto';
-import type { RecordModel } from '../model/storage/RecordModel';
-import type { RecordWriteOptions } from '../RecordWriteOptions';
-import type { FigshareSourceRequest } from '../model/storage/FigshareSyncModel';
+import type { RecordModel } from '../model/storage/RecordModel.js';
+import type { RecordWriteOptions } from '../RecordWriteOptions.js';
+import type { FigshareSourceRequest } from '../model/storage/FigshareSyncModel.js';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 
 const syncHooks = new Set([

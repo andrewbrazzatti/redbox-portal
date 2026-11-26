@@ -1,4 +1,4 @@
-import { apiRoute } from '../route-factory';
+import { apiRoute } from '../route-factory.js';
 import {
   apiErrorResponseSchema,
   harvestRunDetailResponseSchema,
@@ -9,7 +9,7 @@ import {
   objectField,
   responseField,
   stringField,
-} from '../schemas/common';
+} from '../schemas/common.js';
 
 const badRequestResponse = responseField(apiErrorResponseSchema, 'Bad request');
 const internalServerErrorResponse = responseField(apiErrorResponseSchema, 'Internal server error');

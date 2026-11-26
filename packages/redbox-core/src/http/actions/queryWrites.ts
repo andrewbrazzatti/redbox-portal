@@ -1,20 +1,20 @@
-import { PersistenceError } from '../../persistence/errors';
+import { PersistenceError } from '../../persistence/errors.js';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { Services as NamedQueries } from '../../queries/NamedQueries';
-import { Services as Reports } from '../../queries/Reports';
-import type { NamedQueryDefinition } from '../../config/namedQuery.config';
-import type { ReportConfigDto } from '../../queries/Reports';
-import { validateApiRouteRequest } from '../../api-routes/validation';
-import { BrandingModel } from '../../model/storage/BrandingModel';
+import type { Services as NamedQueries } from '../../queries/NamedQueries.js';
+import { Services as Reports } from '../../queries/Reports.js';
+import type { NamedQueryDefinition } from '../../config/namedQuery.config.js';
+import type { ReportConfigDto } from '../../queries/Reports.js';
+import { validateApiRouteRequest } from '../../api-routes/validation.js';
+import { BrandingModel } from '../../model/storage/BrandingModel.js';
 import {
   referenceData,
   referenceErrors,
   referenceValidationErrors,
   type ReferenceRequest,
   type ReferenceResult,
-} from './reference';
-import { administratorRefusal } from '../actors';
-import type { ApiRouteDefinition } from '../../api-routes/types';
+} from './reference.js';
+import { administratorRefusal } from '../actors.js';
+import type { ApiRouteDefinition } from '../../api-routes/types.js';
 
 export interface QueryWriteInput {
   readonly queries: Pick<NamedQueries.NamedQueryService, 'create' | 'update' | 'delete'>;

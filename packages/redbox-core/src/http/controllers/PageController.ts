@@ -1,12 +1,12 @@
 import type { FastifyRequest, FastifyReply } from 'fastify';
-import { defineController } from '../controllers';
-import { browserPage, shellPage, type BrowserPageInput, type BrowserPageOperation } from '../../pages/browser';
-import type { RouteBinding } from '../fastify/routes';
-import { nativePageRenderingFacts, sendPageResponse, pagePreparationFailure } from '../fastify/pages';
-import { sendLoginRedirect } from '../fastify/responses';
-import { pageRoutes } from '../pageRoutes';
-import { coreRouteName } from '../fastify/routes';
-import { requestPathname } from '../fastify/router';
+import { defineController } from '../controllers.js';
+import { browserPage, shellPage, type BrowserPageInput, type BrowserPageOperation } from '../../pages/browser.js';
+import type { RouteBinding } from '../fastify/routes.js';
+import { nativePageRenderingFacts, sendPageResponse, pagePreparationFailure } from '../fastify/pages.js';
+import { sendLoginRedirect } from '../fastify/responses.js';
+import { pageRoutes } from '../pageRoutes.js';
+import { coreRouteName } from '../fastify/routes.js';
+import { requestPathname } from '../fastify/router.js';
 
 const namedPages = pageRoutes.map(route => ({ name: coreRouteName(route.method, route.path), route }));
 

@@ -1,4 +1,4 @@
-import { isSiemSecretHeader, SiemConfigurationError } from '../../configmodels/SiemConfiguration';
+import { isSiemSecretHeader, SiemConfigurationError } from '../../configmodels/SiemConfiguration.js';
 
 /** A destination ID is identity, not authorization to move its credentials. */
 export function assertSiemCredentialTarget(incoming: unknown, existing: unknown): void {

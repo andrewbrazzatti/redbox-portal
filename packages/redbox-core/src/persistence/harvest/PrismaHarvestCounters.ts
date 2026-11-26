@@ -1,18 +1,18 @@
-import { prismaModelRow } from '../prisma/modelRow';
+import { prismaModelRow } from '../prisma/modelRow.js';
 import { MongoParamRef } from '@prisma/orm-mongo/value';
 import { MONGO_OBJECTID_CODEC_ID } from '@prisma/orm-mongo/target/codec-ids';
-import type { CorePrismaClient } from '../prisma/client';
-import type { HarvestRepositories, HarvestRunRow } from './HarvestRepositories';
+import type { CorePrismaClient } from '../prisma/client.js';
+import type { HarvestRepositories, HarvestRunRow } from './HarvestRepositories.js';
 import {
   MongoAggFieldRef as Ref,
   MongoAggLiteral as Lit,
   MongoAggOperator as Op,
   MongoAggCond as Cond,
 } from '@prisma/orm-mongo/query-ast';
-import { prismaCommand } from '../prisma/documents';
-import { harvestId } from './physical';
-import { missingRunCounters } from './atomicCounters';
-import { HarvestRunStatus } from '../../model/storage/HarvestRunModel';
+import { prismaCommand } from '../prisma/documents.js';
+import { harvestId } from './physical.js';
+import { missingRunCounters } from './atomicCounters.js';
+import { HarvestRunStatus } from '../../model/storage/HarvestRunModel.js';
 
 type Counters = Pick<HarvestRepositories['runs'], 'completeChunkCounters' | 'incrementDuplicateChunks'>;
 /** Typed pipeline keeps all totals/status atomic and coalesces historical missing/null counters. */

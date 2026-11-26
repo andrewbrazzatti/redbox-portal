@@ -1,20 +1,20 @@
 import * as Context from 'effect/Context';
 import * as Effect from 'effect/Effect';
 import * as Layer from 'effect/Layer';
-import { FigsharePublishingConfigData } from '../../configmodels/FigsharePublishing';
-import { RBValidationError } from '../../model/RBValidationError';
-import type { ResolvedFigsharePublishingConfigData } from './config';
-import { FigshareClient, FigshareClientTag } from '../../services/figshare-v2/http';
-import type { createFigshareMetadata } from './metadata';
-import type { makeClientLayer } from '../../services/figshare-v2/http';
+import { FigsharePublishingConfigData } from '../../configmodels/FigsharePublishing.js';
+import { RBValidationError } from '../../model/RBValidationError.js';
+import type { ResolvedFigsharePublishingConfigData } from './config.js';
+import { FigshareClient, FigshareClientTag } from '../../services/figshare-v2/http.js';
+import type { createFigshareMetadata } from './metadata.js';
+import type { makeClientLayer } from '../../services/figshare-v2/http.js';
 import {
   FigshareArticle,
   FigshareFile,
   FigsharePublicationPlan,
   FigshareRunContext,
   RecordModel,
-} from '../../services/figshare-v2/types';
-import { runEffectProgram } from '../../services/integration-v2/runtime';
+} from '../../services/figshare-v2/types.js';
+import { runEffectProgram } from '../../services/integration-v2/runtime.js';
 
 export const FigshareConfigTag = Context.Service<ResolvedFigsharePublishingConfigData>('redbox/FigshareConfig');
 export const FigshareRunContextTag = Context.Service<FigshareRunContext>('redbox/FigshareRunContext');

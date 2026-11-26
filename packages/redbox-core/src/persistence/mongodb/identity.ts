@@ -1,5 +1,5 @@
 import { ObjectId } from 'mongodb';
-import { PersistenceError } from '../errors';
+import { PersistenceError } from '../errors.js';
 
 /** Private codec for explicitly qualified ObjectId mappings; native string IDs stay separate. */
 export function persistenceObjectId(value: unknown, uppercase = false): ObjectId {

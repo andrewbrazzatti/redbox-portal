@@ -1,5 +1,5 @@
 /* oxlint-disable typescript/no-explicit-any */
-import { AppConfig } from './AppConfig.interface';
+import { AppConfig } from './AppConfig.interface.js';
 
 export type RaidMappingEngine = 'jsonata' | 'handlebars';
 

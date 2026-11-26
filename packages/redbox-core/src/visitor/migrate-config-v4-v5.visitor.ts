@@ -280,7 +280,7 @@ import {
   ReusableFormComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';
 import { ReusableFieldComponentConfig } from '@researchdatabox/sails-ng-common';
-import { AttachmentFieldsVisitor } from './attachment-fields.visitor';
+import { AttachmentFieldsVisitor } from './attachment-fields.visitor.js';
 
 interface V4ClassNames {
   v4ClassName: string;

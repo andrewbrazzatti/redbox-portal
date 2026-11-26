@@ -1,6 +1,6 @@
-import type { ProgressRepositories } from './ProgressRepositories';
-import { definePersistenceGroup } from '../groupRuntime';
-import { prismaDatabase } from '../runtime';
+import type { ProgressRepositories } from './ProgressRepositories.js';
+import { definePersistenceGroup } from '../groupRuntime.js';
+import { prismaDatabase } from '../runtime.js';
 
 const group = definePersistenceGroup<ProgressRepositories>('progress', async app => {
   const { inspectProgressPersistence } = await import('./preflight.js');

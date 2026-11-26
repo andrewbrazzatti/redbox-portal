@@ -21,10 +21,10 @@ import { Observable, firstValueFrom, from, of } from 'rxjs';
 import _ from 'lodash';
 import { defer } from 'rxjs';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { ReferenceRepositories } from '../persistence/reference/ReferenceRepositories';
-import type { WorkflowStageDefinition } from '../config/workflow.config';
-import type { RecordTypeModel } from '../model/storage/RecordTypeModel';
-import type { WorkflowStepModel } from '../model/storage/WorkflowStepModel';
+import type { ReferenceRepositories } from '../persistence/reference/ReferenceRepositories.js';
+import type { WorkflowStageDefinition } from '../config/workflow.config.js';
+import type { RecordTypeModel } from '../model/storage/RecordTypeModel.js';
+import type { WorkflowStepModel } from '../model/storage/WorkflowStepModel.js';
 
 type RecordTypeLike = Partial<RecordTypeModel> & { id?: string; name?: string; branding?: string | { id?: string } };
 
@@ -32,7 +32,7 @@ export interface WorkflowStepsInput {
   readonly references: Pick<ReferenceRepositories, 'workflows'>;
   readonly config: {
     appmode: { bootstrapAlways?: boolean };
-    workflow: import('../config/workflow.config').WorkflowConfig;
+    workflow: import('../config/workflow.config.js').WorkflowConfig;
   };
   readonly log: ILogger;
   readonly initialiseDashboardSettings: (type: RecordTypeLike) => Promise<void>;

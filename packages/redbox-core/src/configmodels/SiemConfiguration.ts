@@ -1,4 +1,4 @@
-import { AppConfig } from './AppConfig.interface';
+import { AppConfig } from './AppConfig.interface.js';
 import {
   DEFAULT_SIEM_EVENT_SELECTION,
   DEFAULT_SIEM_REDACTION,

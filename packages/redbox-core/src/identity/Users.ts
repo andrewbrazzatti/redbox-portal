@@ -4,16 +4,16 @@ import { Observable, of, from, throwError, firstValueFrom, defer } from 'rxjs';
 import { mergeMap as flatMap, map } from 'rxjs/operators';
 import * as crypto from 'node:crypto';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { AuthenticationAccounts, AuthBrandConfig } from '../authentication/Accounts';
-import type { IdentityRepositories } from '../persistence/identity/IdentityRepositories';
-import type { StorageRepositories } from '../persistence/storage/StorageRepositories';
-import type { RecordsService } from '../RecordsService';
-import { safeIdentityValue } from '../persistence/identity/safety';
-import type { UserAttributes } from '../persistence/rows';
-import type { BrandingModel } from '../model/storage/BrandingModel';
-import type { RoleModel } from '../model/storage/RoleModel';
-import type { UserModel } from '../model/storage/UserModel';
-import { recordServiceChronicle } from '../utilities/serviceChronicle';
+import type { AuthenticationAccounts, AuthBrandConfig } from '../authentication/Accounts.js';
+import type { IdentityRepositories } from '../persistence/identity/IdentityRepositories.js';
+import type { StorageRepositories } from '../persistence/storage/StorageRepositories.js';
+import type { RecordsService } from '../RecordsService.js';
+import { safeIdentityValue } from '../persistence/identity/safety.js';
+import type { UserAttributes } from '../persistence/rows/index.js';
+import type { BrandingModel } from '../model/storage/BrandingModel.js';
+import type { RoleModel } from '../model/storage/RoleModel.js';
+import type { UserModel } from '../model/storage/UserModel.js';
+import { recordServiceChronicle } from '../utilities/serviceChronicle.js';
 export class UserAccountLinkError extends Error {}
 
 export interface UserAdministrationInput {

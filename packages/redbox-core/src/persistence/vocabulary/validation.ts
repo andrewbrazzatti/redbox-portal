@@ -1,6 +1,6 @@
-import { vocabularyFields } from './fields';
-import { normalizePersistenceFields } from '../fieldNormalization';
-import type { VocabularyValues } from './VocabularyRepositories';
+import { vocabularyFields } from './fields.js';
+import { normalizePersistenceFields } from '../fieldNormalization.js';
+import type { VocabularyValues } from './VocabularyRepositories.js';
 
 export const normalizeVocabularyFields = (
   collection: string,

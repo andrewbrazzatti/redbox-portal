@@ -9,17 +9,17 @@ import * as crypto from 'node:crypto';
 import { trace } from '@opentelemetry/api';
 import _ from 'lodash';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import { IntegrationAuditParams } from '../IntegrationAuditParams';
+import { IntegrationAuditParams } from '../IntegrationAuditParams.js';
 
 import {
   IntegrationAuditAction,
   IntegrationAuditModel,
   IntegrationAuditName,
   IntegrationAuditStatus,
-} from '../model/storage/IntegrationAuditModel';
-import { StorageServiceResponse } from '../StorageServiceResponse';
-import { redactObject } from '../utilities/RedactionUtils';
-import { StorageService } from '../StorageService';
+} from '../model/storage/IntegrationAuditModel.js';
+import { StorageServiceResponse } from '../StorageServiceResponse.js';
+import { redactObject } from '../utilities/RedactionUtils.js';
+import { StorageService } from '../StorageService.js';
 
 type AnyRecord = Record<string, unknown>;
 

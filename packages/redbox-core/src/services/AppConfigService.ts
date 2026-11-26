@@ -1,1 +1,1 @@
-export * from '../configuration/AppConfigs';
+export * from '../configuration/AppConfigs.js';

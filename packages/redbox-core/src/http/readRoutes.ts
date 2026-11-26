@@ -1,12 +1,12 @@
-import { recordApiRoutes } from '../api-routes/groups/records';
-import { exportApiRoutes } from '../api-routes/groups/export';
-import { recordSchemaApiRoutes } from '../api-routes/groups/record-schemas';
-import { reportsApiRoutes, executeNamedQueryRoute } from '../api-routes/groups/reports';
-import { namedQueryApiRoutes } from '../api-routes/groups/named-query';
-import { harvestRunApiRoutes } from '../api-routes/groups/harvest-runs';
-import { siemApiRoutes } from '../api-routes/groups/siem';
-import { searchRecordsRoute } from '../api-routes/groups/search';
-import { integrationAuditApiRoutes } from '../api-routes/groups/integration-audit';
+import { recordApiRoutes } from '../api-routes/groups/records.js';
+import { exportApiRoutes } from '../api-routes/groups/export.js';
+import { recordSchemaApiRoutes } from '../api-routes/groups/record-schemas.js';
+import { reportsApiRoutes, executeNamedQueryRoute } from '../api-routes/groups/reports.js';
+import { namedQueryApiRoutes } from '../api-routes/groups/named-query.js';
+import { harvestRunApiRoutes } from '../api-routes/groups/harvest-runs.js';
+import { siemApiRoutes } from '../api-routes/groups/siem.js';
+import { searchRecordsRoute } from '../api-routes/groups/search.js';
+import { integrationAuditApiRoutes } from '../api-routes/groups/integration-audit.js';
 export const recordSchemaReadRoutes = recordSchemaApiRoutes;
 const apiReads = recordApiRoutes.filter(route =>
   [

@@ -1,13 +1,13 @@
 import type { FastifyReply, FastifyRequest, RouteOptions } from 'fastify';
 import type { HTTPMethod } from 'find-my-way';
-import { coreHttpNamespaces } from './coreNamespaces';
-import { createNativeRouter, routerConstraints, routerUrl } from './router';
-import type { RouteBinding } from './routes';
-import { httpReplySubmitted } from './errorBoundary';
-import { resolveCompanionConfiguration } from '../../config/companionDefaults';
-import { requestStageHook } from './hooks';
-import { HttpTargetNamespace, nativeHttpTarget } from './targetNames';
-import type { StaticOwnershipTable } from './staticOwnership';
+import { coreHttpNamespaces } from './coreNamespaces.js';
+import { createNativeRouter, routerConstraints, routerUrl } from './router.js';
+import type { RouteBinding } from './routes.js';
+import { httpReplySubmitted } from './errorBoundary.js';
+import { resolveCompanionConfiguration } from '../../config/companionDefaults.js';
+import { requestStageHook } from './hooks.js';
+import { HttpTargetNamespace, nativeHttpTarget } from './targetNames.js';
+import type { StaticOwnershipTable } from './staticOwnership.js';
 
 export interface RegisteredHttpRoute {
   readonly name: string;

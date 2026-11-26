@@ -6,12 +6,12 @@ import {
   HarvestChunkStatus,
   HarvestOutcome,
   HarvestOperation,
-} from '../model/storage/HarvestRunModel';
+} from '../model/storage/HarvestRunModel.js';
 import type {
   HarvestRunRow,
   HarvestChunkRow as HarvestRunChunkRow,
   HarvestEventRow as HarvestRecordEventRow,
-} from '../persistence/harvest/HarvestRepositories';
+} from '../persistence/harvest/HarvestRepositories.js';
 export function toRunModel(row: HarvestRunRow): HarvestRunModel {
   return new HarvestRunModel({
     id: row.id,

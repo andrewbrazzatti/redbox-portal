@@ -1,31 +1,31 @@
 import * as Effect from 'effect/Effect';
 import * as Layer from 'effect/Layer';
 import _ from 'lodash';
-import { metTriggerCondition } from '../utilities/metTriggerCondition';
+import { metTriggerCondition } from '../utilities/metTriggerCondition.js';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { Services as Records } from '../records/Records';
-import type { QueueService } from '../QueueService';
-import type { AuditAdapter } from '../services/raid-v2/audit';
-import { RBValidationError } from '../model/RBValidationError';
-import type { RecordModel } from '../model/storage/RecordModel';
+import type { Services as Records } from '../records/Records.js';
+import type { QueueService } from '../QueueService.js';
+import type { AuditAdapter } from '../services/raid-v2/audit.js';
+import { RBValidationError } from '../model/RBValidationError.js';
+import type { RecordModel } from '../model/storage/RecordModel.js';
 import type {
   RaidPublishingConfigData,
   RaidMappingField,
   RaidContributorMapping,
-} from '../configmodels/RaidPublishing';
-import { buildContributors, buildSubjects, makeMappingLayer } from '../services/raid-v2/mapping';
-import { makeHttpLayer, type RaidTokenEntry } from './raid/http';
-import { makeAuditLayer } from '../services/raid-v2/audit';
-import { makeLoggerLayer } from '../services/raid-v2/logger';
-import { mintRaidProgram, runRaidProgram } from '../services/raid-v2/runtime';
-import { RaidConfigTag, RaidQueueTag, RaidRecordRepositoryTag, RaidRunContextTag } from '../services/raid-v2/tags';
-import { RaidQueueError, RaidSourceRecordError } from '../services/raid-v2/errors';
+} from '../configmodels/RaidPublishing.js';
+import { buildContributors, buildSubjects, makeMappingLayer } from '../services/raid-v2/mapping.js';
+import { makeHttpLayer, type RaidTokenEntry } from './raid/http.js';
+import { makeAuditLayer } from '../services/raid-v2/audit.js';
+import { makeLoggerLayer } from '../services/raid-v2/logger.js';
+import { mintRaidProgram, runRaidProgram } from '../services/raid-v2/runtime.js';
+import { RaidConfigTag, RaidQueueTag, RaidRecordRepositoryTag, RaidRunContextTag } from '../services/raid-v2/tags.js';
+import { RaidQueueError, RaidSourceRecordError } from '../services/raid-v2/errors.js';
 import type {
   RaidInitiatingActor,
   RaidOptions as BaseRaidOptions,
   RaidRuntimeInput,
   SerializableRaidOptions,
-} from '../services/raid-v2/types';
+} from '../services/raid-v2/types.js';
 
 export interface RaidInput {
   readonly log: ILogger;

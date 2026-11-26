@@ -1,9 +1,9 @@
-import { recordApiRoutes } from '../api-routes/groups/records';
-import { appConfigApiRoutes } from '../api-routes/groups/appconfig';
-import { translationApiRoutes } from '../api-routes/groups/translation';
-import { dashboardConfigApiRoutes } from '../api-routes/groups/dashboard-config';
-import { namedQueryApiRoutes } from '../api-routes/groups/named-query';
-import { reportsApiRoutes } from '../api-routes/groups/reports';
+import { recordApiRoutes } from '../api-routes/groups/records.js';
+import { appConfigApiRoutes } from '../api-routes/groups/appconfig.js';
+import { translationApiRoutes } from '../api-routes/groups/translation.js';
+import { dashboardConfigApiRoutes } from '../api-routes/groups/dashboard-config.js';
+import { namedQueryApiRoutes } from '../api-routes/groups/named-query.js';
+import { reportsApiRoutes } from '../api-routes/groups/reports.js';
 
 const actions = new Set([
   'create',

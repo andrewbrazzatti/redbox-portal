@@ -1,7 +1,7 @@
-import { persistenceIndexPreflight } from '../indexPreflight';
-import { vocabularyIndexes } from './indexDescriptors';
-export { vocabularyIndexes } from './indexDescriptors';
-import { vocabularyFields } from './fields';
+import { persistenceIndexPreflight } from '../indexPreflight.js';
+import { vocabularyIndexes } from './indexDescriptors.js';
+export { vocabularyIndexes } from './indexDescriptors.js';
+import { vocabularyFields } from './fields.js';
 
 const preflight = persistenceIndexPreflight({
   collections: { mongodb: Object.keys(vocabularyFields) },

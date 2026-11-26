@@ -1,1 +1,1 @@
-export * from '../integrations/Figshare';
+export * from '../integrations/Figshare.js';

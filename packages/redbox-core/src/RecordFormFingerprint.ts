@@ -104,7 +104,7 @@ interface RecordFingerprintWorkflowStep {
   config?: unknown;
 }
 interface RecordFingerprintInput {
-  loadForm(name: string, brand: string): Promise<import('./persistence/rows').FormAttributes | null>;
+  loadForm(name: string, brand: string): Promise<import('./persistence/rows/index.js').FormAttributes | null>;
   loadWorkflowSteps(type: Record<string, unknown>): Promise<readonly RecordFingerprintWorkflowStep[]>;
   readonly reusableFormDefinitions?: unknown;
   readonly validatorDefinitions?: unknown;
@@ -114,7 +114,7 @@ export async function resolveRecordFormFingerprint(
   input: RecordFingerprintInput,
   record: Record<string, unknown>,
   recordType: Record<string, unknown>,
-  sourceForm?: import('./persistence/rows').FormAttributes
+  sourceForm?: import('./persistence/rows/index.js').FormAttributes
 ): Promise<string | undefined> {
   const metaMetadata = (
     record.metaMetadata && typeof record.metaMetadata === 'object' && !Array.isArray(record.metaMetadata)

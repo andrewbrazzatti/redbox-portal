@@ -1,7 +1,7 @@
-import type { CorePrismaClient } from '../prisma/client';
+import type { CorePrismaClient } from '../prisma/client.js';
 import { MongoParamRef } from '@prisma/orm-mongo/value';
-import type { CounterRepository } from './StorageRepositories';
-import { PersistenceError } from '../errors';
+import type { CounterRepository } from './StorageRepositories.js';
+import { PersistenceError } from '../errors.js';
 
 export function prismaCounterRepository(client: CorePrismaClient): CounterRepository {
   return {

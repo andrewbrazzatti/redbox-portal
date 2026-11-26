@@ -9,16 +9,16 @@ import type {
   OniCrateBuildResult,
   OniRecordModel,
   OniUserModel,
-} from './types';
-import type { OniPublishingConfigData } from '../../configmodels/OniPublishing';
-import { RBValidationError } from '../../model/RBValidationError';
+} from './types.js';
+import type { OniPublishingConfigData } from '../../configmodels/OniPublishing.js';
+import { RBValidationError } from '../../model/RBValidationError.js';
 import {
   applyDatasetLink,
   buildMappingContext,
   mapDatasetFields,
   mapGraphEntities,
   validateMappedDataset,
-} from './mapping';
+} from './mapping.js';
 
 type WktParserHelperModule = {
   default?: WktParserHelperApi;

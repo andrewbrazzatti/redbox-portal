@@ -1,10 +1,10 @@
-import { PersistenceError } from '../persistence/errors';
+import { PersistenceError } from '../persistence/errors.js';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 export interface AppConfigSecretsInput {
   leases(): SecretLeaseRepository;
   readonly log: Pick<ILogger, 'warn' | 'error'>;
 }
-import type { SecretLeaseRepository, SecretLock } from '../persistence/configuration/ConfigurationRepositories';
+import type { SecretLeaseRepository, SecretLock } from '../persistence/configuration/ConfigurationRepositories.js';
 import { randomUUID, createHash } from 'node:crypto';
 import {
   CreateSecretCommand,
@@ -12,7 +12,7 @@ import {
   PutSecretValueCommand,
   SecretsManagerClient,
 } from '@aws-sdk/client-secrets-manager';
-import type { AppConfigSecretsConfig } from '../config/appConfigSecrets.config';
+import type { AppConfigSecretsConfig } from '../config/appConfigSecrets.config.js';
 
 export interface AppConfigSecretReference {
   $appConfigSecret: { provider: 'aws-secrets-manager'; arn: string; key?: string };

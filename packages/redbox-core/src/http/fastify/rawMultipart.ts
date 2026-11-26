@@ -1,8 +1,8 @@
 import type { IncomingMessage } from 'node:http';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
-import { trackHttpRequestWork } from '../../middleware/requestLifetime';
-import type { StreamingMultipart, MultipartResult } from '../integrations/multipart';
-import type { RouteBinding } from './routes';
+import { trackHttpRequestWork } from '../../middleware/requestLifetime.js';
+import type { StreamingMultipart, MultipartResult } from '../integrations/multipart.js';
+import type { RouteBinding } from './routes.js';
 
 const scopes = new WeakSet<IncomingMessage>();
 const incoming = new WeakMap<FastifyRequest, IncomingMessage>();

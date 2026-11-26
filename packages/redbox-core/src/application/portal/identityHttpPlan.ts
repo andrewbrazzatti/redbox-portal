@@ -1,11 +1,11 @@
-import { combineBrowserInput } from './pageHttpPlan';
-import * as browserControllers from '../../http/controllers/BrowserControllers';
-import type { BrowserPageBinding } from '../../http/controllers/BrowserControllers';
-import type { PortalApplicationContext } from './application';
-import { bindControllerFactory } from '../../http/controllers';
-import * as c from '../../http/controllers/IdentityAdministrationControllers';
-import { portalReadHttpInputs } from './readHttpPlan';
-import type { BrandingDeliveryCache } from '../../http/brandingDeliveryCache';
+import { combineBrowserInput } from './pageHttpPlan.js';
+import * as browserControllers from '../../http/controllers/BrowserControllers.js';
+import type { BrowserPageBinding } from '../../http/controllers/BrowserControllers.js';
+import type { PortalApplicationContext } from './application.js';
+import { bindControllerFactory } from '../../http/controllers.js';
+import * as c from '../../http/controllers/IdentityAdministrationControllers.js';
+import { portalReadHttpInputs } from './readHttpPlan.js';
+import type { BrandingDeliveryCache } from '../../http/brandingDeliveryCache.js';
 /** Offline, concrete domain inputs shared with the preceding Express bindings. */
 export function portalIdentityHttpInputs(portal: PortalApplicationContext, invalidateAssets: () => void) {
   const { data, config, log, providers } = portal;

@@ -1,1 +1,1 @@
-export * from '../integrations/Oni';
+export * from '../integrations/Oni.js';

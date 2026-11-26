@@ -1,6 +1,6 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import type { Application } from '../../application';
-import { defineController } from '../controllers';
+import type { Application } from '../../application/index.js';
+import { defineController } from '../controllers.js';
 
 /** Borrowed operations only; no runtime owner, service lookup, or request state. */
 export interface ApplicationStatusControllerInput {

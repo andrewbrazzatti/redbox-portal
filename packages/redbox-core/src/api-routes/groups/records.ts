@@ -1,5 +1,5 @@
-import { apiRoute } from '../route-factory';
-import { recordSchemaResolverOpenApiExtension } from '../record-schema-openapi';
+import { apiRoute } from '../route-factory.js';
+import { recordSchemaResolverOpenApiExtension } from '../record-schema-openapi.js';
 import {
   arrayField,
   apiErrorResponseSchema,
@@ -38,7 +38,7 @@ import {
   listApiResponseSchema,
   responseField,
   stringField,
-} from '../schemas/common';
+} from '../schemas/common.js';
 
 const bodyFallback = ['body'] as const;
 

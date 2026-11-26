@@ -1,4 +1,4 @@
-import type { CounterRepository } from '../persistence/storage/StorageRepositories';
+import type { CounterRepository } from '../persistence/storage/StorageRepositories.js';
 // Copyright (c) 2017 Queensland Cyber Infrastructure Foundation (http://www.qcif.edu.au/)
 //
 // GNU GENERAL PUBLIC LICENSE
@@ -22,17 +22,17 @@ import { Observable, ObservableInput, of, from, zip, throwError, isObservable, f
 import { mergeMap as flatMap } from 'rxjs/operators';
 import _ from 'lodash';
 import { logAtLevel, type ILogger } from '@researchdatabox/sails-ng-common';
-import type { IdentityRepositories } from '../persistence/identity/IdentityRepositories';
-import type { RecordConfig } from '../config/record.config';
-import { recordServiceChronicle } from '../utilities/serviceChronicle';
-import { metTriggerCondition } from '../utilities/metTriggerCondition';
-import { convertToType } from '../utilities/convertToType';
-import type { QueueService } from '../QueueService';
-import { RBValidationError } from '../model/RBValidationError';
-import type { StorageServiceResponse } from '../StorageServiceResponse';
-import { momentShim as moment } from '../shims/momentShim';
+import type { IdentityRepositories } from '../persistence/identity/IdentityRepositories.js';
+import type { RecordConfig } from '../config/record.config.js';
+import { recordServiceChronicle } from '../utilities/serviceChronicle.js';
+import { metTriggerCondition } from '../utilities/metTriggerCondition.js';
+import { convertToType } from '../utilities/convertToType.js';
+import type { QueueService } from '../QueueService.js';
+import { RBValidationError } from '../model/RBValidationError.js';
+import type { StorageServiceResponse } from '../StorageServiceResponse.js';
+import { momentShim as moment } from '../shims/momentShim.js';
 import numeral from 'numeral';
-import { validateRecordHookConfiguration, RecordHookConfigurationError } from '../services/record-hooks/coordinator';
+import { validateRecordHookConfiguration, RecordHookConfigurationError } from '../services/record-hooks/coordinator.js';
 
 export interface RecordTriggersInput {
   readonly config: Pick<

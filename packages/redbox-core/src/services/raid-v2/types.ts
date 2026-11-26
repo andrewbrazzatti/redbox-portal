@@ -1,7 +1,7 @@
 import type { RaidCreateRequest } from '@researchdatabox/raido-openapi-generated-node';
-import type { RaidPublishingConfigData } from '../../configmodels/RaidPublishing';
-import type { RecordModel } from '../../model/storage/RecordModel';
-import type { IntegrationAuditContext } from '../IntegrationAuditService';
+import type { RaidPublishingConfigData } from '../../configmodels/RaidPublishing.js';
+import type { RecordModel } from '../../model/storage/RecordModel.js';
+import type { IntegrationAuditContext } from '../IntegrationAuditService.js';
 
 export type RaidRecord = RecordModel | Record<string, unknown>;
 export interface RaidOptions { [key: string]: unknown; request?: Record<string, unknown>; triggerSource?: string; signal?: AbortSignal }

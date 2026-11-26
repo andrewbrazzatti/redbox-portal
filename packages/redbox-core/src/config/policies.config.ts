@@ -5,7 +5,7 @@
  * Policy mapping configuration for controller actions.
  */
 
-import { registerCoreApiRoutes, type ApiRouteDefinition } from '../api-routes';
+import { registerCoreApiRoutes, type ApiRouteDefinition } from '../api-routes/index.js';
 
 export type PolicyName = string;
 export type PolicyChain = PolicyName | PolicyName[] | boolean;

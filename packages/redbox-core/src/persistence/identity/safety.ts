@@ -1,4 +1,4 @@
-import { PersistenceError } from '../errors';
+import { PersistenceError } from '../errors.js';
 
 const secret = /password|token|secret|salt|cookie|authorization|^x-forwarded-/i;
 /** Remove sensitive keys recursively, including JSON-string legacy audit contexts. */

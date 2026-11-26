@@ -1,6 +1,6 @@
-import { defineApiRoute } from './define';
-import { type AuthRuleLike, getRedboxRoleExtension } from './helpers';
-import { ApiOpenApiMetadata, ApiRequestDefinition, HttpMethod } from './types';
+import { defineApiRoute } from './define.js';
+import { type AuthRuleLike, getRedboxRoleExtension } from './helpers.js';
+import { ApiOpenApiMetadata, ApiRequestDefinition, HttpMethod } from './types.js';
 
 export function apiRoute(
   method: HttpMethod,

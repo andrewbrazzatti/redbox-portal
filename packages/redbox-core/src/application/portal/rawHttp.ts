@@ -1,16 +1,16 @@
-import { Services as Logos } from '../../branding/BrandingLogo';
-import * as persistence from '../../persistence/runtime';
-import { getBrandingRepository } from '../../persistence/branding/runtime';
+import { Services as Logos } from '../../branding/BrandingLogo.js';
+import * as persistence from '../../persistence/runtime.js';
+import { getBrandingRepository } from '../../persistence/branding/runtime.js';
 import { firstValueFrom } from 'rxjs';
-import { BrandingModel } from '../../model/storage/BrandingModel';
-import { ResumableUploads } from '../../http/actions/resumableUploads';
+import { BrandingModel } from '../../model/storage/BrandingModel.js';
+import { ResumableUploads } from '../../http/actions/resumableUploads.js';
 import type { Server } from 'node:http';
-import type { ApplicationModule } from '../Application';
-import type { PortalApplicationContext } from './application';
-import { StreamingMultipart } from '../../http/integrations/multipart';
-import { ProgressSockets, progressSocketPath, type ProgressCredential } from '../../http/integrations/progressSockets';
-import type { AuthenticatedActor } from '../../authentication/HttpIdentity';
-import { CompanionUploads, companionOptions } from '../../http/integrations/companion/uploads';
+import type { ApplicationModule } from '../Application.js';
+import type { PortalApplicationContext } from './application.js';
+import { StreamingMultipart } from '../../http/integrations/multipart.js';
+import { ProgressSockets, progressSocketPath, type ProgressCredential } from '../../http/integrations/progressSockets.js';
+import type { AuthenticatedActor } from '../../authentication/HttpIdentity.js';
+import { CompanionUploads, companionOptions } from '../../http/integrations/companion/uploads.js';
 
 // Companion's Express adapter stays behind the private production integration seam.
 const companions = new WeakMap<PortalRawHttp, CompanionUploads>();

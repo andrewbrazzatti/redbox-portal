@@ -1,7 +1,7 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { sendApiErrors } from './responses';
-import { requestString } from '../requestValues';
+import { sendApiErrors } from './responses.js';
+import { requestString } from '../requestValues.js';
 
 declare module 'fastify' {
   interface Session {

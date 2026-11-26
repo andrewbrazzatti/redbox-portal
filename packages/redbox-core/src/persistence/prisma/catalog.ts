@@ -1,8 +1,8 @@
-import type { PersistenceOwner } from '../owner';
+import type { PersistenceOwner } from '../owner.js';
 import type { Document, IndexDescriptionInfo } from 'mongodb';
 import { MongoInspectionExecutor } from '@prisma/orm-mongo/adapter/control';
 import { ListCollectionsCommand, ListIndexesCommand } from '@prisma/orm-mongo/query-ast/control';
-import { mongoDatabase } from '../runtime';
+import { mongoDatabase } from '../runtime.js';
 
 /** Catalog metadata is outside model CRUD; use Prisma's supported control API. */
 export async function persistenceCollections(

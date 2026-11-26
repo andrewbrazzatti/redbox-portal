@@ -1,10 +1,10 @@
-import { convertToType } from './utilities/convertToType';
-import { metTriggerCondition } from './utilities/metTriggerCondition';
+import { convertToType } from './utilities/convertToType.js';
+import { metTriggerCondition } from './utilities/metTriggerCondition.js';
 import { bindNodeCallback, bindCallback, Observable, defer } from 'rxjs';
 
 import * as _ from 'lodash';
-import { CoreBase } from './CoreBase';
-import { recordServiceChronicle } from './utilities/serviceChronicle';
+import { CoreBase } from './CoreBase.js';
+import { recordServiceChronicle } from './utilities/serviceChronicle.js';
 
 // Type alias for query objects used with RxJS bindings
 type QueryObject = object;

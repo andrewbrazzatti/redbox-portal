@@ -1,1 +1,1 @@
-export * from '../queries/Solr';
+export * from '../queries/Solr.js';

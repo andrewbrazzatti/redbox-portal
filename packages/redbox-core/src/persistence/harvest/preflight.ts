@@ -1,6 +1,6 @@
-import { persistenceIndexPreflight } from '../indexPreflight';
-import type { PersistenceIndex } from '../indexes';
-import { harvestFields } from './physical';
+import { persistenceIndexPreflight } from '../indexPreflight.js';
+import type { PersistenceIndex } from '../indexes.js';
+import { harvestFields } from './physical.js';
 
 export const harvestIndexes: readonly PersistenceIndex[] = [
   {

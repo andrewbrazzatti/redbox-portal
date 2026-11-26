@@ -1,1 +1,1 @@
-export * from '../forms/DomSanitizer';
+export * from '../forms/DomSanitizer.js';

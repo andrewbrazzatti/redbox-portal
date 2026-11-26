@@ -1,4 +1,4 @@
-import { APIHarvestResponse, BrandingModel, RecordTypeModel, UserModel } from './model';
+import { APIHarvestResponse, BrandingModel, RecordTypeModel, UserModel } from './model/index.js';
 import {
   HarvestRunDetailResult,
   HarvestRunEventsQuery,
@@ -7,8 +7,8 @@ import {
   HarvestRunListResult,
   HarvestRunChunkModel,
   HarvestRunModel,
-} from './model/storage/HarvestRunModel';
-import type { RecordSaveContext } from './RecordSaveResponse';
+} from './model/storage/HarvestRunModel.js';
+import type { RecordSaveContext } from './RecordSaveResponse.js';
 
 export type HarvestTrackedChunkRequest = {
   sourceRunId: string;

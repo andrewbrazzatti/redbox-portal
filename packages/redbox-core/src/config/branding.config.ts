@@ -1,10 +1,10 @@
-import { brandingThemeAllowedVariableNames } from '../services/BrandingThemeTokens';
+import { brandingThemeAllowedVariableNames } from '../services/BrandingThemeTokens.js';
 import {
   BRANDING_HISTORY_MAX_VERSIONS,
   BRANDING_TYPEFACE_FACE_MAX_BYTES,
   BRANDING_TYPEFACE_FAMILY_MAX_BYTES,
   BRANDING_TYPEFACE_ORPHAN_GRACE_MS,
-} from '../model/BrandingTypeface';
+} from '../model/BrandingTypeface.js';
 
 /**
  * Branding Config Interface

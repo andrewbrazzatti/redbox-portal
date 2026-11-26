@@ -1,4 +1,4 @@
 /** Pure configuration helpers; reuse the existing implementation without the legacy barrel. */
-export { createDefaultBinding, type DoiPublishingConfigData } from '../configmodels/DoiPublishing';
-export { Services as BrandingThemeServices } from '../branding/BrandingThemeCss';
-export { buildDoiPayload } from '../services/doi-v2/payload';
+export { createDefaultBinding, type DoiPublishingConfigData } from '../configmodels/DoiPublishing.js';
+export { Services as BrandingThemeServices } from '../branding/BrandingThemeCss.js';
+export { buildDoiPayload } from '../services/doi-v2/payload.js';

@@ -1,5 +1,5 @@
 import { get as _get, escape as _escape } from 'lodash';
-import { RecordContextVariableConfig } from '../config/record.config';
+import { RecordContextVariableConfig } from '../config/record.config.js';
 
 export type ContextVariablesConfigMap = Record<string, RecordContextVariableConfig>;
 

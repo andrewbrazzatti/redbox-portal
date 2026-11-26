@@ -1,4 +1,4 @@
-import type { FigshareSourceIntent } from './FigshareSyncModel';
+import type { FigshareSourceIntent } from './FigshareSyncModel.js';
 
 export interface RecordModel {
   [key: string]: unknown;

@@ -1,1 +1,1 @@
-export * from '../dashboards/DashboardTypes';
+export * from '../dashboards/DashboardTypes.js';

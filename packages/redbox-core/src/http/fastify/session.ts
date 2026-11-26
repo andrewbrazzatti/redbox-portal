@@ -1,4 +1,4 @@
-import { isImmutableAsset } from './assetCookies';
+import { isImmutableAsset } from './assetCookies.js';
 import { createHmac } from 'node:crypto';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import proxyAddr from '@fastify/proxy-addr';
@@ -7,13 +7,13 @@ import cookiePlugin from '@fastify/cookie';
 import sessionPlugin, { type FastifySessionOptions, type SessionStore } from '@fastify/session';
 import type { FastifyRequest, FastifyReply, Session } from 'fastify';
 import type { Collection, Db } from 'mongodb';
-import type { PersistenceOwner } from '../../persistence/owner';
-import { mongoSessionDatabase, registerPersistenceResource, hasActivePersistenceWork } from '../../persistence/runtime';
-import { prepareSessionIndexes } from '../../persistence/sessions/indexes';
-import { hasActiveHttpRequest, retainHttpRequestFollowup } from '../../middleware/requestLifetime';
-import type { FastifyPreparation } from './preparation';
-import { requestPathname } from './router';
-import { requestText } from '../requestValues';
+import type { PersistenceOwner } from '../../persistence/owner.js';
+import { mongoSessionDatabase, registerPersistenceResource, hasActivePersistenceWork } from '../../persistence/runtime.js';
+import { prepareSessionIndexes } from '../../persistence/sessions/indexes.js';
+import { hasActiveHttpRequest, retainHttpRequestFollowup } from '../../middleware/requestLifetime.js';
+import type { FastifyPreparation } from './preparation.js';
+import { requestPathname } from './router.js';
+import { requestText } from '../requestValues.js';
 
 /** Separate from Express's unprefixed IDs; the existing expires_1 maintenance applies. */
 export const nativeSessionNamespace = 'redbox-fastify-v1:';

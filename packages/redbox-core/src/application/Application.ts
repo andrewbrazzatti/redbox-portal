@@ -1,6 +1,6 @@
-import { withTimeout } from '../utilities/withTimeout';
-import type { PersistenceOwner } from '../persistence/owner';
-import type { PersistenceResource } from '../persistence/types';
+import { withTimeout } from '../utilities/withTimeout.js';
+import type { PersistenceOwner } from '../persistence/owner.js';
+import type { PersistenceResource } from '../persistence/types.js';
 import {
   cleanupPersistence,
   quiescePersistence,
@@ -8,7 +8,7 @@ import {
   initializePersistence,
   persistenceStatus,
   registerPersistenceResource,
-} from '../persistence/runtime';
+} from '../persistence/runtime.js';
 
 export interface ApplicationModule extends PersistenceResource {
   initialize(): Promise<void>;

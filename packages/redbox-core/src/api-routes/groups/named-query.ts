@@ -1,5 +1,5 @@
-import { apiRoute } from '../route-factory';
-import { anyField, objectField, responseField, stringField } from '../schemas/common';
+import { apiRoute } from '../route-factory.js';
+import { anyField, objectField, responseField, stringField } from '../schemas/common.js';
 
 const namedQueryResponse = responseField(
   objectField({ data: anyField('Named query data') }, ['data'], 'Named query response', true),

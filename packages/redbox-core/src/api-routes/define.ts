@@ -1,4 +1,4 @@
-import { ApiRouteDefinition } from './types';
+import { ApiRouteDefinition } from './types.js';
 
 export function defineApiRoute(route: ApiRouteDefinition): ApiRouteDefinition {
   return Object.freeze({

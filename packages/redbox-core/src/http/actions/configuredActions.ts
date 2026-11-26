@@ -1,6 +1,6 @@
-import { recordMetadataActorPrelude } from './recordMetadata';
+import { recordMetadataActorPrelude } from './recordMetadata.js';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import { referenceData, referenceErrors, type ReferenceRequest, type ReferenceResult } from './reference';
+import { referenceData, referenceErrors, type ReferenceRequest, type ReferenceResult } from './reference.js';
 
 export interface ConfiguredActionContext {
   readonly actor: { readonly id: string; readonly username: string };

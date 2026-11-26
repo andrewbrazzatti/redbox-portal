@@ -4,13 +4,13 @@ import {
   brandingThemeEditableTokenMap,
   brandingThemeTokens,
   type BrandingThemeToken,
-} from '../services/BrandingThemeTokens';
+} from '../services/BrandingThemeTokens.js';
 import {
   BRANDING_TYPEFACE_SLOTS,
   normalizeTypefaceState,
   type BrandingTypefaceSlot,
   type BrandingTypefaceState,
-} from '../model/BrandingTypeface';
+} from '../model/BrandingTypeface.js';
 
 const compatTokenKeys = ['primary', 'secondary', 'success', 'info', 'warning', 'danger', 'light', 'dark'];
 const compatTokens = brandingThemeTokens.filter(token => compatTokenKeys.includes(token.key));

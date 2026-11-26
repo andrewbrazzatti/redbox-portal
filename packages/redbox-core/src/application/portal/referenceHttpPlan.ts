@@ -1,12 +1,12 @@
-import type { PortalApplicationContext } from './application';
-import { bindControllerFactory } from '../../http/controllers';
-import * as controllers from '../../http/controllers/ReferenceControllers';
-import type { ConfigurationReadInput } from '../../http/actions/configurationReads';
-import type { MetadataReadInput } from '../../http/actions/metadataReads';
-import type { RecordTypeReadInput } from '../../http/actions/recordTypeReads';
-import type { FormDeliveryInput } from '../../http/actions/formDelivery';
-import { ContextVariables } from '../../forms/ContextVariables';
-import { Services as Prehydrate } from '../../forms/FormPayloadPrehydrate';
+import type { PortalApplicationContext } from './application.js';
+import { bindControllerFactory } from '../../http/controllers.js';
+import * as controllers from '../../http/controllers/ReferenceControllers.js';
+import type { ConfigurationReadInput } from '../../http/actions/configurationReads.js';
+import type { MetadataReadInput } from '../../http/actions/metadataReads.js';
+import type { RecordTypeReadInput } from '../../http/actions/recordTypeReads.js';
+import type { FormDeliveryInput } from '../../http/actions/formDelivery.js';
+import { ContextVariables } from '../../forms/ContextVariables.js';
+import { Services as Prehydrate } from '../../forms/FormPayloadPrehydrate.js';
 
 /** Shared production selection for the two adapters. All domain getters borrow
  * initialized application modules; offline planning acquires no resources. */

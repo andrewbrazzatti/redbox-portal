@@ -5,5 +5,5 @@
  * to modern alternatives.
  */
 
-export { momentShim, mapMomentToLuxonFormat } from './momentShim';
-export { momentShim as default } from './momentShim';
+export { momentShim, mapMomentToLuxonFormat } from './momentShim.js';
+export { momentShim as default } from './momentShim.js';

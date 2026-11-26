@@ -1,16 +1,16 @@
-import { recordMetadataActorPrelude } from './recordMetadata';
+import { recordMetadataActorPrelude } from './recordMetadata.js';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { HarvestRunService } from '../../HarvestRunService';
-import { HarvestRunServiceError } from '../../HarvestRunService';
-import type { RecordTypes } from '../../recordTypes/RecordTypes';
-import { BrandingModel } from '../../model/storage/BrandingModel';
-import { userFromActor } from '../actors';
+import type { HarvestRunService } from '../../HarvestRunService.js';
+import { HarvestRunServiceError } from '../../HarvestRunService.js';
+import type { RecordTypes } from '../../recordTypes/RecordTypes.js';
+import { BrandingModel } from '../../model/storage/BrandingModel.js';
+import { userFromActor } from '../actors.js';
 import {
   createRecordSaveContext,
   readSaveRequestId,
   normalizeRecordValidationRequestFacts,
-} from '../../RecordSaveResponse';
-import { validateApiRouteRequest } from '../../api-routes/validation';
+} from '../../RecordSaveResponse.js';
+import { validateApiRouteRequest } from '../../api-routes/validation.js';
 import {
   referenceValue as singleHttpResult,
   referenceData,
@@ -18,8 +18,8 @@ import {
   referenceValidationErrors,
   type ReferenceRequest,
   type ReferenceResult,
-} from './reference';
-import type { ApiRouteDefinition } from '../../api-routes/types';
+} from './reference.js';
+import type { ApiRouteDefinition } from '../../api-routes/types.js';
 export interface HarvestMutationInput {
   readonly harvest: Pick<HarvestRunService, 'submitChunk' | 'submitCompatibilityRecords' | 'submitLegacyRecords'>;
   readonly recordTypes: Pick<RecordTypes, 'get'>;

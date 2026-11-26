@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { parse, pathToRegexp, TokenData, type Token } from 'path-to-regexp';
-import type { ExtensionData, ExtensionFactory, ExtensionWork } from './contract';
-import { ExtensionError } from './loading';
+import type { ExtensionData, ExtensionFactory, ExtensionWork } from './contract.js';
+import { ExtensionError } from './loading.js';
 
 export interface ExtensionDataProvider {
   readonly name: string;

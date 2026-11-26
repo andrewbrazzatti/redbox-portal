@@ -1,12 +1,12 @@
-import { SiemReads } from '../queries/SiemReads';
+import { SiemReads } from '../queries/SiemReads.js';
 import * as crypto from 'node:crypto';
 import _ from 'lodash';
-import type { SiemRepository } from '../persistence/siem/SiemRepository';
-import type { SiemConfigDto, SiemSeverity } from '../configmodels/SiemConfiguration';
-import { normalizeSiemConfiguration, DEFAULT_SIEM_REDACTION } from '../configmodels/SiemConfiguration';
-import type { SecurityEventRow as SecurityEventAttributes } from '../persistence/siem/SiemRepository';
-import { redactForSiem } from '../services/siem/SiemPayloadRedactor';
-import type { SecurityEventInput } from '../services/siem/SiemTypes';
+import type { SiemRepository } from '../persistence/siem/SiemRepository.js';
+import type { SiemConfigDto, SiemSeverity } from '../configmodels/SiemConfiguration.js';
+import { normalizeSiemConfiguration, DEFAULT_SIEM_REDACTION } from '../configmodels/SiemConfiguration.js';
+import type { SecurityEventRow as SecurityEventAttributes } from '../persistence/siem/SiemRepository.js';
+import { redactForSiem } from '../services/siem/SiemPayloadRedactor.js';
+import type { SecurityEventInput } from '../services/siem/SiemTypes.js';
 
 export interface SecurityEventCaptureInput {
   readonly repository: SiemRepository;

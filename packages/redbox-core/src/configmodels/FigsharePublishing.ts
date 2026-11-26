@@ -1,4 +1,4 @@
-import { AppConfig } from './AppConfig.interface';
+import { AppConfig } from './AppConfig.interface.js';
 
 export type FigshareBindingKind = 'path' | 'handlebars' | 'jsonata' | 'crosswalk';
 export type FigshareArticleItemType =

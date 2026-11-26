@@ -24,10 +24,10 @@ import {
   RECORD_VALIDATION_REFERENCE_PATTERN,
   VALIDATION_OPERATION_NAME_PATTERN,
 } from '@researchdatabox/sails-ng-common';
-import type { RecordContractCompleteness, RecordContractEnforcement } from './record-contract/types';
-import { RECORD_SCHEMA_PROBLEM_CODES } from './record-contract/codes';
-import { normalizeRedboxCanonicalJsonV1 } from './record-contract/canonical-json';
-import { StorageMutationResponse, StorageServiceResponse } from './StorageServiceResponse';
+import type { RecordContractCompleteness, RecordContractEnforcement } from './record-contract/types.js';
+import { RECORD_SCHEMA_PROBLEM_CODES } from './record-contract/codes.js';
+import { normalizeRedboxCanonicalJsonV1 } from './record-contract/canonical-json.js';
+import { StorageMutationResponse, StorageServiceResponse } from './StorageServiceResponse.js';
 
 export type RecordSaveRouteFamily = 'browser' | 'api' | 'internal';
 export type RecordSaveOperation = 'create' | 'update' | 'transition' | 'delete' | 'restore' | 'purge';

@@ -1,6 +1,6 @@
-import type { FigshareSyncRepository } from './FigshareSyncRepository';
-import { definePersistenceGroup } from '../groupRuntime';
-import { prismaDatabase } from '../runtime';
+import type { FigshareSyncRepository } from './FigshareSyncRepository.js';
+import { definePersistenceGroup } from '../groupRuntime.js';
+import { prismaDatabase } from '../runtime.js';
 
 const group = definePersistenceGroup<FigshareSyncRepository>('figshare', async app => {
   const { inspectFigsharePersistence } = await import('./preflight.js');

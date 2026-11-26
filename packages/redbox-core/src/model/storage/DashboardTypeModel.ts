@@ -1,5 +1,5 @@
-import { BrandingModel } from "./BrandingModel"; 
-import type { DashboardTableConfig } from '../../config/workflow.config';
+import { BrandingModel } from "./BrandingModel.js";
+import type { DashboardTableConfig } from '../../config/workflow.config.js';
 export interface DashboardTypeModel {
     key: string;
     name: string;

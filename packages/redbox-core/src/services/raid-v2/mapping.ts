@@ -4,11 +4,11 @@ import * as Layer from 'effect/Layer';
 import Handlebars from 'handlebars';
 import numeral from 'numeral';
 import type { RaidCreateRequest } from '@researchdatabox/raido-openapi-generated-node';
-import type { RaidMappingField, RaidPublishingConfigData } from '../../configmodels/RaidPublishing';
-import { RaidMappingError } from './errors';
-import { formatRaidDate } from './formatRaidDate';
-import { RaidConfigTag, RaidMappingTag, RaidRunContextTag } from './tags';
-import type { RaidOptions, RaidRecord } from './types';
+import type { RaidMappingField, RaidPublishingConfigData } from '../../configmodels/RaidPublishing.js';
+import { RaidMappingError } from './errors.js';
+import { formatRaidDate } from './formatRaidDate.js';
+import { RaidConfigTag, RaidMappingTag, RaidRunContextTag } from './tags.js';
+import type { RaidOptions, RaidRecord } from './types.js';
 import {
   JSONataFunctionRegistry,
   jsonataCompile,

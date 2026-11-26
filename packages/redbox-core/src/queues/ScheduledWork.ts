@@ -1,5 +1,5 @@
-import type { PersistenceOwner } from '../persistence/owner';
-import { runAcceptedPersistenceWork } from '../persistence/runtime';
+import type { PersistenceOwner } from '../persistence/owner.js';
+import { runAcceptedPersistenceWork } from '../persistence/runtime.js';
 import { Job } from 'node-schedule';
 
 export interface ScheduledOperation {

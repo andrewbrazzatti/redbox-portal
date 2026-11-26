@@ -1,12 +1,12 @@
-import { domainOperation } from '../domainOperation';
-import { suppliedDataProperties } from '../suppliedDataProperties';
-import { persistenceObjectId, persistenceObjectIdField } from '../mongodb/identity';
-import { persistenceStringTimestamps } from '../timestamps';
-import { normalizePersistenceField } from '../scalars';
+import { domainOperation } from '../domainOperation.js';
+import { suppliedDataProperties } from '../suppliedDataProperties.js';
+import { persistenceObjectId, persistenceObjectIdField } from '../mongodb/identity.js';
+import { persistenceStringTimestamps } from '../timestamps.js';
+import { normalizePersistenceField } from '../scalars.js';
 import { ObjectId } from 'mongodb';
-import { assertJsonValue } from '../cache/validation';
-import { PersistenceError } from '../errors';
-import type { DefinitionValues, Definition } from './ReferenceRepositories';
+import { assertJsonValue } from '../cache/validation.js';
+import { PersistenceError } from '../errors.js';
+import type { DefinitionValues, Definition } from './ReferenceRepositories.js';
 export type ReferenceCollection =
   | 'themeconfig'
   | 'form'

@@ -1,5 +1,5 @@
 import _ from 'lodash';
-import type { BrandingModel } from '../model/storage/BrandingModel';
+import type { BrandingModel } from '../model/storage/BrandingModel.js';
 type AnyRecord = Record<string, unknown>;
 export type RecordRoleLookup = (brand: BrandingModel, name: string) => { id?: string | number } | null | undefined;
 const brandRole: RecordRoleLookup = (brand, name) => brand.roles?.find(role => role.name == name);

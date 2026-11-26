@@ -1,11 +1,11 @@
-import type { RecordTypes } from '../../recordTypes';
-import type { RecordTypeModel } from '../../model/storage/RecordTypeModel';
-import type { ValidatedApiRouteRequest } from '../../api-routes/validation';
-import { recordSchemaCreateResolverUrl } from '../../api-routes/record-schema-response';
-import { isRecordSchemaEnabled } from '../../config/recordSchema.config';
-import { ListAPIResponse } from '../../model/ListAPIResponse';
-import { apiNoCacheHeaders } from '../apiResponses';
-import { referenceValue, referenceData, jsonResult, type ReferenceRequest } from './reference';
+import type { RecordTypes } from '../../recordTypes/index.js';
+import type { RecordTypeModel } from '../../model/storage/RecordTypeModel.js';
+import type { ValidatedApiRouteRequest } from '../../api-routes/validation.js';
+import { recordSchemaCreateResolverUrl } from '../../api-routes/record-schema-response.js';
+import { isRecordSchemaEnabled } from '../../config/recordSchema.config.js';
+import { ListAPIResponse } from '../../model/ListAPIResponse.js';
+import { apiNoCacheHeaders } from '../apiResponses.js';
+import { referenceValue, referenceData, jsonResult, type ReferenceRequest } from './reference.js';
 
 export interface RecordTypeReadInput {
   readonly recordTypes: Pick<RecordTypes, 'get' | 'getAll'>;

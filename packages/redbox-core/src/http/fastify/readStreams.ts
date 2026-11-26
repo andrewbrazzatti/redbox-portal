@@ -1,7 +1,7 @@
 import { PassThrough, type Readable } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import type { FastifyReply } from 'fastify';
-import { writeHttpError } from './errorBoundary';
+import { writeHttpError } from './errorBoundary.js';
 const exportsInFlight = new WeakSet<object>();
 /** Private qualification seam: only owned domain read streams enter this allowlist. */
 export const isOwnedReadStream = (value: unknown): value is Readable =>

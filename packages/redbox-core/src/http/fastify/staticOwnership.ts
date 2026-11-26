@@ -1,17 +1,17 @@
 import { match } from 'path-to-regexp';
 import type { FastifyRequest } from 'fastify';
-import type { PoliciesConfig } from '../../config/policies.config';
-import type { HttpOwnerDeclaration } from '../ownedRoutes';
-import { resolveEffectivePolicies } from '../policyConfiguration';
+import type { PoliciesConfig } from '../../config/policies.config.js';
+import type { HttpOwnerDeclaration } from '../ownedRoutes.js';
+import { resolveEffectivePolicies } from '../policyConfiguration.js';
 import {
   coreRouteName,
   expressRuntimePath,
   type ResolvedHttpRoute,
   type RouteBinding,
   type RouteComposition,
-} from './routes';
-import { coreRoutePrecedence } from './precedence';
-import { requestPathname } from './router';
+} from './routes.js';
+import { coreRoutePrecedence } from './precedence.js';
+import { requestPathname } from './router.js';
 
 /** Selection metadata, never a second action dispatcher. Every concrete
  * declaration owns its supported methods before static; fallbacks own the

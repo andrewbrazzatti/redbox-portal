@@ -1,9 +1,9 @@
-import { normalizePersistenceField, coercePersistenceQueryScalar } from '../scalars';
-import { persistenceStringTimestamps } from '../timestamps';
-import type { CorePrismaClient } from '../prisma/client';
+import { normalizePersistenceField, coercePersistenceQueryScalar } from '../scalars.js';
+import { persistenceStringTimestamps } from '../timestamps.js';
+import type { CorePrismaClient } from '../prisma/client.js';
 import { MongoFieldFilter } from '@prisma/orm-mongo/query-ast';
-import { PersistenceError } from '../errors';
-import type { MigrationExecution, MigrationLedgerRepository } from './MigrationLedgerRepository';
+import { PersistenceError } from '../errors.js';
+import type { MigrationExecution, MigrationLedgerRepository } from './MigrationLedgerRepository.js';
 
 function migrationName(value: unknown, stored = false): string {
   if (stored && typeof value !== 'string')

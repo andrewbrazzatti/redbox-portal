@@ -4,14 +4,14 @@ export type {
   CacheEntryRecord,
   CacheEntryWrite,
   CacheEntryRepository,
-} from './persistence/cache/CacheEntryRepository';
-export { assertJsonValue, assertCacheEntryWrite, InvalidCacheEntryError } from './persistence/cache/validation';
-export { getCacheEntryRepository } from './persistence/cache/runtime';
+} from './persistence/cache/CacheEntryRepository.js';
+export { assertJsonValue, assertCacheEntryWrite, InvalidCacheEntryError } from './persistence/cache/validation.js';
+export { getCacheEntryRepository } from './persistence/cache/runtime.js';
 
-export { Attachment } from './Attachment';
-export { Services } from './CoreService';
-export { Datastream } from './Datastream';
-export { StorageServiceResponse, StorageMutationResponse } from './StorageServiceResponse';
+export { Attachment } from './Attachment.js';
+export { Services } from './CoreService.js';
+export { Datastream } from './Datastream.js';
+export { StorageServiceResponse, StorageMutationResponse } from './StorageServiceResponse.js';
 export {
   RecordSaveResponse,
   RecordSaveTracker,
@@ -29,7 +29,7 @@ export {
   recordSaveFailureStatus,
   recordSaveProblem,
   resolveStorageMutationState,
-} from './RecordSaveResponse';
+} from './RecordSaveResponse.js';
 export type {
   RecordConcurrencyContext,
   RecordSaveContext,
@@ -44,14 +44,14 @@ export type {
   StorageMutationLogger,
   PublicValidationOperationParseResult,
   RecordSaveDisplayError,
-} from './RecordSaveResponse';
-export { formatRecordFormFingerprint } from './RecordFormFingerprint';
-export { emitRecordConcurrencyEvent, recordConcurrencyMetricLabels } from './RecordConcurrencyObservability';
+} from './RecordSaveResponse.js';
+export { formatRecordFormFingerprint } from './RecordFormFingerprint.js';
+export { emitRecordConcurrencyEvent, recordConcurrencyMetricLabels } from './RecordConcurrencyObservability.js';
 export type {
   RecordConcurrencyEvent,
   RecordConcurrencyEventKind,
   RecordConcurrencyPreconditionResult,
-} from './RecordConcurrencyObservability';
+} from './RecordConcurrencyObservability.js';
 export {
   RECORD_HTTP_HEADERS,
   parsePublicRecordConcurrencyRequest,
@@ -60,14 +60,14 @@ export {
   recordRepresentationRevision,
   recordSaveResultHeaderOption,
   recordSaveResultHeaders,
-} from './RecordHttpConcurrency';
+} from './RecordHttpConcurrency.js';
 export type {
   PublicRecordConcurrencyRequestErrorCode,
   PublicRecordConcurrencyRequestOptions,
   PublicRecordConcurrencyRequestResult,
   RecordRepresentationConcurrency,
-} from './RecordHttpConcurrency';
-export { normalizeAttachmentStagingFileId } from './AttachmentStagingIdentity';
+} from './RecordHttpConcurrency.js';
+export { normalizeAttachmentStagingFileId } from './AttachmentStagingIdentity.js';
 export {
   INITIAL_RECORD_REVISION,
   RECORD_STORAGE_CONCURRENCY_CAPABILITY_VERSION,
@@ -77,14 +77,14 @@ export {
   hasFullRecordStorageConcurrencyCapability,
   nextRecordRevision,
   normalizeRecordStorageMutationOptions,
-} from './RecordStorageConcurrency';
+} from './RecordStorageConcurrency.js';
 export type {
   RecordMutationPrecondition,
   RecordStorageMutationOptions,
   StorageCapabilityProvider,
   StorageMutationNonApplicationReason,
   StorageServiceCapabilities,
-} from './RecordStorageConcurrency';
+} from './RecordStorageConcurrency.js';
 // Shared concurrency policy/result contracts are re-exported here so server
 // code has one import site for record-save contracts.
 export {
@@ -113,19 +113,19 @@ export type {
   RecordConcurrencyResolution,
   RecordConcurrentModificationConfigValidation,
 } from '@researchdatabox/sails-ng-common';
-export { formatRecordEntityTag, parseRecordEntityTag } from './RecordEntityTag';
+export { formatRecordEntityTag, parseRecordEntityTag } from './RecordEntityTag.js';
 export type {
   ParsedRecordEntityTag,
   RecordEntityTag,
   RecordEntityTagParseFailureReason,
   RecordEntityTagParseResult,
-} from './RecordEntityTag';
-export { DatastreamServiceResponse } from './DatastreamServiceResponse';
+} from './RecordEntityTag.js';
+export { DatastreamServiceResponse } from './DatastreamServiceResponse.js';
 
-export { DatastreamService } from './DatastreamService';
-export { QueueService } from './QueueService';
-export { RecordsService, createRecordMetadataDelta } from './RecordsService';
-export { HarvestRunService } from './HarvestRunService';
+export { DatastreamService } from './DatastreamService.js';
+export { QueueService } from './QueueService.js';
+export { RecordsService, createRecordMetadataDelta } from './RecordsService.js';
+export { HarvestRunService } from './HarvestRunService.js';
 export type {
   RecordRelationshipExpandOptions,
   RecordRelationshipGraph,
@@ -134,48 +134,48 @@ export type {
   LegacyRelatedRecordsResponse,
   RecordMetadataSubmission,
   RecordTypeLookupSummary,
-} from './RecordsService';
-export { classifyRecordWrite, recordWriteRequiresFormValidation } from './RecordWriteClassification';
-export type { RecordWriteClassification } from './RecordWriteClassification';
-export { SearchService } from './SearchService';
+} from './RecordsService.js';
+export { classifyRecordWrite, recordWriteRequiresFormValidation } from './RecordWriteClassification.js';
+export type { RecordWriteClassification } from './RecordWriteClassification.js';
+export { SearchService } from './SearchService.js';
 export {
   StorageService,
   RECORD_SCHEMA_STORAGE_CAPABILITY_METHODS,
   getMissingRecordSchemaStorageCapabilities,
-} from './StorageService';
-export type { RecordSchemaStorageCapabilityMethod } from './StorageService';
-export { RecordAuditParams } from './RecordAuditParams';
-export { IntegrationAuditParams } from './IntegrationAuditParams';
+} from './StorageService.js';
+export type { RecordSchemaStorageCapabilityMethod } from './StorageService.js';
+export { RecordAuditParams } from './RecordAuditParams.js';
+export { IntegrationAuditParams } from './IntegrationAuditParams.js';
 export type {
   IntegrationOutcome,
   IntegrationOutcomeSeverity,
   IntegrationStatusSummary,
   IntegrationStatusRecordContext,
   IntegrationOutcomeMapper,
-} from './services/IntegrationAuditService';
-export * from './model/storage/HarvestRunModel';
-export * from './model';
-export * from './record-contract';
-export * from './decorator';
-export { buildInvalidNewRecordError, buildInvalidUpdateRecordError } from './persistence/validationErrors';
-export type * from './persistence/rows';
+} from './services/IntegrationAuditService.js';
+export * from './model/storage/HarvestRunModel.js';
+export * from './model/index.js';
+export * from './record-contract/index.js';
+export * from './decorator/index.js';
+export { buildInvalidNewRecordError, buildInvalidUpdateRecordError } from './persistence/validationErrors.js';
+export type * from './persistence/rows/index.js';
 
-export * from './transformers/ExportJSONTransformer';
+export * from './transformers/ExportJSONTransformer.js';
 
-export * from './configuration/ConfigModelRegistry';
-export * from './configmodels/DashboardSettings';
-export * from './services/DashboardLegacyConversion';
-export * from './configmodels/MenuConfig';
-export * from './configmodels/HomePanelConfig';
-export * from './configmodels/AdminSidebarConfig';
-export * from './configmodels/FigsharePublishing';
-export * from './configmodels/RaidPublishing';
-export { mintRaidProgram, runRaidProgram } from './services/raid-v2/runtime';
-export * from './services/raid-v2/errors';
-export * from './services/raid-v2/tags';
-export type * from './services/raid-v2/types';
-export * from './configmodels/OniPublishing';
-export * from './configmodels/SiemConfiguration';
+export * from './configuration/ConfigModelRegistry.js';
+export * from './configmodels/DashboardSettings.js';
+export * from './services/DashboardLegacyConversion.js';
+export * from './configmodels/MenuConfig.js';
+export * from './configmodels/HomePanelConfig.js';
+export * from './configmodels/AdminSidebarConfig.js';
+export * from './configmodels/FigsharePublishing.js';
+export * from './configmodels/RaidPublishing.js';
+export { mintRaidProgram, runRaidProgram } from './services/raid-v2/runtime.js';
+export * from './services/raid-v2/errors.js';
+export * from './services/raid-v2/tags.js';
+export type * from './services/raid-v2/types.js';
+export * from './configmodels/OniPublishing.js';
+export * from './configmodels/SiemConfiguration.js';
 export {
   DoiPublishing,
   DOI_PUBLISHING_SCHEMA,
@@ -183,7 +183,7 @@ export {
   fromDoiPublishingFormModel,
   resolveDoiConnectionPassword,
   toDoiPublishingFormModel,
-} from './configmodels/DoiPublishing';
+} from './configmodels/DoiPublishing.js';
 export type {
   DoiPublishingConfigData,
   DoiPublishingFormData,
@@ -201,52 +201,52 @@ export type {
   DoiGeoLocationMapping,
   DoiFundingReferenceMapping,
   DoiRelatedItemMapping,
-} from './configmodels/DoiPublishing';
-export * from './configmodels/AppConfig.interface';
-export * from './configmodels/AuthorizedDomainsEmails';
-export * from './configmodels/SystemMessage';
+} from './configmodels/DoiPublishing.js';
+export * from './configmodels/AppConfig.interface.js';
+export * from './configmodels/AuthorizedDomainsEmails.js';
+export * from './configmodels/SystemMessage.js';
 
-export { FormConfigExports } from './form-config';
+export { FormConfigExports } from './form-config/index.js';
 
 // Config types and default values
-export * from './config';
-export * from './action-execution';
-export { Config } from './config';
+export * from './config/index.js';
+export * from './action-execution/index.js';
+export { Config } from './config/index.js';
 
 // Shims for backward compatibility
-export * from './shims';
+export * from './shims/index.js';
 
 // Services
-export * from './services';
+export * from './services/index.js';
 
 // Visitors
-export * from './visitor/attachment-fields.visitor';
-export * from './visitor/client.visitor';
-export * from './visitor/construct.visitor';
-export * from './visitor/context-variables.visitor';
-export * from './visitor/data-value.visitor';
-export * from './visitor/json-type-def.visitor';
-export * from './visitor/migrate-config-v4-v5.visitor';
-export * from './visitor/template.visitor';
-export * from './visitor/validator.visitor';
-export * from './visitor/vocab-inline.visitor';
-export * from './utilities/ContextVariableUtils';
-export * from './visitor/visitor-helpers';
-export * from './api-routes';
+export * from './visitor/attachment-fields.visitor.js';
+export * from './visitor/client.visitor.js';
+export * from './visitor/construct.visitor.js';
+export * from './visitor/context-variables.visitor.js';
+export * from './visitor/data-value.visitor.js';
+export * from './visitor/json-type-def.visitor.js';
+export * from './visitor/migrate-config-v4-v5.visitor.js';
+export * from './visitor/template.visitor.js';
+export * from './visitor/validator.visitor.js';
+export * from './visitor/vocab-inline.visitor.js';
+export * from './utilities/ContextVariableUtils.js';
+export * from './visitor/visitor-helpers.js';
+export * from './api-routes/index.js';
 
-export * from './RecordWriteOptions';
-export * from './model/storage/FigshareSyncModel';
+export * from './RecordWriteOptions.js';
+export * from './model/storage/FigshareSyncModel.js';
 
-export type { PersistenceId, LogicalDatastore, PersistenceGroup, PersistenceResource } from './persistence/types';
-export type { PersistenceOwner, PersistenceConfiguration } from './persistence/owner';
-export { initializePersistence, cleanupPersistence, registerPersistenceResource } from './persistence/runtime';
+export type { PersistenceId, LogicalDatastore, PersistenceGroup, PersistenceResource } from './persistence/types.js';
+export type { PersistenceOwner, PersistenceConfiguration } from './persistence/owner.js';
+export { initializePersistence, cleanupPersistence, registerPersistenceResource } from './persistence/runtime.js';
 export {
   initializeReferencePersistence,
   getReferenceRepositories,
   inspectReferencePersistence,
   ensureReferencePersistenceIndexes,
   registerNamedQueryTarget,
-} from './persistence/runtime';
+} from './persistence/runtime.js';
 export type {
   ReferenceRepositories,
   Definition,
@@ -254,26 +254,26 @@ export type {
   FormDefinition,
   WorkflowDefinition,
   WorkflowWithForm,
-} from './persistence/reference/ReferenceRepositories';
-export { assertPersistenceConfiguration } from './persistence/selection';
-export type { PersistenceIndex, PersistenceIndexInspection } from './persistence/indexes';
-export { inspectPersistenceIndex, ensurePersistenceIndex, requirePersistenceIndex } from './persistence/indexes';
+} from './persistence/reference/ReferenceRepositories.js';
+export { assertPersistenceConfiguration } from './persistence/selection.js';
+export type { PersistenceIndex, PersistenceIndexInspection } from './persistence/indexes.js';
+export { inspectPersistenceIndex, ensurePersistenceIndex, requirePersistenceIndex } from './persistence/indexes.js';
 
-export { PersistenceError } from './persistence/errors';
-export type { MigrationExecution, MigrationLedgerRepository } from './persistence/migration/MigrationLedgerRepository';
+export { PersistenceError } from './persistence/errors.js';
+export type { MigrationExecution, MigrationLedgerRepository } from './persistence/migration/MigrationLedgerRepository.js';
 export {
   initializeMigrationPersistence,
   getMigrationLedgerRepository,
   inspectMigrationPersistence,
   ensureMigrationPersistenceIndex,
-} from './persistence/runtime';
+} from './persistence/runtime.js';
 
 export type {
   NamedQueryTargetMetadata,
   NamedQueryRequest,
   NamedQueryPage,
   InstitutionNamedQueryTarget,
-} from './persistence/reference/NamedQueryExecution';
+} from './persistence/reference/NamedQueryExecution.js';
 
 export type {
   ConfigurationRepositories,
@@ -283,25 +283,25 @@ export type {
   TranslationEntry,
   SecretLeaseRepository,
   SecretLock,
-} from './persistence/configuration/ConfigurationRepositories';
+} from './persistence/configuration/ConfigurationRepositories.js';
 export {
   initializeConfigurationPersistence,
   getConfigurationRepositories,
   inspectConfigurationPersistence,
   ensureConfigurationPersistenceIndexes,
-} from './persistence/runtime';
+} from './persistence/runtime.js';
 
 export type {
   ProgressRepositories,
   ProgressRow,
   WorkspaceStatus,
   ProgressQuery,
-} from './persistence/progress/ProgressRepositories';
+} from './persistence/progress/ProgressRepositories.js';
 export {
   initializeProgressPersistence,
   getProgressRepositories,
   inspectProgressPersistence,
-} from './persistence/runtime';
+} from './persistence/runtime.js';
 
 export type {
   HarvestRepositories,
@@ -311,13 +311,13 @@ export type {
   HarvestRunLookup,
   HarvestRunFilter,
   HarvestEventFilter,
-} from './persistence/harvest/HarvestRepositories';
+} from './persistence/harvest/HarvestRepositories.js';
 export {
   initializeHarvestPersistence,
   getHarvestRepositories,
   inspectHarvestPersistence,
   ensureHarvestPersistenceIndexes,
-} from './persistence/runtime';
+} from './persistence/runtime.js';
 
 export type {
   SiemRepository,
@@ -325,48 +325,48 @@ export type {
   DeliveryAttemptRow,
   SiemEventFilter,
   SiemAttemptFilter,
-} from './persistence/siem/SiemRepository';
+} from './persistence/siem/SiemRepository.js';
 export {
   initializeSiemPersistence,
   getSiemRepository,
   inspectSiemPersistence,
   ensureSiemPersistenceIndexes,
-} from './persistence/runtime';
+} from './persistence/runtime.js';
 
-export type { FigshareSyncRepository } from './persistence/figshare/FigshareSyncRepository';
+export type { FigshareSyncRepository } from './persistence/figshare/FigshareSyncRepository.js';
 export {
   initializeFigsharePersistence,
   getFigshareSyncRepository,
   inspectFigsharePersistence,
   ensureFigsharePersistenceIndexes,
-} from './persistence/runtime';
+} from './persistence/runtime.js';
 
 export type {
   AttachmentRepository,
   CounterRepository,
   CounterSnapshot,
   StorageRepositories,
-} from './persistence/storage/StorageRepositories';
-export { initializeStoragePersistence, getStorageRepositories } from './persistence/storage/runtime';
+} from './persistence/storage/StorageRepositories.js';
+export { initializeStoragePersistence, getStorageRepositories } from './persistence/storage/runtime.js';
 
-export { inspectStoragePersistence, ensureStoragePersistenceIndexes } from './persistence/runtime';
+export { inspectStoragePersistence, ensureStoragePersistenceIndexes } from './persistence/runtime.js';
 // First-party concrete adapter seams; excluded from the hook extension catalogue.
-export { mongoDatabase, mongoSessionDatabase, prismaDatabase, persistenceOperation } from './persistence/runtime';
-export { storageAuditFields } from './persistence/storage/auditFields';
-export { writeGridFSStream } from './storage/writeGridFSStream';
-export { ownGridFSDownload } from './storage/ownGridFSDownload';
+export { mongoDatabase, mongoSessionDatabase, prismaDatabase, persistenceOperation } from './persistence/runtime.js';
+export { storageAuditFields } from './persistence/storage/auditFields.js';
+export { writeGridFSStream } from './storage/writeGridFSStream.js';
+export { ownGridFSDownload } from './storage/ownGridFSDownload.js';
 
-export { coercePersistenceScalar, normalizePersistenceField } from './persistence/scalars';
+export { coercePersistenceScalar, normalizePersistenceField } from './persistence/scalars.js';
 
 // Shared model clock for first-party storage audit codecs.
-export { persistenceStringTimestamps } from './persistence/timestamps';
+export { persistenceStringTimestamps } from './persistence/timestamps.js';
 
 export {
   initializeVocabularyPersistence,
   getVocabularyRepositories,
   inspectVocabularyPersistence,
   ensureVocabularyPersistenceIndexes,
-} from './persistence/runtime';
+} from './persistence/runtime.js';
 export type {
   VocabularyRepositories,
   VocabularyRow,
@@ -376,18 +376,18 @@ export type {
   CrosswalkRow,
   MappingRow,
   SyncRunRow,
-} from './persistence/vocabulary/VocabularyRepositories';
+} from './persistence/vocabulary/VocabularyRepositories.js';
 
 export {
   initializeBrandingPersistence,
   getBrandingRepository,
   inspectBrandingPersistence,
   ensureBrandingPersistenceIndexes,
-} from './persistence/runtime';
-export type { BrandingRepository, BrandRow, BrandingHistoryRow } from './persistence/branding/BrandingRepository';
+} from './persistence/runtime.js';
+export type { BrandingRepository, BrandRow, BrandingHistoryRow } from './persistence/branding/BrandingRepository.js';
 
 // First-party concrete S adapters; no query handles enter storage capability contracts.
-export type { StoragePrismaClient } from './persistence/prisma/client';
+export type { StoragePrismaClient } from './persistence/prisma/client.js';
 export {
   prismaRecordSnapshot,
   prismaRecordValues,
@@ -396,14 +396,14 @@ export {
   persistenceCollections,
   persistenceCollectionIndexes,
   prismaRecordRevisionBatches,
-} from './persistence/storage/prismaAdapter';
+} from './persistence/storage/prismaAdapter.js';
 
 export {
   initializeIdentityPersistence,
   getIdentityRepositories,
   inspectIdentityPersistence,
   ensureIdentityPersistenceIndexes,
-} from './persistence/runtime';
-export type { IdentityRepositories, IdentityRows, IdentityRead } from './persistence/identity/IdentityRepositories';
+} from './persistence/runtime.js';
+export type { IdentityRepositories, IdentityRows, IdentityRead } from './persistence/identity/IdentityRepositories.js';
 
-export { prismaModelRow } from './persistence/prisma/modelRow';
+export { prismaModelRow } from './persistence/prisma/modelRow.js';

@@ -1,4 +1,4 @@
-import type { CorePrismaClient, StoragePrismaClient } from '../prisma/client';
+import type { CorePrismaClient, StoragePrismaClient } from '../prisma/client.js';
 
 const LEGACY_DEFAULT = '#b1101a';
 const SIDEBAR_KEY = 'admin-sidebar-text-color';

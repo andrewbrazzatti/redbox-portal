@@ -1,13 +1,13 @@
 import { isPromise } from 'node:util/types';
-import { ExtensionError } from '../../extensions/loading';
-import type { ResolvedRegistration } from '../../extensions/resolution';
+import { ExtensionError } from '../../extensions/loading.js';
+import type { ResolvedRegistration } from '../../extensions/resolution.js';
 import type {
   ControllerAction,
   ControllerRegistration,
   ControllerTarget,
   ForbiddenControllerAction,
-} from '../contracts';
-import type { BoundControllerFactory } from '../controllers';
+} from '../contracts.js';
+import type { BoundControllerFactory } from '../controllers.js';
 
 const forbiddenActions: ReadonlySet<ForbiddenControllerAction | string> = new Set([
   'constructor',

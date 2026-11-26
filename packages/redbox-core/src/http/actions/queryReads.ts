@@ -1,27 +1,27 @@
-import { assertNamedQueryParameterSafe, NamedQueryParameterError } from '../../queries/namedQueryParameters';
-import { ReportConfig } from '../../model/config/ReportConfig';
-import type { Services as NamedQueries } from '../../queries/NamedQueries';
-import { Services as Reports, type ReportConfigDto } from '../../queries/Reports';
-import type { HarvestHistory } from '../../queries/HarvestHistory';
-import type { SiemReads } from '../../queries/SiemReads';
-import { AuditReadError, type RecordAuditViews } from '../../queries/RecordAuditViews';
-import type { SolrReads } from '../../queries/SolrReads';
-import type { RecordTypes } from '../../recordTypes';
-import { UserModel } from '../../model/storage/UserModel';
-import { BrandingModel } from '../../model/storage/BrandingModel';
-import { ListAPIResponse } from '../../model/ListAPIResponse';
-import { IntegrationAuditParams } from '../../IntegrationAuditParams';
-import { IntegrationAuditStatus } from '../../model/storage/IntegrationAuditModel';
-import { normalizeSiemConfiguration } from '../../configmodels/SiemConfiguration';
-import { normalizeSearchQuery } from '../../api-routes/groups/search-query';
+import { assertNamedQueryParameterSafe, NamedQueryParameterError } from '../../queries/namedQueryParameters.js';
+import { ReportConfig } from '../../model/config/ReportConfig.js';
+import type { Services as NamedQueries } from '../../queries/NamedQueries.js';
+import { Services as Reports, type ReportConfigDto } from '../../queries/Reports.js';
+import type { HarvestHistory } from '../../queries/HarvestHistory.js';
+import type { SiemReads } from '../../queries/SiemReads.js';
+import { AuditReadError, type RecordAuditViews } from '../../queries/RecordAuditViews.js';
+import type { SolrReads } from '../../queries/SolrReads.js';
+import type { RecordTypes } from '../../recordTypes/index.js';
+import { UserModel } from '../../model/storage/UserModel.js';
+import { BrandingModel } from '../../model/storage/BrandingModel.js';
+import { ListAPIResponse } from '../../model/ListAPIResponse.js';
+import { IntegrationAuditParams } from '../../IntegrationAuditParams.js';
+import { IntegrationAuditStatus } from '../../model/storage/IntegrationAuditModel.js';
+import { normalizeSiemConfiguration } from '../../configmodels/SiemConfiguration.js';
+import { normalizeSearchQuery } from '../../api-routes/groups/search-query.js';
 import {
   referenceData,
   referenceErrors,
   referenceValue as singleHttpResult,
   type ReferenceRequest,
   type ReferenceResult,
-} from './reference';
-import type { ValidatedApiRouteRequest } from '../../api-routes/validation';
+} from './reference.js';
+import type { ValidatedApiRouteRequest } from '../../api-routes/validation.js';
 import { create as attachment } from 'content-disposition';
 export interface QueryReadInput {
   readonly queries: Pick<

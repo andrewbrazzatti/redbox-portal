@@ -1,10 +1,10 @@
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { Services as Progress } from '../../progress/Asynchs';
-import type { RecordsService } from '../../RecordsService';
-import type { ProgressSockets } from '../integrations/progressSockets';
-import { authorizeProgressRoom } from '../../progress/authorization';
-import { referenceValue as singleHttpResult } from './reference';
-import { actionApiData, actionApiErrors, type ActionRequest, type JsonOutput } from './jsonOutput';
+import type { Services as Progress } from '../../progress/Asynchs.js';
+import type { RecordsService } from '../../RecordsService.js';
+import type { ProgressSockets } from '../integrations/progressSockets.js';
+import { authorizeProgressRoom } from '../../progress/authorization.js';
+import { referenceValue as singleHttpResult } from './reference.js';
+import { actionApiData, actionApiErrors, type ActionRequest, type JsonOutput } from './jsonOutput.js';
 export interface ProgressOperationInput {
   readonly progress: Pick<Progress.Asynchs, 'start' | 'update' | 'finish' | 'get'>;
   readonly records: Pick<RecordsService, 'getMeta' | 'hasViewAccess'>;

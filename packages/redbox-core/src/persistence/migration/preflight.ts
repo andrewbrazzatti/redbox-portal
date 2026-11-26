@@ -1,6 +1,6 @@
-import type { PersistenceOwner } from '../owner';
-import { persistenceIndexPreflight } from '../indexPreflight';
-import type { PersistenceIndex } from '../indexes';
+import type { PersistenceOwner } from '../owner.js';
+import { persistenceIndexPreflight } from '../indexPreflight.js';
+import type { PersistenceIndex } from '../indexes.js';
 
 export const migrationLedgerIndex: PersistenceIndex = {
   datastore: 'mongodb',

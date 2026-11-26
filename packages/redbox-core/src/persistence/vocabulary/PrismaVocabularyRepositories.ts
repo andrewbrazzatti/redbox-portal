@@ -1,10 +1,10 @@
-import type { CorePrismaClient } from '../prisma/client';
+import type { CorePrismaClient } from '../prisma/client.js';
 import type { MongoFilterExpr } from '@prisma/orm-mongo/query-ast';
-import { prismaModelValues } from '../prisma/modelValues';
-import { prismaModelFilter } from '../prisma/modelFilter';
-import { prismaCommand } from '../prisma/documents';
-import { vocabularyFields } from './fields';
-import type { VocabularyPage } from './VocabularyRepositories';
+import { prismaModelValues } from '../prisma/modelValues.js';
+import { prismaModelFilter } from '../prisma/modelFilter.js';
+import { prismaCommand } from '../prisma/documents.js';
+import { vocabularyFields } from './fields.js';
+import type { VocabularyPage } from './VocabularyRepositories.js';
 import type {
   VocabularyRepositories,
   VocabularyRow,
@@ -14,8 +14,8 @@ import type {
   CrosswalkRow,
   MappingRow,
   SyncRunRow,
-} from './VocabularyRepositories';
-import { vocabularySelection, entrySelection, entryLookup, sourceSelection, crosswalkSelection } from './selections';
+} from './VocabularyRepositories.js';
+import { vocabularySelection, entrySelection, entryLookup, sourceSelection, crosswalkSelection } from './selections.js';
 import {
   encodeVocabulary,
   prepareVocabulary,
@@ -24,8 +24,8 @@ import {
   vocabularyCriteria,
   vocabularySort,
   vocabularyOperation,
-} from './physical';
-import { legacyModelPage } from '../pagination';
+} from './physical.js';
+import { legacyModelPage } from '../pagination.js';
 /** Model CRUD over the existing physical contract. No transactions or retries. */
 export function prismaVocabularyRepositories(
   client: CorePrismaClient,

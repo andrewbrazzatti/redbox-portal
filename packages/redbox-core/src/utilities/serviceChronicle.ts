@@ -1,6 +1,6 @@
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import { currentRequestChronicle } from './RequestChronicleContext';
-import { sanitizeChronicleValue, toChronicleError, toChronicleLogRecord } from './RequestChronicle';
+import { currentRequestChronicle } from './RequestChronicleContext.js';
+import { sanitizeChronicleValue, toChronicleError, toChronicleLogRecord } from './RequestChronicle.js';
 export function recordServiceChronicle(
   log: ILogger,
   info: Record<string, unknown>,

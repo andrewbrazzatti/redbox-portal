@@ -1,1 +1,1 @@
-export * from '../queries/IntegrationAudits';
+export * from '../queries/IntegrationAudits.js';

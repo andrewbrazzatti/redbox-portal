@@ -1,6 +1,6 @@
 import _ from 'lodash';
-import type { ResolvedDoiProfile } from './types';
-import type { DoiPublishing } from './types';
+import type { ResolvedDoiProfile } from './types.js';
+import type { DoiPublishing } from './types.js';
 
 export function resolveProfileName(
   config: DoiPublishing,

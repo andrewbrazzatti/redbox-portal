@@ -1,6 +1,6 @@
-import type { RecordTypeValidationConfig } from '../../config/recordtype.config';
+import type { RecordTypeValidationConfig } from '../../config/recordtype.config.js';
 import type { RecordConcurrentModificationConfig } from '@researchdatabox/sails-ng-common';
-import type { RecordTypeRecordSchemaConfig } from '../../config/recordSchema.config';
+import type { RecordTypeRecordSchemaConfig } from '../../config/recordSchema.config.js';
 
 export class RecordTypeModel {
   packageType: string = '';

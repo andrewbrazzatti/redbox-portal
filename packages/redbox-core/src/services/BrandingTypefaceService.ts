@@ -1,1 +1,1 @@
-export * from '../branding/BrandingTypeface';
+export * from '../branding/BrandingTypeface.js';

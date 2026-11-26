@@ -1,9 +1,9 @@
-import type { PersistenceOwner } from '../owner';
-import { cleanupPersistence, prismaDatabase } from '../runtime';
-import { definePersistenceGroup } from '../groupRuntime';
-import type { CacheEntryRepository } from './CacheEntryRepository';
-import { safePersistenceFailure } from './errors';
-import { inspectCachePersistence, requireCacheIndex } from './preflight';
+import type { PersistenceOwner } from '../owner.js';
+import { cleanupPersistence, prismaDatabase } from '../runtime.js';
+import { definePersistenceGroup } from '../groupRuntime.js';
+import type { CacheEntryRepository } from './CacheEntryRepository.js';
+import { safePersistenceFailure } from './errors.js';
+import { inspectCachePersistence, requireCacheIndex } from './preflight.js';
 
 const group = definePersistenceGroup<CacheEntryRepository>('cache', async app => {
   requireCacheIndex(await inspectCachePersistence(app));

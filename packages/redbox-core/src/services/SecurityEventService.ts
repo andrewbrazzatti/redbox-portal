@@ -1,1 +1,1 @@
-export * from '../integrations/SecurityEvents';
+export * from '../integrations/SecurityEvents.js';

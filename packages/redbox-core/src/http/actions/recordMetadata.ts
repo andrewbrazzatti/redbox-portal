@@ -1,30 +1,30 @@
 import _ from 'lodash';
 import { lastValueFrom, single } from 'rxjs';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { ApiRequestInput, ApiRouteDefinition } from '../../api-routes/types';
-import { validateApiRouteRequest } from '../../api-routes/validation';
-import { recordSchemaDescribedByLink, recordSchemaImmutableUrl } from '../../api-routes/record-schema-response';
-import type { RecordsService } from '../../RecordsService';
-import type { StorageService } from '../../StorageService';
-import type { RecordTypes } from '../../recordTypes';
-import type { Services as Workflow } from '../../workflows/WorkflowSteps';
-import type { Services as Schema } from '../../recordSchema/RecordSchema';
-import type { RecordModel } from '../../model/storage/RecordModel';
-import { BrandingModel } from '../../model/storage/BrandingModel';
-import { hasViewAccess } from '../../records/access';
-import { filterRelationshipGraph, relationshipOptions } from '../../records/relationships';
-import { userFromActor } from '../actors';
-import type { HttpRequestContext } from '../context';
+import type { ApiRequestInput, ApiRouteDefinition } from '../../api-routes/types.js';
+import { validateApiRouteRequest } from '../../api-routes/validation.js';
+import { recordSchemaDescribedByLink, recordSchemaImmutableUrl } from '../../api-routes/record-schema-response.js';
+import type { RecordsService } from '../../RecordsService.js';
+import type { StorageService } from '../../StorageService.js';
+import type { RecordTypes } from '../../recordTypes/index.js';
+import type { Services as Workflow } from '../../workflows/WorkflowSteps.js';
+import type { Services as Schema } from '../../recordSchema/RecordSchema.js';
+import type { RecordModel } from '../../model/storage/RecordModel.js';
+import { BrandingModel } from '../../model/storage/BrandingModel.js';
+import { hasViewAccess } from '../../records/access.js';
+import { filterRelationshipGraph, relationshipOptions } from '../../records/relationships.js';
+import { userFromActor } from '../actors.js';
+import type { HttpRequestContext } from '../context.js';
 import {
   apiNoCacheHeaders,
   safeApiVersion as apiVersion,
   safeValidationApiVersion as validationApiVersion,
-} from '../apiResponses';
+} from '../apiResponses.js';
 import {
   recordRepresentationConcurrency,
   parsePublicRecordConcurrencyRequest,
   recordSaveResultHeaders,
-} from '../../RecordHttpConcurrency';
+} from '../../RecordHttpConcurrency.js';
 import {
   createRecordSaveContext,
   readSaveRequestId,
@@ -34,7 +34,7 @@ import {
   recordSaveDisplayErrors,
   recordSaveProblem,
   isRecordConflictStatus,
-} from '../../RecordSaveResponse';
+} from '../../RecordSaveResponse.js';
 
 export interface RecordMetadataInput {
   readonly records: Pick<

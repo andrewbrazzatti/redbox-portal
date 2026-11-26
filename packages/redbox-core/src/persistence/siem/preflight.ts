@@ -1,6 +1,6 @@
-import { persistenceIndexPreflight } from '../indexPreflight';
-import type { PersistenceIndex } from '../indexes';
-import { siemFields } from './physical';
+import { persistenceIndexPreflight } from '../indexPreflight.js';
+import type { PersistenceIndex } from '../indexes.js';
+import { siemFields } from './physical.js';
 
 export const siemIndexes: readonly PersistenceIndex[] = [
   {

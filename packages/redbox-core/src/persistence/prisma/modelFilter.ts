@@ -3,7 +3,7 @@ import { MongoAndExpr, MongoOrExpr, MongoExistsExpr, MongoFieldFilter } from '@p
 import type { MongoFilterExpr } from '@prisma/orm-mongo/query-ast';
 import { MongoParamRef } from '@prisma/orm-mongo/value';
 import { MONGO_OBJECTID_CODEC_ID } from '@prisma/orm-mongo/target/codec-ids';
-import { PersistenceError } from '../errors';
+import { PersistenceError } from '../errors.js';
 
 /** Internal translation of already-validated repository predicates into model field expressions. */
 export function prismaModelFilter(

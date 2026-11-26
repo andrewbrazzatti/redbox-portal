@@ -22,7 +22,7 @@ import { mergeMap as flatMap } from 'rxjs/operators';
 import _ from 'lodash';
 import { defer } from 'rxjs';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { ReferenceRepositories } from '../persistence/reference/ReferenceRepositories';
+import type { ReferenceRepositories } from '../persistence/reference/ReferenceRepositories.js';
 
 type BrandingLike = { id: string };
 type WorkspaceTypeConfig = {

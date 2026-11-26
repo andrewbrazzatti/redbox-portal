@@ -1,60 +1,60 @@
-import { brandingUploadRoutes, resumableUploadRoutes, uploadDeclarations } from '../../http/uploadRoutes';
-import { datastreamReadRoutes } from '../../http/datastreamRoutes';
-import { brandingDeliveryRoutes, fontDeliveryRoute, dynamicAssetRoutes } from '../../http/assetRoutes';
-import { dynamicAssetController } from '../../http/controllers/AssetControllers';
-import { pageRoutes } from '../../http/pageRoutes';
-import { authenticationRoutes } from '../../http/authenticationRoutes';
-import { namedQueryPageController, reportsPageController } from '../../http/controllers/BrowserControllers';
-import { PortalPages, type PortalPageOptions } from './pageHttpPlan';
-import { pageController, pageRootController } from '../../http/controllers/PageController';
-import { resolveEffectivePolicies } from '../../http/policyConfiguration';
-import { integrationDeclarations } from '../../http/integrationRoutes';
-import { portalIntegrationControllers } from './integrationHttpPlan';
-import { mutationDeclarations } from '../../http/mutationRoutes';
-import { portalMutationControllers } from './mutationHttpPlan';
-import { portalReadControllers } from './readHttpPlan';
-import { portalIdentityControllers } from './identityHttpPlan';
-import { identityAdministrationDeclarations } from '../../http/identityRoutes';
-import { BrandingDeliveryCache } from '../../http/brandingDeliveryCache';
-import { recordQueryReadDeclarations, recordSchemaReadRoutes } from '../../http/readRoutes';
-import type { ApiRouteSource } from '../../http/fastify/routes';
-import type { PoliciesConfig } from '../../config/policies.config';
-import { resolveExtensionsV2, type loadInstalledExtensionProvidersV2 } from '../../extensions/v2';
-import { bindControllerFactory, type BoundControllerFactory } from '../../http/controllers';
-import { recordController } from '../../http/controllers/webservice/RecordController';
-import { coreRouteName, apiRouteRegistrations } from '../../http/fastify/routes';
-import { coreRoutePrecedence } from '../../http/fastify/precedence';
-import { nativePolicyNames } from '../../http/fastify/policies';
-import { PortalRawHttp } from './rawHttp';
-import { datastreamController } from '../../http/controllers/webservice/DatastreamController';
-import { progressController } from '../../http/controllers/ProgressController';
-import { progressSocketGrantRoute, progressOperationRoutes } from '../../http/progressRoutes';
-import { addDataStreamsRoute } from '../../api-routes/groups/records';
-import { updateMetaRoute } from '../../api-routes/groups/records';
-import type { ExtensionFactory } from '../../extensions';
-import type { PortalApplicationContext } from './application';
-import { portalHttpPlan, portalHttpSettings } from './httpPlan';
-import { portalReferenceControllers } from './referenceHttpPlan';
-import { coreFallbackReservedPrefixes } from '../../http/fastify/registry';
+import { brandingUploadRoutes, resumableUploadRoutes, uploadDeclarations } from '../../http/uploadRoutes.js';
+import { datastreamReadRoutes } from '../../http/datastreamRoutes.js';
+import { brandingDeliveryRoutes, fontDeliveryRoute, dynamicAssetRoutes } from '../../http/assetRoutes.js';
+import { dynamicAssetController } from '../../http/controllers/AssetControllers.js';
+import { pageRoutes } from '../../http/pageRoutes.js';
+import { authenticationRoutes } from '../../http/authenticationRoutes.js';
+import { namedQueryPageController, reportsPageController } from '../../http/controllers/BrowserControllers.js';
+import { PortalPages, type PortalPageOptions } from './pageHttpPlan.js';
+import { pageController, pageRootController } from '../../http/controllers/PageController.js';
+import { resolveEffectivePolicies } from '../../http/policyConfiguration.js';
+import { integrationDeclarations } from '../../http/integrationRoutes.js';
+import { portalIntegrationControllers } from './integrationHttpPlan.js';
+import { mutationDeclarations } from '../../http/mutationRoutes.js';
+import { portalMutationControllers } from './mutationHttpPlan.js';
+import { portalReadControllers } from './readHttpPlan.js';
+import { portalIdentityControllers } from './identityHttpPlan.js';
+import { identityAdministrationDeclarations } from '../../http/identityRoutes.js';
+import { BrandingDeliveryCache } from '../../http/brandingDeliveryCache.js';
+import { recordQueryReadDeclarations, recordSchemaReadRoutes } from '../../http/readRoutes.js';
+import type { ApiRouteSource } from '../../http/fastify/routes.js';
+import type { PoliciesConfig } from '../../config/policies.config.js';
+import { resolveExtensionsV2, type loadInstalledExtensionProvidersV2 } from '../../extensions/v2.js';
+import { bindControllerFactory, type BoundControllerFactory } from '../../http/controllers.js';
+import { recordController } from '../../http/controllers/webservice/RecordController.js';
+import { coreRouteName, apiRouteRegistrations } from '../../http/fastify/routes.js';
+import { coreRoutePrecedence } from '../../http/fastify/precedence.js';
+import { nativePolicyNames } from '../../http/fastify/policies.js';
+import { PortalRawHttp } from './rawHttp.js';
+import { datastreamController } from '../../http/controllers/webservice/DatastreamController.js';
+import { progressController } from '../../http/controllers/ProgressController.js';
+import { progressSocketGrantRoute, progressOperationRoutes } from '../../http/progressRoutes.js';
+import { addDataStreamsRoute } from '../../api-routes/groups/records.js';
+import { updateMetaRoute } from '../../api-routes/groups/records.js';
+import type { ExtensionFactory } from '../../extensions/index.js';
+import type { PortalApplicationContext } from './application.js';
+import { portalHttpPlan, portalHttpSettings } from './httpPlan.js';
+import { portalReferenceControllers } from './referenceHttpPlan.js';
+import { coreFallbackReservedPrefixes } from '../../http/fastify/registry.js';
 import { z } from 'zod';
-import { portalHttpOwnerDeclarations } from '../../http/ownedRoutes';
-import { progressSocketHttpOwners } from '../../http/integrations/progressSockets';
+import { portalHttpOwnerDeclarations } from '../../http/ownedRoutes.js';
+import { progressSocketHttpOwners } from '../../http/integrations/progressSockets.js';
 import type {
   ProductionApiRouteOptions,
   ProductionExtensionResolutionOptions,
   ProductionRoutingOptions,
   ProductionNamespaceConfiguration,
-} from './compositionInputs';
+} from './compositionInputs.js';
 
 export interface PortalFastifySelection {
   readonly declarations: readonly ApiRouteSource[];
   /** Institution/core overlaps require named intent, checked against the native router. */
-  readonly routePrecedence?: readonly import('../../http/fastify/routes').RoutePrecedence[];
+  readonly routePrecedence?: readonly import('../../http/fastify/routes.js').RoutePrecedence[];
   /** Select the owned Socket.IO progress channel and its grant endpoint. */
   readonly progress?: boolean;
   /** Browser controller families and reusable rendering infrastructure. */
   readonly pages?: PortalPageOptions;
-  readonly actions?: Readonly<Record<string, import('../../http/actions/configuredActions').ConfiguredAction>>;
+  readonly actions?: Readonly<Record<string, import('../../http/actions/configuredActions.js').ConfiguredAction>>;
   readonly policyConfiguration?: PoliciesConfig;
   readonly portals?: readonly string[];
   /** Bind concrete inputs offline; getters borrow initialized domain instances later. */
@@ -87,7 +87,7 @@ export async function resolvePortalInstallation(
       return raw!.resumable;
     },
   };
-  const brandingUploadInput: import('../../http/actions/brandingUploads').BrandingUploadInput = {
+  const brandingUploadInput: import('../../http/actions/brandingUploads.js').BrandingUploadInput = {
     log: context.log,
     faceMaxBytes: context.config.branding.typefaceFaceMaxBytes,
     get branding() {
@@ -99,7 +99,7 @@ export async function resolvePortalInstallation(
     get staging() {
       return context.data.disks.get().stagingDisk();
     },
-    get multipart(): import('../../http/integrations/multipart').StreamingMultipart {
+    get multipart(): import('../../http/integrations/multipart.js').StreamingMultipart {
       return raw!.multipart;
     },
     audit: (actor: { id: string; username: string }, action: string, details: { brandId: string }) =>
@@ -191,7 +191,7 @@ export async function resolvePortalInstallation(
         get datastream() {
           return context.data.datastream.get();
         },
-        get multipart(): import('../../http/integrations/multipart').StreamingMultipart {
+        get multipart(): import('../../http/integrations/multipart.js').StreamingMultipart {
           return raw!.multipart;
         },
       }

@@ -25,7 +25,7 @@ import {
   ResolvedMenuItem,
   ResolvedMenu,
   DEFAULT_MENU_CONFIG,
-} from '../configmodels/MenuConfig';
+} from '../configmodels/MenuConfig.js';
 import {
   HomePanel,
   HomePanelItem,
@@ -34,7 +34,7 @@ import {
   ResolvedHomePanelItem,
   ResolvedHomePanels,
   DEFAULT_HOME_PANEL_CONFIG,
-} from '../configmodels/HomePanelConfig';
+} from '../configmodels/HomePanelConfig.js';
 import {
   AdminSidebarSection,
   AdminSidebarItem,
@@ -43,8 +43,8 @@ import {
   ResolvedAdminSidebarSection,
   ResolvedAdminSidebarItem,
   DEFAULT_ADMIN_SIDEBAR_CONFIG,
-} from '../configmodels/AdminSidebarConfig';
-import { BrandingModel } from '../model/storage/BrandingModel';
+} from '../configmodels/AdminSidebarConfig.js';
+import { BrandingModel } from '../model/storage/BrandingModel.js';
 
 /**
  * Context object containing request state for visibility checks

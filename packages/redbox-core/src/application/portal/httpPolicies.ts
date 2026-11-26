@@ -1,6 +1,6 @@
-import type { PoliciesConfig, ControllerPolicies } from '../../config/policies.config';
-import { pageRoutes } from '../../http/pageRoutes';
-import { pilotPolicyChain } from '../../http/policyConfiguration';
+import type { PoliciesConfig, ControllerPolicies } from '../../config/policies.config.js';
+import { pageRoutes } from '../../http/pageRoutes.js';
+import { pilotPolicyChain } from '../../http/policyConfiguration.js';
 
 /** Transport helpers now live in adapters. These chains preserve authentication and path authorization. */
 export function portalHttpPolicies(): PoliciesConfig {

@@ -1,4 +1,4 @@
-import { SolrReads } from '../queries/SolrReads';
+import { SolrReads } from './SolrReads.js';
 // Copyright (c) 2020 Queensland Cyber Infrastructure Foundation (http://www.qcif.edu.au/)
 //
 // GNU GENERAL PUBLIC LICENSE
@@ -18,8 +18,8 @@ import { SolrReads } from '../queries/SolrReads';
 // with this program; if not, write to the Free Software Foundation, Inc.,
 // 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
-import { QueueService } from '../QueueService';
-import { SearchService } from '../SearchService';
+import { QueueService } from '../QueueService.js';
+import { SearchService } from '../SearchService.js';
 import type {
   SolrSearchConfig,
   SolrCoreConfig,
@@ -27,14 +27,14 @@ import type {
   SolrCoreSchema,
   SolrFieldDefinition,
   SolrCopyFieldDefinition,
-} from '../config/solr.config';
-import { RecordModel } from '../model/storage/RecordModel';
-import { SolrDocument } from '../model/SolrDocument';
+} from '../config/solr.config.js';
+import { RecordModel } from '../model/storage/RecordModel.js';
+import { SolrDocument } from '../model/SolrDocument.js';
 import _ from 'lodash';
 import axios from 'axios';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import { recordServiceChronicle } from '../utilities/serviceChronicle';
-import { hasEditAccess } from '../records/access';
+import { recordServiceChronicle } from '../utilities/serviceChronicle.js';
+import { hasEditAccess } from '../records/access.js';
 import { DateTime } from 'luxon';
 
 type SolrOptions = SolrCoreOptions;

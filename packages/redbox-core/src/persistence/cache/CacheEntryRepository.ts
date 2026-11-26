@@ -1,5 +1,5 @@
-import type { JsonValue } from '../types';
-export type { JsonValue } from '../types';
+import type { JsonValue } from '../types.js';
+export type { JsonValue } from '../types.js';
 
 export interface CacheEntryRecord {
   id: string;

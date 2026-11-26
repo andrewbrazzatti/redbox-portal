@@ -1,4 +1,4 @@
-import type { IntegrationAuditContext } from '../../services/IntegrationAuditService';
+import type { IntegrationAuditContext } from '../../services/IntegrationAuditService.js';
 
 export type FigshareIntentKind = 'sync' | 'cleanup' | 'observe';
 export interface FigshareSourceRequest {

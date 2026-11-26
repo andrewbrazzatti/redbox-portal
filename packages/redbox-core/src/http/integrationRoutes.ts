@@ -1,16 +1,16 @@
-import type { ApiRouteDefinition } from '../api-routes/types';
-import type { BrandingOperationsInput } from './actions/brandingOperations';
-import type { ReferenceRequest, ReferenceResult } from './actions/reference';
-import type { RequestPreparation } from './actions/requestPreparation';
-import { brandingPreviewPreparation, brandingOperationFailure } from './actions/brandingOperations';
-import { optionalSyncBodyPreparation, vocabularyIntegrationFailure } from './actions/vocabularyIntegrations';
-import { vocabularyApiRoutes } from '../api-routes/groups/vocabulary';
-import { importVocabularyRoute, syncVocabularyRoute } from '../api-routes/groups/vocabulary';
-import { brandingApiRoutes, brandingPreviewRoute } from '../api-routes/groups/branding';
-import { figshareCrosswalkApiRoutes } from '../api-routes/groups/figshare-crosswalks';
-import { figshareVocabularyApiRoutes } from '../api-routes/groups/figshare-vocabulary';
-import { indexRecordRoute, indexAllRecordsRoute, removeAllIndexedRoute } from '../api-routes/groups/search';
-import { sendNotificationRoute } from '../api-routes/groups/notifications';
+import type { ApiRouteDefinition } from '../api-routes/types.js';
+import type { BrandingOperationsInput } from './actions/brandingOperations.js';
+import type { ReferenceRequest, ReferenceResult } from './actions/reference.js';
+import type { RequestPreparation } from './actions/requestPreparation.js';
+import { brandingPreviewPreparation, brandingOperationFailure } from './actions/brandingOperations.js';
+import { optionalSyncBodyPreparation, vocabularyIntegrationFailure } from './actions/vocabularyIntegrations.js';
+import { vocabularyApiRoutes } from '../api-routes/groups/vocabulary.js';
+import { importVocabularyRoute, syncVocabularyRoute } from '../api-routes/groups/vocabulary.js';
+import { brandingApiRoutes, brandingPreviewRoute } from '../api-routes/groups/branding.js';
+import { figshareCrosswalkApiRoutes } from '../api-routes/groups/figshare-crosswalks.js';
+import { figshareVocabularyApiRoutes } from '../api-routes/groups/figshare-vocabulary.js';
+import { indexRecordRoute, indexAllRecordsRoute, removeAllIndexedRoute } from '../api-routes/groups/search.js';
+import { sendNotificationRoute } from '../api-routes/groups/notifications.js';
 const apiRoutes = vocabularyApiRoutes.filter(r => !['import', 'sync'].includes(r.action));
 export const vocabularyAdministrationRoutes = [
   ...apiRoutes,

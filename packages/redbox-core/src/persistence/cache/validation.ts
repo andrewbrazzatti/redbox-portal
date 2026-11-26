@@ -1,4 +1,4 @@
-import type { CacheEntryWrite, JsonValue } from './CacheEntryRepository';
+import type { CacheEntryWrite, JsonValue } from './CacheEntryRepository.js';
 
 /** Messages describe structure only; never include persisted payloads. */
 export class InvalidCacheEntryError extends TypeError {

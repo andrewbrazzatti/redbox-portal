@@ -1,4 +1,4 @@
-import type { Definition } from './ReferenceRepositories';
+import type { Definition } from './ReferenceRepositories.js';
 
 /** Waterline's exact wildcard means the complete row, including extension fields. */
 function selectedFields(fields?: readonly string[] | null): readonly string[] | undefined {

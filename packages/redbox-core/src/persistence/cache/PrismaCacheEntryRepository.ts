@@ -1,11 +1,11 @@
 import { MongoFieldFilter } from '@prisma/orm-mongo/query-ast';
-import type { CorePrismaClient } from '../prisma/client';
-import type { CacheEntryRecord, CacheEntryRepository, CacheEntryWrite } from './CacheEntryRepository';
-import { CachePersistenceError, DuplicateCacheEntryError } from './errors';
-import { PersistenceError } from '../errors';
-import { assertCacheEntryWrite, assertCacheEntryRecord, InvalidCacheEntryError } from './validation';
-import { coercePersistenceQueryScalar } from '../scalars';
-import { persistenceStringTimestamps } from '../timestamps';
+import type { CorePrismaClient } from '../prisma/client.js';
+import type { CacheEntryRecord, CacheEntryRepository, CacheEntryWrite } from './CacheEntryRepository.js';
+import { CachePersistenceError, DuplicateCacheEntryError } from './errors.js';
+import { PersistenceError } from '../errors.js';
+import { assertCacheEntryWrite, assertCacheEntryRecord, InvalidCacheEntryError } from './validation.js';
+import { coercePersistenceQueryScalar } from '../scalars.js';
+import { persistenceStringTimestamps } from '../timestamps.js';
 
 function nameFilter(name: string): MongoFieldFilter {
   const value = coercePersistenceQueryScalar(name, 'string');

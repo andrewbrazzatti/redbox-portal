@@ -1,4 +1,4 @@
-import type { PersistenceOwner } from '../persistence/owner';
+import type { PersistenceOwner } from '../persistence/owner.js';
 import {
   registerPersistenceResource,
   mongoDatabase,
@@ -6,15 +6,15 @@ import {
   persistenceReady,
   persistenceOperation,
   drainAcceptedPersistenceWork,
-} from '../persistence/runtime';
+} from '../persistence/runtime.js';
 import { createHash } from 'node:crypto';
 import { basename, posix } from 'node:path';
 import { Readable, type Writable } from 'node:stream';
-import { writeGridFSStream } from './writeGridFSStream';
-import { ownGridFSDownload } from './ownGridFSDownload';
+import { writeGridFSStream } from './writeGridFSStream.js';
+import { ownGridFSDownload } from './ownGridFSDownload.js';
 import type { Db, Document, GridFSBucketWriteStreamOptions, GridFSFile, ObjectId } from 'mongodb';
 import { GridFSBucket } from 'mongodb';
-import type { GridFSDriverOptions, Visibility } from '../config/storage.config';
+import type { GridFSDriverOptions, Visibility } from '../config/storage.config.js';
 
 type GridFSMetadata = {
   visibility?: Visibility;

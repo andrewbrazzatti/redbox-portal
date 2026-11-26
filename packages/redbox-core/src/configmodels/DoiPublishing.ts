@@ -1,5 +1,5 @@
 import _ from 'lodash';
-import { AppConfig } from './AppConfig.interface';
+import { AppConfig } from './AppConfig.interface.js';
 
 
 export interface PathBinding {

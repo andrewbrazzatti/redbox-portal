@@ -1,7 +1,7 @@
-import type { DoiAudit } from './input';
-import type { Services as Audits } from '../../queries/IntegrationAudits';
-import type { IntegrationAuditContext } from '../../queries/IntegrationAudits';
-import { IntegrationAuditName } from '../../model/storage/IntegrationAuditModel';
+import type { DoiAudit } from './input.js';
+import type { Services as Audits } from '../../queries/IntegrationAudits.js';
+import type { IntegrationAuditContext } from '../../queries/IntegrationAudits.js';
+import { IntegrationAuditName } from '../../model/storage/IntegrationAuditModel.js';
 
 type AuditSource = Pick<Audits.IntegrationAuditService, 'startAudit' | 'completeAudit' | 'failAudit'>;
 export function doiAudit(input: {

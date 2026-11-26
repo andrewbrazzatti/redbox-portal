@@ -1,6 +1,6 @@
-import { PersistenceError } from '../errors';
-import { prismaCommand } from '../prisma/documents';
-import { prismaModelFilter } from '../prisma/modelFilter';
+import { PersistenceError } from '../errors.js';
+import { prismaCommand } from '../prisma/documents.js';
+import { prismaModelFilter } from '../prisma/modelFilter.js';
 import {
   MongoAndExpr,
   MongoExprFilter,
@@ -8,10 +8,10 @@ import {
   MongoAggFieldRef as Ref,
   MongoAggLiteral as Lit,
 } from '@prisma/orm-mongo/query-ast';
-import { prismaDatabase } from '../runtime';
-import type { PersistenceIndex } from '../indexes';
+import { prismaDatabase } from '../runtime.js';
+import type { PersistenceIndex } from '../indexes.js';
 
-import { persistenceIndexPreflight } from '../indexPreflight';
+import { persistenceIndexPreflight } from '../indexPreflight.js';
 
 export const figshareIndexes: readonly PersistenceIndex[] = [
   {

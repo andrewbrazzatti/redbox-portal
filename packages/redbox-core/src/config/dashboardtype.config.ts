@@ -5,7 +5,7 @@
  * Dashboard type definitions with filtering and grouping rules.
  */
 
-import type { DashboardTableSeedConfig } from './workflow.config';
+import type { DashboardTableSeedConfig } from './workflow.config.js';
 
 export interface DashboardFilterField {
   name: string;

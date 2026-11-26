@@ -1,9 +1,9 @@
-import type { PersistenceOwner } from '../owner';
+import type { PersistenceOwner } from '../owner.js';
 import { createHash } from 'node:crypto';
 import ConnectionString from 'mongodb-connection-string-url';
 import { MongoClient } from 'mongodb';
 import type { MongoClientOptions } from 'mongodb';
-import { PersistenceError } from '../errors';
+import { PersistenceError } from '../errors.js';
 
 /** Private concrete adapter configuration. Never log this object or its URL/options. */
 export interface ResolvedDatastore {

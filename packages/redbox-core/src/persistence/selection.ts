@@ -1,5 +1,5 @@
-import { PersistenceError } from './errors';
-import type { PersistenceGroup } from './types';
+import { PersistenceError } from './errors.js';
+import type { PersistenceGroup } from './types.js';
 
 export const persistenceGroups: readonly PersistenceGroup[] = [
   'migration',

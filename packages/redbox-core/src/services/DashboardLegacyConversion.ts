@@ -1,1 +1,1 @@
-export * from '../dashboards/DashboardLegacyConversion';
+export * from '../dashboards/DashboardLegacyConversion.js';

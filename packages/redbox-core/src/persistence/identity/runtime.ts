@@ -1,7 +1,7 @@
-import type { IdentityRepositories } from './IdentityRepositories';
-import { definePersistenceGroup } from '../groupRuntime';
-import { prismaDatabase } from '../runtime';
-import type { PersistenceOwner } from '../owner';
+import type { IdentityRepositories } from './IdentityRepositories.js';
+import { definePersistenceGroup } from '../groupRuntime.js';
+import { prismaDatabase } from '../runtime.js';
+import type { PersistenceOwner } from '../owner.js';
 
 export interface IdentityPersistenceInput {
   assignPendingAccess(user: Record<string, unknown>): Promise<unknown>;

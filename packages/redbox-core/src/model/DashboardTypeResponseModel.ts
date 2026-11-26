@@ -1,4 +1,4 @@
-import type { DashboardTableConfig } from '../config/workflow.config';
+import type { DashboardTableConfig } from '../config/workflow.config.js';
 
 /**
  * Compatibility description of a dashboard mode (for example `standard` or

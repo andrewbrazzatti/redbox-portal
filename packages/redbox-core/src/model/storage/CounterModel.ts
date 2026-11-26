@@ -1,4 +1,4 @@
-import { BrandingModel } from "./BrandingModel";
+import { BrandingModel } from "./BrandingModel.js";
 
 export interface CounterModel {
     name: string;

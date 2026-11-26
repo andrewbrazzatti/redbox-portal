@@ -1,1 +1,1 @@
-export * from '../queries/NamedQueries';
+export * from '../queries/NamedQueries.js';

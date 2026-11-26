@@ -1,9 +1,9 @@
 import type { FastifyRequest, FastifyReply } from 'fastify';
-import type { ValidatedApiRouteRequest } from '../../api-routes/validation';
-import { requestContext } from '../context';
-import { executeReferenceRead, type ReferenceRequest, type ReferenceResult } from '../actions/reference';
-import { resolvedRequestContract } from './validation';
-import { sendSerializedJson } from './responses';
+import type { ValidatedApiRouteRequest } from '../../api-routes/validation.js';
+import { requestContext } from '../context.js';
+import { executeReferenceRead, type ReferenceRequest, type ReferenceResult } from '../actions/reference.js';
+import { resolvedRequestContract } from './validation.js';
+import { sendSerializedJson } from './responses.js';
 
 /** Native adaptation only. Bytes have already been serialized by the shared guard. */
 export async function referenceRead(

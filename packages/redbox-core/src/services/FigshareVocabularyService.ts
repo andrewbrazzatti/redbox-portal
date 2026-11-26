@@ -1,1 +1,1 @@
-export * from '../vocabulary/FigshareVocabulary';
+export * from '../vocabulary/FigshareVocabulary.js';

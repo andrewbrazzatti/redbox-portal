@@ -1,9 +1,9 @@
-import type { AppConfigs } from '../../configuration/AppConfigs';
-import type { I18nEntries } from '../../translations/I18nEntries';
-import type { Forms } from '../../forms/Forms';
-import { BrandingModel } from '../../model/storage/BrandingModel';
-import { ListAPIResponse } from '../../model/ListAPIResponse';
-import type { ValidatedApiRouteRequest } from '../../api-routes/validation';
+import type { AppConfigs } from '../../configuration/AppConfigs.js';
+import type { I18nEntries } from '../../translations/I18nEntries.js';
+import type { Forms } from '../../forms/Forms.js';
+import { BrandingModel } from '../../model/storage/BrandingModel.js';
+import { ListAPIResponse } from '../../model/ListAPIResponse.js';
+import type { ValidatedApiRouteRequest } from '../../api-routes/validation.js';
 import {
   referenceValue as singleHttpResult,
   referenceData,
@@ -11,12 +11,12 @@ import {
   jsonResult,
   type ReferenceRequest,
   type ReferenceResult,
-} from './reference';
+} from './reference.js';
 export interface ConfigurationReadInput {
   readonly appConfigs: Pick<AppConfigs, 'getAppConfigByBrandAndKey' | 'hasConfigOverride' | 'getAppConfigForm'>;
   readonly translations: Pick<I18nEntries, 'listEntries' | 'getEntry' | 'getBundle'>;
   readonly forms: Pick<Forms, 'listForms' | 'getFormByName' | 'toPublicForm' | 'discoverValidationOperations'>;
-  readonly loadRecord: import('../../forms/RecordValidation').RecordValidationServiceDependencies['loadRecord'];
+  readonly loadRecord: import('../../forms/RecordValidation.js').RecordValidationServiceDependencies['loadRecord'];
 }
 export async function getAppConfig(
   input: Pick<ConfigurationReadInput, 'appConfigs'>,

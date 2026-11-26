@@ -1,21 +1,21 @@
 import type { FastifyRequest } from 'fastify';
-import { addDataStreamsRoute, getMetaRoute } from '../../api-routes/groups/records';
-import { HttpIdentity } from '../../authentication/HttpIdentity';
-import { requestContext } from '../../http/context';
-import { datastreamReadRoutes } from '../../http/datastreamRoutes';
-import { requestPathname } from '../../http/fastify/router';
-import { identityAdministrationDeclarations } from '../../http/identityRoutes';
-import { integrationDeclarations } from '../../http/integrationRoutes';
-import { mutationDeclarations } from '../../http/mutationRoutes';
-import { progressOperationRoutes } from '../../http/progressRoutes';
-import { recordQueryReadDeclarations } from '../../http/readRoutes';
-import { referenceReadDeclarations } from '../../http/referenceRoutes';
-import { uploadDeclarations } from '../../http/uploadRoutes';
-import { BrandingModel } from '../../model/storage/BrandingModel';
-import { getBrandingRepository } from '../../persistence/branding/runtime';
-import { getIdentityRepositories } from '../../persistence/identity/runtime';
-import { createPortalFastifyApplication, type PortalApplicationOptions } from './application';
-import { createPortalFastifyHost } from './host';
+import { addDataStreamsRoute, getMetaRoute } from '../../api-routes/groups/records.js';
+import { HttpIdentity } from '../../authentication/HttpIdentity.js';
+import { requestContext } from '../../http/context.js';
+import { datastreamReadRoutes } from '../../http/datastreamRoutes.js';
+import { requestPathname } from '../../http/fastify/router.js';
+import { identityAdministrationDeclarations } from '../../http/identityRoutes.js';
+import { integrationDeclarations } from '../../http/integrationRoutes.js';
+import { mutationDeclarations } from '../../http/mutationRoutes.js';
+import { progressOperationRoutes } from '../../http/progressRoutes.js';
+import { recordQueryReadDeclarations } from '../../http/readRoutes.js';
+import { referenceReadDeclarations } from '../../http/referenceRoutes.js';
+import { uploadDeclarations } from '../../http/uploadRoutes.js';
+import { BrandingModel } from '../../model/storage/BrandingModel.js';
+import { getBrandingRepository } from '../../persistence/branding/runtime.js';
+import { getIdentityRepositories } from '../../persistence/identity/runtime.js';
+import { createPortalFastifyApplication, type PortalApplicationOptions } from './application.js';
+import { createPortalFastifyHost } from './host.js';
 
 export function createDefaultPortalApplication(
   options: PortalApplicationOptions

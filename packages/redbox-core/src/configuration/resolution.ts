@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { ExtensionData } from '../extensions/contract';
+import type { ExtensionData } from '../extensions/contract.js';
 
 /** Configuration depends only on version-independent data contributions. */
 export interface ConfigurationExtensions {

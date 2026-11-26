@@ -1,13 +1,13 @@
-import type { ControllerInstances } from './registration';
-import type { FastifyPreparation } from './preparation';
-import { rawMultipartParserPlugin, stageMultipart, validatedMultipart, finishMultipart } from './rawMultipart';
-import type { ResolvedHttpRoute, RouteComposition, RouteGuards, RouteBinding } from './routes';
+import type { ControllerInstances } from './registration.js';
+import type { FastifyPreparation } from './preparation.js';
+import { rawMultipartParserPlugin, stageMultipart, validatedMultipart, finishMultipart } from './rawMultipart.js';
+import type { ResolvedHttpRoute, RouteComposition, RouteGuards, RouteBinding } from './routes.js';
 
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { requestContext } from '../context';
-import { nativeJsonOutput } from './jsonOutput';
-import { httpReplySubmitted } from './errorBoundary';
-import { validateRouteRequest, resolvedRequestContract } from './validation';
+import { requestContext } from '../context.js';
+import { nativeJsonOutput } from './jsonOutput.js';
+import { httpReplySubmitted } from './errorBoundary.js';
+import { validateRouteRequest, resolvedRequestContract } from './validation.js';
 import {
   datastreamUploadActorPrelude,
   datastreamUploadPreludeContract,
@@ -15,8 +15,8 @@ import {
   validateDatastreamUploadBody,
   rejectDatastreamUpload,
   type DatastreamUploadInput,
-} from '../actions/datastreamUpload';
-import type { StreamingMultipart } from '../integrations/multipart';
+} from '../actions/datastreamUpload.js';
+import type { StreamingMultipart } from '../integrations/multipart.js';
 
 export interface DatastreamUploadBoundaryInput extends DatastreamUploadInput {
   readonly multipart: StreamingMultipart;

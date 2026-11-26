@@ -1,16 +1,16 @@
-import type { Services as RecordSchemas } from '../recordSchema/RecordSchema';
-import type { RecordSchemaProblem, RecordSchemaProblemStatus } from '../model';
+import type { Services as RecordSchemas } from '../recordSchema/RecordSchema.js';
+import type { RecordSchemaProblem, RecordSchemaProblemStatus } from '../model/index.js';
 import {
   RECORD_SCHEMA_PROBLEM_CODES,
   type RecordSchemaProblemCode,
   type RecordJsonSchemaEtag,
-} from '../record-contract';
+} from '../record-contract/index.js';
 import {
   buildRecordSchemaInvalidRequestProblem,
   recordSchemaCanonicalLink,
   RECORD_SCHEMA_RESPONSE_CACHE_CONTROL,
   RECORD_SCHEMA_RESPONSE_VARY,
-} from './record-schema-response';
+} from './record-schema-response.js';
 type RecordSchemaResolver = Pick<RecordSchemas.RecordSchema, 'resolveCreate' | 'resolveUpdate' | 'resolveImmutable'>;
 type ResolveCreateFailure = Exclude<
   Awaited<ReturnType<RecordSchemaResolver['resolveCreate']>>,

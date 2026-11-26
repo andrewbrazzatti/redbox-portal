@@ -112,7 +112,7 @@ import {
   jsonataEvaluateFunc,
   JSONataEvaluate,
 } from '@researchdatabox/sails-ng-common';
-import { DataValueFormConfigVisitor } from '../visitor/data-value.visitor';
+import { DataValueFormConfigVisitor } from '../visitor/data-value.visitor.js';
 import { cloneDeep as _cloneDeep } from 'lodash';
 
 export interface RichHtmlSanitizedTransformation {

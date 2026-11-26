@@ -1,19 +1,19 @@
-import { prismaModelRow } from '../prisma/modelRow';
-import { coercePersistenceScalar, persistenceQueryFields, persistenceStringBounds } from '../scalars';
-import { legacyModelPage } from '../pagination';
-import type { CorePrismaClient } from '../prisma/client';
-import { prismaModelValues } from '../prisma/modelValues';
-import { prismaModelFilter } from '../prisma/modelFilter';
-import { prismaCommand } from '../prisma/documents';
-import { prismaHarvestCounters } from './PrismaHarvestCounters';
+import { prismaModelRow } from '../prisma/modelRow.js';
+import { coercePersistenceScalar, persistenceQueryFields, persistenceStringBounds } from '../scalars.js';
+import { legacyModelPage } from '../pagination.js';
+import type { CorePrismaClient } from '../prisma/client.js';
+import { prismaModelValues } from '../prisma/modelValues.js';
+import { prismaModelFilter } from '../prisma/modelFilter.js';
+import { prismaCommand } from '../prisma/documents.js';
+import { prismaHarvestCounters } from './PrismaHarvestCounters.js';
 import type {
   HarvestRepositories,
   HarvestRunRow,
   HarvestChunkRow,
   HarvestEventRow,
   HarvestRunFilter,
-} from './HarvestRepositories';
-import { encodeHarvest, harvestId as id, harvestOperation } from './physical';
+} from './HarvestRepositories.js';
+import { encodeHarvest, harvestId as id, harvestOperation } from './physical.js';
 
 export function prismaHarvestRepositories(client: CorePrismaClient): HarvestRepositories {
   const runs = client.orm.harvestrun,

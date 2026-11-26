@@ -1,6 +1,6 @@
 import _ from 'lodash';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import { safeSvgUriRegexp, type DomPurifyConfig } from '../config/dompurify.config';
+import { safeSvgUriRegexp, type DomPurifyConfig } from '../config/dompurify.config.js';
 import domPurify from 'dompurify';
 import { requireFromCore } from '../utilities/modulePaths.mjs';
 import { Buffer } from 'node:buffer';

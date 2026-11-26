@@ -1,5 +1,5 @@
 import type { RecordSaveProblemKind } from '@researchdatabox/sails-ng-common';
-import { ErrorResponseItemV2 } from './api';
+import { ErrorResponseItemV2 } from './api/index.js';
 
 // Define ErrorOptions locally for ES6 target compatibility
 interface RBErrorOptions {

@@ -1,11 +1,11 @@
-import type { AppConfigs } from '../../configuration/AppConfigs';
-import type { I18nEntries } from '../../translations/I18nEntries';
-import { Services as Dashboard } from '../../dashboards/DashboardConfig';
-import { SiemConfigurationError } from '../../configmodels/SiemConfiguration';
-import { BrandingModel } from '../../model/storage/BrandingModel';
-import type { ApiRouteDefinition } from '../../api-routes/types';
-import { validateApiRouteRequest } from '../../api-routes/validation';
-import { apiNoCacheHeaders } from '../apiResponses';
+import type { AppConfigs } from '../../configuration/AppConfigs.js';
+import type { I18nEntries } from '../../translations/I18nEntries.js';
+import { Services as Dashboard } from '../../dashboards/DashboardConfig.js';
+import { SiemConfigurationError } from '../../configmodels/SiemConfiguration.js';
+import { BrandingModel } from '../../model/storage/BrandingModel.js';
+import type { ApiRouteDefinition } from '../../api-routes/types.js';
+import { validateApiRouteRequest } from '../../api-routes/validation.js';
+import { apiNoCacheHeaders } from '../apiResponses.js';
 import {
   jsonResult,
   referenceData,
@@ -14,7 +14,7 @@ import {
   dashboardReadError,
   type ReferenceRequest,
   type ReferenceResult,
-} from './reference';
+} from './reference.js';
 
 export interface ConfigurationWriteInput {
   readonly appConfigs: Pick<AppConfigs, 'createOrUpdateConfig' | 'resetConfigOverride'>;

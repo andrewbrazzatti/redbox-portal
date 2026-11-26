@@ -1,7 +1,7 @@
 import type {
   AttachmentRow as AttachmentMetadataAttributes,
   AttachmentAccessRow as AttachmentAccessAuditAttributes,
-} from './AttachmentRows';
+} from './AttachmentRows.js';
 export type AttachmentAccessAction = 'access' | 'download' | 'list' | 'upload' | 'remove';
 export type AttachmentMutationState = Exclude<
   NonNullable<AttachmentMetadataAttributes['mutationState']>,

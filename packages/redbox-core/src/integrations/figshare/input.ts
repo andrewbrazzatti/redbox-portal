@@ -1,14 +1,14 @@
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { Services as Records } from '../../records/Records';
-import type { AgendaQueue } from '../../queues/AgendaQueue';
-import type { createFigshareConfiguration } from './config';
-import type { createFigshareContext } from './context';
-import type { createFigshareBindings } from './bindings';
-import type { createFigshareMetadata } from './metadata';
-import type { createFigshareAssets } from './assets';
-import type { createFigshareEmbargo } from './embargo';
-import type { createFigshareRuntime } from './runtime';
-import type { createFigshareWorker } from './worker';
+import type { Services as Records } from '../../records/Records.js';
+import type { AgendaQueue } from '../../queues/AgendaQueue.js';
+import type { createFigshareConfiguration } from './config.js';
+import type { createFigshareContext } from './context.js';
+import type { createFigshareBindings } from './bindings.js';
+import type { createFigshareMetadata } from './metadata.js';
+import type { createFigshareAssets } from './assets.js';
+import type { createFigshareEmbargo } from './embargo.js';
+import type { createFigshareRuntime } from './runtime.js';
+import type { createFigshareWorker } from './worker.js';
 
 export interface FigshareInput {
   readonly log: ILogger;

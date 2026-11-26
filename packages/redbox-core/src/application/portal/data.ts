@@ -1,43 +1,43 @@
 import { firstValueFrom } from 'rxjs';
 import { get } from 'lodash';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { PortalConfiguration } from '../../configuration/portal';
-import type { PersistenceOwner } from '../../persistence/owner';
-import type { ApplicationModule } from '../Application';
-import type { ExtensionFactory } from '../../extensions/contract';
-import type { ResolvedRegistration } from '../../extensions/resolution';
-import type { StorageService } from '../../StorageService';
-import type { RecordTypes } from '../../recordTypes';
-import type { Forms } from '../../forms/Forms';
-import { ConfigModelRegistry } from '../../configuration/ConfigModelRegistry';
-import { AuthenticationAccounts } from '../../authentication/Accounts';
-import { recordServiceChronicle } from '../../utilities/serviceChronicle';
-import { Services as Users } from '../../identity/Users';
-import { Services as Disks } from '../../storage/StorageManager';
-import { Services as Datastreams } from '../../storage/StandardDatastream';
-import { Services as Search } from '../../queries/Solr';
-import { Services as Records, type RecordPipelineInput } from '../../records/Records';
-import { Services as Workspaces } from '../../workspaces/Workspaces';
-import { Services as WorkspaceWorkers } from '../../workspaces/WorkspaceAsync';
-import { RecordTriggers } from '../../records/RecordTriggers';
-import { Services as WorkflowTriggers } from '../../records/WorkflowTriggers';
-import { Services as Rva } from '../../vocabulary/RvaImport';
-import { Services as Progress } from '../../progress/Asynchs';
-import { Services as Harvest } from '../../records/HarvestRuns';
-import { Services as Lookups } from '../../vocabulary/FormVocabulary';
-import { FigshareSourceIntents } from '../../records/FigshareSourceIntents';
-import { AgendaQueue, type AgendaJobHandler } from '../../queues/AgendaQueue';
-import { getStorageRepositories } from '../../persistence/storage/runtime';
+import type { PortalConfiguration } from '../../configuration/portal.js';
+import type { PersistenceOwner } from '../../persistence/owner.js';
+import type { ApplicationModule } from '../Application.js';
+import type { ExtensionFactory } from '../../extensions/contract.js';
+import type { ResolvedRegistration } from '../../extensions/resolution.js';
+import type { StorageService } from '../../StorageService.js';
+import type { RecordTypes } from '../../recordTypes/index.js';
+import type { Forms } from '../../forms/Forms.js';
+import { ConfigModelRegistry } from '../../configuration/ConfigModelRegistry.js';
+import { AuthenticationAccounts } from '../../authentication/Accounts.js';
+import { recordServiceChronicle } from '../../utilities/serviceChronicle.js';
+import { Services as Users } from '../../identity/Users.js';
+import { Services as Disks } from '../../storage/StorageManager.js';
+import { Services as Datastreams } from '../../storage/StandardDatastream.js';
+import { Services as Search } from '../../queries/Solr.js';
+import { Services as Records, type RecordPipelineInput } from '../../records/Records.js';
+import { Services as Workspaces } from '../../workspaces/Workspaces.js';
+import { Services as WorkspaceWorkers } from '../../workspaces/WorkspaceAsync.js';
+import { RecordTriggers } from '../../records/RecordTriggers.js';
+import { Services as WorkflowTriggers } from '../../records/WorkflowTriggers.js';
+import { Services as Rva } from '../../vocabulary/RvaImport.js';
+import { Services as Progress } from '../../progress/Asynchs.js';
+import { Services as Harvest } from '../../records/HarvestRuns.js';
+import { Services as Lookups } from '../../vocabulary/FormVocabulary.js';
+import { FigshareSourceIntents } from '../../records/FigshareSourceIntents.js';
+import { AgendaQueue, type AgendaJobHandler } from '../../queues/AgendaQueue.js';
+import { getStorageRepositories } from '../../persistence/storage/runtime.js';
 import {
   getIdentityRepositories,
   getVocabularyRepositories,
   getProgressRepositories,
   getHarvestRepositories,
-} from '../../persistence/runtime';
-import { runAcceptedPersistenceWork } from '../../persistence/runtime';
-import { drainHttpRequests, hasActiveHttpRequest, retainHttpRequestFollowup } from '../../middleware/requestLifetime';
-import { portalReferencePlan } from './reference';
-import { portalDomain, noDomainResources, type PortalDomainPlan } from './domain';
+} from '../../persistence/runtime.js';
+import { runAcceptedPersistenceWork } from '../../persistence/runtime.js';
+import { drainHttpRequests, hasActiveHttpRequest, retainHttpRequestFollowup } from '../../middleware/requestLifetime.js';
+import { portalReferencePlan } from './reference.js';
+import { portalDomain, noDomainResources, type PortalDomainPlan } from './domain.js';
 
 export interface PortalStorageInput {
   readonly owner: PersistenceOwner;
@@ -60,7 +60,7 @@ export function portalDataPlan(
   config: Readonly<PortalConfiguration>,
   log: ILogger,
   input: {
-    readonly contributors?: readonly import('../../record-contract').RecordContractContributorRegistration[];
+    readonly contributors?: readonly import('../../record-contract/index.js').RecordContractContributorRegistration[];
     readonly models: ConfigModelRegistry;
     readonly forms: Readonly<Record<string, unknown>>;
     readonly localesDirectory: string;

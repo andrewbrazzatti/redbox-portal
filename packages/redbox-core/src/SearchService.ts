@@ -1,4 +1,4 @@
-import { BrandingModel, RecordModel, RoleModel, UserModel } from "./model";
+import { BrandingModel, RecordModel, RoleModel, UserModel } from "./model/index.js";
 
 export interface SearchService {
   /** Resolve true only after the index job was accepted or completed inline. */

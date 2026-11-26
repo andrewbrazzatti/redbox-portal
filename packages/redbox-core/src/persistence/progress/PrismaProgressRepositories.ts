@@ -1,12 +1,12 @@
-import { persistenceQueryFields } from '../scalars';
-import { assertPersistencePage } from '../pagination';
-import type { CorePrismaClient } from '../prisma/client';
-import { prismaModelValues } from '../prisma/modelValues';
-import { prismaModelFilter } from '../prisma/modelFilter';
-import type { ProgressRepositories, ProgressRow, ProgressQuery, WorkspaceStatus } from './ProgressRepositories';
-import { progressId as id, encodeProgress, decodeProgress, progressOperation, progressFields } from './physical';
-import { namedQueryCriteria, namedQueryScalar, namedQueryFieldType } from '../reference/NamedQueryExecution';
-import { PersistenceError } from '../errors';
+import { persistenceQueryFields } from '../scalars.js';
+import { assertPersistencePage } from '../pagination.js';
+import type { CorePrismaClient } from '../prisma/client.js';
+import { prismaModelValues } from '../prisma/modelValues.js';
+import { prismaModelFilter } from '../prisma/modelFilter.js';
+import type { ProgressRepositories, ProgressRow, ProgressQuery, WorkspaceStatus } from './ProgressRepositories.js';
+import { progressId as id, encodeProgress, decodeProgress, progressOperation, progressFields } from './physical.js';
+import { namedQueryCriteria, namedQueryScalar, namedQueryFieldType } from '../reference/NamedQueryExecution.js';
+import { PersistenceError } from '../errors.js';
 
 /** Private translation of the existing progress-screen dialect. */
 export function progressCriteria(criteria: ProgressQuery): Record<string, unknown> {

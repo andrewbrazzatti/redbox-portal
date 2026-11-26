@@ -1,11 +1,11 @@
 import type { FastifyRequest, FastifyReply } from 'fastify';
-import { defineController } from '../controllers';
-import { referenceRead } from '../fastify/referenceReads';
-import { dashboardReadError } from '../actions/reference';
-import * as m from '../actions/metadataReads';
-import * as c from '../actions/configurationReads';
-import * as t from '../actions/recordTypeReads';
-import * as f from '../actions/formDelivery';
+import { defineController } from '../controllers.js';
+import { referenceRead } from '../fastify/referenceReads.js';
+import { dashboardReadError } from '../actions/reference.js';
+import * as m from '../actions/metadataReads.js';
+import * as c from '../actions/configurationReads.js';
+import * as t from '../actions/recordTypeReads.js';
+import * as f from '../actions/formDelivery.js';
 
 /** Concrete borrowed domain slices. Constructors perform no acquisition. */
 export interface RecordTypeControllerInput extends t.RecordTypeReadInput {}

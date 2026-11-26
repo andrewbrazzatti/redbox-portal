@@ -5,8 +5,8 @@
  * Agenda job queue configuration.
  */
 
-import { agendaQueueDefaultOptions } from './agendaQueueDefaults';
-import { agendaQueueDefaultJobs } from './agendaQueueJobs';
+import { agendaQueueDefaultOptions } from './agendaQueueDefaults.js';
+import { agendaQueueDefaultJobs } from './agendaQueueJobs.js';
 
 export interface AgendaJobSchedule {
   method: 'every' | 'schedule' | 'now';
@@ -119,7 +119,7 @@ export interface AgendaQueueConfig {
   jobs: AgendaJobsConfig;
 }
 
-export { RECORD_POST_COMMIT_RECONCILIATION_JOB_NAME, BRANDING_TYPEFACE_RECONCILE_JOB_NAME } from './agendaQueueJobs';
+export { RECORD_POST_COMMIT_RECONCILIATION_JOB_NAME, BRANDING_TYPEFACE_RECONCILE_JOB_NAME } from './agendaQueueJobs.js';
 
 export const agendaQueue: AgendaQueueConfig = {
   options: { ...agendaQueueDefaultOptions },

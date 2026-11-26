@@ -1,28 +1,28 @@
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { AppConfigs } from '../../configuration/AppConfigs';
-import type { Services as Forwarding } from '../../integrations/SiemForwarding';
+import type { AppConfigs } from '../../configuration/AppConfigs.js';
+import type { Services as Forwarding } from '../../integrations/SiemForwarding.js';
 import {
   assertTestDestinationAllowed,
   resolveMaskedTestDestinationSecrets,
-} from '../../integrations/SiemDestinationTests';
-import { sanitizeSiemTestResponse } from '../../services/siem/SiemConfigSecrets';
+} from '../../integrations/SiemDestinationTests.js';
+import { sanitizeSiemTestResponse } from '../../services/siem/SiemConfigSecrets.js';
 import {
   normalizeSiemConfiguration,
   normalizeSiemDestination,
   normalizeSiemRedaction,
   SiemConfigurationError,
-} from '../../configmodels/SiemConfiguration';
-import { BrandingModel } from '../../model/storage/BrandingModel';
-import type { ApiRouteDefinition } from '../../api-routes/types';
-import { validateApiRouteRequest, type ValidatedApiRouteRequest } from '../../api-routes/validation';
-import { administratorRefusal } from '../actors';
+} from '../../configmodels/SiemConfiguration.js';
+import { BrandingModel } from '../../model/storage/BrandingModel.js';
+import type { ApiRouteDefinition } from '../../api-routes/types.js';
+import { validateApiRouteRequest, type ValidatedApiRouteRequest } from '../../api-routes/validation.js';
+import { administratorRefusal } from '../actors.js';
 import {
   referenceData,
   referenceErrors,
   referenceValidationErrors,
   type ReferenceRequest,
   type ReferenceResult,
-} from './reference';
+} from './reference.js';
 interface AdministrationAuditInput {
   audit(
     actor: { id: string; username: string },

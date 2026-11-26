@@ -1,4 +1,4 @@
-import { buildInvalidNewRecordError, buildInvalidUpdateRecordError } from '../validationErrors';
+import { buildInvalidNewRecordError, buildInvalidUpdateRecordError } from '../validationErrors.js';
 import { toBoolean } from '@researchdatabox/sails-ng-common';
 interface EntryValidationRow {
   id?: string;

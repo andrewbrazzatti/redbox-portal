@@ -1,5 +1,5 @@
-import type { DoiProfile } from '../../configmodels/DoiPublishing';
-import type { DoiRecordModel, DoiRunContext } from './types';
+import type { DoiProfile } from '../../configmodels/DoiPublishing.js';
+import type { DoiRecordModel, DoiRunContext } from './types.js';
 
 export function createRunContext(
   record: DoiRecordModel,

@@ -3,7 +3,7 @@ import type {
   RecordContractCompleteness,
   RecordContractFormat,
   RecordContractSchemaKind,
-} from '../../record-contract/types';
+} from '../../record-contract/types.js';
 
 export interface RecordSchemaArtifactInput {
   readonly digest: string;

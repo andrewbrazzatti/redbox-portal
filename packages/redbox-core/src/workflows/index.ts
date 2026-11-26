@@ -1,1 +1,1 @@
-export * from './WorkflowSteps';
+export * from './WorkflowSteps.js';

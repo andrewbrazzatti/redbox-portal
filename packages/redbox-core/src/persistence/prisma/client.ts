@@ -3,8 +3,8 @@ import { coreModuleUrl } from '../../utilities/modulePaths.mjs';
 import mongo from '@prisma/orm-mongo/runtime';
 import { contractFromJson } from '@prisma/orm-mongo/static';
 import type { MongoClient } from 'mongodb';
-import type { Contract } from './generated/contract';
-import type { Contract as StorageContract } from './storage-generated/contract';
+import type { Contract } from './generated/contract.js';
+import type { Contract as StorageContract } from './storage-generated/contract.js';
 
 /** Offline construction over a borrowed pool. The application runtime owns its lifetime. */
 export function createCorePrismaClient(client: MongoClient, dbName: string) {

@@ -1,8 +1,8 @@
-import { bindResumableRequestView } from './resumableUploads';
-import { bindAssetRequestView } from './assetCookies';
-import { isOwnedReadStream } from './readStreams';
-import { bindMultipartRequestView } from './rawMultipart';
-import { bindCompanionRequestView } from '../integrations/companion/fastify';
+import { bindResumableRequestView } from './resumableUploads.js';
+import { bindAssetRequestView } from './assetCookies.js';
+import { isOwnedReadStream } from './readStreams.js';
+import { bindMultipartRequestView } from './rawMultipart.js';
+import { bindCompanionRequestView } from '../integrations/companion/fastify.js';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import {
@@ -10,9 +10,9 @@ import {
   runHttpRequestContext,
   runHttpRequestWork,
   trackHttpRequestWork,
-} from '../../middleware/requestLifetime';
-import type { PersistenceOwner } from '../../persistence/owner';
-import { bindAcceptedPersistenceContext } from '../../persistence/runtime';
+} from '../../middleware/requestLifetime.js';
+import type { PersistenceOwner } from '../../persistence/owner.js';
+import { bindAcceptedPersistenceContext } from '../../persistence/runtime.js';
 import {
   normalizeHttpError,
   writeHttpError,
@@ -21,7 +21,7 @@ import {
   registerHttpReplyView,
   httpReplySubmitted,
   isEmptyHttpErrorPayload,
-} from './errorBoundary';
+} from './errorBoundary.js';
 
 // Preserve arity and AsyncFunction classification for Fastify's signature checks.
 export const requestHooks = [

@@ -5,10 +5,10 @@ import type { Readable, Transform } from 'node:stream';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import qs from 'qs';
 import iconv from 'iconv-lite';
-import { requestPathname } from './router';
-import { requestText } from '../requestValues';
-import type { FastifyPreparation } from './preparation';
-import { HttpFailure } from './errorBoundary';
+import { requestPathname } from './router.js';
+import { requestText } from '../requestValues.js';
+import type { FastifyPreparation } from './preparation.js';
+import { HttpFailure } from './errorBoundary.js';
 
 const limit = 1024 * 1024;
 // Header values must never select inherited Object.prototype properties.

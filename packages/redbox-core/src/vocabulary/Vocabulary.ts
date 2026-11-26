@@ -1,6 +1,6 @@
 import _ from 'lodash';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { VocabularyRepositories } from '../persistence/vocabulary/VocabularyRepositories';
+import type { VocabularyRepositories } from '../persistence/vocabulary/VocabularyRepositories.js';
 export interface VocabularyDependencies {
   runAcceptedWork?<T>(operation: () => Promise<T>): Promise<T>;
   readonly repository: VocabularyRepositories;
@@ -18,9 +18,9 @@ export interface VocabularyDependencies {
 import type {
   VocabularyRow as VocabularyAttributes,
   EntryRow as VocabularyEntryAttributes,
-} from '../persistence/vocabulary/VocabularyRepositories';
+} from '../persistence/vocabulary/VocabularyRepositories.js';
 
-import { promiseWithTimeout } from '../utilities/PromiseUtils';
+import { promiseWithTimeout } from '../utilities/PromiseUtils.js';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { toBoolean } from '@researchdatabox/sails-ng-common';
@@ -178,7 +178,7 @@ export namespace Services {
     imports?: unknown;
   }
 
-  type VocabularyListWhere = import('../persistence/vocabulary/VocabularyRepositories').VocabularyFilter;
+  type VocabularyListWhere = import('../persistence/vocabulary/VocabularyRepositories.js').VocabularyFilter;
 
   export class VocabularyService {
     public constructor(private readonly input: VocabularyDependencies) {}

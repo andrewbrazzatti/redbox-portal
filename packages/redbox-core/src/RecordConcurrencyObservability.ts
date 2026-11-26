@@ -9,7 +9,7 @@ import {
   type RecordSaveOutcome,
   type RecordSavePhase,
 } from '@researchdatabox/sails-ng-common';
-import type { RecordSaveOperation, RecordSaveRouteFamily } from './RecordSaveResponse';
+import type { RecordSaveOperation, RecordSaveRouteFamily } from './RecordSaveResponse.js';
 
 export type RecordConcurrencyEventKind = 'save-outcome' | 'internal-retry' | 'lifecycle-recovery';
 export type RecordConcurrencyPreconditionResult = 'not-applicable' | 'missing' | 'matching' | 'stale';

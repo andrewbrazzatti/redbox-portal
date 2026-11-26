@@ -1,12 +1,12 @@
-import type { Services as Users } from '../../identity/Users';
+import type { Services as Users } from '../../identity/Users.js';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import { toBoolean } from '@researchdatabox/sails-ng-common';
-import type { Services as Vocabulary } from '../../vocabulary/Vocabulary';
-import type { Services as FormVocabulary } from '../../vocabulary/FormVocabulary';
-import { BrandingModel } from '../../model/storage/BrandingModel';
-import { referenceErrors, type ReferenceRequest, type ReferenceResult } from './reference';
-import { apiNoCacheHeaders, safeApiVersion } from '../apiResponses';
-import { jsonResult, referenceValue } from './reference';
+import type { Services as Vocabulary } from '../../vocabulary/Vocabulary.js';
+import type { Services as FormVocabulary } from '../../vocabulary/FormVocabulary.js';
+import { BrandingModel } from '../../model/storage/BrandingModel.js';
+import { referenceErrors, type ReferenceRequest, type ReferenceResult } from './reference.js';
+import { apiNoCacheHeaders, safeApiVersion } from '../apiResponses.js';
+import { jsonResult, referenceValue } from './reference.js';
 export interface FormVocabularyInput {
   readonly vocabulary: Pick<
     Vocabulary.VocabularyService,

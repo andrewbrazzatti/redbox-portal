@@ -1,7 +1,7 @@
-import type { HttpHookContribution, HttpFallbackContribution } from '../http/contracts';
-import type { ApplicationModule } from '../application';
-import type { ControllerRegistration, HttpRouteDeclaration } from '../http/contracts';
-import type { ConfigModelInfo } from '../configuration/ConfigModelRegistry';
+import type { HttpHookContribution, HttpFallbackContribution } from '../http/contracts.js';
+import type { ApplicationModule } from '../application/index.js';
+import type { ControllerRegistration, HttpRouteDeclaration } from '../http/contracts.js';
+import type { ConfigModelInfo } from '../configuration/ConfigModelRegistry.js';
 
 /**
  * Offline factory declaration with a concrete, application-bound input.

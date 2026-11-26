@@ -1,4 +1,4 @@
-import { ListAPISummary } from "./ListAPISummary";
+import { ListAPISummary } from "./ListAPISummary.js";
 
 
 export class ListAPIResponse<T> {

@@ -1,5 +1,5 @@
-import type { ApiRequestInput } from '../api-routes/types';
-import { requestStrings } from './requestValues';
+import type { ApiRequestInput } from '../api-routes/types.js';
+import { requestStrings } from './requestValues.js';
 
 export const apiNoCacheHeaders = { 'Cache-Control': 'no-cache, private', Pragma: 'no-cache', Expires: '0' };
 

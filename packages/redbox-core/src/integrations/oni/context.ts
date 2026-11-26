@@ -1,4 +1,4 @@
-import type { OniRecordModel, OniRunContext } from '../../services/oni-v2/types';
+import type { OniRecordModel, OniRunContext } from '../../services/oni-v2/types.js';
 
 export function createRunContext(
   brandName: string,

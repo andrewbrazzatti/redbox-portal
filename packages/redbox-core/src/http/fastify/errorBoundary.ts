@@ -2,7 +2,7 @@ import { STATUS_CODES } from 'node:http';
 import type { Socket } from 'node:net';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { Readable } from 'node:stream';
-import { apiVersion, apiVersionInput } from '../apiResponses';
+import { apiVersion, apiVersionInput } from '../apiResponses.js';
 
 export const nativeClientErrors = Object.freeze({
   FST_ERR_NOT_FOUND: 404,

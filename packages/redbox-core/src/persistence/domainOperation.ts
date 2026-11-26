@@ -1,4 +1,4 @@
-import { PersistenceError } from './errors';
+import { PersistenceError } from './errors.js';
 
 /** Keep native payloads out of domain failures; callback-specific policies stay with their owner. */
 export async function domainOperation<T>(

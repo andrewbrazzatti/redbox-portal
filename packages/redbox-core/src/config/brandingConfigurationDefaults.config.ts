@@ -5,10 +5,10 @@
  * Default configuration for per-brand settings including auth, menus, panels.
  */
 
-import type { DoiPublishingConfigData } from '../configmodels/DoiPublishing';
-import type { RaidPublishingConfigData } from '../configmodels/RaidPublishing';
-import { raid } from './raid.config';
-import { OniPublishing, type OniPublishingConfigData } from '../configmodels/OniPublishing';
+import type { DoiPublishingConfigData } from '../configmodels/DoiPublishing.js';
+import type { RaidPublishingConfigData } from '../configmodels/RaidPublishing.js';
+import { raid } from './raid.config.js';
+import { OniPublishing, type OniPublishingConfigData } from '../configmodels/OniPublishing.js';
 
 export interface BrandAuthLocalConfig {
   usernameField: string;
@@ -150,7 +150,7 @@ export interface BrandingConfigurationDefaultsConfig {
   homePanels: BrandingHomePanelsConfig;
   adminSidebar: BrandingAdminSidebarConfig;
   doiPublishing?: DoiPublishingConfigData;
-  figsharePublishing?: import('../configmodels/FigsharePublishing').FigsharePublishingConfigOverrides;
+  figsharePublishing?: import('../configmodels/FigsharePublishing.js').FigsharePublishingConfigOverrides;
   raidPublishing?: RaidPublishingConfigData;
   oniPublishing?: OniPublishingConfigData;
 }

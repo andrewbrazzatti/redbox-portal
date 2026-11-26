@@ -1,9 +1,9 @@
 import { trace, SpanStatusCode, type Attributes } from '@opentelemetry/api';
-import { FigshareRunContext } from '../services/figshare-v2/types';
-import { redactObject } from '../utilities/RedactionUtils';
+import { FigshareRunContext } from '../services/figshare-v2/types.js';
+import { redactObject } from '../utilities/RedactionUtils.js';
 import { type ILogger, logAtLevel } from '@researchdatabox/sails-ng-common';
 
-export { redactObject, redactSecret } from '../utilities/RedactionUtils';
+export { redactObject, redactSecret } from '../utilities/RedactionUtils.js';
 
 export function withSpan<T>(
   name: string,

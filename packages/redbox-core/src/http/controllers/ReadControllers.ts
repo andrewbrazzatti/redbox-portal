@@ -1,19 +1,19 @@
-import type { DatastreamReadInput } from '../actions/datastreamReads';
-import { datastreamReadAction } from '../fastify/datastreamReads';
+import type { DatastreamReadInput } from '../actions/datastreamReads.js';
+import { datastreamReadAction } from '../fastify/datastreamReads.js';
 import type { FastifyRequest, FastifyReply } from 'fastify';
-import { defineController } from '../controllers';
-import { readAction } from '../fastify/readActions';
-import { resolvedRequestContract } from '../fastify/validation';
-import { requestPathname } from '../fastify/router';
-import * as r from '../actions/recordReads';
-import * as q from '../actions/queryReads';
-import * as s from '../actions/recordSchemaReads';
-import { RecordController, type RecordControllerInput, recordController } from './webservice/RecordController';
+import { defineController } from '../controllers.js';
+import { readAction } from '../fastify/readActions.js';
+import { resolvedRequestContract } from '../fastify/validation.js';
+import { requestPathname } from '../fastify/router.js';
+import * as r from '../actions/recordReads.js';
+import * as q from '../actions/queryReads.js';
+import * as s from '../actions/recordSchemaReads.js';
+import { RecordController, type RecordControllerInput, recordController } from './webservice/RecordController.js';
 import {
   RecordReferenceController,
   type RecordReferenceControllerInput,
   recordReferenceController,
-} from './ReferenceControllers';
+} from './ReferenceControllers.js';
 
 export type ApiReportReadControllerInput = Pick<q.QueryReadInput, 'queries' | 'reports'>;
 export class ApiReportReadController {

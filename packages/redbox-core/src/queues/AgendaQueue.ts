@@ -1,16 +1,16 @@
-import { withTimeout } from '../utilities/withTimeout';
+import { withTimeout } from '../utilities/withTimeout.js';
 import * as _ from 'lodash';
 import {
   hasActivePersistenceWork,
   mongoDatabase,
   mongoResourceDatabase,
   runAcceptedPersistenceWork,
-} from '../persistence/runtime';
-import { PersistenceError } from '../persistence/errors';
-import type { PersistenceOwner } from '../persistence/owner';
+} from '../persistence/runtime.js';
+import { PersistenceError } from '../persistence/errors.js';
+import type { PersistenceOwner } from '../persistence/owner.js';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { randomUUID } from 'node:crypto';
-import type { QueueService } from '../QueueService';
+import type { QueueService } from '../QueueService.js';
 import type {
   AgendaQueueConfig,
   AgendaJobConfig,
@@ -18,10 +18,10 @@ import type {
   AgendaJobsConfig,
   AgendaQueueBackend,
   AgendaQueueOptions,
-} from '../config/agendaQueue.config';
+} from '../config/agendaQueue.config.js';
 import type { Agenda, AgendaBackend, Job, JobParameters, JobRepository, JobsQueryOptions, JobsResult } from 'agenda';
 import type { Db } from '@agendajs/mongo-backend';
-import { requireAgendaIndexes } from './indexes';
+import { requireAgendaIndexes } from './indexes.js';
 export type AgendaJobHandler = (job: Job) => Promise<void>;
 export interface AgendaQueueInput {
   readonly owner: PersistenceOwner;

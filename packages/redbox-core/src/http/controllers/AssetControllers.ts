@@ -1,9 +1,9 @@
 import type { FastifyRequest, FastifyReply } from 'fastify';
-import { defineController } from '../controllers';
-import { BrandingController, brandingController, type BrandingControllerInput } from './IntegrationControllers';
-import { BrandingDelivery } from '../../pages/brandingDelivery';
-import { deliverDynamicAsset, type DynamicPageAssetsInput } from '../../pages/dynamicAssets';
-import { pagePreparationFailure } from '../fastify/pages';
+import { defineController } from '../controllers.js';
+import { BrandingController, brandingController, type BrandingControllerInput } from './IntegrationControllers.js';
+import { BrandingDelivery } from '../../pages/brandingDelivery.js';
+import { deliverDynamicAsset, type DynamicPageAssetsInput } from '../../pages/dynamicAssets.js';
+import { pagePreparationFailure } from '../fastify/pages.js';
 
 export interface BrandingAssetControllerInput extends BrandingControllerInput {
   readonly delivery: BrandingDelivery;

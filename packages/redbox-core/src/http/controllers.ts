@@ -1,4 +1,4 @@
-import type { ControllerFactory, ControllerRegistration } from './contracts';
+import type { ControllerFactory, ControllerRegistration } from './contracts.js';
 
 /** Check callable action names without erasing the factory's concrete input/output inference.
  * @extensionPoint Use through the public HTTP or extensions entrypoint; bind concrete application inputs and preserve route security.

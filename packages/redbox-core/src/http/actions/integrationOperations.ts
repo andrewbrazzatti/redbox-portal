@@ -1,21 +1,21 @@
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { Services as Email } from '../../integrations/Email';
-import type { Services as Solr } from '../../queries/Solr';
-import type { RecordsService } from '../../RecordsService';
-import { BrandingModel } from '../../model/storage/BrandingModel';
-import type { ApiRouteDefinition } from '../../api-routes/types';
-import { validateApiRouteRequest } from '../../api-routes/validation';
+import type { Services as Email } from '../../integrations/Email.js';
+import type { Services as Solr } from '../../queries/Solr.js';
+import type { RecordsService } from '../../RecordsService.js';
+import { BrandingModel } from '../../model/storage/BrandingModel.js';
+import type { ApiRouteDefinition } from '../../api-routes/types.js';
+import { validateApiRouteRequest } from '../../api-routes/validation.js';
 import {
   referenceData,
   referenceErrors,
   referenceValidationErrors,
   type ReferenceRequest,
   type ReferenceResult,
-} from './reference';
-import { integrationAdministratorPrelude } from './integrationGuard';
-import type { AuthenticatedActor } from '../context';
+} from './reference.js';
+import { integrationAdministratorPrelude } from './integrationGuard.js';
+import type { AuthenticatedActor } from '../context.js';
 type Contract = Pick<ApiRouteDefinition, 'request'>;
-import { referenceValue } from './reference';
+import { referenceValue } from './reference.js';
 export interface IntegrationOperationsInput {
   readonly records: Pick<RecordsService, 'getRecords' | 'getMeta'>;
   readonly search: Pick<Solr.SolrSearchService, 'index' | 'removeBrand'>;

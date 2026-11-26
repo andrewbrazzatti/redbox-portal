@@ -1,7 +1,7 @@
 import _ from 'lodash';
-import type { StorageService } from '../StorageService';
-import type { RecordModel } from '../model/storage/RecordModel';
-import type { BrandingModel } from '../model/storage/BrandingModel';
+import type { StorageService } from '../StorageService.js';
+import type { RecordModel } from '../model/storage/RecordModel.js';
+import type { BrandingModel } from '../model/storage/BrandingModel.js';
 export class DeletedRecordReader {
   public constructor(private readonly storageService: Pick<StorageService, 'getTombstone' | 'getDeletedRecordMeta'>) {}
   async getDeletedRecordMeta(oid: string, brand?: BrandingModel): Promise<RecordModel | null> {

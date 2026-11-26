@@ -1,10 +1,10 @@
 import { basename, extname } from 'node:path';
 import { validateHeaderValue } from 'node:http';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { RecordsService } from '../../RecordsService';
-import type { DatastreamService } from '../../DatastreamService';
-import { BrandingModel } from '../../model/storage/BrandingModel';
-import { referenceData, referenceErrors, type ReferenceRequest, type ReferenceResult } from './reference';
+import type { RecordsService } from '../../RecordsService.js';
+import type { DatastreamService } from '../../DatastreamService.js';
+import { BrandingModel } from '../../model/storage/BrandingModel.js';
+import { referenceData, referenceErrors, type ReferenceRequest, type ReferenceResult } from './reference.js';
 
 import { create as contentDisposition } from 'content-disposition';
 import mime from 'mime-types';

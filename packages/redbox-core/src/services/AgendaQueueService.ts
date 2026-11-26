@@ -1,1 +1,1 @@
-export * from '../queues/AgendaQueue';
+export * from '../queues/AgendaQueue.js';

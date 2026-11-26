@@ -1,7 +1,7 @@
-import type { CorePrismaClient } from '../prisma/client';
-import { prismaCommand } from '../prisma/documents';
-import { prismaModelValues } from '../prisma/modelValues';
-import { prismaModelFilter } from '../prisma/modelFilter';
+import type { CorePrismaClient } from '../prisma/client.js';
+import { prismaCommand } from '../prisma/documents.js';
+import { prismaModelValues } from '../prisma/modelValues.js';
+import { prismaModelFilter } from '../prisma/modelFilter.js';
 import { MongoAggFieldRef as Ref, MongoAggLiteral as Lit, MongoAggOperator as Op } from '@prisma/orm-mongo/query-ast';
 
 import type {
@@ -9,11 +9,11 @@ import type {
   FigshareIntentKind,
   FigshareSourceIntent,
   FigshareWork,
-} from '../../model/storage/FigshareSyncModel';
-import type { FigshareSyncRepository } from './FigshareSyncRepository';
-import { FigshareLeaseLost, nextAction } from '../../services/figshare-v2/sync-store';
-import { assertJsonValue } from '../cache/validation';
-import { PersistenceError } from '../errors';
+} from '../../model/storage/FigshareSyncModel.js';
+import type { FigshareSyncRepository } from './FigshareSyncRepository.js';
+import { FigshareLeaseLost, nextAction } from '../../services/figshare-v2/sync-store.js';
+import { assertJsonValue } from '../cache/validation.js';
+import { PersistenceError } from '../errors.js';
 const emptyWork = (): FigshareWork => ({
   requested: 0,
   processed: 0,

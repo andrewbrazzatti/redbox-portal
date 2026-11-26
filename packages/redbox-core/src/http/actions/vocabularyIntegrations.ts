@@ -1,18 +1,18 @@
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { Services as Rva } from '../../vocabulary/RvaImport';
-import type { Services as Vocabulary } from '../../vocabulary/Vocabulary';
-import type { ApiRouteDefinition } from '../../api-routes/types';
-import { validateApiRouteRequest } from '../../api-routes/validation';
+import type { Services as Rva } from '../../vocabulary/RvaImport.js';
+import type { Services as Vocabulary } from '../../vocabulary/Vocabulary.js';
+import type { ApiRouteDefinition } from '../../api-routes/types.js';
+import { validateApiRouteRequest } from '../../api-routes/validation.js';
 import {
   referenceData,
   referenceErrors,
   referenceValidationErrors,
   type ReferenceRequest,
   type ReferenceResult,
-} from './reference';
-import { integrationAdministratorPrelude } from './integrationGuard';
+} from './reference.js';
+import { integrationAdministratorPrelude } from './integrationGuard.js';
 type Contract = Pick<ApiRouteDefinition, 'request'>;
-import { prepareReferenceRequest, type RequestPreparation } from './requestPreparation';
+import { prepareReferenceRequest, type RequestPreparation } from './requestPreparation.js';
 export const optionalSyncBodyPreparation: RequestPreparation<unknown> = {
   run: (_input, req) => (req.body === undefined ? { ...req, body: {} } : req),
 };

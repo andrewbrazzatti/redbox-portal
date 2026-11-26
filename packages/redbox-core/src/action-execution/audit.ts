@@ -7,7 +7,7 @@ import type {
   ActionExecutionStatus,
   ActionFailureKind,
   ActionSkippedReason,
-} from './types';
+} from './types.js';
 
 export type DetachedAuditFinalization = 'complete' | 'grace-expired';
 

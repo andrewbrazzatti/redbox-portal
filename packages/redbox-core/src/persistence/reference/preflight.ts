@@ -1,6 +1,6 @@
-import { persistenceIndexPreflight } from '../indexPreflight';
-import type { PersistenceIndex } from '../indexes';
-import { referenceFields, keyedReferences } from './physical';
+import { persistenceIndexPreflight } from '../indexPreflight.js';
+import type { PersistenceIndex } from '../indexes.js';
+import { referenceFields, keyedReferences } from './physical.js';
 
 export const referenceIndexes: readonly PersistenceIndex[] = keyedReferences.map(collection => ({
   datastore: 'mongodb',

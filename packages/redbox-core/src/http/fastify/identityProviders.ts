@@ -1,8 +1,8 @@
 import jwt, { type Secret, type VerifyOptions } from 'jsonwebtoken';
 import type { FastifyRequest } from 'fastify';
-import type { AuthenticationAccounts, AuthBrandConfig, AnyRecord, OidcAuthConfig } from '../../authentication/Accounts';
-import type { BrandingModel } from '../../model/storage/BrandingModel';
-import { trackHttpRequestWork } from '../../middleware/requestLifetime';
+import type { AuthenticationAccounts, AuthBrandConfig, AnyRecord, OidcAuthConfig } from '../../authentication/Accounts.js';
+import type { BrandingModel } from '../../model/storage/BrandingModel.js';
+import { trackHttpRequestWork } from '../../middleware/requestLifetime.js';
 
 export interface NativeIdentityProvidersInput {
   readonly accounts: AuthenticationAccounts;

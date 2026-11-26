@@ -5,7 +5,7 @@
  * Record type definitions with hooks and permissions.
  */
 
-import type { ActionExecutionPolicy } from '../action-execution/types';
+import type { ActionExecutionPolicy } from '../action-execution/types.js';
 import type {
   RecordConcurrentModificationConfig,
   ValidationMode,
@@ -19,7 +19,7 @@ export type {
   RecordConcurrentModificationConfig,
   RecordConcurrentModificationMode,
 } from '@researchdatabox/sails-ng-common';
-import type { RecordTypeRecordSchemaConfig } from './recordSchema.config';
+import type { RecordTypeRecordSchemaConfig } from './recordSchema.config.js';
 
 export interface RecordHookOptions {
   [key: string]: unknown;

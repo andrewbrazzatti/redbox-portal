@@ -1,34 +1,34 @@
 import { create as attachment } from 'content-disposition';
 import _ from 'lodash';
 import type { ILogger, ReusableFormDefinitions } from '@researchdatabox/sails-ng-common';
-import type { StorageService } from '../../StorageService';
-import type { RecordAuditReader } from '../../queries/RecordAuditReader';
-import { RecordLists } from '../../records/RecordLists';
-import { DeletedRecordReader } from '../../records/DeletedRecordReader';
-import { filterRelationshipGraph, relationshipOptions } from '../../records/relationships';
-import { FormProjection } from '../../forms/FormProjection';
-import type { Forms } from '../../forms/Forms';
-import type { ContextVariables } from '../../forms/ContextVariables';
-import type { RecordTypes } from '../../recordTypes';
-import type { SolrReads } from '../../queries/SolrReads';
-import { hasViewAccess, hasEditAccess } from '../../records/access';
-import { BrandingModel } from '../../model/storage/BrandingModel';
-import type { RecordModel } from '../../model/storage/RecordModel';
-import { ListAPIResponse } from '../../model/ListAPIResponse';
-import { recordRepresentationConcurrency } from '../../RecordHttpConcurrency';
-import { recordSchemaImmutableUrl, recordSchemaDescribedByLink } from '../../api-routes/record-schema-response';
-import { normalizeSearchQuery } from '../../api-routes/groups/search-query';
-import { userFromActor } from '../actors';
-import { safeApiVersion as apiVersion, apiNoCacheHeaders } from '../apiResponses';
+import type { StorageService } from '../../StorageService.js';
+import type { RecordAuditReader } from '../../queries/RecordAuditReader.js';
+import { RecordLists } from '../../records/RecordLists.js';
+import { DeletedRecordReader } from '../../records/DeletedRecordReader.js';
+import { filterRelationshipGraph, relationshipOptions } from '../../records/relationships.js';
+import { FormProjection } from '../../forms/FormProjection.js';
+import type { Forms } from '../../forms/Forms.js';
+import type { ContextVariables } from '../../forms/ContextVariables.js';
+import type { RecordTypes } from '../../recordTypes/index.js';
+import type { SolrReads } from '../../queries/SolrReads.js';
+import { hasViewAccess, hasEditAccess } from '../../records/access.js';
+import { BrandingModel } from '../../model/storage/BrandingModel.js';
+import type { RecordModel } from '../../model/storage/RecordModel.js';
+import { ListAPIResponse } from '../../model/ListAPIResponse.js';
+import { recordRepresentationConcurrency } from '../../RecordHttpConcurrency.js';
+import { recordSchemaImmutableUrl, recordSchemaDescribedByLink } from '../../api-routes/record-schema-response.js';
+import { normalizeSearchQuery } from '../../api-routes/groups/search-query.js';
+import { userFromActor } from '../actors.js';
+import { safeApiVersion as apiVersion, apiNoCacheHeaders } from '../apiResponses.js';
 import {
   jsonResult,
   referenceErrors,
   referenceValue as singleHttpResult,
   type ReferenceRequest,
   type ReferenceResult,
-} from './reference';
-import type { ValidatedApiRouteRequest } from '../../api-routes/validation';
-import type { RecordSchemaReadInput } from './recordSchemaReads';
+} from './reference.js';
+import type { ValidatedApiRouteRequest } from '../../api-routes/validation.js';
+import type { RecordSchemaReadInput } from './recordSchemaReads.js';
 export interface RecordReadInput extends RecordSchemaReadInput {
   readonly storage: Pick<
     StorageService,

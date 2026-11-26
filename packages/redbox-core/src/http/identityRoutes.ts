@@ -1,6 +1,6 @@
-import { userApiRoutes } from '../api-routes/groups/users';
-import { adminApiRoutes } from '../api-routes/groups/admin';
-import { siemApiRoutes } from '../api-routes/groups/siem';
+import { userApiRoutes } from '../api-routes/groups/users.js';
+import { adminApiRoutes } from '../api-routes/groups/admin.js';
+import { siemApiRoutes } from '../api-routes/groups/siem.js';
 // Account linking and audit disclosure retain explicit dependencies; do not mount incomplete slices.
 const administrationActions = new Set([
   'createUser',

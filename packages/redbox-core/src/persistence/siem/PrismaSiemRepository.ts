@@ -1,19 +1,19 @@
-import { prismaModelRow } from '../prisma/modelRow';
+import { prismaModelRow } from '../prisma/modelRow.js';
 import { randomUUID } from 'node:crypto';
 import {
   coercePersistenceQueryScalar,
   persistenceQueryFields,
   persistenceStringBounds,
   assertPersistencePatch,
-} from '../scalars';
-import { assertPersistencePage } from '../pagination';
-import type { CorePrismaClient } from '../prisma/client';
-import { prismaModelValues } from '../prisma/modelValues';
-import { prismaModelFilter } from '../prisma/modelFilter';
-import { prismaCommand } from '../prisma/documents';
-import type { SiemRepository, SecurityEventRow, DeliveryAttemptRow } from './SiemRepository';
-import { encodeSiem, siemOperation, siemFields } from './physical';
-import { PersistenceError } from '../errors';
+} from '../scalars.js';
+import { assertPersistencePage } from '../pagination.js';
+import type { CorePrismaClient } from '../prisma/client.js';
+import { prismaModelValues } from '../prisma/modelValues.js';
+import { prismaModelFilter } from '../prisma/modelFilter.js';
+import { prismaCommand } from '../prisma/documents.js';
+import type { SiemRepository, SecurityEventRow, DeliveryAttemptRow } from './SiemRepository.js';
+import { encodeSiem, siemOperation, siemFields } from './physical.js';
+import { PersistenceError } from '../errors.js';
 
 /** The same eligible predicate covers polling and the atomic claim. Null matches legacy absence. */
 function readyFilter(brandId: string, now: string) {

@@ -1,18 +1,18 @@
 import express, { type Request, type Response } from 'express';
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import type { FastifyPreparation } from '../../fastify/preparation';
-import type { NativePolicy } from '../../fastify/policies';
-import type { createNativeCsrf } from '../../fastify/csrf';
-import type { PoliciesConfig } from '../../../config/policies.config';
-import { pilotPolicyChain, resolveEffectivePolicies } from '../../policyConfiguration';
-import { requestContext, type AuthenticatedActor } from '../../context';
-import { companionRequestPrelude, companionDispatch } from './actions';
-import { nativeJsonOutput } from '../../fastify/jsonOutput';
-import { requestPathname } from '../../fastify/router';
-import { HttpFailure, httpReplySubmitted, writeHttpError } from '../../fastify/errorBoundary';
-import { commitNativeSessionForCompanion } from '../../fastify/session';
-import { linkHttpRequestLifetime, trackHttpRequestWork } from '../../../middleware/requestLifetime';
-import type { CompanionUploads } from './uploads';
+import type { FastifyPreparation } from '../../fastify/preparation.js';
+import type { NativePolicy } from '../../fastify/policies.js';
+import type { createNativeCsrf } from '../../fastify/csrf.js';
+import type { PoliciesConfig } from '../../../config/policies.config.js';
+import { pilotPolicyChain, resolveEffectivePolicies } from '../../policyConfiguration.js';
+import { requestContext, type AuthenticatedActor } from '../../context.js';
+import { companionRequestPrelude, companionDispatch } from './actions.js';
+import { nativeJsonOutput } from '../../fastify/jsonOutput.js';
+import { requestPathname } from '../../fastify/router.js';
+import { HttpFailure, httpReplySubmitted, writeHttpError } from '../../fastify/errorBoundary.js';
+import { commitNativeSessionForCompanion } from '../../fastify/session.js';
+import { linkHttpRequestLifetime, trackHttpRequestWork } from '../../../middleware/requestLifetime.js';
+import type { CompanionUploads } from './uploads.js';
 
 const handoffs = new WeakMap<FastifyRequest, { request: FastifyRequest; reply: FastifyReply }>();
 /** Exact core handoff: neither native Fastify nor stream capabilities leave it. */

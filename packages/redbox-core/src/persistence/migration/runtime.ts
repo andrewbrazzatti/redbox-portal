@@ -1,6 +1,6 @@
-import type { MigrationLedgerRepository } from './MigrationLedgerRepository';
-import { definePersistenceGroup } from '../groupRuntime';
-import { prismaDatabase } from '../runtime';
+import type { MigrationLedgerRepository } from './MigrationLedgerRepository.js';
+import { definePersistenceGroup } from '../groupRuntime.js';
+import { prismaDatabase } from '../runtime.js';
 
 const group = definePersistenceGroup<MigrationLedgerRepository>('migration', async app => {
   const { inspectMigrationPersistence } = await import('./preflight.js');

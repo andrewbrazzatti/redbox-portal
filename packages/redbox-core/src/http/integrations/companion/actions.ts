@@ -1,6 +1,6 @@
-import type { JsonOutput } from '../../actions/jsonOutput';
-import type { HttpRequestContext, AuthenticatedActor } from '../../context';
-import { buildCompanionSendTokenHtml } from './companionSendToken';
+import type { JsonOutput } from '../../actions/jsonOutput.js';
+import type { HttpRequestContext, AuthenticatedActor } from '../../context.js';
+import { buildCompanionSendTokenHtml } from './companionSendToken.js';
 
 interface CompanionRequest {
   readonly method: string;

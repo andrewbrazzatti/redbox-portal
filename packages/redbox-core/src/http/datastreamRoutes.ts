@@ -1,4 +1,4 @@
-import { listDatastreamsRoute, getDataStreamRoute } from '../api-routes/groups/records';
+import { listDatastreamsRoute, getDataStreamRoute } from '../api-routes/groups/records.js';
 export const datastreamReadRoutes = [
   listDatastreamsRoute,
   getDataStreamRoute,

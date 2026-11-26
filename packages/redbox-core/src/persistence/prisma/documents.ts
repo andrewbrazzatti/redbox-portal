@@ -1,5 +1,5 @@
 import type { MongoQueryPlan } from '@prisma/orm-mongo/query-ast';
-import type { CorePrismaClient } from './client';
+import type { CorePrismaClient } from './client.js';
 
 export type DocumentCollection = keyof CorePrismaClient['orm'];
 

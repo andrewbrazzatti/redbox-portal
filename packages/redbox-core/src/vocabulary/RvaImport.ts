@@ -1,5 +1,5 @@
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { VocabularyRepositories } from '../persistence/vocabulary/VocabularyRepositories';
+import type { VocabularyRepositories } from '../persistence/vocabulary/VocabularyRepositories.js';
 import axios, { AxiosInstance } from 'axios';
 import {
   Configuration as RvaConfiguration,
@@ -8,8 +8,8 @@ import {
   Version as RvaVersion,
   Vocabulary as RvaVocabulary,
 } from '@researchdatabox/rva-registry-openapi-generated-node';
-import type { VocabularyRow as VocabularyAttributes } from '../persistence/vocabulary/VocabularyRepositories';
-import { Services as VocabularyServiceModule } from './Vocabulary';
+import type { VocabularyRow as VocabularyAttributes } from '../persistence/vocabulary/VocabularyRepositories.js';
+import { Services as VocabularyServiceModule } from './Vocabulary.js';
 
 export namespace Services {
   interface RvaSearchResult {

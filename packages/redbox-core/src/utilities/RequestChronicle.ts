@@ -2,12 +2,12 @@ import { randomUUID } from 'node:crypto';
 import { performance } from 'node:perf_hooks';
 import { isSpanContextValid, trace } from '@opentelemetry/api';
 import type { FastifyRequest } from 'fastify';
-import { requestPathname } from '../http/fastify/router';
+import { requestPathname } from '../http/fastify/router.js';
 import { ILogger } from '@researchdatabox/sails-ng-common';
-import { redactSecret } from './RedactionUtils';
-import { RequestChronicleSettings, resolveRequestChronicleSettings } from './RequestChronicleSettings';
+import { redactSecret } from './RedactionUtils.js';
+import { RequestChronicleSettings, resolveRequestChronicleSettings } from './RequestChronicleSettings.js';
 
-export { defaultRequestChronicleSettings, type RequestChronicleSettings } from './RequestChronicleSettings';
+export { defaultRequestChronicleSettings, type RequestChronicleSettings } from './RequestChronicleSettings.js';
 
 /**
  * What happened to the request.

@@ -1,24 +1,24 @@
 import _ from 'lodash';
 import { createHash, randomUUID } from 'node:crypto';
-import type { FigshareSyncModel, FigshareIntentKind, FigshareBinding } from '../../model/storage/FigshareSyncModel';
+import type { FigshareSyncModel, FigshareIntentKind, FigshareBinding } from '../../model/storage/FigshareSyncModel.js';
 import type {
   RecordModel,
   FigshareArticle,
   FigshareArticlePayload,
   FigsharePublicationPlan,
   FigshareJob,
-} from '../../services/figshare-v2/types';
-import { getRecordField, setRecordField } from '../../services/figshare-v2/types';
-import { DEFAULT_FIGSHARE_PROCESSING, type FigshareOperation } from '../../configmodels/FigsharePublishing';
-import type { ResolvedFigsharePublishingConfigData } from './config';
-import { FigshareLeaseLost, type FigshareSyncStore } from '../../services/figshare-v2/sync-store';
+} from '../../services/figshare-v2/types.js';
+import { getRecordField, setRecordField } from '../../services/figshare-v2/types.js';
+import { DEFAULT_FIGSHARE_PROCESSING, type FigshareOperation } from '../../configmodels/FigsharePublishing.js';
+import type { ResolvedFigsharePublishingConfigData } from './config.js';
+import { FigshareLeaseLost, type FigshareSyncStore } from '../../services/figshare-v2/sync-store.js';
 import {
   figshareExecution,
   workerClient,
   FigshareWaiting,
   FigshareRepairRequired,
   type FigshareExecution,
-} from '../../services/figshare-v2/execution';
+} from '../../services/figshare-v2/execution.js';
 import {
   apiNamespace,
   resolveCreationOwner,
@@ -26,17 +26,17 @@ import {
   provisionalTitle,
   recoverCreate,
   observedPublished,
-} from '../../services/figshare-v2/identity';
+} from '../../services/figshare-v2/identity.js';
 import {
   makeLiveClient,
   makeFixtureClient,
   FigshareHttpError,
   type FigshareClient,
-} from '../../services/figshare-v2/http';
-import { isCurationLocked, listArticleFiles } from './runtime';
-import type { FigshareWorkerInput } from './worker-input';
-import { IntegrationAuditAction } from '../../model/storage/IntegrationAuditModel';
-import { RecordWriteConflict } from '../../RecordWriteOptions';
+} from '../../services/figshare-v2/http.js';
+import { isCurationLocked, listArticleFiles } from './runtime.js';
+import type { FigshareWorkerInput } from './worker-input.js';
+import { IntegrationAuditAction } from '../../model/storage/IntegrationAuditModel.js';
+import { RecordWriteConflict } from '../../RecordWriteOptions.js';
 
 export interface QueuedFigshareService {
   makeClient(

@@ -1,12 +1,12 @@
 import type { FastifyRequest } from 'fastify';
-import { ExtensionError } from '../../extensions/loading';
-import type { ResolvedRegistration } from '../../extensions/resolution';
-import type { HttpFallbackContribution } from '../contracts';
-import type { RouteComposition, ResolvedHttpRoute, RouteBinding } from './routes';
-import { validateAccess } from './routes';
-import { selectHttpContributions } from './hooks';
-import { requestPathname } from './router';
-import { HttpRouteRegistry } from './registry';
+import { ExtensionError } from '../../extensions/loading.js';
+import type { ResolvedRegistration } from '../../extensions/resolution.js';
+import type { HttpFallbackContribution } from '../contracts.js';
+import type { RouteComposition, ResolvedHttpRoute, RouteBinding } from './routes.js';
+import { validateAccess } from './routes.js';
+import { selectHttpContributions } from './hooks.js';
+import { requestPathname } from './router.js';
+import { HttpRouteRegistry } from './registry.js';
 
 const literal = (value: unknown): value is string =>
   typeof value === 'string' &&

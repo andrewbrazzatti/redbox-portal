@@ -1,9 +1,9 @@
-import type { AttachmentAuditInput } from './PrismaAttachments';
-import type { PersistenceOwner } from '../owner';
-import type { StorageRepositories } from './StorageRepositories';
-import { definePersistenceGroup } from '../groupRuntime';
-import { prismaDatabase } from '../runtime';
-import { PersistenceError } from '../errors';
+import type { AttachmentAuditInput } from './PrismaAttachments.js';
+import type { PersistenceOwner } from '../owner.js';
+import type { StorageRepositories } from './StorageRepositories.js';
+import { definePersistenceGroup } from '../groupRuntime.js';
+import { prismaDatabase } from '../runtime.js';
+import { PersistenceError } from '../errors.js';
 
 const audits = new WeakMap<PersistenceOwner, AttachmentAuditInput>();
 const group = definePersistenceGroup<StorageRepositories>(

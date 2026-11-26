@@ -1,18 +1,18 @@
 import _ from 'lodash';
 import { firstValueFrom } from 'rxjs';
 import type { diffRecordValues } from '@researchdatabox/sails-ng-common';
-import type { BrandingModel } from '../model/storage/BrandingModel';
-import type { UserModel } from '../model/storage/UserModel';
-import type { RecordsService } from '../RecordsService';
-import type { Forms } from '../forms/Forms';
-import { IntegrationAuditParams } from '../IntegrationAuditParams';
-import { getRecordAuditTimestamp, RecordAuditActionType } from '../model/storage/RecordAuditModel';
-import { IntegrationAuditStatus } from '../model/storage/IntegrationAuditModel';
+import type { BrandingModel } from '../model/storage/BrandingModel.js';
+import type { UserModel } from '../model/storage/UserModel.js';
+import type { RecordsService } from '../RecordsService.js';
+import type { Forms } from '../forms/Forms.js';
+import { IntegrationAuditParams } from '../IntegrationAuditParams.js';
+import { getRecordAuditTimestamp, RecordAuditActionType } from '../model/storage/RecordAuditModel.js';
+import { IntegrationAuditStatus } from '../model/storage/IntegrationAuditModel.js';
 import type {
   Services as IntegrationDomain,
   IntegrationStatusRecordContext,
   IntegrationStatusSummary,
-} from './IntegrationAudits';
+} from './IntegrationAudits.js';
 type AnyRecord = Record<string, unknown>;
 type AuditPath = Array<string | number>;
 type FormRecordConsistencyChange = {

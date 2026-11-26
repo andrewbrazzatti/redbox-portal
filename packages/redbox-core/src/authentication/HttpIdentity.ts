@@ -1,6 +1,6 @@
-import { localCredentialUser } from './Accounts';
+import { localCredentialUser } from './Accounts.js';
 import { createHash } from 'node:crypto';
-import type { IdentityRepositories, IdentityRows } from '../persistence/identity/IdentityRepositories';
+import type { IdentityRepositories, IdentityRows } from '../persistence/identity/IdentityRepositories.js';
 
 export interface AuthenticatedActor {
   readonly id: string;

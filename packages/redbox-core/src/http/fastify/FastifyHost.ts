@@ -2,17 +2,17 @@ import type { Server, IncomingMessage } from 'node:http';
 import { lookup } from 'node:dns';
 import type { AddressInfo } from 'node:net';
 import type { FastifyInstance, FastifyServerOptions } from 'fastify';
-import type { Application } from '../../application';
-import type { PersistenceOwner } from '../../persistence/owner';
-import { runAcceptedPersistenceWork } from '../../persistence/runtime';
-import { beginHttpRequest, registerHttpRequestDrain, runHttpRequestContext } from '../../middleware/requestLifetime';
-import { withTimeout } from '../../utilities/withTimeout';
-import { createPortalRouter, requestPathname } from './router';
-import { requestOwnership } from './requestOwnership';
-import { sealPreparation, type FastifyPreparation } from './preparation';
-import { HttpRouteRegistry } from './registry';
-import { normalizeHttpError, HttpFailure, writeHttpError } from './errorBoundary';
-import { drainHttpLogger, httpLogStats, ownerHttpLogger, type HttpLogTarget } from './logging';
+import type { Application } from '../../application/index.js';
+import type { PersistenceOwner } from '../../persistence/owner.js';
+import { runAcceptedPersistenceWork } from '../../persistence/runtime.js';
+import { beginHttpRequest, registerHttpRequestDrain, runHttpRequestContext } from '../../middleware/requestLifetime.js';
+import { withTimeout } from '../../utilities/withTimeout.js';
+import { createPortalRouter, requestPathname } from './router.js';
+import { requestOwnership } from './requestOwnership.js';
+import { sealPreparation, type FastifyPreparation } from './preparation.js';
+import { HttpRouteRegistry } from './registry.js';
+import { normalizeHttpError, HttpFailure, writeHttpError } from './errorBoundary.js';
+import { drainHttpLogger, httpLogStats, ownerHttpLogger, type HttpLogTarget } from './logging.js';
 
 export interface FastifyHostOptions {
   readonly hostname: string;

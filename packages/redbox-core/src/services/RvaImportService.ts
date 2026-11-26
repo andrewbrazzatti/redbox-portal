@@ -1,1 +1,1 @@
-export * from '../vocabulary/RvaImport';
+export * from '../vocabulary/RvaImport.js';

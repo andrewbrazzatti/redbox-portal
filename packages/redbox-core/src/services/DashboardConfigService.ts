@@ -1,1 +1,1 @@
-export * from '../dashboards/DashboardConfig';
+export * from '../dashboards/DashboardConfig.js';

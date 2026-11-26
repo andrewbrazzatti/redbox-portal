@@ -1,6 +1,6 @@
-import type { StoragePrismaClient } from '../prisma/client';
-import { prismaModelFilter } from '../prisma/modelFilter';
-import type { RecordRepository } from './StorageRepositories';
+import type { StoragePrismaClient } from '../prisma/client.js';
+import { prismaModelFilter } from '../prisma/modelFilter.js';
+import type { RecordRepository } from './StorageRepositories.js';
 
 export function prismaRecordRepository(client: StoragePrismaClient): RecordRepository {
   return {

@@ -1,19 +1,19 @@
 import type { FastifyRequest, FastifyReply } from 'fastify';
-import { defineController } from '../controllers';
-import { readAction } from '../fastify/readActions';
-import { resolvedRequestContract } from '../fastify/validation';
-import { ApiSearchReadController, apiSearchReadController, type ApiSearchReadControllerInput } from './ReadControllers';
+import { defineController } from '../controllers.js';
+import { readAction } from '../fastify/readActions.js';
+import { resolvedRequestContract } from '../fastify/validation.js';
+import { ApiSearchReadController, apiSearchReadController, type ApiSearchReadControllerInput } from './ReadControllers.js';
 import {
   UserIdentityController,
   userIdentityController,
   type UserIdentityControllerInput,
-} from './IdentityAdministrationControllers';
-import * as v from '../actions/vocabularyAdministration';
-import * as rva from '../actions/vocabularyIntegrations';
-import * as b from '../actions/brandingOperations';
-import * as f from '../actions/figshareAdministration';
-import * as o from '../actions/integrationOperations';
-import * as l from '../actions/formVocabulary';
+} from './IdentityAdministrationControllers.js';
+import * as v from '../actions/vocabularyAdministration.js';
+import * as rva from '../actions/vocabularyIntegrations.js';
+import * as b from '../actions/brandingOperations.js';
+import * as f from '../actions/figshareAdministration.js';
+import * as o from '../actions/integrationOperations.js';
+import * as l from '../actions/formVocabulary.js';
 export type ApiVocabularyControllerInput = v.VocabularyAdministrationInput & rva.VocabularyIntegrationInput;
 export class ApiVocabularyController {
   constructor(protected readonly input: ApiVocabularyControllerInput) {}

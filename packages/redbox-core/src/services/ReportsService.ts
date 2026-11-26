@@ -1,1 +1,1 @@
-export * from '../queries/Reports';
+export * from '../queries/Reports.js';

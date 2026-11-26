@@ -1,15 +1,15 @@
 import { z } from 'zod';
-import { agendaQueueDefaultOptions } from '../config/agendaQueueDefaults';
-import { datastores } from '../config/datastores.config';
-import { storage } from '../config/storage.config';
-import { resolveDatastore, resolveSessionDatastore } from '../persistence/mongodb/configuration';
+import { agendaQueueDefaultOptions } from '../config/agendaQueueDefaults.js';
+import { datastores } from '../config/datastores.config.js';
+import { storage } from '../config/storage.config.js';
+import { resolveDatastore, resolveSessionDatastore } from '../persistence/mongodb/configuration.js';
 import {
   ConfigurationError,
   isConfigurationObject,
   type ConfigurationInput,
   type ConfigurationLayer,
-} from './resolution';
-import { loadStartupConfiguration } from './loading';
+} from './resolution.js';
+import { loadStartupConfiguration } from './loading.js';
 
 const positive = z.number().int().positive();
 const jsonMap = z.record(z.string(), z.json());

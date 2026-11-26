@@ -1,5 +1,5 @@
 import _ from 'lodash';
-import type { RecordHookExecutionAuditSummary } from '../../action-execution/audit';
+import type { RecordHookExecutionAuditSummary } from '../../action-execution/audit.js';
 import type { RecordConcurrencyResolution } from '@researchdatabox/sails-ng-common';
 
 export interface RecordMutationAuditConcurrency {

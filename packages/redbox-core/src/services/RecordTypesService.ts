@@ -1,1 +1,1 @@
-export * from '../recordTypes/RecordTypes';
+export * from '../recordTypes/RecordTypes.js';

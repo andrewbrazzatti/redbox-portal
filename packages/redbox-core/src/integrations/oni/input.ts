@@ -1,10 +1,10 @@
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { BrandingModel } from '../../model/storage/BrandingModel';
-import type { Services as Records } from '../../records/Records';
-import type { OniPublishingSiteConfig } from '../../configmodels/OniPublishing';
-import type { OniRecordModel, OniOcflRepository, ResolvedOniPublishingConfigData } from '../../services/oni-v2/types';
-import type { OniAuditService } from './audit';
-import type { runPublishDatasetProgram, OniLoggerSink } from './runtime';
+import type { BrandingModel } from '../../model/storage/BrandingModel.js';
+import type { Services as Records } from '../../records/Records.js';
+import type { OniPublishingSiteConfig } from '../../configmodels/OniPublishing.js';
+import type { OniRecordModel, OniOcflRepository, ResolvedOniPublishingConfigData } from '../../services/oni-v2/types.js';
+import type { OniAuditService } from './audit.js';
+import type { runPublishDatasetProgram, OniLoggerSink } from './runtime.js';
 
 export interface OniInput {
   readonly log: ILogger;

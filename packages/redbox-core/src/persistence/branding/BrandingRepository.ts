@@ -1,5 +1,5 @@
-import type { BrandingTypefaceState } from '../../model/BrandingTypeface';
-import type { RoleModel } from '../../model/storage/RoleModel';
+import type { BrandingTypefaceState } from '../../model/BrandingTypeface.js';
+import type { RoleModel } from '../../model/storage/RoleModel.js';
 
 /** Plain branding snapshots. Physical IDs, datastores and driver errors stay adapter-owned. */
 export interface BrandRow {

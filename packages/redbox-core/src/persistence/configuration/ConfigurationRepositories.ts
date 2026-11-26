@@ -1,4 +1,4 @@
-import type { DashboardConfigurationData } from '../../configmodels/DashboardSettings';
+import type { DashboardConfigurationData } from '../../configmodels/DashboardSettings.js';
 
 /** Plain Q records. Identities and association keys are opaque strings. */
 export interface ConfigurationRecord {

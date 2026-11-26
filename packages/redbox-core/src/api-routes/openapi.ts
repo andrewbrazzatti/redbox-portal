@@ -1,8 +1,8 @@
 import { OpenApiGeneratorV3, OpenAPIRegistry } from '@asteasolutions/zod-to-openapi';
 import { ZodType } from 'zod';
 
-import { apiErrorResponseSchema, responseField } from './schemas/common';
-import { ApiResponseDefinition, ApiRouteDefinition } from './types';
+import { apiErrorResponseSchema, responseField } from './schemas/common.js';
+import { ApiResponseDefinition, ApiRouteDefinition } from './types.js';
 import {
   ensureUniqueApiRoutes,
   getFileConstraintDescription,
@@ -11,7 +11,7 @@ import {
   isOptionalSchema,
   isZodObjectSchema,
   isRecord,
-} from './helpers';
+} from './helpers.js';
 
 type OpenApiObjectSchema = Record<string, unknown> & {
   properties?: Record<string, unknown>;

@@ -1,4 +1,4 @@
-import type { PersistenceIndex } from '../indexes';
+import type { PersistenceIndex } from '../indexes.js';
 export const vocabularyIndexes: readonly PersistenceIndex[] = [
   {
     datastore: 'mongodb',

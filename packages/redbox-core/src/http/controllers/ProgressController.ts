@@ -1,10 +1,10 @@
 import type { FastifyRequest, FastifyReply } from 'fastify';
-import { requestContext } from '../context';
-import { defineController } from '../controllers';
-import { executeProgressGrant } from '../actions/progressGrant';
-import { executeProgressOperation, type ProgressOperationInput } from '../actions/progressOperations';
-import { nativeJsonOutput } from '../fastify/jsonOutput';
-import { sendFreshResponse } from '../fastify/responses';
+import { requestContext } from '../context.js';
+import { defineController } from '../controllers.js';
+import { executeProgressGrant } from '../actions/progressGrant.js';
+import { executeProgressOperation, type ProgressOperationInput } from '../actions/progressOperations.js';
+import { nativeJsonOutput } from '../fastify/jsonOutput.js';
+import { sendFreshResponse } from '../fastify/responses.js';
 export class ProgressController {
   constructor(private readonly input: ProgressOperationInput) {}
   async subscribe(request: FastifyRequest, reply: FastifyReply): Promise<void> {

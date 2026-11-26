@@ -1,18 +1,18 @@
 import { requireFromCore } from '../../utilities/modulePaths.mjs';
 import { Server as SocketServer, type Socket } from 'socket.io';
-import { ownUpgrade } from './upgrades';
+import { ownUpgrade } from './upgrades.js';
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
-import type { HttpOwnerDeclaration } from '../ownedRoutes';
+import type { HttpOwnerDeclaration } from '../ownedRoutes.js';
 import type { Server, IncomingMessage, RequestListener } from 'node:http';
 import { randomBytes } from 'node:crypto';
-import type { AuthenticatedActor } from '../../authentication/HttpIdentity';
-import type { RecordsService } from '../../RecordsService';
-import type { Services as Progress } from '../../progress/Asynchs';
-import { authorizeProgressRoom } from '../../progress/authorization';
-import type { PersistenceOwner } from '../../persistence/owner';
-import { hasActivePersistenceWork, runAcceptedPersistenceWork } from '../../persistence/runtime';
-import { HttpFailure, writeHttpError } from '../fastify/errorBoundary';
+import type { AuthenticatedActor } from '../../authentication/HttpIdentity.js';
+import type { RecordsService } from '../../RecordsService.js';
+import type { Services as Progress } from '../../progress/Asynchs.js';
+import { authorizeProgressRoom } from '../../progress/authorization.js';
+import type { PersistenceOwner } from '../../persistence/owner.js';
+import { hasActivePersistenceWork, runAcceptedPersistenceWork } from '../../persistence/runtime.js';
+import { HttpFailure, writeHttpError } from '../fastify/errorBoundary.js';
 export const progressSocketPath = '/portal-socket.io';
 /** Socket.IO serves its packaged client files before Engine.IO's Origin guard.
  * Describe that same order for an unselected protocol owner; no protocol action

@@ -1,7 +1,7 @@
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { PoliciesConfig } from '../../config/policies.config';
-import type { RecordMetadataInput } from '../../http/actions/recordMetadata';
-import { portalHttpPolicies } from './httpPolicies';
+import type { PoliciesConfig } from '../../config/policies.config.js';
+import type { RecordMetadataInput } from '../../http/actions/recordMetadata.js';
+import { portalHttpPolicies } from './httpPolicies.js';
 
 /** The selected production domain slices consumed by metadata HTTP actions. */
 export interface PortalMetadataContext {
@@ -46,7 +46,7 @@ export function portalHttpPlan(
 }
 
 /** The same deployment selection feeds both production listeners. */
-export function portalHostSettings(server: import('../../configuration/deployment').DeploymentConfiguration['server']) {
+export function portalHostSettings(server: import('../../configuration/deployment.js').DeploymentConfiguration['server']) {
   const { hostname, port, trustProxy, stopDeadlineMs, rootContext } = server;
   return { hostname, port, trustProxy, stopDeadlineMs, rootContext };
 }
@@ -54,10 +54,10 @@ export function portalHostSettings(server: import('../../configuration/deploymen
 /** Deployment settings shared by the two transport adapters; domain ports stay lazy. */
 export function portalHttpSettings<Session>(
   config: {
-    server: import('../../configuration/deployment').DeploymentConfiguration['server'];
+    server: import('../../configuration/deployment.js').DeploymentConfiguration['server'];
     redboxSession: Session;
     auth: Pick<
-      import('../../config/auth.config').AuthBootstrapConfig,
+      import('../../config/auth.config.js').AuthBootstrapConfig,
       'defaultBrand' | 'defaultPortal' | 'loginPath' | 'postLogoutRedir' | 'logoutOrigins'
     >;
   },

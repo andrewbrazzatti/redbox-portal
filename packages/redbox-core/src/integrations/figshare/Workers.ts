@@ -1,4 +1,4 @@
-import { PersistenceError } from '../../persistence/errors';
+import { PersistenceError } from '../../persistence/errors.js';
 
 /** Own complete accepted work through remote I/O and its final durable checkpoint. */
 export class FigshareWorkers {

@@ -4,25 +4,25 @@
 //    Version 2, June 1991
 
 import _ from 'lodash';
-import { metTriggerCondition } from '../utilities/metTriggerCondition';
-import type { OniInput } from './oni/input';
-import { RBValidationError } from '../model/RBValidationError';
-import { IntegrationAuditAction } from '../model/storage/IntegrationAuditModel';
-import type { IntegrationAuditContext } from '../queries/IntegrationAudits';
-import { getRequestedOniSiteName, resolveOniSite } from './oni/config';
-import { createRunContext } from './oni/context';
-import { applyCitationWriteBack, applyPublicationError } from '../services/oni-v2/crate';
-import type { AnyRecord, OniRecordModel, OniUserModel } from '../services/oni-v2/types';
-import type { OniPublishingSiteConfig } from '../configmodels/OniPublishing';
+import { metTriggerCondition } from '../utilities/metTriggerCondition.js';
+import type { OniInput } from './oni/input.js';
+import { RBValidationError } from '../model/RBValidationError.js';
+import { IntegrationAuditAction } from '../model/storage/IntegrationAuditModel.js';
+import type { IntegrationAuditContext } from '../queries/IntegrationAudits.js';
+import { getRequestedOniSiteName, resolveOniSite } from './oni/config.js';
+import { createRunContext } from './oni/context.js';
+import { applyCitationWriteBack, applyPublicationError } from '../services/oni-v2/crate.js';
+import type { AnyRecord, OniRecordModel, OniUserModel } from '../services/oni-v2/types.js';
+import type { OniPublishingSiteConfig } from '../configmodels/OniPublishing.js';
 import type {
   OniOcflRepository,
   OniPublishInput,
   OniPublishResult,
   OniRunContext,
   ResolvedOniPublishingConfigData,
-} from '../services/oni-v2/types';
-import { ingestOniRepository, type OniIngestionResult } from '../services/oni-v2/ingestion';
-import { createRecordMetadataDelta } from '../RecordsService';
+} from '../services/oni-v2/types.js';
+import { ingestOniRepository, type OniIngestionResult } from '../services/oni-v2/ingestion.js';
+import { createRecordMetadataDelta } from '../RecordsService.js';
 
 export namespace Services {
   /**

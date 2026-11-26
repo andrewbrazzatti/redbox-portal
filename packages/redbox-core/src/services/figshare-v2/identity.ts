@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import type { FigsharePublishingConfigData } from '../../configmodels/FigsharePublishing';
-import type { FigshareBinding, FigshareCreateOperation } from '../../model/storage/FigshareSyncModel';
-import type { FigshareClient } from './http';
-import { FigshareHttpError } from './http';
-import { getRecordField, type RecordModel, type FigshareArticle } from './types';
-import { FigshareRepairRequired } from './execution';
+import type { FigsharePublishingConfigData } from '../../configmodels/FigsharePublishing.js';
+import type { FigshareBinding, FigshareCreateOperation } from '../../model/storage/FigshareSyncModel.js';
+import type { FigshareClient } from './http.js';
+import { FigshareHttpError } from './http.js';
+import { getRecordField, type RecordModel, type FigshareArticle } from './types.js';
+import { FigshareRepairRequired } from './execution.js';
 
 export function apiNamespace(config: FigsharePublishingConfigData): string { return config.connection.baseUrl.replace(/\/+$/, ''); }
 export async function resolveCreationOwner(client: FigshareClient, config: FigsharePublishingConfigData, record: RecordModel, accountId: string): Promise<string> {

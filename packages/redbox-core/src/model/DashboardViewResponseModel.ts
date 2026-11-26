@@ -1,4 +1,4 @@
-import type { DashboardViewDefinition, DashboardViewStepDefinition } from '../config/dashboardview.config';
+import type { DashboardViewDefinition, DashboardViewStepDefinition } from '../config/dashboardview.config.js';
 
 /**
  * Structural view step metadata. Table settings are served separately from the

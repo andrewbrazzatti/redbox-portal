@@ -1,9 +1,9 @@
 import { isObservable, lastValueFrom, single, type Observable } from 'rxjs';
-import type { ApiRequestInput, ApiRouteDefinition } from '../../api-routes/types';
-import { validateApiRouteRequest, type ValidatedApiRouteRequest } from '../../api-routes/validation';
-import { apiNoCacheHeaders, safeApiVersion, safeValidationApiVersion } from '../apiResponses';
-import type { HttpRequestContext } from '../context';
-import { Services as Dashboard } from '../../dashboards/DashboardConfig';
+import type { ApiRequestInput, ApiRouteDefinition } from '../../api-routes/types.js';
+import { validateApiRouteRequest, type ValidatedApiRouteRequest } from '../../api-routes/validation.js';
+import { apiNoCacheHeaders, safeApiVersion, safeValidationApiVersion } from '../apiResponses.js';
+import type { HttpRequestContext } from '../context.js';
+import { Services as Dashboard } from '../../dashboards/DashboardConfig.js';
 
 export interface ReferenceRequest extends ApiRequestInput {
   readonly method?: string;

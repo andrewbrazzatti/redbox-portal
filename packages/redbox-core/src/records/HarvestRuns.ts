@@ -1,14 +1,14 @@
-import { HarvestHistory } from '../queries/HarvestHistory';
-import { toRunModel, toChunkModel } from '../queries/harvestModels';
+import { HarvestHistory } from '../queries/HarvestHistory.js';
+import { toRunModel, toChunkModel } from '../queries/harvestModels.js';
 import * as _ from 'lodash';
 import { createHash } from 'node:crypto';
 import { firstValueFrom, Observable } from 'rxjs';
 
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { RecordSchemaConfig } from '../config/recordSchema.config';
-import type { Services as Workflow } from '../workflows/WorkflowSteps';
-import type { HarvestRepositories } from '../persistence/harvest/HarvestRepositories';
-import { RecordsService as RecordsServiceContract } from '../RecordsService';
+import type { RecordSchemaConfig } from '../config/recordSchema.config.js';
+import type { Services as Workflow } from '../workflows/WorkflowSteps.js';
+import type { HarvestRepositories } from '../persistence/harvest/HarvestRepositories.js';
+import { RecordsService as RecordsServiceContract } from '../RecordsService.js';
 import {
   HarvestRunService as HarvestRunServiceContract,
   HarvestRunServiceError,
@@ -16,33 +16,33 @@ import {
   HarvestTrackedChunkResponse,
   HarvestTrackedRecordRequest,
   HarvestTrackedRecordResponse,
-} from '../HarvestRunService';
-import { APIHarvestResponse } from '../model/APIHarvestResponse';
-import { BrandingModel } from '../model/storage/BrandingModel';
-import { RecordModel } from '../model/storage/RecordModel';
-import { RecordTypeModel } from '../model/storage/RecordTypeModel';
-import { UserModel } from '../model/storage/UserModel';
+} from '../HarvestRunService.js';
+import { APIHarvestResponse } from '../model/APIHarvestResponse.js';
+import { BrandingModel } from '../model/storage/BrandingModel.js';
+import { RecordModel } from '../model/storage/RecordModel.js';
+import { RecordTypeModel } from '../model/storage/RecordTypeModel.js';
+import { UserModel } from '../model/storage/UserModel.js';
 import {
   HarvestChunkStatus,
   HarvestCounterSummary,
   HarvestOperation,
   HarvestOutcome,
   HarvestRunStatus,
-} from '../model/storage/HarvestRunModel';
-import { HarvestRunsConfig } from '../config/harvestRuns.config';
-import { isRecordSchemaEnabled } from '../config/recordSchema.config';
+} from '../model/storage/HarvestRunModel.js';
+import { HarvestRunsConfig } from '../config/harvestRuns.config.js';
+import { isRecordSchemaEnabled } from '../config/recordSchema.config.js';
 import {
   createRecordSaveContext,
   isRecordSaveContext,
   type RecordSaveContext,
   type RecordSaveOperation,
-} from '../RecordSaveResponse';
+} from '../RecordSaveResponse.js';
 import type {
   HarvestRunRow,
   HarvestChunkRow as HarvestRunChunkRow,
   HarvestEventRow as HarvestRecordEventRow,
-} from '../persistence/harvest/HarvestRepositories';
-import type { StorageService } from '../StorageService';
+} from '../persistence/harvest/HarvestRepositories.js';
+import type { StorageService } from '../StorageService.js';
 
 type AnyRecord = Record<string, unknown>;
 type RecordTypeWithName = RecordTypeModel & { name?: string };

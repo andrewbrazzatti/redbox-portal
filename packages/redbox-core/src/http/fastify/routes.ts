@@ -1,26 +1,26 @@
 import { createHash } from 'node:crypto';
 import { METHODS } from 'node:http';
 import { Readable } from 'node:stream';
-import { prepareReadStreamHead } from './readStreams';
+import { prepareReadStreamHead } from './readStreams.js';
 import type { FastifyInstance, FastifyRequest, FastifyReply, HTTPMethods, RouteOptions } from 'fastify';
 import type { HTTPMethod as NativeMethod } from 'find-my-way';
 import { parse, type Token } from 'path-to-regexp';
-import { canonicalHttpRoutePath, type ResolvedRegistration } from '../../extensions/resolution';
-import { ExtensionError } from '../../extensions/loading';
-import type { HttpRouteDeclaration, PortalHttpMethod } from '../contracts';
-import type { ControllerInstances } from './registration';
-import { registerCoreApiRoutes } from '../../api-routes/route-registry';
-import type { ApiRouteDefinition } from '../../api-routes/types';
-import type { PoliciesConfig, PolicyChain } from '../../config/policies.config';
-import { portalHttpPolicies } from '../../application/portal/httpPolicies';
-import { resolveEffectivePolicies } from '../policyConfiguration';
-import { sendApiErrors } from './responses';
-import { httpReplySubmitted } from './errorBoundary';
-import { adminApiRoutes } from '../../api-routes/groups/admin';
-import { assertPortalRouter, createNativeRouter, requestPathname, routerConstraints, routerUrl } from './router';
-import { HttpTargetNamespace, assertPublicHttpName, automaticOptionsTarget, automaticHeadTarget } from './targetNames';
-export { createPortalRouter, portalRouterOptions } from './router';
-export { coreRoutePrecedence } from './precedence';
+import { canonicalHttpRoutePath, type ResolvedRegistration } from '../../extensions/resolution.js';
+import { ExtensionError } from '../../extensions/loading.js';
+import type { HttpRouteDeclaration, PortalHttpMethod } from '../contracts.js';
+import type { ControllerInstances } from './registration.js';
+import { registerCoreApiRoutes } from '../../api-routes/route-registry.js';
+import type { ApiRouteDefinition } from '../../api-routes/types.js';
+import type { PoliciesConfig, PolicyChain } from '../../config/policies.config.js';
+import { portalHttpPolicies } from '../../application/portal/httpPolicies.js';
+import { resolveEffectivePolicies } from '../policyConfiguration.js';
+import { sendApiErrors } from './responses.js';
+import { httpReplySubmitted } from './errorBoundary.js';
+import { adminApiRoutes } from '../../api-routes/groups/admin.js';
+import { assertPortalRouter, createNativeRouter, requestPathname, routerConstraints, routerUrl } from './router.js';
+import { HttpTargetNamespace, assertPublicHttpName, automaticOptionsTarget, automaticHeadTarget } from './targetNames.js';
+export { createPortalRouter, portalRouterOptions } from './router.js';
+export { coreRoutePrecedence } from './precedence.js';
 /** The route plan needs only these registration capabilities; both the native
  * offline routing probes and sealed host facade implement this protocol. */
 interface RouteInstaller {

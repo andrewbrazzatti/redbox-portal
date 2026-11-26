@@ -1,4 +1,4 @@
-import type { DoiProfile, DoiPublishingConfigData } from '../../configmodels/DoiPublishing';
+import type { DoiProfile, DoiPublishingConfigData } from '../../configmodels/DoiPublishing.js';
 
 export interface DoiRecordModel extends Record<string, unknown> {
   redboxOid?: string;

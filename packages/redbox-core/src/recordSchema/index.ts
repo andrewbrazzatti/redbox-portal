@@ -1,1 +1,1 @@
-export * from './RecordSchema';
+export * from './RecordSchema.js';

@@ -18,14 +18,14 @@ import {
   nativeSessionRequest,
   sessionPeerTrust,
   type NativeSessionOptions,
-} from './session';
-import { requestHooks, requestOwnership } from './requestOwnership';
-import { registerPortalRouterView, routerConstraints, routerUrl } from './router';
-import { HttpRouteRegistry } from './registry';
-import { requestStageHook } from './hooks';
-import { nativeBodyParserPlugin, type NativeParserOptions } from './parsers';
+} from './session.js';
+import { requestHooks, requestOwnership } from './requestOwnership.js';
+import { registerPortalRouterView, routerConstraints, routerUrl } from './router.js';
+import { HttpRouteRegistry } from './registry.js';
+import { requestStageHook } from './hooks.js';
+import { nativeBodyParserPlugin, type NativeParserOptions } from './parsers.js';
 
-import { rawMultipartParserPlugin, type RawMultipartParserOptions } from './rawMultipart';
+import { rawMultipartParserPlugin, type RawMultipartParserOptions } from './rawMultipart.js';
 
 type RequestHook = (typeof requestHooks)[number];
 type OwnedHook = RequestHook | 'onReady' | 'preClose' | 'onClose';

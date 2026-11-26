@@ -1,5 +1,5 @@
-import type { HarvestRunRow } from './HarvestRepositories';
-import { HarvestRunStatus, type HarvestCounterSummary } from '../../model/storage/HarvestRunModel';
+import type { HarvestRunRow } from './HarvestRepositories.js';
+import { HarvestRunStatus, type HarvestCounterSummary } from '../../model/storage/HarvestRunModel.js';
 /** Preserve the previous missing-row response; never recreate a deleted run. */
 export function missingRunCounters(
   run: HarvestRunRow,

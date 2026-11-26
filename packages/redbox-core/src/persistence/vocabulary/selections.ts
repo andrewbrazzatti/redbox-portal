@@ -4,7 +4,7 @@ import type {
   VocabularyFilter,
   SourceFilter,
   CrosswalkFilter,
-} from './VocabularyRepositories';
+} from './VocabularyRepositories.js';
 /** Closed domain search/selection to loaded-model criteria. Never accepts arbitrary operators. */
 export function vocabularySelection(filter: VocabularyFilter): object {
   const { search, ...equal } = filter;

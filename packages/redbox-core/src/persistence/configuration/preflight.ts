@@ -1,6 +1,6 @@
-import { persistenceIndexPreflight } from '../indexPreflight';
-import type { PersistenceIndex } from '../indexes';
-import { configurationFields } from './physical';
+import { persistenceIndexPreflight } from '../indexPreflight.js';
+import type { PersistenceIndex } from '../indexes.js';
+import { configurationFields } from './physical.js';
 
 export const configurationIndexes: readonly PersistenceIndex[] = [
   {

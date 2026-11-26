@@ -1,11 +1,11 @@
-import { domainOperation } from '../domainOperation';
-import { suppliedDataProperties } from '../suppliedDataProperties';
-import { persistenceObjectId, persistenceObjectIdField } from '../mongodb/identity';
-import { persistenceStringTimestamps } from '../timestamps';
+import { domainOperation } from '../domainOperation.js';
+import { suppliedDataProperties } from '../suppliedDataProperties.js';
+import { persistenceObjectId, persistenceObjectIdField } from '../mongodb/identity.js';
+import { persistenceStringTimestamps } from '../timestamps.js';
 import { ObjectId } from 'mongodb';
-import { PersistenceError } from '../errors';
-import { normalizePersistenceField } from '../scalars';
-import { assertJsonValue } from '../cache/validation';
+import { PersistenceError } from '../errors.js';
+import { normalizePersistenceField } from '../scalars.js';
+import { assertJsonValue } from '../cache/validation.js';
 
 export type ConfigurationCollection = 'appconfig' | 'dashboardconfiguration' | 'i18nbundle' | 'i18ntranslation';
 interface Field {

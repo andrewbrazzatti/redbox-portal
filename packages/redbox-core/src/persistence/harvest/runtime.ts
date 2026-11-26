@@ -1,6 +1,6 @@
-import type { HarvestRepositories } from './HarvestRepositories';
-import { definePersistenceGroup } from '../groupRuntime';
-import { prismaDatabase } from '../runtime';
+import type { HarvestRepositories } from './HarvestRepositories.js';
+import { definePersistenceGroup } from '../groupRuntime.js';
+import { prismaDatabase } from '../runtime.js';
 
 const group = definePersistenceGroup<HarvestRepositories>('harvest', async app => {
   const { inspectHarvestPersistence } = await import('./preflight.js');

@@ -1,8 +1,8 @@
-import type { PersistenceOwner } from '../owner';
-import { persistenceCollections, persistenceCollectionIndexes } from '../prisma/catalog';
-import { persistenceOperation } from '../runtime';
-import type { PersistenceIndexInspection } from '../indexes';
-import { identityFields } from './fields';
+import type { PersistenceOwner } from '../owner.js';
+import { persistenceCollections, persistenceCollectionIndexes } from '../prisma/catalog.js';
+import { persistenceOperation } from '../runtime.js';
+import type { PersistenceIndexInspection } from '../indexes.js';
+import { identityFields } from './fields.js';
 
 /** No new unique indexes or collation policy. Catalog inspection preserves every existing index unchanged. */
 export async function inspectIdentityPersistence(app: PersistenceOwner): Promise<PersistenceIndexInspection[]> {

@@ -1,8 +1,8 @@
-import type { PersistenceOwner } from '../owner';
-import { getReferenceRepositories } from '../runtime';
-import { PersistenceError } from '../errors';
-import { coercePersistenceScalar, coercePersistenceQueryScalar } from '../scalars';
-import type { DefinitionValues } from './ReferenceRepositories';
+import type { PersistenceOwner } from '../owner.js';
+import { getReferenceRepositories } from '../runtime.js';
+import { PersistenceError } from '../errors.js';
+import { coercePersistenceScalar, coercePersistenceQueryScalar } from '../scalars.js';
+import type { DefinitionValues } from './ReferenceRepositories.js';
 
 export interface NamedQueryTargetMetadata {
   name: string;

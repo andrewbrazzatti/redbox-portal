@@ -1,5 +1,5 @@
-import { RoleModel } from "./RoleModel"
-import { WorkspaceAppModel } from "./WorkspaceAppModel"
+import { RoleModel } from "./RoleModel.js"
+import { WorkspaceAppModel } from "./WorkspaceAppModel.js"
 
 export class UserModel {
     [key: string]: unknown;

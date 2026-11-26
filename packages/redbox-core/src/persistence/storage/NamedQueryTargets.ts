@@ -1,21 +1,21 @@
-import type { PersistenceOwner } from '../owner';
-import { projectNamedQueryRecords } from '../reference/projection';
-import type { NamedQueryRequest, NamedQueryPage } from '../reference/NamedQueryExecution';
-import { namedQueryCriteria, namedQueryFieldType, namedQueryScalar } from '../reference/NamedQueryExecution';
-import type { DefinitionValues } from '../reference/ReferenceRepositories';
-import { persistenceObjectId } from '../mongodb/identity';
+import type { PersistenceOwner } from '../owner.js';
+import { projectNamedQueryRecords } from '../reference/projection.js';
+import type { NamedQueryRequest, NamedQueryPage } from '../reference/NamedQueryExecution.js';
+import { namedQueryCriteria, namedQueryFieldType, namedQueryScalar } from '../reference/NamedQueryExecution.js';
+import type { DefinitionValues } from '../reference/ReferenceRepositories.js';
+import { persistenceObjectId } from '../mongodb/identity.js';
 import { ObjectId } from 'mongodb';
-import { prismaDatabase, persistenceOperation } from '../runtime';
-import { getStorageRepositories } from './runtime';
-import { prismaModelFilter } from '../prisma/modelFilter';
-import { PersistenceError } from '../errors';
+import { prismaDatabase, persistenceOperation } from '../runtime.js';
+import { getStorageRepositories } from './runtime.js';
+import { prismaModelFilter } from '../prisma/modelFilter.js';
+import { PersistenceError } from '../errors.js';
 import {
   MongoProjectStage,
   MongoAggFieldRef as Ref,
   MongoAggLiteral as Lit,
   MongoAggOperator as Op,
 } from '@prisma/orm-mongo/query-ast';
-import { recordFields } from '../prisma/storage-contract';
+import { recordFields } from '../prisma/storage-contract.js';
 
 const counterFields = {
   name: { type: 'string' },

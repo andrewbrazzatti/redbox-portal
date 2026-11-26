@@ -1,13 +1,13 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import type { ApiRouteDefinition } from '../../api-routes/types';
+import type { ApiRouteDefinition } from '../../api-routes/types.js';
 import {
   validateApiRequest,
   type ApiRouteValidationOptions,
   type ValidatedApiRouteRequest,
-} from '../../api-routes/validation';
-import { sendApiValidationErrors } from './responses';
-import { extractApiRequest } from '../../api-routes/request-extraction';
-import type { RouteBinding } from './routes';
+} from '../../api-routes/validation.js';
+import { sendApiValidationErrors } from './responses.js';
+import { extractApiRequest } from '../../api-routes/request-extraction.js';
+import type { RouteBinding } from './routes.js';
 
 /** The registered binding is the sole native action contract, including when
  * an extension replaces/removes the original API source. Never default to core. */

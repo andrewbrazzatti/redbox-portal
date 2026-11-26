@@ -1,7 +1,7 @@
 import {ReusableFormDefinitions} from "@researchdatabox/sails-ng-common";
-import {buildRelatedObjectsFieldDefinition, reusableRelatedObjectsFormDefinitions} from "./reusableRelatedObjectsFormDefinitions.config";
-import {reusableViewFormDefinitions} from "./reusableViewFormDefinitions.config";
-import {reusableContributorFormDefinitions} from "./reusableContributorFormDefinitions.config";
+import {buildRelatedObjectsFieldDefinition, reusableRelatedObjectsFormDefinitions} from "./reusableRelatedObjectsFormDefinitions.config.js";
+import {reusableViewFormDefinitions} from "./reusableViewFormDefinitions.config.js";
+import {reusableContributorFormDefinitions} from "./reusableContributorFormDefinitions.config.js";
 
 // Re-export the type for convenience
 export {ReusableFormDefinitions};

@@ -1,7 +1,7 @@
 import _ from 'lodash';
-import { resolveDoiConnectionPassword } from '../../configmodels/DoiPublishing';
-import type { DoiRecordModel, DoiPublishing } from '../../services/doi-v2/types';
-import type { BrandingModel } from '../../model/storage/BrandingModel';
+import { resolveDoiConnectionPassword } from '../../configmodels/DoiPublishing.js';
+import type { DoiRecordModel, DoiPublishing } from '../../services/doi-v2/types.js';
+import type { BrandingModel } from '../../model/storage/BrandingModel.js';
 
 export interface DoiConfigurationInput {
   configuration(brandName: string): DoiPublishing | undefined;

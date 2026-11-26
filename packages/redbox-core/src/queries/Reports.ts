@@ -1,10 +1,10 @@
-import { bootstrapFailureDetails } from './bootstrapDiagnostics';
+import { bootstrapFailureDetails } from './bootstrapDiagnostics.js';
 import _ from 'lodash';
 import { defer, from, map } from 'rxjs';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { ReferenceRepositories } from '../persistence/reference/ReferenceRepositories';
-import type { Services as Queries } from './NamedQueries';
-import { convertToType } from '../utilities/convertToType';
+import type { ReferenceRepositories } from '../persistence/reference/ReferenceRepositories.js';
+import type { Services as Queries } from './NamedQueries.js';
+import { convertToType } from '../utilities/convertToType.js';
 export interface ReportParameters {
   param(name: string): string | undefined | null;
 }
@@ -37,14 +37,14 @@ export interface ReportsInput {
 // 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
 import { Observable, firstValueFrom } from 'rxjs';
-import { ListAPIResponse } from '../model/ListAPIResponse';
-import { ReportConfig, ReportFilterType, ReportSource, ReportResult } from '../model/config/ReportConfig';
-import type { ReportDefinition } from '../config/report.config';
-import { NamedQueryConfig } from './NamedQueries';
-import { ReportModel } from '../model/storage/ReportModel';
-import { SearchService } from '../SearchService';
+import { ListAPIResponse } from '../model/ListAPIResponse.js';
+import { ReportConfig, ReportFilterType, ReportSource, ReportResult } from '../model/config/ReportConfig.js';
+import type { ReportDefinition } from '../config/report.config.js';
+import { NamedQueryConfig } from './NamedQueries.js';
+import { ReportModel } from '../model/storage/ReportModel.js';
+import { SearchService } from '../SearchService.js';
 
-import { BrandingModel } from '../model/storage/BrandingModel';
+import { BrandingModel } from '../model/storage/BrandingModel.js';
 import { handlebarsCompile, ReportDto, TemplateCompileInput } from '@researchdatabox/sails-ng-common';
 import { stringify } from 'csv-stringify/sync';
 import * as fs from 'node:fs/promises';

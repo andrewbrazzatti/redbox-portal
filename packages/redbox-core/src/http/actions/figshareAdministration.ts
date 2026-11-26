@@ -1,18 +1,18 @@
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { Services as Figshare } from '../../vocabulary/FigshareVocabulary';
-import type { FigshareCategoryScope } from '../../services/figshare-v2/types';
-import { FigshareVocabularyError } from '../../services/figshare-v2/vocabulary-errors';
-import { toFigshareVocabularyErrorResponse } from '../../vocabulary/FigshareHttpErrors';
-import type { ApiRouteDefinition } from '../../api-routes/types';
-import { validateApiRouteRequest } from '../../api-routes/validation';
+import type { Services as Figshare } from '../../vocabulary/FigshareVocabulary.js';
+import type { FigshareCategoryScope } from '../../services/figshare-v2/types.js';
+import { FigshareVocabularyError } from '../../services/figshare-v2/vocabulary-errors.js';
+import { toFigshareVocabularyErrorResponse } from '../../vocabulary/FigshareHttpErrors.js';
+import type { ApiRouteDefinition } from '../../api-routes/types.js';
+import { validateApiRouteRequest } from '../../api-routes/validation.js';
 import {
   referenceData,
   referenceErrors,
   referenceValidationErrors,
   type ReferenceRequest,
   type ReferenceResult,
-} from './reference';
-import { integrationAdministratorPrelude } from './integrationGuard';
+} from './reference.js';
+import { integrationAdministratorPrelude } from './integrationGuard.js';
 type Contract = Pick<ApiRouteDefinition, 'request'>;
 export interface FigshareAdministrationInput {
   readonly vocabulary: Figshare.FigshareVocabularyService;

@@ -1,4 +1,4 @@
-import type { FigshareSourceRequest } from './model/storage/FigshareSyncModel';
+import type { FigshareSourceRequest } from './model/storage/FigshareSyncModel.js';
 
 /** Internal options: never populated from an incoming record or HTTP options. */
 export interface RecordWriteOptions {

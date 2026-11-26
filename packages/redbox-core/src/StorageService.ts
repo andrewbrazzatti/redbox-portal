@@ -1,9 +1,9 @@
-import type { RecordFieldWriteResult } from './RecordWriteOptions';
+import type { RecordFieldWriteResult } from './RecordWriteOptions.js';
 import { Readable } from 'node:stream';
-import { DeletedRecordModel, RecordModel } from './model';
-import { StorageMutationResponse, StorageServiceResponse } from './StorageServiceResponse';
-import { RecordRelationshipExpandOptions, RecordRelationshipGraph } from './RecordsService';
-import type { RecordStorageMutationOptions, StorageServiceCapabilities } from './RecordStorageConcurrency';
+import { DeletedRecordModel, RecordModel } from './model/index.js';
+import { StorageMutationResponse, StorageServiceResponse } from './StorageServiceResponse.js';
+import { RecordRelationshipExpandOptions, RecordRelationshipGraph } from './RecordsService.js';
+import type { RecordStorageMutationOptions, StorageServiceCapabilities } from './RecordStorageConcurrency.js';
 import type {
   RecordSchemaArtifactInput,
   RecordSchemaArtifactModel,
@@ -13,7 +13,7 @@ import type {
   RecordSchemaReferenceInput,
   RecordSchemaReferenceModel,
   RecordSchemaReferenceQuery,
-} from './model/storage/record-schema';
+} from './model/storage/record-schema.js';
 
 export const RECORD_SCHEMA_STORAGE_CAPABILITY_METHODS = [
   'putRecordSchemaArtifact',

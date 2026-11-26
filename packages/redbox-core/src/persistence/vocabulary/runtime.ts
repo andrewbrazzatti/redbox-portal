@@ -1,6 +1,6 @@
-import type { VocabularyRepositories } from './VocabularyRepositories';
-import { definePersistenceGroup } from '../groupRuntime';
-import { prismaDatabase } from '../runtime';
+import type { VocabularyRepositories } from './VocabularyRepositories.js';
+import { definePersistenceGroup } from '../groupRuntime.js';
+import { prismaDatabase } from '../runtime.js';
 
 const group = definePersistenceGroup<VocabularyRepositories>('vocabulary', async app => {
   const { inspectVocabularyPersistence } = await import('./preflight.js');

@@ -1,5 +1,5 @@
-import { InvalidCacheEntryError } from './validation';
-import { PersistenceError } from '../errors';
+import { InvalidCacheEntryError } from './validation.js';
+import { PersistenceError } from '../errors.js';
 
 /** Safe operator diagnostics. Never attach connection errors containing credentials. */
 export class CachePersistenceError extends PersistenceError {

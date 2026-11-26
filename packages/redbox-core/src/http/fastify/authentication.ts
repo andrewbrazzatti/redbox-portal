@@ -1,13 +1,13 @@
-import { authenticationRoutes } from '../authenticationRoutes';
+import { authenticationRoutes } from '../authenticationRoutes.js';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import cookie from '@fastify/cookie';
-import { sendLoginRedirect, sendProviderRedirect, sendSerializedJson, requestAccepts } from './responses';
-import { requestString } from '../requestValues';
-import type { AuthenticatedActor, HttpIdentity } from '../../authentication/HttpIdentity';
-import { AuthenticationRejected } from '../../authentication/Accounts';
-import { RequestChronicleHelper } from '../../utilities/RequestChronicle';
-import type { FastifyPreparation } from './preparation';
-import { prepareNativeIdentityProviders, type NativeIdentityProvidersInput } from './identityProviders';
+import { sendLoginRedirect, sendProviderRedirect, sendSerializedJson, requestAccepts } from './responses.js';
+import { requestString } from '../requestValues.js';
+import type { AuthenticatedActor, HttpIdentity } from '../../authentication/HttpIdentity.js';
+import { AuthenticationRejected } from '../../authentication/Accounts.js';
+import { RequestChronicleHelper } from '../../utilities/RequestChronicle.js';
+import type { FastifyPreparation } from './preparation.js';
+import { prepareNativeIdentityProviders, type NativeIdentityProvidersInput } from './identityProviders.js';
 
 function authJson(request: FastifyRequest, reply: FastifyReply, body: unknown) {
   return sendSerializedJson(request, reply, {

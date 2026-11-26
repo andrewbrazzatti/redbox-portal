@@ -1,5 +1,5 @@
-import {RoleModel} from "./RoleModel";
-import type {BrandingTypefaceState} from "../BrandingTypeface";
+import {RoleModel} from "./RoleModel.js";
+import type {BrandingTypefaceState} from "../BrandingTypeface.js";
 
 export class BrandingModel {
     id: string = '';

@@ -1,6 +1,6 @@
 import type { IncomingMessage, Server } from 'node:http';
 import type { Duplex } from 'node:stream';
-import { writeHttpError } from '../fastify/errorBoundary';
+import { writeHttpError } from '../fastify/errorBoundary.js';
 
 type Upgrade = (request: IncomingMessage, socket: Duplex, head: Buffer) => void;
 const dispatchers = new WeakMap<

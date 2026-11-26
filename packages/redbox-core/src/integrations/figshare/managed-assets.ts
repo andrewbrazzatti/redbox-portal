@@ -1,14 +1,14 @@
 import { createHash } from 'node:crypto';
-import type { FigshareSyncModel } from '../../model/storage/FigshareSyncModel';
-import type { FigsharePublishingConfigData } from '../../configmodels/FigsharePublishing';
-import type { FigshareClient } from '../../services/figshare-v2/http';
-import type { RecordModel, DataLocationEntry, FigshareArticle } from '../../services/figshare-v2/types';
-import { getRecordField } from '../../services/figshare-v2/types';
-import { getSelectedDataLocations } from '../../services/figshare-v2/plan';
-import type { createFigshareAssets } from './assets';
-import { listArticleFiles } from './runtime';
-import { FigshareRepairRequired, FigshareWaiting } from '../../services/figshare-v2/execution';
-import { observedPublished } from '../../services/figshare-v2/identity';
+import type { FigshareSyncModel } from '../../model/storage/FigshareSyncModel.js';
+import type { FigsharePublishingConfigData } from '../../configmodels/FigsharePublishing.js';
+import type { FigshareClient } from '../../services/figshare-v2/http.js';
+import type { RecordModel, DataLocationEntry, FigshareArticle } from '../../services/figshare-v2/types.js';
+import { getRecordField } from '../../services/figshare-v2/types.js';
+import { getSelectedDataLocations } from '../../services/figshare-v2/plan.js';
+import type { createFigshareAssets } from './assets.js';
+import { listArticleFiles } from './runtime.js';
+import { FigshareRepairRequired, FigshareWaiting } from '../../services/figshare-v2/execution.js';
+import { observedPublished } from '../../services/figshare-v2/identity.js';
 
 export type AssetCheckpoint = (change: (state: FigshareSyncModel) => void) => Promise<FigshareSyncModel>;
 export function createFigshareManagedAssets(

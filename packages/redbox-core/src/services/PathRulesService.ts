@@ -1,1 +1,1 @@
-export * from '../authorization/PathRules';
+export * from '../authorization/PathRules.js';

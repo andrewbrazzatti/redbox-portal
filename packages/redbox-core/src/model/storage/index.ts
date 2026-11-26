@@ -1,4 +1,4 @@
-export { RecordAuditModel, RecordAuditActionType } from './RecordAuditModel';
+export { RecordAuditModel, RecordAuditActionType } from './RecordAuditModel.js';
 export {
   HarvestChunkStatus,
   HarvestOperation,
@@ -12,21 +12,21 @@ export {
   HarvestRunListResult,
   HarvestRunModel,
   HarvestRunStatus,
-} from './HarvestRunModel';
+} from './HarvestRunModel.js';
 export {
   IntegrationAuditModel,
   IntegrationAuditAction,
   IntegrationAuditName,
   IntegrationAuditStatus,
-} from './IntegrationAuditModel';
-export { UserModel } from './UserModel';
-export { UserLinkModel } from './UserLinkModel';
-export { BrandingModel } from './BrandingModel';
-export { RoleModel } from './RoleModel';
-export { RecordTypeModel } from './RecordTypeModel';
-export { AppConfigModel } from './AppConfigModel';
-export { NamedQueryModel } from './NamedQueryModel';
-export { RecordModel } from './RecordModel';
+} from './IntegrationAuditModel.js';
+export { UserModel } from './UserModel.js';
+export { UserLinkModel } from './UserLinkModel.js';
+export { BrandingModel } from './BrandingModel.js';
+export { RoleModel } from './RoleModel.js';
+export { RecordTypeModel } from './RecordTypeModel.js';
+export { AppConfigModel } from './AppConfigModel.js';
+export { NamedQueryModel } from './NamedQueryModel.js';
+export { RecordModel } from './RecordModel.js';
 export {
   DELETED_RECORD_LIFECYCLE_STATES,
   DELETED_RECORD_LIFECYCLE_OPERATION_KINDS,
@@ -38,13 +38,13 @@ export {
   isDeletedRecordLifecycleOperationForState,
   isDeletedRecordLifecycleOperationKind,
   isDeletedRecordLifecycleState,
-} from './DeletedRecordModel';
-export { AsynchProgressModel } from './AsynchProgressModel';
-export { CacheEntryModel } from './CacheEntryModel';
-export { CounterModel } from './CounterModel';
-export { DashboardTypeModel } from './DashboardTypeModel';
-export { WorkspaceAppModel } from './WorkspaceAppModel';
-export { WorkflowStepModel } from './WorkflowStepModel';
-export { UserAuditModel } from './UserAuditModel';
-export { ReportModel } from './ReportModel';
-export * from './record-schema';
+} from './DeletedRecordModel.js';
+export { AsynchProgressModel } from './AsynchProgressModel.js';
+export { CacheEntryModel } from './CacheEntryModel.js';
+export { CounterModel } from './CounterModel.js';
+export { DashboardTypeModel } from './DashboardTypeModel.js';
+export { WorkspaceAppModel } from './WorkspaceAppModel.js';
+export { WorkflowStepModel } from './WorkflowStepModel.js';
+export { UserAuditModel } from './UserAuditModel.js';
+export { ReportModel } from './ReportModel.js';
+export * from './record-schema.js';

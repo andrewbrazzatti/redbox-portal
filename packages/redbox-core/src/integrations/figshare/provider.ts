@@ -1,22 +1,22 @@
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { Services as Audits } from '../../queries/IntegrationAudits';
-import type { AgendaQueue } from '../../queues/AgendaQueue';
-import type { FigshareLicense } from '../../services/figshare-v2/types';
-import { makeClientLayer } from '../../services/figshare-v2/http';
-import { Services as Figshare } from '../Figshare';
-import { createFigshareConfiguration, type FigshareConfigurationInput } from './config';
-import { createFigshareContext } from './context';
-import { createFigshareBindings, type CrosswalkResolver } from './bindings';
-import { createFigshareMetadata } from './metadata';
-import { createFigshareAssets, type FigshareAssetsInput } from './assets';
-import { createFigshareEmbargo } from './embargo';
-import { createFigshareRuntime } from './runtime';
-import { createFigshareManagedAssets } from './managed-assets';
-import { createFigshareWorker } from './worker';
-import { createFigshareAdministration } from './admin';
-import { createFigshareAudit } from './audit';
-import { FigshareWorkers } from './Workers';
-import type { FigshareWorkerInput, FigshareAdminInput } from './worker-input';
+import type { Services as Audits } from '../../queries/IntegrationAudits.js';
+import type { AgendaQueue } from '../../queues/AgendaQueue.js';
+import type { FigshareLicense } from '../../services/figshare-v2/types.js';
+import { makeClientLayer } from '../../services/figshare-v2/http.js';
+import { Services as Figshare } from '../Figshare.js';
+import { createFigshareConfiguration, type FigshareConfigurationInput } from './config.js';
+import { createFigshareContext } from './context.js';
+import { createFigshareBindings, type CrosswalkResolver } from './bindings.js';
+import { createFigshareMetadata } from './metadata.js';
+import { createFigshareAssets, type FigshareAssetsInput } from './assets.js';
+import { createFigshareEmbargo } from './embargo.js';
+import { createFigshareRuntime } from './runtime.js';
+import { createFigshareManagedAssets } from './managed-assets.js';
+import { createFigshareWorker } from './worker.js';
+import { createFigshareAdministration } from './admin.js';
+import { createFigshareAudit } from './audit.js';
+import { FigshareWorkers } from './Workers.js';
+import type { FigshareWorkerInput, FigshareAdminInput } from './worker-input.js';
 
 export interface FigshareProviderInput extends Pick<
   FigshareWorkerInput,

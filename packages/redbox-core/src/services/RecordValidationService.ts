@@ -1,1 +1,1 @@
-export * from '../forms/RecordValidation';
+export * from '../forms/RecordValidation.js';

@@ -1,4 +1,4 @@
-import type { ConfigurationRepositories } from '../persistence/configuration/ConfigurationRepositories';
+import type { ConfigurationRepositories } from '../persistence/configuration/ConfigurationRepositories.js';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import type { InitOptions } from 'i18next';
 // Copyright (c) 2017 Queensland Cyber Infrastructure Foundation (http://www.qcif.edu.au/)
@@ -20,7 +20,7 @@ import type { InitOptions } from 'i18next';
 // with this program; if not, write to the Free Software Foundation, Inc.,
 // 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
-import { BrandingModel } from '../model/storage/BrandingModel';
+import { BrandingModel } from '../model/storage/BrandingModel.js';
 import i18next, { type i18n as I18nInstance } from 'i18next';
 
 export interface TranslationInput {

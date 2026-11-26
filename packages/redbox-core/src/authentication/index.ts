@@ -4,8 +4,8 @@ export {
   type AuthBrandConfig,
   type OidcAuthConfig,
   type AuthenticationAccountsInput,
-} from './Accounts';
+} from './Accounts.js';
 
-export { HttpIdentity } from './HttpIdentity';
+export { HttpIdentity } from './HttpIdentity.js';
 
-export { authenticationFailureEvent } from './events';
+export { authenticationFailureEvent } from './events.js';

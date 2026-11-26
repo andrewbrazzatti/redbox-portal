@@ -3,18 +3,18 @@ import {
   mutationUploadController,
   recordUploadBrowserController,
   type ResumableControllerInput,
-} from '../../http/controllers/UploadControllers';
-import { combineBrowserInput } from './pageHttpPlan';
-import * as browserControllers from '../../http/controllers/BrowserControllers';
-import type { BrowserPageBinding } from '../../http/controllers/BrowserControllers';
-import type { PortalApplicationContext } from './application';
-import { bindControllerFactory } from '../../http/controllers';
-import * as c from '../../http/controllers/MutationControllers';
-import { portalReadHttpInputs, combineHttpInputs } from './readHttpPlan';
-import { portalReferenceHttpInputs } from './referenceHttpPlan';
-import { portalHttpPlan } from './httpPlan';
-import type { ConfiguredAction } from '../../http/actions/configuredActions';
-import type { DatastreamControllerInput } from '../../http/controllers/webservice/DatastreamController';
+} from '../../http/controllers/UploadControllers.js';
+import { combineBrowserInput } from './pageHttpPlan.js';
+import * as browserControllers from '../../http/controllers/BrowserControllers.js';
+import type { BrowserPageBinding } from '../../http/controllers/BrowserControllers.js';
+import type { PortalApplicationContext } from './application.js';
+import { bindControllerFactory } from '../../http/controllers.js';
+import * as c from '../../http/controllers/MutationControllers.js';
+import { portalReadHttpInputs, combineHttpInputs } from './readHttpPlan.js';
+import { portalReferenceHttpInputs } from './referenceHttpPlan.js';
+import { portalHttpPlan } from './httpPlan.js';
+import type { ConfiguredAction } from '../../http/actions/configuredActions.js';
+import type { DatastreamControllerInput } from '../../http/controllers/webservice/DatastreamController.js';
 
 /** Offline selections borrow initialized production owners at request time. */
 export function portalMutationHttpInputs(

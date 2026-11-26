@@ -1,5 +1,5 @@
-import { persistenceIndexPreflight } from '../indexPreflight';
-import type { PersistenceIndex } from '../indexes';
+import { persistenceIndexPreflight } from '../indexPreflight.js';
+import type { PersistenceIndex } from '../indexes.js';
 
 export const attachmentIndexes: readonly PersistenceIndex[] = [
   { datastore: 'mongodb', collection: 'counter', name: 'name_1', keys: { name: 1 }, unique: true },

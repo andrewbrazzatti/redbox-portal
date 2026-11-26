@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
-import type { FigshareCategory } from './types';
-import { CatalogueInvalidError, SnapshotTooLargeError } from './vocabulary-errors';
+import type { FigshareCategory } from './types.js';
+import { CatalogueInvalidError, SnapshotTooLargeError } from './vocabulary-errors.js';
 
 /**
  * Bumped whenever normalisation or proposal rules change so that stored sync runs

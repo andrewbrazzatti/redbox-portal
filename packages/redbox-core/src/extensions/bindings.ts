@@ -1,4 +1,4 @@
-import type { ExtensionFactory } from './contract';
+import type { ExtensionFactory } from './contract.js';
 
 /** Compose the selected factory with its concrete, factory-specific input. */
 export function bindExtensionFactory<Input, Output>(

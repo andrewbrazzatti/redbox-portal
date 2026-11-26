@@ -1,4 +1,4 @@
-import type { ApiRequestInput } from './types';
+import type { ApiRequestInput } from './types.js';
 import {
   ZodArray,
   ZodBoolean,
@@ -14,7 +14,7 @@ import {
 } from 'zod';
 import UrlPattern from 'url-pattern';
 
-import { auth as defaultAuthConfig } from '../config/auth.config';
+import { auth as defaultAuthConfig } from '../config/auth.config.js';
 
 import {
   ApiFileConstraint,
@@ -23,7 +23,7 @@ import {
   ApiRouteDefinitionMap,
   ApiSchemaField,
   HttpMethod,
-} from './types';
+} from './types.js';
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);

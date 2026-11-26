@@ -1,20 +1,20 @@
-import { agendaQueueDefaultJobs } from '../config/agendaQueueJobs';
-import { agendaQueueDefaultOptions } from '../config/agendaQueueDefaults';
-import type { StorageIndexPreparation } from '../persistence/maintenance';
-import { resolveExtensionData } from '../extensions/resolution';
-import { loadInstalledExtensionProvidersV2 } from '../extensions/v2';
+import { agendaQueueDefaultJobs } from '../config/agendaQueueJobs.js';
+import { agendaQueueDefaultOptions } from '../config/agendaQueueDefaults.js';
+import type { StorageIndexPreparation } from '../persistence/maintenance.js';
+import { resolveExtensionData } from '../extensions/resolution.js';
+import { loadInstalledExtensionProvidersV2 } from '../extensions/v2.js';
 import {
   loadStartupConfiguration,
   deploymentSchema,
   deploymentDefaults,
   deploymentEnvironmentInputs,
   convertLegacyEnvironment,
-} from '../configuration';
-import { assertPersistenceConfiguration } from '../persistence/selection';
-import { prepareSelectedPersistenceIndexes } from '../persistence/maintenance';
-import { cleanupPersistence, persistenceStatus } from '../persistence/runtime';
-import type { PersistenceOwner } from '../persistence/owner';
-import { selectedAgendaMongoOptions } from '../queues/indexes';
+} from '../configuration/index.js';
+import { assertPersistenceConfiguration } from '../persistence/selection.js';
+import { prepareSelectedPersistenceIndexes } from '../persistence/maintenance.js';
+import { cleanupPersistence, persistenceStatus } from '../persistence/runtime.js';
+import type { PersistenceOwner } from '../persistence/owner.js';
+import { selectedAgendaMongoOptions } from '../queues/indexes.js';
 
 export interface IndexMaintenanceOptions {
   readonly appPath: string;

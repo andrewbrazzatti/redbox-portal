@@ -1,1 +1,1 @@
-export * from '../branding/BrandingThemeCss';
+export * from '../branding/BrandingThemeCss.js';

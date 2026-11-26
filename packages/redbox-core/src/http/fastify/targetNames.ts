@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
-import { ExtensionError } from '../../extensions/loading';
-import { coreHttpNamespaces } from './coreNamespaces';
+import { ExtensionError } from '../../extensions/loading.js';
+import { coreHttpNamespaces } from './coreNamespaces.js';
 
 export const automaticOptionsTarget = 'portal.automatic-options';
 const internalPrefixes = ['redbox.internal.', 'portal.automatic-', 'core-native-http-'] as const;

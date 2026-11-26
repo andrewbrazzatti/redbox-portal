@@ -1,1 +1,1 @@
-export * from '../workspaces/WorkspaceAsync';
+export * from '../workspaces/WorkspaceAsync.js';

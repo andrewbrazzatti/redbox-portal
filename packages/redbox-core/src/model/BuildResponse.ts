@@ -1,7 +1,7 @@
-import { ErrorResponseItemV2 } from './api';
-import { MetaResponseItemV2 } from './api/APIResponseVersion2';
-import type { PublishedRecordJsonSchemaDocument } from '../record-contract/record-json-schema-artifact';
-import type { ContractJsonObject } from '../record-contract/types';
+import { ErrorResponseItemV2 } from './api/index.js';
+import { MetaResponseItemV2 } from './api/APIResponseVersion2.js';
+import type { PublishedRecordJsonSchemaDocument } from '../record-contract/record-json-schema-artifact.js';
+import type { ContractJsonObject } from '../record-contract/types.js';
 
 export const BuildResponseFormat = ['json', 'raw-json'] as const;
 export type BuildResponseFormatType = (typeof BuildResponseFormat)[number];

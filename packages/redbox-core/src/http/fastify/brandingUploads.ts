@@ -5,13 +5,13 @@ import {
   rejectBrandingUpload,
   executeBrandingUpload,
   type BrandingUploadInput,
-} from '../actions/brandingUploads';
-import { requestContext } from '../context';
-import { nativeJsonOutput } from './jsonOutput';
-import { resolvedRequestContract } from './validation';
-import { stageMultipart, validatedMultipart, finishMultipart } from './rawMultipart';
-import { httpReplySubmitted } from './errorBoundary';
-import type { ControllerInstances } from './registration';
+} from '../actions/brandingUploads.js';
+import { requestContext } from '../context.js';
+import { nativeJsonOutput } from './jsonOutput.js';
+import { resolvedRequestContract } from './validation.js';
+import { stageMultipart, validatedMultipart, finishMultipart } from './rawMultipart.js';
+import { httpReplySubmitted } from './errorBoundary.js';
+import type { ControllerInstances } from './registration.js';
 const facts = (request: FastifyRequest) => ({
   params: request.params as Record<string, unknown>,
   query: request.query as Record<string, unknown>,

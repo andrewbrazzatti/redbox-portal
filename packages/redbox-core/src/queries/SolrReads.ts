@@ -6,12 +6,12 @@ import type {
   SolrSearchConfig as SolrConfig,
   SolrCoreConfig as SolrCore,
   SolrCoreOptions as SolrOptions,
-} from '../config/solr.config';
-import type { BrandingModel } from '../model/storage/BrandingModel';
-import type { UserModel } from '../model/storage/UserModel';
-import type { RoleModel } from '../model/storage/RoleModel';
-import type { RecordsService } from '../RecordsService';
-import { recordServiceChronicle } from '../utilities/serviceChronicle';
+} from '../config/solr.config.js';
+import type { BrandingModel } from '../model/storage/BrandingModel.js';
+import type { UserModel } from '../model/storage/UserModel.js';
+import type { RoleModel } from '../model/storage/RoleModel.js';
+import type { RecordsService } from '../RecordsService.js';
+import { recordServiceChronicle } from '../utilities/serviceChronicle.js';
 export interface SolrReadsInput {
   readonly config: SolrConfig;
   readonly log: ILogger;

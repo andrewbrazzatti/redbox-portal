@@ -1,5 +1,5 @@
 import _ from 'lodash';
-import { FigsharePublishingConfigData, WriteBackBinding } from '../../configmodels/FigsharePublishing';
+import { FigsharePublishingConfigData, WriteBackBinding } from '../../configmodels/FigsharePublishing.js';
 import {
   RecordModel,
   FigshareArticle,
@@ -8,8 +8,8 @@ import {
   FigshareSyncState,
   getRecordField,
   setRecordField,
-} from './types';
-import { setSyncState } from '../../integrations/figshare/config';
+} from './types.js';
+import { setSyncState } from '../../integrations/figshare/config.js';
 
 export function getWriteBackUrls(config: FigsharePublishingConfigData, articleId: string): string[] {
   const frontEndUrl = config.connection.frontEndUrl.replace(/\/+$/, '');

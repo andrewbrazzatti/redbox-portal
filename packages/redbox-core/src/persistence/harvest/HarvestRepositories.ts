@@ -1,4 +1,4 @@
-import type { HarvestCounterSummary } from '../../model/storage/HarvestRunModel';
+import type { HarvestCounterSummary } from '../../model/storage/HarvestRunModel.js';
 /** Plain lineage documents. References stay strings, never BSON or loaded models. */
 export interface HarvestRunRow extends Record<string, unknown> {
   id?: string;

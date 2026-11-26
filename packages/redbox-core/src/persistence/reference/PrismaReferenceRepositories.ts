@@ -1,12 +1,12 @@
 import type { MongoCollection } from '@prisma/orm-mongo/orm';
-import type { Contract } from '../prisma/generated/contract';
-import type { CorePrismaClient } from '../prisma/client';
+import type { Contract } from '../prisma/generated/contract.js';
+import type { CorePrismaClient } from '../prisma/client.js';
 import { MongoExistsExpr, MongoFieldFilter } from '@prisma/orm-mongo/query-ast';
 import type { MongoFilterExpr } from '@prisma/orm-mongo/query-ast';
-import { prismaModelValues } from '../prisma/modelValues';
-import { projectReferenceFields } from './selection';
-import { coercePersistenceQueryScalar, persistenceQueryFields } from '../scalars';
-import type { ReferenceCollection } from './physical';
+import { prismaModelValues } from '../prisma/modelValues.js';
+import { projectReferenceFields } from './selection.js';
+import { coercePersistenceQueryScalar, persistenceQueryFields } from '../scalars.js';
+import type { ReferenceCollection } from './physical.js';
 import type {
   ReferenceRepositories,
   Definition,
@@ -17,8 +17,8 @@ import type {
   DashboardDefinition,
   ReportDefinitionRow,
   NamedQueryDefinitionRow,
-} from './ReferenceRepositories';
-import { referenceId as id, encodeReference, decodeReference, referenceOperation } from './physical';
+} from './ReferenceRepositories.js';
+import { referenceId as id, encodeReference, decodeReference, referenceOperation } from './physical.js';
 
 export function prismaReferenceRepositories(client: CorePrismaClient): ReferenceRepositories {
   // A union of model handles shares one Prisma collection API; its decoded row type is the model union.

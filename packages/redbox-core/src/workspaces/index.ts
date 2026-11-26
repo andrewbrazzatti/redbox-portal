@@ -1,1 +1,1 @@
-export * from './WorkspaceTypes';
+export * from './WorkspaceTypes.js';

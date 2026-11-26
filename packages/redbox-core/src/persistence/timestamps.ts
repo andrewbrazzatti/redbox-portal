@@ -1,5 +1,5 @@
-import { coercePersistenceScalar } from './scalars';
-import { PersistenceError } from './errors';
+import { coercePersistenceScalar } from './scalars.js';
+import { PersistenceError } from './errors.js';
 
 /** @internal Preserve supplied model timestamps and Waterline's create/patch distinction. */
 export function persistenceStringTimestamps(

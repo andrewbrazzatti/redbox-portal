@@ -1,8 +1,8 @@
-import type { PersistenceIndexInspection } from '../persistence/indexes';
+import type { PersistenceIndexInspection } from '../persistence/indexes.js';
 import type { Db } from '@agendajs/mongo-backend';
-import { mongoDatabase, mongoResourceDatabase } from '../persistence/runtime';
-import type { PersistenceOwner } from '../persistence/owner';
-import type { AgendaQueueConfig, AgendaQueueOptions } from '../config/agendaQueue.config';
+import { mongoDatabase, mongoResourceDatabase } from '../persistence/runtime.js';
+import type { PersistenceOwner } from '../persistence/owner.js';
+import type { AgendaQueueConfig, AgendaQueueOptions } from '../config/agendaQueue.config.js';
 
 /** Maintenance inspects only backends selected by the effective job configuration. */
 export function selectedAgendaMongoOptions(config: AgendaQueueConfig): AgendaQueueOptions | undefined {

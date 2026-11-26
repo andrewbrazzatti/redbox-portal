@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { coreModuleUrl } from '../utilities/modulePaths.mjs';
-import { Services as Sanitizers } from '../forms/DomSanitizer';
-import { dompurify } from '../config/dompurify.config';
+import { Services as Sanitizers } from '../forms/DomSanitizer.js';
+import { dompurify } from '../config/dompurify.config.js';
 import {
   FormConfigFrame,
   FormModesConfig,
@@ -12,14 +12,14 @@ import {
   QuestionTreeFieldComponentConfigFrame,
   ReusableFormDefinitions,
 } from '@researchdatabox/sails-ng-common';
-import { MigrationV4ToV5FormConfigVisitor } from './migrate-config-v4-v5.visitor';
-import { TemplateFormConfigVisitor } from './template.visitor';
-import { ConstructFormConfigVisitor } from './construct.visitor';
-import { ValidatorFormConfigVisitor } from './validator.visitor';
-import { ClientFormConfigVisitor } from './client.visitor';
+import { MigrationV4ToV5FormConfigVisitor } from './migrate-config-v4-v5.visitor.js';
+import { TemplateFormConfigVisitor } from './template.visitor.js';
+import { ConstructFormConfigVisitor } from './construct.visitor.js';
+import { ValidatorFormConfigVisitor } from './validator.visitor.js';
+import { ClientFormConfigVisitor } from './client.visitor.js';
 // import {VocabInlineFormConfigVisitor} from './vocab-inline.visitor';
-import { AttachmentFieldsVisitor } from './attachment-fields.visitor';
-import { reusableFormDefinitions } from '../config';
+import { AttachmentFieldsVisitor } from './attachment-fields.visitor.js';
+import { reusableFormDefinitions } from '../config/index.js';
 import { cloneDeep as _cloneDeep } from 'lodash';
 import { QuestionTreeHelper } from '@researchdatabox/sails-ng-common';
 

@@ -1,6 +1,6 @@
-import type { ApplicationModule } from '../Application';
-import type { ExtensionFactory } from '../../extensions/contract';
-import type { ResolvedRegistration } from '../../extensions/resolution';
+import type { ApplicationModule } from '../Application.js';
+import type { ExtensionFactory } from '../../extensions/contract.js';
+import type { ResolvedRegistration } from '../../extensions/resolution.js';
 
 /** A selected domain and its owned lifecycle. Overrides return the same concrete domain contract. */
 export interface PortalDomainModule<Domain> extends ApplicationModule {

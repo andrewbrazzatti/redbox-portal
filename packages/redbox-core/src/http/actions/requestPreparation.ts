@@ -1,4 +1,4 @@
-import type { ReferenceRequest } from './reference';
+import type { ReferenceRequest } from './reference.js';
 
 /** Shared input preparation, after beforeAction hooks and before validation. */
 export interface RequestPreparation<Input> {

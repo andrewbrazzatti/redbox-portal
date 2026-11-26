@@ -2,7 +2,7 @@
 import zlib from 'zlib';
 import { Worker } from 'node:worker_threads';
 import { coreModuleUrl, requireFromCore } from '../utilities/modulePaths.mjs';
-import type { BrandingTypefaceInspection } from '../model/BrandingTypeface';
+import type { BrandingTypefaceInspection } from '../model/BrandingTypeface.js';
 
 export const WOFF2_SIGNATURE = 0x774f4632;
 const WOFF2_HEADER_SIZE = 48;

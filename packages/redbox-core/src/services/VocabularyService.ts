@@ -1,1 +1,1 @@
-export * from '../vocabulary/Vocabulary';
+export * from '../vocabulary/Vocabulary.js';

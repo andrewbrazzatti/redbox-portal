@@ -1,11 +1,11 @@
-import type { RecordTriggers } from '../../records/RecordTriggers';
-import type { Services as Workflows } from '../../records/WorkflowTriggers';
-import type { Services as Records } from '../../records/Records';
-import type { Services as Email } from '../../integrations/Email';
-import type { Services as Doi } from '../../integrations/Doi';
-import type { Services as Raid } from '../../integrations/Raid';
-import type { Services as Oni } from '../../integrations/Oni';
-import type { Services as Figshare } from '../../integrations/Figshare';
+import type { RecordTriggers } from '../../records/RecordTriggers.js';
+import type { Services as Workflows } from '../../records/WorkflowTriggers.js';
+import type { Services as Records } from '../../records/Records.js';
+import type { Services as Email } from '../../integrations/Email.js';
+import type { Services as Doi } from '../../integrations/Doi.js';
+import type { Services as Raid } from '../../integrations/Raid.js';
+import type { Services as Oni } from '../../integrations/Oni.js';
+import type { Services as Figshare } from '../../integrations/Figshare.js';
 
 /** Selected instances are resolved only on invocation, preserving initialization order. */
 export function portalRecordOperations(input: {

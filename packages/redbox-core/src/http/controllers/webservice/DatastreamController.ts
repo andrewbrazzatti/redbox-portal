@@ -1,20 +1,20 @@
-import { resolvedRequestContract } from '../../fastify/validation';
+import { resolvedRequestContract } from '../../fastify/validation.js';
 import type { FastifyRequest, FastifyReply } from 'fastify';
-import { RecordController, recordController, type RecordControllerInput } from './RecordController';
-import { requestContext } from '../../context';
-import { defineController } from '../../controllers';
+import { RecordController, recordController, type RecordControllerInput } from './RecordController.js';
+import { requestContext } from '../../context.js';
+import { defineController } from '../../controllers.js';
 import {
   datastreamUploadActorPrelude,
   prepareDatastreamUpload,
   executePreparedDatastreamUpload,
   rejectDatastreamUpload,
   type DatastreamUploadInput,
-} from '../../actions/datastreamUpload';
-import { getRequestValue } from '../../../api-routes/request-extraction';
-import { validatedDatastreamUpload } from '../../fastify/datastreamUploads';
-import { nativeJsonOutput } from '../../fastify/jsonOutput';
-import { httpReplySubmitted } from '../../fastify/errorBoundary';
-import type { StreamingMultipart } from '../../integrations/multipart';
+} from '../../actions/datastreamUpload.js';
+import { getRequestValue } from '../../../api-routes/request-extraction.js';
+import { validatedDatastreamUpload } from '../../fastify/datastreamUploads.js';
+import { nativeJsonOutput } from '../../fastify/jsonOutput.js';
+import { httpReplySubmitted } from '../../fastify/errorBoundary.js';
+import type { StreamingMultipart } from '../../integrations/multipart.js';
 export interface DatastreamControllerInput extends RecordControllerInput {
   readonly datastream: DatastreamUploadInput['datastream'];
   readonly multipart: StreamingMultipart;

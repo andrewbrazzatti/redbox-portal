@@ -10,9 +10,9 @@ import type {
 import { FormOverride, nothingLogger } from '@researchdatabox/sails-ng-common';
 import { performance } from 'perf_hooks';
 
-import type { RecordSchemaLimitsConfig } from '../config/recordSchema.config';
-import { RECORD_SCHEMA_PROBLEM_CODES } from './codes';
-import { freezeDeep } from './deep-freeze';
+import type { RecordSchemaLimitsConfig } from '../config/recordSchema.config.js';
+import { RECORD_SCHEMA_PROBLEM_CODES } from './codes.js';
+import { freezeDeep } from './deep-freeze.js';
 import type {
   ContractCondition,
   ContractNode,
@@ -25,20 +25,20 @@ import type {
   RecordContractPointer,
   RecordContractPublicContext,
   RecordContractValidationSummary,
-} from './types';
+} from './types.js';
 import type {
   RecordContractComponentContribution,
   RecordContractContributorRegistration,
-} from './contributor-registry';
-import { RecordContractContributorRegistry } from './contributor-registry';
+} from './contributor-registry.js';
+import { RecordContractContributorRegistry } from './contributor-registry.js';
 import {
   appendRecordContractPointer,
   joinRecordContractPointer,
   recordContractPointer,
   recordContractPointerFromTokens,
-} from './json-pointer';
-import { CORE_RECORD_CONTRACT_COMPONENT_INVENTORY } from './core-contributors';
-import { snapshotRecordContractPublicContext, type RecordContractEffectiveForm } from './record-contract-context';
+} from './json-pointer.js';
+import { CORE_RECORD_CONTRACT_COMPONENT_INVENTORY } from './core-contributors.js';
+import { snapshotRecordContractPublicContext, type RecordContractEffectiveForm } from './record-contract-context.js';
 
 type UnknownRecord = Readonly<Record<string, unknown>>;
 

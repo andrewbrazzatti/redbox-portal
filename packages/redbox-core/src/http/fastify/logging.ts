@@ -2,10 +2,10 @@ import type { FastifyBaseLogger } from 'fastify';
 import { EventEmitter } from 'node:events';
 import { Worker } from 'node:worker_threads';
 import { writeSync } from 'node:fs';
-import type { PersistenceOwner } from '../../persistence/owner';
-import { runAcceptedPersistenceWork } from '../../persistence/runtime';
-import { retainHttpRequestFollowup } from '../../middleware/requestLifetime';
-import { pinoLoggerDestinations } from '../../utilities/PinoLoggerUtils';
+import type { PersistenceOwner } from '../../persistence/owner.js';
+import { runAcceptedPersistenceWork } from '../../persistence/runtime.js';
+import { retainHttpRequestFollowup } from '../../middleware/requestLifetime.js';
+import { pinoLoggerDestinations } from '../../utilities/PinoLoggerUtils.js';
 
 export interface HttpLogRecord {
   readonly code: string;

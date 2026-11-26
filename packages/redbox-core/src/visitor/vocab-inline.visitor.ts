@@ -1,1 +1,1 @@
-export * from '../forms/VocabInlineFormConfigVisitor';
+export * from '../forms/VocabInlineFormConfigVisitor.js';

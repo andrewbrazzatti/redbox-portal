@@ -7,9 +7,9 @@ import * as Fiber from 'effect/Fiber';
 import * as Ref from 'effect/Ref';
 import * as Schedule from 'effect/Schedule';
 import type { RaidCreateRequest } from '@researchdatabox/raido-openapi-generated-node';
-import { RaidHttpError, RaidPersistenceError, RaidQueueError, RaidSourceRecordError, RaidTimeoutError, isRetryable } from './errors';
-import { RaidAuditTag, RaidConfigTag, RaidHttpClientTag, RaidMappingTag, RaidQueueTag, RaidRecordRepositoryTag, RaidRunContextTag } from './tags';
-import type { RaidOptions, RaidRecord, RaidRuntimeInput, SerializableRaidOptions } from './types';
+import { RaidHttpError, RaidPersistenceError, RaidQueueError, RaidSourceRecordError, RaidTimeoutError, isRetryable } from './errors.js';
+import { RaidAuditTag, RaidConfigTag, RaidHttpClientTag, RaidMappingTag, RaidQueueTag, RaidRecordRepositoryTag, RaidRunContextTag } from './tags.js';
+import type { RaidOptions, RaidRecord, RaidRuntimeInput, SerializableRaidOptions } from './types.js';
 
 type AnyRecord = Record<string, any>;
 
@@ -25,7 +25,7 @@ function deletePath(target: AnyRecord, path: string): void {
 }
 function serializableOptions(options: RaidOptions): SerializableRaidOptions { const { signal: _signal, ...rest } = options; return rest; }
 
-function stage<A, E, R>(action: string, summary: Record<string, unknown>, effect: Effect.Effect<A, E, R>, parent: import('../IntegrationAuditService').IntegrationAuditContext | null) {
+function stage<A, E, R>(action: string, summary: Record<string, unknown>, effect: Effect.Effect<A, E, R>, parent: import('../IntegrationAuditService.js').IntegrationAuditContext | null) {
   return Effect.gen(function* () {
     const audit = yield* RaidAuditTag;
     const ctx = yield* audit.start(action, summary, parent);

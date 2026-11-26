@@ -1,5 +1,5 @@
-import {BrandingModel} from './BrandingModel';
-import {UserModel} from './UserModel';
+import {BrandingModel} from './BrandingModel.js';
+import {UserModel} from './UserModel.js';
 
 export class RoleModel {
     id: string = '';

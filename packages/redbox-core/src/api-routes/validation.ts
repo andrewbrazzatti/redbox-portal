@@ -1,9 +1,9 @@
-import type { ApiRequestInput } from './types';
+import type { ApiRequestInput } from './types.js';
 import { ZodIssue, ZodType } from 'zod';
 
-import { ApiFileConstraint, ApiRequestDefinition, ApiRouteDefinition } from './types';
-import { getRequestFiles, isRecord } from './helpers';
-import { buildRequestSourceInput, extractApiRequest } from './request-extraction';
+import { ApiFileConstraint, ApiRequestDefinition, ApiRouteDefinition } from './types.js';
+import { getRequestFiles, isRecord } from './helpers.js';
+import { buildRequestSourceInput, extractApiRequest } from './request-extraction.js';
 
 export interface ApiValidationIssue {
   path: string;

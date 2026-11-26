@@ -1,9 +1,9 @@
-import type { PersistenceOwner } from './owner';
-import type { LogicalDatastore } from './types';
-import type { PersistenceIndex, PersistenceIndexInspection } from './indexes';
-import { inspectPersistenceIndex, ensurePersistenceIndex, requirePersistenceIndex } from './indexes';
-import { mongoDatabase, persistenceOperation } from './runtime';
-import { PersistenceError } from './errors';
+import type { PersistenceOwner } from './owner.js';
+import type { LogicalDatastore } from './types.js';
+import type { PersistenceIndex, PersistenceIndexInspection } from './indexes.js';
+import { inspectPersistenceIndex, ensurePersistenceIndex, requirePersistenceIndex } from './indexes.js';
+import { mongoDatabase, persistenceOperation } from './runtime.js';
+import { PersistenceError } from './errors.js';
 
 /** The only retained native readiness command: RC19 has no server-version API. */
 export async function inspectPersistenceCollections(

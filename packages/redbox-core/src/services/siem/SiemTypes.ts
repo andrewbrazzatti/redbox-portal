@@ -1,5 +1,5 @@
-import type { SiemDestinationConfig, SiemEventCategory, SiemRedactionConfig, SiemSeverity } from '../../configmodels/SiemConfiguration';
-import type { SecurityEventRow as SecurityEventAttributes } from '../../persistence/siem/SiemRepository';
+import type { SiemDestinationConfig, SiemEventCategory, SiemRedactionConfig, SiemSeverity } from '../../configmodels/SiemConfiguration.js';
+import type { SecurityEventRow as SecurityEventAttributes } from '../../persistence/siem/SiemRepository.js';
 
 export interface SecurityEventInput {
   brandId: string;

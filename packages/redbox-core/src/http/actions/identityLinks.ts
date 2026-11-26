@@ -1,10 +1,10 @@
-import { UserAccountLinkError, type Services as Users } from '../../identity/Users';
-import type { UserAttributes } from '../../persistence/rows';
-import { BrandingModel } from '../../model/storage/BrandingModel';
+import { UserAccountLinkError, type Services as Users } from '../../identity/Users.js';
+import type { UserAttributes } from '../../persistence/rows/index.js';
+import { BrandingModel } from '../../model/storage/BrandingModel.js';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { ApiRouteDefinition } from '../../api-routes/types';
-import { validateApiRouteRequest } from '../../api-routes/validation';
-import { administratorRefusal } from '../actors';
+import type { ApiRouteDefinition } from '../../api-routes/types.js';
+import { validateApiRouteRequest } from '../../api-routes/validation.js';
+import { administratorRefusal } from '../actors.js';
 import {
   referenceData,
   referenceErrors,
@@ -12,7 +12,7 @@ import {
   referenceValue,
   type ReferenceRequest,
   type ReferenceResult,
-} from './reference';
+} from './reference.js';
 export interface IdentityLinksInput {
   readonly users: Pick<
     Users.Users,

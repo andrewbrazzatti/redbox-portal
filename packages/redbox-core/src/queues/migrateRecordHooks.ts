@@ -1,9 +1,9 @@
 import { isDeepStrictEqual } from 'node:util';
-import type { AgendaQueueConfig } from '../config/agendaQueue.config';
-import type { PersistenceOwner } from '../persistence/owner';
-import { mongoDatabase, mongoResourceDatabase } from '../persistence/runtime';
-import { convertBuiltinRecordHook } from '../recordTypes/RecordHookNames';
-import { validateRecordHookConfiguration, RecordHookConfigurationError } from '../services/record-hooks/coordinator';
+import type { AgendaQueueConfig } from '../config/agendaQueue.config.js';
+import type { PersistenceOwner } from '../persistence/owner.js';
+import { mongoDatabase, mongoResourceDatabase } from '../persistence/runtime.js';
+import { convertBuiltinRecordHook } from '../recordTypes/RecordHookNames.js';
+import { validateRecordHookConfiguration, RecordHookConfigurationError } from '../services/record-hooks/coordinator.js';
 
 export const QUEUED_PAYLOAD_OPERATIONS_MIGRATION_NAME = '20261025T010000-v6-persisted-queued-record-hook-operations';
 

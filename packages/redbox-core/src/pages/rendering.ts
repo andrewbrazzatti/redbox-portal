@@ -1,12 +1,12 @@
 import { STATUS_CODES } from 'node:http';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { HttpRequestContext } from '../http/context';
-import { resolveLanguage } from '../http/language';
-import { PageArtifacts } from './Artifacts';
-import { pageLocals } from './locals';
-import { pageCsp, type CspConfig } from './csp';
-import { Services as Navigation } from '../navigation/Navigation';
-import { BrandingModel } from '../model/storage/BrandingModel';
+import type { HttpRequestContext } from '../http/context.js';
+import { resolveLanguage } from '../http/language.js';
+import { PageArtifacts } from './Artifacts.js';
+import { pageLocals } from './locals.js';
+import { pageCsp, type CspConfig } from './csp.js';
+import { Services as Navigation } from '../navigation/Navigation.js';
+import { BrandingModel } from '../model/storage/BrandingModel.js';
 
 export interface PageRenderingFacts {
   readonly context: HttpRequestContext;
@@ -37,7 +37,7 @@ export interface PageRenderingInput {
     id: string;
     name?: string;
   }): Promise<
-    import('../navigation/Navigation').NavigationInput['configuration'] &
+    import('../navigation/Navigation.js').NavigationInput['configuration'] &
       Record<string, unknown> & { webAnalytics?: { enabled?: boolean; provider?: string; trackingId?: string } }
   >;
   languages(brand: { id: string; name?: string }): Promise<{ code: string; displayName: string; enabled?: boolean }[]>;

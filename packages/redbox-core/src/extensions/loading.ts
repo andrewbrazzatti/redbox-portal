@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { isPublicExtensionEntry, resolveExtensionExport } from './exports';
+import { isPublicExtensionEntry, resolveExtensionExport } from './exports.js';
 
 export interface InstalledExtension {
   readonly name: string;

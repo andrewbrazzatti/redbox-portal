@@ -1,6 +1,6 @@
 import { get, set } from 'lodash';
-import { PersistenceError } from '../errors';
-import type { DefinitionValues } from './ReferenceRepositories';
+import { PersistenceError } from '../errors.js';
+import type { DefinitionValues } from './ReferenceRepositories.js';
 export function projectNamedQueryRecords(records: DefinitionValues[], select?: readonly string[]): DefinitionValues[] {
   if (!select) return records;
   return records.map(row => {

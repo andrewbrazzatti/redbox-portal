@@ -1,12 +1,12 @@
-import type { PersistenceOwner } from './owner';
-import { PersistenceError } from './errors';
+import type { PersistenceOwner } from './owner.js';
+import { PersistenceError } from './errors.js';
 import {
   initializePersistence,
   persistenceReady,
   persistenceOperation,
   registerPersistenceResource,
   cleanupPersistenceAfterFailure,
-} from './runtime';
+} from './runtime.js';
 
 interface GroupState {
   repository?: object;

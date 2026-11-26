@@ -1,1 +1,1 @@
-export * from '../integrations/Orcid';
+export * from '../integrations/Orcid.js';

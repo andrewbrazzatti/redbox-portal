@@ -1,9 +1,9 @@
-import type { UserAttributes } from '../rows';
-import type { RoleAttributes } from '../rows';
-import type { UserLinkAttributes } from '../rows';
-import type { UserAuditAttributes } from '../rows';
-import type { PathRuleAttributes } from '../rows';
-import type { WorkspaceAppAttributes } from '../rows';
+import type { UserAttributes } from '../rows/index.js';
+import type { RoleAttributes } from '../rows/index.js';
+import type { UserLinkAttributes } from '../rows/index.js';
+import type { UserAuditAttributes } from '../rows/index.js';
+import type { PathRuleAttributes } from '../rows/index.js';
+import type { WorkspaceAppAttributes } from '../rows/index.js';
 
 /** Plain data only. Credentials never leave the repository's authentication operations. */
 export type Values = Record<string, unknown>;

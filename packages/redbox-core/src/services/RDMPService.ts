@@ -1,1 +1,1 @@
-export * from '../records/RecordTriggers';
+export * from '../records/RecordTriggers.js';

@@ -10,7 +10,7 @@ import {
   MAX_RECORD_SCHEMA_INTEGRATION_PINS,
   normalizeRecordSchemaConfig,
   validateRecordSchemaConfig,
-} from '../config/recordSchema.config';
+} from '../config/recordSchema.config.js';
 import type {
   RecordSchemaArtifactInput,
   RecordSchemaArtifactModel,
@@ -23,8 +23,8 @@ import type {
   RecordSchemaRetentionReportEntry,
   RecordSchemaSaveReferenceInput,
   RecordSchemaUpdateGrantReferenceInput,
-} from '../model/storage/record-schema';
-import type { RecordSchemaProblem, ResolveRecordSchemaResult } from '../model/record-contract';
+} from '../model/storage/record-schema.js';
+import type { RecordSchemaProblem, ResolveRecordSchemaResult } from '../model/record-contract.js';
 import {
   compileRecordJsonSchemaArtifact,
   CORE_RECORD_CONTRACT_COMPONENT_INVENTORY,
@@ -66,18 +66,18 @@ import {
   type RecordJsonSchemaValidationIssue,
   type RecordJsonSchemaValidationResult,
   type RecordSchemaProblemCode,
-} from '../record-contract';
+} from '../record-contract/index.js';
 import {
   getMissingRecordSchemaStorageCapabilities,
   RECORD_SCHEMA_STORAGE_CAPABILITY_METHODS,
   type StorageService,
   type RecordSchemaStorageCapabilityMethod,
-} from '../StorageService';
-import { RECORD_SCHEMA_PROBLEM_CODES } from '../record-contract/codes';
-import type { StorageServiceResponse } from '../StorageServiceResponse';
-import type { ConfiguredRecordContractFormCandidate, FormRecordAccessContext } from '../forms/Forms';
+} from '../StorageService.js';
+import { RECORD_SCHEMA_PROBLEM_CODES } from '../record-contract/codes.js';
+import type { StorageServiceResponse } from '../StorageServiceResponse.js';
+import type { ConfiguredRecordContractFormCandidate, FormRecordAccessContext } from '../forms/Forms.js';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import { isInternalRecordSchemaAuthorizationCapability } from './internal-authorization';
+import { isInternalRecordSchemaAuthorizationCapability } from './internal-authorization.js';
 
 export const RECORD_SCHEMA_LIFECYCLE_ERROR_CODE = 'record-schema.lifecycle-failed' as const;
 

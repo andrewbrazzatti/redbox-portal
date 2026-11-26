@@ -1,14 +1,14 @@
-import type { PoliciesConfig } from '../config/policies.config';
-import type { BoundControllerFactory } from '../http/controllers';
-import type { ControllerRegistration, PortalHttpMethod, RouteAccess } from '../http/contracts';
-import { composeHttpHooks } from '../http/fastify/hooks';
-import { composeHttpFallbacks } from '../http/fastify/fallbacks';
-import { HttpRouteRegistry, type CoreNamespaceConfiguration } from '../http/fastify/registry';
-import { composeControllers } from '../http/fastify/registration';
-import { apiRouteRegistrations, composeRoutes, coreRouteName, type RouteRegistration } from '../http/fastify/routes';
-import type { RedboxExtensionV2 } from './contract';
-import { ExtensionError, inspectInstalledExtensionProviders } from './loading';
-import { orderExtensionDataProviders, resolveExtensionData, type ExtensionDataProvider } from './resolution';
+import type { PoliciesConfig } from '../config/policies.config.js';
+import type { BoundControllerFactory } from '../http/controllers.js';
+import type { ControllerRegistration, PortalHttpMethod, RouteAccess } from '../http/contracts.js';
+import { composeHttpHooks } from '../http/fastify/hooks.js';
+import { composeHttpFallbacks } from '../http/fastify/fallbacks.js';
+import { HttpRouteRegistry, type CoreNamespaceConfiguration } from '../http/fastify/registry.js';
+import { composeControllers } from '../http/fastify/registration.js';
+import { apiRouteRegistrations, composeRoutes, coreRouteName, type RouteRegistration } from '../http/fastify/routes.js';
+import type { RedboxExtensionV2 } from './contract.js';
+import { ExtensionError, inspectInstalledExtensionProviders } from './loading.js';
+import { orderExtensionDataProviders, resolveExtensionData, type ExtensionDataProvider } from './resolution.js';
 
 export interface ExtensionProviderV2 {
   readonly name: string;
@@ -304,7 +304,7 @@ export async function resolveExtensionsV2(
  */
 function orderRouteRegistrations(
   registrations: readonly RouteRegistration[],
-  precedence: readonly import('../http/fastify/routes').RoutePrecedence[]
+  precedence: readonly import('../http/fastify/routes.js').RoutePrecedence[]
 ): RouteRegistration[] {
   const groups = new Map<string, RouteRegistration[]>();
   for (const registration of registrations) {

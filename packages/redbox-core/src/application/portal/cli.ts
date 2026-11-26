@@ -1,14 +1,14 @@
 import path from 'node:path';
 import pino, { type Level, type Logger } from 'pino';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import { ConfigurationError } from '../../configuration/resolution';
-import { ExtensionError } from '../../extensions/loading';
-import { prepareSelectedPersistenceIndexes } from '../../persistence/maintenance';
-import { cleanupPersistence, persistenceStatus } from '../../persistence/runtime';
-import { selectedAgendaMongoOptions } from '../../queues/indexes';
-import { rememberPinoLoggerDestination } from '../../utilities/PinoLoggerUtils';
-import type { PortalApplicationOptions } from './application';
-import { createDefaultPortalApplication, createDefaultPortalHost } from './defaults';
+import { ConfigurationError } from '../../configuration/resolution.js';
+import { ExtensionError } from '../../extensions/loading.js';
+import { prepareSelectedPersistenceIndexes } from '../../persistence/maintenance.js';
+import { cleanupPersistence, persistenceStatus } from '../../persistence/runtime.js';
+import { selectedAgendaMongoOptions } from '../../queues/indexes.js';
+import { rememberPinoLoggerDestination } from '../../utilities/PinoLoggerUtils.js';
+import type { PortalApplicationOptions } from './application.js';
+import { createDefaultPortalApplication, createDefaultPortalHost } from './defaults.js';
 
 type PortalCliMode = '--initialize-only' | '--maintenance=indexes:inspect' | '--maintenance=indexes:ensure';
 

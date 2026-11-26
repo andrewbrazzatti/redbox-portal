@@ -1,8 +1,8 @@
 import _ from 'lodash';
 import { firstValueFrom } from 'rxjs';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { Services as Email } from './Email';
-import { IntegrationAuditModel, IntegrationAuditStatus } from '../model/storage/IntegrationAuditModel';
+import type { Services as Email } from './Email.js';
+import { IntegrationAuditModel, IntegrationAuditStatus } from '../model/storage/IntegrationAuditModel.js';
 
 export interface IntegrationNotificationPayload {
   kind: 'failure' | 'recovery';

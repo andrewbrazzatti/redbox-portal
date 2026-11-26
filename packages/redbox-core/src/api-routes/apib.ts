@@ -1,5 +1,5 @@
-import { ApiRouteDefinition } from './types';
-import { ensureUniqueApiRoutes, getFileConstraintDescription } from './helpers';
+import { ApiRouteDefinition } from './types.js';
+import { ensureUniqueApiRoutes, getFileConstraintDescription } from './helpers.js';
 
 export interface ApiBlueprintBuildOptions {
   branding?: string;

@@ -1,6 +1,6 @@
-import type { IntegrationAuditContext, Services as Audits } from '../../queries/IntegrationAudits';
-import { IntegrationAuditAction, IntegrationAuditName } from '../../model/storage/IntegrationAuditModel';
-import type { FigshareRunContext } from '../../services/figshare-v2/types';
+import type { IntegrationAuditContext, Services as Audits } from '../../queries/IntegrationAudits.js';
+import { IntegrationAuditAction, IntegrationAuditName } from '../../model/storage/IntegrationAuditModel.js';
+import type { FigshareRunContext } from '../../services/figshare-v2/types.js';
 
 export function createFigshareAudit(
   service: Pick<Audits.IntegrationAuditService, 'startAudit' | 'completeAudit' | 'failAudit'> | undefined

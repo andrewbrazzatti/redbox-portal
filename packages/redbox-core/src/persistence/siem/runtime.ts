@@ -1,6 +1,6 @@
-import type { SiemRepository } from './SiemRepository';
-import { definePersistenceGroup } from '../groupRuntime';
-import { prismaDatabase } from '../runtime';
+import type { SiemRepository } from './SiemRepository.js';
+import { definePersistenceGroup } from '../groupRuntime.js';
+import { prismaDatabase } from '../runtime.js';
 
 const group = definePersistenceGroup<SiemRepository>('siem', async app => {
   const { inspectSiemPersistence } = await import('./preflight.js');

@@ -1,4 +1,4 @@
-import type { FigshareSyncModel, FigshareIntentKind } from '../../model/storage/FigshareSyncModel';
+import type { FigshareSyncModel, FigshareIntentKind } from '../../model/storage/FigshareSyncModel.js';
 export class FigshareLeaseLost extends Error {
   constructor() {
     super('Figshare worker lease was lost');
@@ -11,4 +11,4 @@ export function nextAction(work: FigshareSyncModel['work']): number | null {
   return times.length ? Math.min(...times) : null;
 }
 
-export type { FigshareSyncRepository as FigshareSyncStore } from '../../persistence/figshare/FigshareSyncRepository';
+export type { FigshareSyncRepository as FigshareSyncStore } from '../../persistence/figshare/FigshareSyncRepository.js';

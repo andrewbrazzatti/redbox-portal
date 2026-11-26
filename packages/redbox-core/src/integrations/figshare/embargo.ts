@@ -1,12 +1,12 @@
-import { FigsharePublishingConfigData } from '../../configmodels/FigsharePublishing';
-import { FigshareClient } from '../../services/figshare-v2/http';
+import { FigsharePublishingConfigData } from '../../configmodels/FigsharePublishing.js';
+import { FigshareClient } from '../../services/figshare-v2/http.js';
 import {
   RecordModel,
   FigshareArticle,
   FigshareEmbargoPayload,
   FigshareEmbargoType,
-} from '../../services/figshare-v2/types';
-import type { FigshareMetadataInput } from './metadata';
+} from '../../services/figshare-v2/types.js';
+import type { FigshareMetadataInput } from './metadata.js';
 
 export function createFigshareEmbargo(input: Pick<FigshareMetadataInput, 'bindings' | 'bindingContext'>) {
   const { evaluateBinding } = input.bindings;

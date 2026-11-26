@@ -1,25 +1,25 @@
 import type { MongoCollection } from '@prisma/orm-mongo/orm';
-import type { Contract } from '../prisma/generated/contract';
-import type { CorePrismaClient } from '../prisma/client';
+import type { Contract } from '../prisma/generated/contract.js';
+import type { CorePrismaClient } from '../prisma/client.js';
 import { MongoFieldFilter } from '@prisma/orm-mongo/query-ast';
 import type { MongoFilterExpr } from '@prisma/orm-mongo/query-ast';
-import { prismaModelValues } from '../prisma/modelValues';
-import { assertPersistencePatch, coercePersistenceQueryScalar, persistenceQueryFields } from '../scalars';
+import { prismaModelValues } from '../prisma/modelValues.js';
+import { assertPersistencePatch, coercePersistenceQueryScalar, persistenceQueryFields } from '../scalars.js';
 import type {
   ConfigurationRepositories,
   AppConfiguration,
   DashboardAggregate,
   TranslationBundle,
   TranslationEntry,
-} from './ConfigurationRepositories';
+} from './ConfigurationRepositories.js';
 import {
   configurationId as id,
   encodeConfiguration as encode,
   decodeConfiguration as decode,
   configurationOperation as operation,
-} from './physical';
-import type { ConfigurationCollection } from './physical';
-import { prismaSecretLeases } from './PrismaSecretLeases';
+} from './physical.js';
+import type { ConfigurationCollection } from './physical.js';
+import { prismaSecretLeases } from './PrismaSecretLeases.js';
 
 /** Model CRUD with submitted-field patches; decoded nulls are never written back. */
 export function prismaConfigurationRepositories(client: CorePrismaClient): ConfigurationRepositories {

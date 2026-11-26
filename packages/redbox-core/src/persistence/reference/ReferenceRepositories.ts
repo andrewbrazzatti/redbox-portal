@@ -1,4 +1,4 @@
-import type { DashboardTableConfig } from '../../config/workflow.config';
+import type { DashboardTableConfig } from '../../config/workflow.config.js';
 /** Plain reference definitions. BSON identities and loaded models stay in adapters. */
 export interface Definition extends Record<string, unknown> {
   id: string;

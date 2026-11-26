@@ -2,22 +2,22 @@ import { Observable, firstValueFrom, from } from 'rxjs';
 import _ from 'lodash';
 import { defer } from 'rxjs';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { ReferenceRepositories } from '../persistence/reference/ReferenceRepositories';
-import { BrandingModel } from '../model/storage/BrandingModel';
-import { DashboardTypeModel } from '../model/storage/DashboardTypeModel';
+import type { ReferenceRepositories } from '../persistence/reference/ReferenceRepositories.js';
+import { BrandingModel } from '../model/storage/BrandingModel.js';
+import { DashboardTypeModel } from '../model/storage/DashboardTypeModel.js';
 import { TemplateCompileInput } from '@researchdatabox/sails-ng-common';
-import type { DashboardViewDefinition, DashboardViewStepDefinition } from '../config/dashboardview.config';
+import type { DashboardViewDefinition, DashboardViewStepDefinition } from '../config/dashboardview.config.js';
 import type {
   DashboardTableConfig as WorkflowDashboardTableConfig,
   DashboardTableSeedConfig,
-} from '../config/workflow.config';
+} from '../config/workflow.config.js';
 import type {
   DashboardTypeConfigData,
   WorkflowStateDashboardConfig,
   RecordTypeOverride,
   ViewOverride,
-} from '../configmodels/DashboardTableOverrideConfig';
-import type { DashboardSettings, DashboardTarget } from '../configmodels/DashboardSettings';
+} from '../configmodels/DashboardTableOverrideConfig.js';
+import type { DashboardSettings, DashboardTarget } from '../configmodels/DashboardSettings.js';
 
 type DashboardTypeDefinition = {
   name: string;
@@ -44,19 +44,19 @@ type DashboardTypeUpdateInput = DashboardTypeInput;
 export interface DashboardTypesInput {
   readonly references: Pick<ReferenceRepositories, 'dashboardTypes'>;
   readonly configuration: Pick<
-    import('../persistence/configuration/ConfigurationRepositories').ConfigurationRepositories,
+    import('../persistence/configuration/ConfigurationRepositories.js').ConfigurationRepositories,
     'appConfigs'
   >;
   readonly config: {
     appmode: { bootstrapAlways?: boolean };
-    dashboardtype: import('../config/dashboardtype.config').DashboardTypeConfig;
-    dashboardview?: import('../config/dashboardview.config').DashboardViewConfig;
+    dashboardtype: import('../config/dashboardtype.config.js').DashboardTypeConfig;
+    dashboardview?: import('../config/dashboardview.config.js').DashboardViewConfig;
     recordtype: unknown;
     workflow: unknown;
   };
   readonly log: ILogger;
-  readonly recordTypes: Pick<import('../recordTypes/RecordTypes').RecordTypes, 'get'>;
-  readonly dashboardConfig: Pick<import('./DashboardConfig').Services.DashboardConfig, 'getRuntimeTargetSettings'>;
+  readonly recordTypes: Pick<import('../recordTypes/RecordTypes.js').RecordTypes, 'get'>;
+  readonly dashboardConfig: Pick<import('./DashboardConfig.js').Services.DashboardConfig, 'getRuntimeTargetSettings'>;
 }
 
 export namespace Services {

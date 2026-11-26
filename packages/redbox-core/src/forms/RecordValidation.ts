@@ -33,18 +33,18 @@ import {
   SuggestedValidationSummaryComponentName,
   ValidatorsSupport,
 } from '@researchdatabox/sails-ng-common';
-import type { RecordValidationConfig } from '../config/recordValidation.config';
+import type { RecordValidationConfig } from '../config/recordValidation.config.js';
 import {
   isRecordSchemaUnknownProperties,
   resolveRecordSchemaUnknownProperties,
   type RecordTypeRecordSchemaConfig,
   validateRecordTypeRecordSchemaConfig,
-} from '../config/recordSchema.config';
-import type { RecordTypeValidationConfig } from '../config/recordtype.config';
-import type { WorkflowStageConfig } from '../config/workflow.config';
-import type { RecordMetaMetadata, RecordWorkflow } from '../model/storage/RecordModel';
-import { formatRecordFormFingerprint } from '../RecordFormFingerprint';
-import { RecordContractContextResolutionError } from '../record-contract/record-contract-context';
+} from '../config/recordSchema.config.js';
+import type { RecordTypeValidationConfig } from '../config/recordtype.config.js';
+import type { WorkflowStageConfig } from '../config/workflow.config.js';
+import type { RecordMetaMetadata, RecordWorkflow } from '../model/storage/RecordModel.js';
+import { formatRecordFormFingerprint } from '../RecordFormFingerprint.js';
+import { RecordContractContextResolutionError } from '../record-contract/record-contract-context.js';
 import type {
   RecordContractContext,
   RecordContractContextActor,
@@ -54,14 +54,14 @@ import type {
   RecordContractReusableFormDefinitions,
   RecordContractSourceForm,
   RecordContractUpdateContext,
-} from '../record-contract/record-contract-context';
-import type { FormAttributes } from '../persistence/rows';
-import { ConstructFormConfigVisitor } from '../visitor/construct.visitor';
+} from '../record-contract/record-contract-context.js';
+import type { FormAttributes } from '../persistence/rows/index.js';
+import { ConstructFormConfigVisitor } from '../visitor/construct.visitor.js';
 import {
   ValidatorFormConfigVisitor,
   type FormValueTransformation,
   type ValidatorFormConfigResult,
-} from './ValidatorFormConfigVisitor';
+} from './ValidatorFormConfigVisitor.js';
 
 export const RECORD_VALIDATION_DIAGNOSTIC_CODES = {
   formReferenceMissing: 'record-validation-form-reference-missing',
@@ -797,17 +797,17 @@ function isValidationGroupExpression(value: unknown): value is FormExpressionsCo
 export interface RecordValidationInput {
   readonly log: ILogger;
   readonly config: {
-    readonly recordSchema?: Partial<import('../config/recordSchema.config').RecordSchemaConfig>;
+    readonly recordSchema?: Partial<import('../config/recordSchema.config.js').RecordSchemaConfig>;
     readonly recordValidation?: RecordValidationConfig;
-    readonly recordtype?: import('../config/recordtype.config').RecordTypeConfig;
+    readonly recordtype?: import('../config/recordtype.config.js').RecordTypeConfig;
     readonly reusableFormDefinitions?: ReusableFormDefinitions;
-    readonly validators?: import('../config/validators.config').ValidatorsConfig;
+    readonly validators?: import('../config/validators.config.js').ValidatorsConfig;
   };
   readonly readers: Pick<
     RecordValidationServiceDependencies,
     'loadRecord' | 'loadRecordType' | 'loadStartingWorkflowStep' | 'loadWorkflowStep' | 'loadWorkflowSteps' | 'loadForm'
   >;
-  readonly html: import('./ValidatorFormConfigVisitor').HtmlValidationInput;
+  readonly html: import('./ValidatorFormConfigVisitor.js').HtmlValidationInput;
 }
 
 /**

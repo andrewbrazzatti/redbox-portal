@@ -1,7 +1,7 @@
 import * as _ from 'lodash';
-import { BrandingModel } from '../model/storage/BrandingModel';
+import { BrandingModel } from '../model/storage/BrandingModel.js';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { Services as Vocabulary } from '../vocabulary/Vocabulary';
+import type { Services as Vocabulary } from '../vocabulary/Vocabulary.js';
 export interface FormPrehydrateInput {
   readonly config: {
     readonly form?: { readonly prehydrate?: { readonly enabled?: boolean; readonly maxVocabSelections?: number } };

@@ -1,5 +1,5 @@
-import type { FigshareFixtureConfig, FigsharePublishingConfigData } from '../../configmodels/FigsharePublishing';
-import { FigshareSyncState, getRecordField, setRecordField, RecordModel } from '../../services/figshare-v2/types';
+import type { FigshareFixtureConfig, FigsharePublishingConfigData } from '../../configmodels/FigsharePublishing.js';
+import { FigshareSyncState, getRecordField, setRecordField, RecordModel } from '../../services/figshare-v2/types.js';
 export interface ResolvedFigsharePublishingConfigData extends FigsharePublishingConfigData {
   /** Keeps source saves valid while preventing queued execution until configuration is corrected. */
   processingError?: string;
@@ -26,10 +26,10 @@ export function setSyncState(
   setRecordField(record, config.record.errorPath, syncState.lastError ?? '');
 }
 
-import type { FigshareDevConfig } from '../../config/figshareDev.config';
-import type { BrandingModel } from '../../model/storage/BrandingModel';
-import { resolveFigsharePublishingConfigData } from '../../queries/FigshareStatus';
-import { resolveFigshareVocabularyConfigData } from '../../vocabulary/FigshareConfiguration';
+import type { FigshareDevConfig } from '../../config/figshareDev.config.js';
+import type { BrandingModel } from '../../model/storage/BrandingModel.js';
+import { resolveFigsharePublishingConfigData } from '../../queries/FigshareStatus.js';
+import { resolveFigshareVocabularyConfigData } from '../../vocabulary/FigshareConfiguration.js';
 
 export interface FigshareConfigurationInput {
   configuration(name: string): unknown;

@@ -176,7 +176,7 @@ import { FormConfigVisitor } from '@researchdatabox/sails-ng-common';
 import { FormModesConfig } from '@researchdatabox/sails-ng-common';
 import { FormPathHelper } from '@researchdatabox/sails-ng-common';
 import { isTypeWithComponentDefinitions } from '@researchdatabox/sails-ng-common';
-import { JsonTypeDefSchemaFormConfigVisitor } from './json-type-def.visitor';
+import { JsonTypeDefSchemaFormConfigVisitor } from './json-type-def.visitor.js';
 import { guessType } from '@researchdatabox/sails-ng-common';
 import { FormOverride } from '@researchdatabox/sails-ng-common';
 import { GroupFieldComponentName } from '@researchdatabox/sails-ng-common';

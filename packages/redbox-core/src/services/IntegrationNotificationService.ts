@@ -1,1 +1,1 @@
-export * from '../integrations/IntegrationNotifications';
+export * from '../integrations/IntegrationNotifications.js';

@@ -1,5 +1,5 @@
 import type { FastifyReply } from 'fastify';
-import type { JsonOutput } from '../actions/jsonOutput';
+import type { JsonOutput } from '../actions/jsonOutput.js';
 /** Publish serialized JSON, including the qualified onSend replacement and
  * conditional-response handoffs, while the action's error guard is active. */
 export function nativeJsonOutput(

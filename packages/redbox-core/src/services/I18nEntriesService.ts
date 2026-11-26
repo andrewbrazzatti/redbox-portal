@@ -1,1 +1,1 @@
-export * from '../translations/I18nEntries';
+export * from '../translations/I18nEntries.js';

@@ -19,18 +19,18 @@
 
 import { Observable, of, from } from 'rxjs';
 import { concatMap, last } from 'rxjs/operators';
-import { RBValidationError } from '../model/RBValidationError';
-import { BrandingModel } from '../model/storage/BrandingModel';
-import { RecordModel } from '../model/storage/RecordModel';
+import { RBValidationError } from '../model/RBValidationError.js';
+import { BrandingModel } from '../model/storage/BrandingModel.js';
+import { RecordModel } from '../model/storage/RecordModel.js';
 import _ from 'lodash';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { RecordsService } from '../RecordsService';
-import type { Services as Translation } from '../translations/Translation';
-import { metTriggerCondition } from '../utilities/metTriggerCondition';
-import { recordServiceChronicle } from '../utilities/serviceChronicle';
-import { momentShim as moment } from '../shims/momentShim';
+import type { RecordsService } from '../RecordsService.js';
+import type { Services as Translation } from '../translations/Translation.js';
+import { metTriggerCondition } from '../utilities/metTriggerCondition.js';
+import { recordServiceChronicle } from '../utilities/serviceChronicle.js';
+import { momentShim as moment } from '../shims/momentShim.js';
 import numeral from 'numeral';
-import { createRecordMetadataDelta } from '../RecordsService';
+import { createRecordMetadataDelta } from '../RecordsService.js';
 
 export interface WorkflowTriggersInput {
   readonly log: ILogger;

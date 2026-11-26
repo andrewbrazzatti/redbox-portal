@@ -2,23 +2,23 @@ import _ from 'lodash';
 import * as Effect from 'effect/Effect';
 import * as Fiber from 'effect/Fiber';
 import type { ILogger, ReusableFormDefinitions } from '@researchdatabox/sails-ng-common';
-import type { RecordConfig } from '../config/record.config';
-import type { RecordValidationConfig } from '../config/recordValidation.config';
-import type { RecordSchemaConfig } from '../config/recordSchema.config';
-import type { RecordTypeConfig } from '../config/recordtype.config';
-import type { ValidatorsConfig } from '../config/validators.config';
-import type { JsonLdConfig } from '../config/jsonld.config';
-import type { BootstrapConfig } from '../config/bootstrap.config';
-import type { StorageConfig } from '../config/storage.config';
-import type { StorageRepositories } from '../persistence/storage/StorageRepositories';
-import type { RecordTypes } from '../recordTypes/RecordTypes';
-import type { Services as Workflow } from '../workflows/WorkflowSteps';
-import type { Forms } from '../forms/Forms';
-import type { Services as Users } from '../identity/Users';
-import type { Services as Roles } from '../identity/Roles';
-import type { Services as Schema } from '../recordSchema/RecordSchema';
-import { recordServiceChronicle } from '../utilities/serviceChronicle';
-import { metTriggerCondition } from '../utilities/metTriggerCondition';
+import type { RecordConfig } from '../config/record.config.js';
+import type { RecordValidationConfig } from '../config/recordValidation.config.js';
+import type { RecordSchemaConfig } from '../config/recordSchema.config.js';
+import type { RecordTypeConfig } from '../config/recordtype.config.js';
+import type { ValidatorsConfig } from '../config/validators.config.js';
+import type { JsonLdConfig } from '../config/jsonld.config.js';
+import type { BootstrapConfig } from '../config/bootstrap.config.js';
+import type { StorageConfig } from '../config/storage.config.js';
+import type { StorageRepositories } from '../persistence/storage/StorageRepositories.js';
+import type { RecordTypes } from '../recordTypes/RecordTypes.js';
+import type { Services as Workflow } from '../workflows/WorkflowSteps.js';
+import type { Forms } from '../forms/Forms.js';
+import type { Services as Users } from '../identity/Users.js';
+import type { Services as Roles } from '../identity/Roles.js';
+import type { Services as Schema } from '../recordSchema/RecordSchema.js';
+import { recordServiceChronicle } from '../utilities/serviceChronicle.js';
+import { metTriggerCondition } from '../utilities/metTriggerCondition.js';
 
 export interface RecordPipelineConfig {
   readonly record: RecordConfig;
@@ -71,12 +71,12 @@ export interface RecordPipelineInput {
   runAcceptedWork?<T>(operation: () => Promise<T>): Promise<T>;
 }
 
-import { RecordCreateAuthorization, resolvedWorkflowTargetDiagnostic } from '../records/RecordCreateAuthorization';
-import { DeletedRecordReader } from '../records/DeletedRecordReader';
-import { RecordAuditReader } from '../queries/RecordAuditReader';
-import { hasViewAccess, hasEditAccess, hasTransitionRoleAuthorization } from '../records/access';
-import type { FigshareSourceIntents } from './FigshareSourceIntents';
-import { assertRecordFieldPaths } from '../RecordWriteOptions';
+import { RecordCreateAuthorization, resolvedWorkflowTargetDiagnostic } from './RecordCreateAuthorization.js';
+import { DeletedRecordReader } from './DeletedRecordReader.js';
+import { RecordAuditReader } from '../queries/RecordAuditReader.js';
+import { hasViewAccess, hasEditAccess, hasTransitionRoleAuthorization } from './access.js';
+import type { FigshareSourceIntents } from './FigshareSourceIntents.js';
+import { assertRecordFieldPaths } from '../RecordWriteOptions.js';
 // Copyright (c) 2017 Queensland Cyber Infrastructure Foundation (http://www.qcif.edu.au/)
 //
 // GNU GENERAL PUBLIC LICENSE
@@ -99,24 +99,24 @@ import { assertRecordFieldPaths } from '../RecordWriteOptions';
 import { of, from, mergeMap as flatMap, firstValueFrom, throwError } from 'rxjs';
 import { concatMap, last, catchError } from 'rxjs/operators';
 
-import { DatastreamService } from '../DatastreamService';
-import { Datastream } from '../Datastream';
-import { QueueService } from '../QueueService';
+import { DatastreamService } from '../DatastreamService.js';
+import { Datastream } from '../Datastream.js';
+import { QueueService } from '../QueueService.js';
 import {
   RecordAuditModel,
   RecordAuditActionType,
   type RecordMutationAuditConcurrency,
-} from '../model/storage/RecordAuditModel';
-import { RecordsService } from '../RecordsService';
-import { SearchService } from '../SearchService';
+} from '../model/storage/RecordAuditModel.js';
+import { RecordsService } from '../RecordsService.js';
+import { SearchService } from '../SearchService.js';
 
-import { StorageService } from '../StorageService';
-import { StorageMutationResponse, StorageServiceResponse } from '../StorageServiceResponse';
-import { RBValidationError } from '../model/RBValidationError';
-import { RecordModel } from '../model/storage/RecordModel';
-import { RecordTypeModel } from '../model/storage/RecordTypeModel';
-import { BrandingModel } from '../model/storage/BrandingModel';
-import type { UserModel } from '../model/storage/UserModel';
+import { StorageService } from '../StorageService.js';
+import { StorageMutationResponse, StorageServiceResponse } from '../StorageServiceResponse.js';
+import { RBValidationError } from '../model/RBValidationError.js';
+import { RecordModel } from '../model/storage/RecordModel.js';
+import { RecordTypeModel } from '../model/storage/RecordTypeModel.js';
+import { BrandingModel } from '../model/storage/BrandingModel.js';
+import type { UserModel } from '../model/storage/UserModel.js';
 import {
   isDeletedRecordLifecycleOperation,
   isDeletedRecordLifecycleOperationForState,
@@ -125,7 +125,7 @@ import {
   type DeletedRecordLifecycleOperationKind,
   type DeletedRecordLifecycleState,
   type DeletedRecordModel,
-} from '../model/storage/DeletedRecordModel';
+} from '../model/storage/DeletedRecordModel.js';
 
 import axios from 'axios';
 import { escape as luceneEscapeQuery } from 'lucene-escape-query';
@@ -135,14 +135,14 @@ import { DateTime } from 'luxon';
 
 import { Readable } from 'node:stream';
 import { createHash, randomUUID } from 'node:crypto';
-import type { FormAttributes } from '../persistence/rows';
-import { normalizeRecordRelations } from '../config/recordtype.config';
-import { isRecordSchemaEnabled } from '../config/recordSchema.config';
-import { RECORD_POST_COMMIT_RECONCILIATION_JOB_NAME } from '../config/agendaQueue.config';
+import type { FormAttributes } from '../persistence/rows/index.js';
+import { normalizeRecordRelations } from '../config/recordtype.config.js';
+import { isRecordSchemaEnabled } from '../config/recordSchema.config.js';
+import { RECORD_POST_COMMIT_RECONCILIATION_JOB_NAME } from '../config/agendaQueue.config.js';
 import {
   emitRecordConcurrencyEvent,
   type RecordConcurrencyPreconditionResult,
-} from '../RecordConcurrencyObservability';
+} from '../RecordConcurrencyObservability.js';
 import {
   createRecordMetadataDelta,
   type InternalRecomputableMutationOptions,
@@ -154,7 +154,7 @@ import {
   type RecordRelationshipGraph,
   type RecordMetaWithRelationships,
   type RecordTypeLookupSummary,
-} from '../RecordsService';
+} from '../RecordsService.js';
 import {
   createRecordSaveContext,
   isInternalRecordValidationBypass,
@@ -167,7 +167,7 @@ import {
   type RecordSaveSchemaOutcomeInput,
   RecordSaveTracker,
   resolveStorageMutationState,
-} from '../RecordSaveResponse';
+} from '../RecordSaveResponse.js';
 import {
   isRecordSaveRequestId,
   isRecordRevision,
@@ -189,30 +189,30 @@ import {
   RECORD_ENTITY_TAG_RECORD_ID_MAX_LENGTH,
   type RecordConcurrencyResolution,
 } from '@researchdatabox/sails-ng-common';
-import { formatRecordEntityTag } from '../RecordEntityTag';
-import { resolveRecordFormFingerprint } from '../RecordFormFingerprint';
-import { normalizeAttachmentStagingFileId } from '../AttachmentStagingIdentity';
+import { formatRecordEntityTag } from '../RecordEntityTag.js';
+import { resolveRecordFormFingerprint } from '../RecordFormFingerprint.js';
+import { normalizeAttachmentStagingFileId } from '../AttachmentStagingIdentity.js';
 import {
   INITIAL_RECORD_REVISION,
   hasFullRecordStorageConcurrencyCapability,
   nextRecordRevision,
   type RecordStorageMutationOptions,
   type StorageMutationNonApplicationReason,
-} from '../RecordStorageConcurrency';
-import type { AttachmentMetadataServiceContract } from '../persistence/storage/StorageRepositories';
-import { createActionExecutionOperation, createActionExecutionSupervisor } from '../action-execution/executor';
+} from '../RecordStorageConcurrency.js';
+import type { AttachmentMetadataServiceContract } from '../persistence/storage/StorageRepositories.js';
+import { createActionExecutionOperation, createActionExecutionSupervisor } from '../action-execution/executor.js';
 import {
   projectRecordHookExecutionAuditSummary,
   type DetachedAuditFinalization,
   type RecordHookExecutionAuditSummary,
-} from '../action-execution/audit';
-import type { ActionExecutionDependencies, ActionExecutionOperation } from '../action-execution/types';
+} from '../action-execution/audit.js';
+import type { ActionExecutionDependencies, ActionExecutionOperation } from '../action-execution/types.js';
 import {
   RecordHookCoordinator,
   validateRecordHookConfiguration,
   type RecordHookPostSyncResult,
-} from '../services/record-hooks/coordinator';
-import { classifyRecordWrite, recordWriteRequiresFormValidation } from '../RecordWriteClassification';
+} from '../services/record-hooks/coordinator.js';
+import { classifyRecordWrite, recordWriteRequiresFormValidation } from '../RecordWriteClassification.js';
 import {
   RECORD_VALIDATION_DIAGNOSTIC_CODES,
   resolveValidationMode,
@@ -221,7 +221,7 @@ import {
   type RecordValidationRequest,
   type RecordValidationResult,
   type RecordValidationWriteKind,
-} from '../forms/RecordValidation';
+} from '../forms/RecordValidation.js';
 import {
   RECORD_SCHEMA_PROBLEM_CODES,
   recordContractPointer,
@@ -229,7 +229,7 @@ import {
   type PublishedRecordJsonSchemaDocument,
   type RecordJsonSchemaValidationIssue,
   type RecordSchemaProblemCode,
-} from '../record-contract';
+} from '../record-contract/index.js';
 import type {
   ResolveCreateRecordSchemaRequest,
   ResolveCreateRecordSchemaResult,
@@ -238,8 +238,8 @@ import type {
   PersistRecordSchemaSaveUsageRequest,
   PersistRecordSchemaSaveUsageResult,
   ValidateResolvedRecordSchemaResult,
-} from '../recordSchema/RecordSchema';
-import { issueInternalRecordSchemaAuthorizationCapability } from '../recordSchema/internal-authorization';
+} from '../recordSchema/RecordSchema.js';
+import { issueInternalRecordSchemaAuthorizationCapability } from '../recordSchema/internal-authorization.js';
 
 /**
  * Detached post hooks remain fire-and-forget to the save caller, but audit

@@ -1,1 +1,1 @@
-export * from '../integrations/Email';
+export * from '../integrations/Email.js';

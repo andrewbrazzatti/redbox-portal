@@ -1,17 +1,17 @@
 import _ from 'lodash';
-import type { RecordTypes } from '../../recordTypes';
-import type { Services as WorkflowServices } from '../../workflows/WorkflowSteps';
-import type { Services as WorkspaceServices } from '../../workspaces/WorkspaceTypes';
-import type { Services as DashboardServices } from '../../dashboards/DashboardTypes';
-import { Services as DashboardConfiguration } from '../../dashboards/DashboardConfig';
-import type { I18nEntries } from '../../translations/I18nEntries';
-import { RecordTypeResponseModel } from '../../model/RecordTypeResponseModel';
-import { DashboardTypeResponseModel } from '../../model/DashboardTypeResponseModel';
-import { DashboardViewResponseModel } from '../../model/DashboardViewResponseModel';
-import { BrandingModel } from '../../model/storage/BrandingModel';
-import type { RecordTypeModel } from '../../model/storage/RecordTypeModel';
-import { normalizeRecordRelations } from '../../config/recordtype.config';
-import { apiNoCacheHeaders } from '../apiResponses';
+import type { RecordTypes } from '../../recordTypes/index.js';
+import type { Services as WorkflowServices } from '../../workflows/WorkflowSteps.js';
+import type { Services as WorkspaceServices } from '../../workspaces/WorkspaceTypes.js';
+import type { Services as DashboardServices } from '../../dashboards/DashboardTypes.js';
+import { Services as DashboardConfiguration } from '../../dashboards/DashboardConfig.js';
+import type { I18nEntries } from '../../translations/I18nEntries.js';
+import { RecordTypeResponseModel } from '../../model/RecordTypeResponseModel.js';
+import { DashboardTypeResponseModel } from '../../model/DashboardTypeResponseModel.js';
+import { DashboardViewResponseModel } from '../../model/DashboardViewResponseModel.js';
+import { BrandingModel } from '../../model/storage/BrandingModel.js';
+import type { RecordTypeModel } from '../../model/storage/RecordTypeModel.js';
+import { normalizeRecordRelations } from '../../config/recordtype.config.js';
+import { apiNoCacheHeaders } from '../apiResponses.js';
 import {
   referenceValue as singleHttpResult,
   referenceScalar,
@@ -21,7 +21,7 @@ import {
   MetadataParameterError,
   type ReferenceRequest,
   type ReferenceResult,
-} from './reference';
+} from './reference.js';
 export interface MetadataReadInput {
   readonly recordTypes: Pick<RecordTypes, 'get' | 'getAll'>;
   readonly workflowSteps: Pick<WorkflowServices.WorkflowSteps, 'getAllForRecordType'>;

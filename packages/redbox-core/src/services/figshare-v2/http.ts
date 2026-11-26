@@ -1,10 +1,10 @@
-import { figshareExecution, workerClient, transportGuardedMethods } from './execution';
-import type { FigshareOperation } from '../../configmodels/FigsharePublishing';
+import { figshareExecution, workerClient, transportGuardedMethods } from './execution.js';
+import type { FigshareOperation } from '../../configmodels/FigsharePublishing.js';
 import axios, { AxiosError, type AxiosResponse } from 'axios';
 import * as Context from 'effect/Context';
 import * as Layer from 'effect/Layer';
-import { FigsharePublishingConfigData } from '../../configmodels/FigsharePublishing';
-import { ResolvedFigsharePublishingConfigData } from './config';
+import { FigsharePublishingConfigData } from '../../configmodels/FigsharePublishing.js';
+import { ResolvedFigsharePublishingConfigData } from './config.js';
 import {
   FigshareRunContext,
   FigshareArticle,
@@ -18,10 +18,10 @@ import {
   FigshareCreateFilePayload,
   FigshareEmbargoPayload,
   FigshareCategory,
-} from './types';
-import { logEventWithLogger, withSpan } from '../../integrations/FigshareObservability';
+} from './types.js';
+import { logEventWithLogger, withSpan } from '../../integrations/FigshareObservability.js';
 import { type ILogger, nothingLogger } from '@researchdatabox/sails-ng-common';
-import { redactObject } from '../../utilities/RedactionUtils';
+import { redactObject } from '../../utilities/RedactionUtils.js';
 
 export class FigshareHttpError extends Error {
   statusCode?: number;
