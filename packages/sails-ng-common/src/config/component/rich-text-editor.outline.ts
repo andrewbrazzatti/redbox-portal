@@ -1,23 +1,23 @@
-import {AvailableFieldLayoutDefinitionFrames, AvailableFieldLayoutDefinitionOutlines} from "../dictionary.outline";
+import {AvailableFieldLayoutDefinitionFrames, AvailableFieldLayoutDefinitionOutlines} from "../dictionary.outline.js";
 import {
     FieldModelConfigFrame,
     FieldModelConfigOutline,
     FieldModelDefinitionFrame,
     FieldModelDefinitionOutline
-} from "../field-model.outline";
+} from "../field-model.outline.js";
 import {
     FieldComponentConfigFrame, FieldComponentConfigOutline,
     FieldComponentDefinitionFrame,
     FieldComponentDefinitionOutline
-} from "../field-component.outline";
-import {FormComponentDefinitionFrame, FormComponentDefinitionOutline} from "../form-component.outline";
+} from "../field-component.outline.js";
+import {FormComponentDefinitionFrame, FormComponentDefinitionOutline} from "../form-component.outline.js";
 import {
     FieldComponentConfigFrameKindType, FieldComponentConfigKindType,
     FieldComponentDefinitionFrameKindType, FieldComponentDefinitionKindType,
     FieldModelConfigFrameKindType, FieldModelConfigKindType, FieldModelDefinitionFrameKindType,
     FieldModelDefinitionKindType,
     FormComponentDefinitionFrameKindType, FormComponentDefinitionKindType
-} from "../shared.outline";
+} from "../shared.outline.js";
 
 /* Rich Text Editor Component */
 

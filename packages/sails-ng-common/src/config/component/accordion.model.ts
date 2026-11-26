@@ -4,11 +4,11 @@ import {
   FieldLayoutConfigKind,
   FieldLayoutDefinitionKind,
   FormComponentDefinitionKind,
-} from '../shared.outline';
-import { FormComponentDefinition } from '../form-component.model';
-import { FormConfigVisitorOutline } from '../visitor/base.outline';
-import { FieldComponentConfig, FieldComponentDefinition } from '../field-component.model';
-import { FieldLayoutConfig, FieldLayoutDefinition } from '../field-layout.model';
+} from '../shared.outline.js';
+import { FormComponentDefinition } from '../form-component.model.js';
+import { FormConfigVisitorOutline } from '../visitor/base.outline.js';
+import { FieldComponentConfig, FieldComponentDefinition } from '../field-component.model.js';
+import { FieldLayoutConfig, FieldLayoutDefinition } from '../field-layout.model.js';
 import {
   AccordionComponentName,
   AccordionFieldComponentConfigOutline,
@@ -25,7 +25,7 @@ import {
   AccordionPanelFormComponentDefinitionOutline,
   AccordionStartingOpenModeOptionsType,
   AccordionPanelLayoutName,
-} from './accordion.outline';
+} from './accordion.outline.js';
 
 /* Accordion Component */
 

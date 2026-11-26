@@ -1,5 +1,7 @@
 import assert from 'assert';
-import axios, { AxiosRequestConfig, AxiosResponse } from 'axios';
+import { describe, it } from 'node:test';
+import axios = require('axios');
+import type { AxiosRequestConfig, AxiosResponse } from 'axios' with { 'resolution-mode': 'require' };
 import { createRequestFunction } from '../../src/common.js';
 import { ResourcesApi, ServicesApi, UtilitiesApi } from '../../src/index.js';
 

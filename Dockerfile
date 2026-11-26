@@ -66,6 +66,7 @@ COPY --parents --from=builder \
     /opt/redbox-portal/./packages/rva-registry/dist \
     /opt/redbox-portal/./packages/sails-hook-redbox-storage-mongo/dist \
     /opt/redbox-portal/./packages/sails-ng-common/dist/src \
+    /opt/redbox-portal/./packages/sails-ng-common/dist/node \
     /opt/redbox-portal/./packages/sails-ng-common/dist/esm \
     ./
 RUN --mount=type=bind,source=support/tooling/fastify-retirement,target=/tmp/runtime-tools \
@@ -89,7 +90,7 @@ RUN apt-get update \
  && echo $TZ > /etc/timezone
 
 COPY --from=production_dependencies --chown=node:node /opt/redbox-portal/package*.json ./
-COPY --from=builder --chown=node:node /opt/redbox-portal/app.js ./app.js
+COPY --from=builder --chown=node:node /opt/redbox-portal/app.mjs ./app.mjs
 COPY --from=builder --chown=node:node /opt/redbox-portal/assets ./assets
 COPY --from=builder --chown=node:node /opt/redbox-portal/.tmp/public ./.tmp/public
 COPY --from=builder --chown=node:node /opt/redbox-portal/bootstrap-data ./bootstrap-data
@@ -107,7 +108,7 @@ USER node
 
 RUN node -e "const { createRequire } = require('module'); const corePath = require.resolve('@researchdatabox/redbox-core'); require(corePath); createRequire(corePath)('@uppy/companion')"
 
-CMD ["node", "app.js"]
+CMD ["node", "app.mjs"]
 
 FROM runtime AS runtime_puppeteer_base
 USER root
@@ -200,7 +201,7 @@ RUN ln -s /root/.nvm/versions/node /opt/redbox-build-node
 EXPOSE 1500
 HEALTHCHECK --interval=30s --timeout=5s --start-period=180s --retries=5 \
   CMD ["sh", "-c", "curl -fsS --max-time 4 \"http://localhost:${REDBOX_PORT:-1500}/readyz\" >/dev/null"]
-CMD ["node", "app.js"]
+CMD ["node", "app.mjs"]
 
 # Keep the vanilla (pristine) runtime image as the default build target.
 FROM runtime

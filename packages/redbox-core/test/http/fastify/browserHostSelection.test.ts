@@ -1,24 +1,30 @@
 import { sourceDirectory } from '../../support/source-paths';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import path from 'node:path';
-import { runInNewContext } from 'node:vm';
+import { pathToFileURL } from 'node:url';
 const root = path.resolve(sourceDirectory(__dirname), '../../../../..');
 const { assertStartedHost } = require(path.join(root, 'support/integration-testing/playwright-host.cjs'));
-const executable = readFileSync(path.join(root, 'app.js'), 'utf8');
 describe('tested-image Fastify executable', () => {
   it('launches the production CLI through the public package entry point', () => {
-    const loaded: string[] = [];
-    const paths: string[] = [];
-    runInNewContext(executable, {
-      __dirname: root,
-      require: (name: string) => {
-        loaded.push(name);
-        return { runPortalCli: ({ appPath }: { appPath: string }) => paths.push(appPath) };
-      },
-    });
-    assert.deepEqual(loaded, ['@researchdatabox/redbox-core/portal']);
-    assert.deepEqual(paths, [root]);
+    const executable = pathToFileURL(path.join(root, 'app.mjs')).href;
+    const result = spawnSync(process.execPath, ['--input-type=module', '--eval', `
+      import { registerHooks } from 'node:module';
+      registerHooks({
+        resolve(specifier, context, next) {
+          if (specifier === '@researchdatabox/redbox-core/portal') {
+            return {
+              shortCircuit: true,
+              url: 'data:text/javascript,export function runPortalCli({ appPath }) { console.log(JSON.stringify(appPath)); }'
+            };
+          }
+          return next(specifier, context);
+        }
+      });
+      await import(${JSON.stringify(executable)});
+    `], { encoding: 'utf8', timeout: 3000 });
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(JSON.parse(result.stdout), root);
   });
   const ready = JSON.stringify({ msg: 'Fastify host ready.', pid: 17, time: 123 });
   it('proves activation from the current portal log', () => {

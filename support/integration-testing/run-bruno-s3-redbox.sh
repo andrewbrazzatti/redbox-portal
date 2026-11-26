@@ -22,9 +22,9 @@ if [[ -n "${RBPORTAL_REMOTE_DEBUG:-}" ]]; then
 fi
 
 # Disposable integration configuration only: prepare indexes explicitly before serving.
-node app.js --maintenance=indexes:ensure
+node app.mjs --maintenance=indexes:ensure
 
 exec node_modules/.bin/nyc --no-clean \
   --report-dir /opt/redbox-portal/coverage/bruno-s3 \
   --reporter=lcov --exclude-after-remap=false \
-  "${node_cmd[@]}" app.js
+  "${node_cmd[@]}" app.mjs

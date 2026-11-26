@@ -1,4 +1,4 @@
-import {arrayStartsWithArray} from "../../src";
+import {arrayStartsWithArray} from "../../src/index.js";
 
 let expect: Chai.ExpectStatic;
 

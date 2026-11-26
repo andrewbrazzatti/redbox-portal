@@ -3,13 +3,13 @@ import {
   FieldLayoutConfigOutline,
   FieldLayoutDefinitionFrame,
   FieldLayoutDefinitionOutline,
-} from '../field-layout.outline';
+} from '../field-layout.outline.js';
 import {
   FieldLayoutConfigFrameKindType,
   FieldLayoutConfigKindType,
   FieldLayoutDefinitionFrameKindType,
   FieldLayoutDefinitionKindType,
-} from '../shared.outline';
+} from '../shared.outline.js';
 
 export const ActionRowLayoutName = 'ActionRowLayout' as const;
 export type ActionRowLayoutNameType = typeof ActionRowLayoutName;

@@ -41,7 +41,7 @@ also builds the browser assets. Angular and the Bruno runners have separate lock
 Export `REDBOX_SESSION_SECRET`
 (at least 32 characters) before either command; the complete sequence is in
 [the development workflow](../development/README.md). `npm start` runs the same Fastify executable
-(`node app.js`) as the production image.
+(`node app.mjs`) as the production image.
 
 For a standalone portal asset build, run `npm run compile:dev-tools` before
 `npm run webpack`. Build scripts that need the configuration object can import

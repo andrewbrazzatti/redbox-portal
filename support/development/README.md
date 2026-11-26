@@ -1,7 +1,7 @@
 # Internal v6 development workflow
 
 
-The development Compose services run `app.js` on Node 26.12.1. Both
+The development Compose services run `app.mjs` on Node 26.12.1. Both
 mount and build modes use the `rehearsal` image target: it installs the bundled
 demo and PDF hooks in the production dependency graph. The pristine production
 `runtime` target continues to omit demo hooks.
@@ -56,7 +56,7 @@ are separate procedures. For explicit maintenance with this Compose deployment:
 
 ```sh
 docker compose -f support/development/docker-compose.yml --profile build run --rm \
-  --entrypoint node rbportal-build app.js --maintenance=indexes:inspect
+  --entrypoint node rbportal-build app.mjs --maintenance=indexes:inspect
 ```
 
 Root `npm start` and `npm run debug` run Fastify; outside Compose provide

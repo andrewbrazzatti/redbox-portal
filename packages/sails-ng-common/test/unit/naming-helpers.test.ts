@@ -3,7 +3,7 @@ import {
   getJSONPointerByArrayPaths,
   getObjectWithJsonPointer, isMatchingLineagePaths, isPrefixLineagePaths,
   LineagePaths, LineagePathsOptional
-} from '../../src';
+} from '../../src/index.js';
 
 let expect: Chai.ExpectStatic;
 

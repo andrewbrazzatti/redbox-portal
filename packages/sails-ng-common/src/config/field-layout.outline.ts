@@ -1,5 +1,5 @@
-import {BaseFieldComponentConfigFrame, BaseFieldComponentDefinitionFrame} from "./base-field-component.outline";
-import {FieldDefinitionOutline} from "./field.outline";
+import {BaseFieldComponentConfigFrame, BaseFieldComponentDefinitionFrame} from "./base-field-component.outline.js";
+import {FieldDefinitionOutline} from "./field.outline.js";
 
 
 /**

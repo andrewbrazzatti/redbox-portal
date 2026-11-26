@@ -1,14 +1,14 @@
-import {FieldModelConfig, FieldModelDefinition} from "../field-model.model";
-import {FormComponentDefinition} from "../form-component.model";
-import {FormConfigVisitorOutline} from "../visitor/base.outline";
+import {FieldModelConfig, FieldModelDefinition} from "../field-model.model.js";
+import {FormComponentDefinition} from "../form-component.model.js";
+import {FormConfigVisitorOutline} from "../visitor/base.outline.js";
 import {
     FieldComponentConfigKind,
     FieldComponentDefinitionKind,
     FieldModelConfigKind,
     FieldModelDefinitionKind, FormComponentDefinitionKind
-} from "../shared.outline";
-import {FieldComponentConfig, FieldComponentDefinition} from "../field-component.model";
-import {AvailableFieldLayoutDefinitionOutlines} from "../dictionary.outline";
+} from "../shared.outline.js";
+import {FieldComponentConfig, FieldComponentDefinition} from "../field-component.model.js";
+import {AvailableFieldLayoutDefinitionOutlines} from "../dictionary.outline.js";
 import {
     MapComponentName,
     MapDrawingMode,
@@ -20,7 +20,7 @@ import {
     MapModelName,
     MapModelValueType,
     MapTileLayerConfig
-} from "./map.outline";
+} from "./map.outline.js";
 
 const DefaultFeatureCollection = {
     type: "FeatureCollection",

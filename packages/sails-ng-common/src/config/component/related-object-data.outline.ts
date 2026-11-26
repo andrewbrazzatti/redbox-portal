@@ -1,8 +1,8 @@
-import { AvailableFieldLayoutDefinitionFrames, AvailableFieldLayoutDefinitionOutlines } from '../dictionary.outline';
-import { FieldComponentConfigFrame, FieldComponentConfigOutline, FieldComponentDefinitionFrame, FieldComponentDefinitionOutline } from '../field-component.outline';
-import { FormComponentDefinitionFrame, FormComponentDefinitionOutline } from '../form-component.outline';
-import { FieldComponentConfigFrameKindType, FieldComponentConfigKindType, FieldComponentDefinitionFrameKindType, FieldComponentDefinitionKindType, FormComponentDefinitionFrameKindType, FormComponentDefinitionKindType } from '../shared.outline';
-import { ContentFieldComponentConfigFrame, ContentFieldComponentConfigOutline } from './content.outline';
+import { AvailableFieldLayoutDefinitionFrames, AvailableFieldLayoutDefinitionOutlines } from '../dictionary.outline.js';
+import { FieldComponentConfigFrame, FieldComponentConfigOutline, FieldComponentDefinitionFrame, FieldComponentDefinitionOutline } from '../field-component.outline.js';
+import { FormComponentDefinitionFrame, FormComponentDefinitionOutline } from '../form-component.outline.js';
+import { FieldComponentConfigFrameKindType, FieldComponentConfigKindType, FieldComponentDefinitionFrameKindType, FieldComponentDefinitionKindType, FormComponentDefinitionFrameKindType, FormComponentDefinitionKindType } from '../shared.outline.js';
+import { ContentFieldComponentConfigFrame, ContentFieldComponentConfigOutline } from './content.outline.js';
 
 export const RelatedObjectDataComponentName = 'RelatedObjectDataComponent' as const;
 export type RelatedObjectDataComponentNameType = typeof RelatedObjectDataComponentName;

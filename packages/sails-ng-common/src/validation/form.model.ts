@@ -1,5 +1,5 @@
-import { get as _get } from 'lodash';
-import {LineagePath, LineagePaths, LineagePathsPartial} from "../config/names/naming-helpers";
+import lodash from 'lodash';
+import {LineagePath, LineagePaths, LineagePathsPartial} from "../config/names/naming-helpers.js";
 
 /**
  * The parameters for a validator error.
@@ -98,7 +98,7 @@ export class SimpleServerFormValidatorControl implements FormValidatorControl {
     }
 
     get<P extends string | LineagePath>(path: P): FormValidatorControl | null {
-        const result = _get(this.value, path) ?? null;
+        const result = lodash.get(this.value, path) ?? null;
 
         // For debugging:
         // console.debug(`SimpleServerFormValidatorControl.get path ${JSON.stringify(path)} with result ${JSON.stringify(result)} from value ${JSON.stringify(this.value)}`);

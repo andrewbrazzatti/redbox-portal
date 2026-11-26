@@ -157,7 +157,7 @@ When a test fails, inspect the generated `browser-diagnostics.json` and use
 
 ## Fastify candidate qualification
 
-Qualify the baked production `runtime` target with `node app.js` and its
+Qualify the baked production `runtime` target with `node app.mjs` and its
 production dependency graph and `node` user. The development `test` target
 reuses the builder toolchain for mounted CI workflows. The PDF rehearsal uses
 its explicit fixture configuration and optional renderer dependencies.

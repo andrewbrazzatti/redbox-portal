@@ -9,6 +9,7 @@ const app = __dirname;
 const manifest = JSON.parse(fs.readFileSync(path.join(app, 'package.json'), 'utf8'));
 const report = [];
 const optionalFallbacks = [];
+const isDeclaration = file => /\.d\.[cm]?ts$/.test(file);
 function walk(directory, visit) {
   for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
     const file = path.join(directory, entry.name);
@@ -36,7 +37,7 @@ for (const name of Object.keys(manifest.dependencies)) {
         path.resolve(path.dirname(file), specifier).startsWith(root + path.sep),
         `${pkg.name}: relative import escapes tarball: ${file}: ${specifier}`
       );
-      if (!file.endsWith('.d.ts')) {
+      if (!isDeclaration(file)) {
         const resolved = createRequire(file).resolve(specifier);
         assert(resolved.startsWith(root + path.sep), `${pkg.name}: relative resolution escapes tarball: ${resolved}`);
       }
@@ -54,16 +55,16 @@ for (const name of Object.keys(manifest.dependencies)) {
       }
       // TypeScript's conventional @types resolution is an explicit package input.
       const types = '@types/' + dependency.replace(/^@/, '').replace('/', '__');
-      assert(file.endsWith('.d.ts') && declared[types], `${pkg.name}: undeclared dependency ${specifier} in ${file}`);
+      assert(isDeclaration(file) && declared[types], `${pkg.name}: undeclared dependency ${specifier} in ${file}`);
     }
     imports.add(specifier);
-    if (file.endsWith('.d.ts'))
+    if (isDeclaration(file))
       assert(
         !/^(?:express|express-session|express-serve-static-core)(?:\/|$)/.test(specifier),
         'Stale Express type: ' + file
       );
     let target;
-    if (file.endsWith('.d.ts')) {
+    if (isDeclaration(file)) {
       target = ts.resolveModuleName(
         specifier,
         file,
@@ -85,9 +86,9 @@ for (const name of Object.keys(manifest.dependencies)) {
   }
   walk(root, file => {
     if (file.includes(path.sep + 'node_modules' + path.sep, root.length)) return;
-    if (!/\.(?:[cm]?js|d\.ts)$/.test(file)) return;
+    if (!/\.(?:[cm]?js|d\.[cm]?ts)$/.test(file)) return;
     const source = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true);
-    if (file.endsWith('.d.ts')) declarations.push(path.relative(root, file));
+    if (isDeclaration(file)) declarations.push(path.relative(root, file));
     function visit(node) {
       let literal;
       if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier)

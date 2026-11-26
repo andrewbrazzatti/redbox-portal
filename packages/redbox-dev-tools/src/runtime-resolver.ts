@@ -1,6 +1,6 @@
 import path from 'path';
 
-export function getResolutionPaths(): string[] {
+export function getResolutionPaths(project = process.cwd()): string[] {
   const paths: string[] = [];
 
   try {
@@ -10,7 +10,7 @@ export function getResolutionPaths(): string[] {
   }
 
   paths.push(__dirname);
-  paths.push(process.cwd());
+  paths.push(project);
 
   return paths;
 }

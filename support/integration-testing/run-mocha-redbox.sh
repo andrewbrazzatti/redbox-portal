@@ -16,7 +16,7 @@ fi
 # Expand each selector using Mocha's file discovery before choosing its emit.
 selection="$(node support/integration-testing/mocha-compiled-selectors.cjs "$@")"
 mapfile -t compiled_tests <<< "$selection"
-node app.js --maintenance=indexes:ensure
+node app.mjs --maintenance=indexes:ensure
 coverage_dir="${RBPORTAL_COVERAGE_DIR:-/tmp/coverage/mocha}"
 nyc_output="${NYC_OUTPUT:-/tmp/nyc_output_mocha}"
 mkdir -p "$coverage_dir" "$nyc_output"

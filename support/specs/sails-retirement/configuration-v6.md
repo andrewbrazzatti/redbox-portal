@@ -1,7 +1,7 @@
 # V6 startup configuration
 
 > Historical configuration ledger for the Sails retirement and the pre-Fastify
-> v6 Express artifact. The selected Fastify artifact starts with `node app.js`.
+> v6 Express artifact. The selected Fastify artifact starts with `node app.mjs`.
 > [Current configuration](../../wiki/Configuration-Guide.md) · [API2 conversion](../fastify-migration/extension-api2.md)
 
 This ledger used the narrow `@researchdatabox/redbox-core/configuration` public

@@ -10,7 +10,7 @@ import {
   FormValidationGroups,
   jsonataCompile,
   jsonataEvaluate,
-} from "../../src";
+} from "../../src/index.js";
 
 type TestCase = {
   title: string;

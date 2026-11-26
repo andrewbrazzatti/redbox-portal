@@ -13,7 +13,7 @@ For compiling Angular TypeScript files, use the command `npm run compile:ng`. Th
 ### Running the Application:
 1. **Set the session secret**: Run `export REDBOX_SESSION_SECRET="$(openssl rand -hex 32)"`. Keep that value in your local shell or private secret environment across restarts.
 2. Start the mounted Fastify stack with `npm run dev:run`, or use
-   `npm run dev:run:build` for image mode. Both start `node app.js`.
+   `npm run dev:run:build` for image mode. Both start `node app.mjs`.
 3. Use `docker compose -f support/development/docker-compose.yml` to manage
    individual services, and `npm run dev:run:clean` to stop the development stack.
 

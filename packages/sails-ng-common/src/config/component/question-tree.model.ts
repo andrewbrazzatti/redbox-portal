@@ -1,18 +1,18 @@
 import {
     FieldComponentConfig,
     FieldComponentDefinition,
-} from "../field-component.model";
+} from "../field-component.model.js";
 import {
     FieldModelConfig,
     FieldModelDefinition
-} from "../field-model.model";
-import {FormComponentDefinition} from "../form-component.model";
-import {FormConfigVisitorOutline} from "../visitor/base.outline";
+} from "../field-model.model.js";
+import {FormComponentDefinition} from "../form-component.model.js";
+import {FormConfigVisitorOutline} from "../visitor/base.outline.js";
 import {
     FieldComponentConfigKind, FieldComponentDefinitionKind,
     FieldModelConfigKind,
     FieldModelDefinitionKind, FormComponentDefinitionKind
-} from "../shared.outline";
+} from "../shared.outline.js";
 import {
     QuestionTreeComponentName,
     QuestionTreeFieldComponentConfigOutline,
@@ -23,10 +23,10 @@ import {
     QuestionTreeModelName,
     QuestionTreeModelValueType, QuestionTreeOutcome, QuestionTreeMeta,
     QuestionTreeQuestion
-} from "./question-tree.outline";
+} from "./question-tree.outline.js";
 import {
   AvailableFieldLayoutDefinitionOutlines, AvailableFormComponentDefinitionOutlines
-} from "../dictionary.outline";
+} from "../dictionary.outline.js";
 
 
 /* QuestionTree Component */

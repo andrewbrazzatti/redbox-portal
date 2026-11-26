@@ -40,7 +40,7 @@ The [Queensland Cyber Infrastructure Foundation](http://www.qcif.edu.au) (QCIF) 
     This spins up the application and dependencies (MongoDB, etc.) using Docker Compose.
 
 Keep the session secret in your private development environment across restarts.
-The host runs `app.js`; check `/healthz` for liveness and `/readyz` for
+The host runs `app.mjs`; check `/healthz` for liveness and `/readyz` for
 completed initialization. Use `npm run debug` with explicit deployment
 configuration for Node inspector diagnostics. See the
 [development workflow](support/development/README.md) for image mode, logs,
@@ -90,7 +90,7 @@ a deployment with separate probes must give startup its own budget. Stop grace
 must exceed `server.stopDeadlineMs` (default 30 seconds); PM2 and the deployment
 example allow 45 seconds. After full stop, start a fresh process for Companion.
 
-`npm start` and the production image run `node app.js` to start Fastify.
+`npm start` and the production image run `node app.mjs` to start Fastify.
 Revision 5 passed local qualification. The maintenance-window rehearsal and
 institutional production acceptance remain pending.
 [Installation and probes](support/wiki/Installation-Guide.md) · [G7 evidence](support/specs/fastify-migration/evidence/FM-048.md)

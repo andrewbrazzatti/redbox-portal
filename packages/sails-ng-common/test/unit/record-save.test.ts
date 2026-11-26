@@ -9,8 +9,8 @@ import {
   reduceAttachmentStatus,
   sanitizeRecordSaveIssue,
   sanitizeRecordSaveValidatorParameters,
-} from '../../src';
-import type { RecordSaveCompletion, RecordSaveProblem } from '../../src';
+} from '../../src/index.js';
+import type { RecordSaveCompletion, RecordSaveProblem } from '../../src/index.js';
 
 function assertRecordSaveProblemProvenanceTypes(): void {
   const schemaProblem: RecordSaveProblem = {

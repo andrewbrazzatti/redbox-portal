@@ -1,9 +1,9 @@
-import {CanVisit} from "./visitor/base.outline";
-import {FieldModelDefinitionFrame, FieldModelDefinitionOutline} from "./field-model.outline";
-import {FieldComponentDefinitionFrame, FieldComponentDefinitionOutline} from "./field-component.outline";
-import {FormModesConfig} from "./shared.outline";
-import {FieldLayoutDefinitionFrame, FieldLayoutDefinitionOutline} from "./field-layout.outline";
-import {ComponentClassNamesType, LayoutClassNamesType, ModelClassNamesType} from "./dictionary.model";
+import {CanVisit} from "./visitor/base.outline.js";
+import {FieldModelDefinitionFrame, FieldModelDefinitionOutline} from "./field-model.outline.js";
+import {FieldComponentDefinitionFrame, FieldComponentDefinitionOutline} from "./field-component.outline.js";
+import {FormModesConfig} from "./shared.outline.js";
+import {FieldLayoutDefinitionFrame, FieldLayoutDefinitionOutline} from "./field-layout.outline.js";
+import {ComponentClassNamesType, LayoutClassNamesType, ModelClassNamesType} from "./dictionary.model.js";
 
 
 /**

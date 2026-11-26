@@ -1,15 +1,15 @@
-import { FieldModelConfig, FieldModelDefinition } from "../field-model.model";
-import { FormComponentDefinition } from "../form-component.model";
-import { FormConfigVisitorOutline } from "../visitor/base.outline";
+import { FieldModelConfig, FieldModelDefinition } from "../field-model.model.js";
+import { FormComponentDefinition } from "../form-component.model.js";
+import { FormConfigVisitorOutline } from "../visitor/base.outline.js";
 import {
     FieldComponentConfigKind,
     FieldComponentDefinitionKind,
     FieldModelConfigKind,
     FieldModelDefinitionKind,
     FormComponentDefinitionKind
-} from "../shared.outline";
-import { FieldComponentConfig, FieldComponentDefinition } from "../field-component.model";
-import { AvailableFieldLayoutDefinitionOutlines } from "../dictionary.outline";
+} from "../shared.outline.js";
+import { FieldComponentConfig, FieldComponentDefinition } from "../field-component.model.js";
+import { AvailableFieldLayoutDefinitionOutlines } from "../dictionary.outline.js";
 import {
     DataLocationComponentName,
     DataLocationFieldComponentConfigOutline,
@@ -21,8 +21,8 @@ import {
     DataLocationModelValueType,
     DataLocationOption,
     DataLocationValueType
-} from "./data-location.outline";
-import { FileUploadSourceType } from "./file-upload.outline";
+} from "./data-location.outline.js";
+import { FileUploadSourceType } from "./file-upload.outline.js";
 
 export class DataLocationFieldComponentConfig extends FieldComponentConfig implements DataLocationFieldComponentConfigOutline {
     restrictions?: Record<string, unknown>;

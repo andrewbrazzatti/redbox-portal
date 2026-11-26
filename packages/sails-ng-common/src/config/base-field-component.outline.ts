@@ -1,5 +1,5 @@
-import {KeyValueStringProperty} from "./shared.outline";
-import {FieldDefinitionFrame, FieldDefinitionOutline} from "./field.outline";
+import {KeyValueStringProperty} from "./shared.outline.js";
+import {FieldDefinitionFrame, FieldDefinitionOutline} from "./field.outline.js";
 
 /**
  * Declares a source field for one-way additive sync.

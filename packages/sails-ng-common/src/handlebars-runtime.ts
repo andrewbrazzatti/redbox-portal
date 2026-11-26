@@ -1,8 +1,8 @@
 import Runtime from 'handlebars/runtime.js';
 import type Handlebars from 'handlebars';
-import { registerHandlebarsHelpers } from './handlebars-registration';
+import { registerHandlebarsHelpers } from './handlebars-registration.js';
 
-export { handlebarsHelperDefinitions, loadMarkdownParser } from './handlebars-helper-definitions';
+export { handlebarsHelperDefinitions, loadMarkdownParser } from './handlebars-helper-definitions.js';
 
 // Handlebars' runtime.d.ts declares an empty module. Describe only the runtime
 // surface so browser consumers cannot accidentally call a missing compiler.

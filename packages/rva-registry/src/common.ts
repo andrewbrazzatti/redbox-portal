@@ -12,10 +12,10 @@
  * Do not edit the class manually.
  */
 
-import type { Configuration } from "./configuration";
-import type { RequestArgs } from "./base";
-import type { AxiosInstance, AxiosPromise } from 'axios';
-import { RequiredError } from "./base";
+import type { Configuration } from "./configuration.js";
+import type { RequestArgs } from "./base.js";
+import type { AxiosInstance, AxiosPromise } from 'axios' with { 'resolution-mode': 'require' };
+import { RequiredError } from "./base.js";
 
 export const DUMMY_BASE_URL = 'https://example.com'
 

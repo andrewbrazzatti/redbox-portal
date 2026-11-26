@@ -1,6 +1,6 @@
-import {get as _get} from "lodash";
-import {FormValidatorCreateConfig, FormValidatorErrorParams, FormValidatorErrors} from "./form.model";
-import {guessType, toBoolean} from "../config/helpers";
+import lodash from 'lodash';
+import {FormValidatorCreateConfig, FormValidatorErrorParams, FormValidatorErrors} from "./form.model.js";
+import {guessType, toBoolean} from "../config/helpers.js";
 
 
 /**
@@ -26,7 +26,7 @@ export function formValidatorGetDefinitionItem(
   key: string,
   defaultValue: unknown = undefined,
 ): unknown {
-  const value = _get(config ?? {}, key, defaultValue);
+  const value = lodash.get(config ?? {}, key, defaultValue);
   if (value === undefined) {
     throw new Error(`Must define '${key}' in validator config.`);
   }

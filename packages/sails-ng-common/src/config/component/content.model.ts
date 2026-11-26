@@ -1,18 +1,18 @@
-import {FormConfigVisitorOutline} from "../visitor/base.outline";
+import {FormConfigVisitorOutline} from "../visitor/base.outline.js";
 import {
     FieldComponentConfigKind,
     FieldComponentDefinitionKind,
     FormComponentDefinitionKind
-} from "../shared.outline";
-import {FieldComponentConfig, FieldComponentDefinition} from "../field-component.model";
-import {FormComponentDefinition} from "../form-component.model";
-import {AvailableFieldLayoutDefinitionOutlines} from "../dictionary.outline";
+} from "../shared.outline.js";
+import {FieldComponentConfig, FieldComponentDefinition} from "../field-component.model.js";
+import {FormComponentDefinition} from "../form-component.model.js";
+import {AvailableFieldLayoutDefinitionOutlines} from "../dictionary.outline.js";
 import {
     ContentComponentName,
     ContentFieldComponentConfigOutline,
     ContentFieldComponentDefinitionOutline,
      ContentFormComponentDefinitionOutline,
-} from "./content.outline";
+} from "./content.outline.js";
 
 
 /* Content Component */

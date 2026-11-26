@@ -1,4 +1,4 @@
-import { decycleObjectForJSONata, queryJSONata, JSONataQuerySource } from '../../src/';
+import { decycleObjectForJSONata, queryJSONata, JSONataQuerySource } from '../../src//index.js';
 
 let expect: Chai.ExpectStatic;
 

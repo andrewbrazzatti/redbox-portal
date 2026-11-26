@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { runInNewContext } from 'node:vm';
-import { handlebarsInstance as compilerInstance, handlebarsPrecompile } from '../../src/handlebars-helpers';
-import { handlebarsCompile as browserCompile } from '../../src/handlebars-browser-compiler';
+import { handlebarsInstance as compilerInstance, handlebarsPrecompile } from '../../src/handlebars-helpers.js';
+import { handlebarsCompile as browserCompile } from '../../src/handlebars-browser-compiler.js';
 import {
   handlebarsInstance,
   handlebarsTemplate,
   loadMarkdownParser,
   handlebarsHelperDefinitions,
-} from '../../src/handlebars-runtime';
+} from '../../src/handlebars-runtime.js';
 
 describe('Handlebars runtime compatibility', () => {
   it('executes server-precompiled helpers without dynamic code generation', () => {

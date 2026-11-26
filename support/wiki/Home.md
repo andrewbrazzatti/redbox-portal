@@ -88,7 +88,7 @@ Thank you for visiting the RedBox Portal project wiki! We hope you find this res
 
 ## ReDBox v6 runtime migration
 
-The backend starts with `node app.js` and uses the owned application runtime
+The backend starts with `node app.mjs` and uses the owned application runtime
 and API2 Fastify composition. Start with
 [Architecture](Architecture-Overview.md), [Configuration](Configuration-Guide.md),
 [extension loading](Redbox-Loader.md), [operator/API-client changes](V6-Client-Compatibility.md),

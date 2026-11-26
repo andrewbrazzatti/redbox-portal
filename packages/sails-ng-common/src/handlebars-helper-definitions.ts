@@ -17,19 +17,12 @@
 // with this program; if not, write to the Free Software Foundation, Inc.,
 // 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
-import { DateTime } from 'luxon';
-import {
-  get as _get,
-  isEmpty as _isEmpty,
-  isUndefined as _isUndefined,
-  isNull as _isNull,
-  isArray as _isArray,
-  isPlainObject as _isPlainObject,
-} from 'lodash';
-import { mapMomentToLuxonFormat } from './date-format-helpers';
-import { escapeHtmlText } from './html-helpers';
-import { getMarkdownParser } from './markdown-parser';
-export { loadMarkdownParser } from './markdown-parser';
+import { DateTime } from './internal/luxon.cjs';
+import lodash from 'lodash';
+import { mapMomentToLuxonFormat } from './date-format-helpers.js';
+import { escapeHtmlText } from './html-helpers.js';
+import { getMarkdownParser } from './markdown-parser.js';
+export { loadMarkdownParser } from './markdown-parser.js';
 
 function isHandlebarsOptionsArg(value: unknown): boolean {
   return (
@@ -64,7 +57,7 @@ function isPrimitiveMetadataValue(value: unknown): boolean {
 }
 
 function isFlatObject(value: unknown): value is Record<string, unknown> {
-  if (!_isPlainObject(value)) {
+  if (!lodash.isPlainObject(value)) {
     return false;
   }
 
@@ -72,7 +65,7 @@ function isFlatObject(value: unknown): value is Record<string, unknown> {
 }
 
 function renderMetadataPrimitive(value: unknown): string {
-  if (_isUndefined(value) || _isNull(value) || value === '') {
+  if (lodash.isUndefined(value) || lodash.isNull(value) || value === '') {
     return '<em class="text-muted">—</em>';
   }
 
@@ -142,11 +135,11 @@ function renderMetadataArray(value: unknown[]): string {
 }
 
 function renderMetadataValue(value: unknown): string {
-  if (_isArray(value)) {
+  if (lodash.isArray(value)) {
     return renderMetadataArray(value);
   }
 
-  if (_isPlainObject(value)) {
+  if (lodash.isPlainObject(value)) {
     return renderMetadataObjectEntries(value as Record<string, unknown>);
   }
 
@@ -190,7 +183,7 @@ function resolveAttachmentLocation(location: string, branding: unknown, portal: 
 }
 
 function buildAttachmentDownloadUrl(attachment: unknown, oid: unknown, branding: unknown, portal: unknown): string {
-  if (!_isPlainObject(attachment)) {
+  if (!lodash.isPlainObject(attachment)) {
     return '';
   }
 
@@ -350,7 +343,7 @@ export const handlebarsHelperDefinitions = {
    * @example {{get this "metadata.contributor_ci.text_full_name"}}
    */
   get: function (obj: unknown, path: string, defaultValue?: unknown): unknown {
-    return _get(obj, path, defaultValue ?? '');
+    return lodash.get(obj, path, defaultValue ?? '');
   },
 
   /**
@@ -359,7 +352,7 @@ export const handlebarsHelperDefinitions = {
    * @example {{#if (isEmpty value)}}empty{{/if}}
    */
   isEmpty: function (value: unknown): boolean {
-    return _isEmpty(value);
+    return lodash.isEmpty(value);
   },
 
   /**
@@ -368,7 +361,7 @@ export const handlebarsHelperDefinitions = {
    * @example {{#if (isUndefined value)}}undefined{{/if}}
    */
   isUndefined: function (value: unknown): boolean {
-    return _isUndefined(value);
+    return lodash.isUndefined(value);
   },
 
   /**
@@ -377,7 +370,7 @@ export const handlebarsHelperDefinitions = {
    * @example {{#if (isNull value)}}null{{/if}}
    */
   isNull: function (value: unknown): boolean {
-    return _isNull(value);
+    return lodash.isNull(value);
   },
 
   /**
@@ -386,7 +379,7 @@ export const handlebarsHelperDefinitions = {
    * @example {{#if (isDefined value)}}defined{{/if}}
    */
   isDefined: function (value: unknown): boolean {
-    return !_isUndefined(value) && !_isNull(value);
+    return !lodash.isUndefined(value) && !lodash.isNull(value);
   },
 
   /**
@@ -395,7 +388,7 @@ export const handlebarsHelperDefinitions = {
    * @example {{#if (isArray value)}}is array{{/if}}
    */
   isArray: function (value: unknown): boolean {
-    return _isArray(value);
+    return lodash.isArray(value);
   },
 
   /**
@@ -404,7 +397,7 @@ export const handlebarsHelperDefinitions = {
    * @example {{#if (isObject value)}}is object{{/if}}
    */
   isObject: function (value: unknown): boolean {
-    return _isPlainObject(value);
+    return lodash.isPlainObject(value);
   },
 
   /**
@@ -541,7 +534,7 @@ export const handlebarsHelperDefinitions = {
    * @example {{join items ", "}}
    */
   join: function (arr: unknown[], separator?: string): string {
-    if (!_isArray(arr)) {
+    if (!lodash.isArray(arr)) {
       return '';
     }
     return arr.join(separator ?? ', ');
@@ -556,10 +549,10 @@ export const handlebarsHelperDefinitions = {
    * @example {{join (pluck record.metadata.creators "email") ","}}
    */
   pluck: function (arr: unknown, path: string): unknown[] {
-    if (!_isArray(arr)) {
+    if (!lodash.isArray(arr)) {
       return [];
     }
-    return arr.map((item) => _get(item, path, ''));
+    return arr.map((item) => lodash.get(item, path, ''));
   },
 
   /**

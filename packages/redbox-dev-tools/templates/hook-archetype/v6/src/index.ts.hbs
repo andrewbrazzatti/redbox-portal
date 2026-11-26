@@ -1,17 +1,17 @@
 import type { RedboxExtensionV2 } from '@researchdatabox/redbox-core/extensions';
-import { Example, type ExampleInput } from './Example';
-import { exampleController } from './controllers/ExampleController';
-import { controllers } from './config/extensionControllers';
-import { routes } from './config/extensionRoutes';
-import { auth } from './config/auth.config';
-import { exampleConfig } from './config';
-import { bootstrapExample, migrateExample } from './work';
+import { Example, type ExampleInput } from './Example.js';
+import { exampleController } from './controllers/ExampleController.js';
+import { controllers } from './config/extensionControllers.js';
+import { routes } from './config/extensionRoutes.js';
+import { auth } from './config/auth.config.js';
+import { exampleConfig } from './config.js';
+import { bootstrapExample, migrateExample } from './work.js';
 
-export { apiPolicies } from './config/extensionApiPolicies';
-export { Example, type ExampleInput } from './Example';
-export { bootstrapExample, migrateExample, type ExampleWorkInput } from './work';
-export { exampleController, type ExampleControllerInput } from './controllers/ExampleController';
-export { bindGeneratedControllers, type GeneratedControllerInputs } from './config/extensionControllers';
+export { apiPolicies } from './config/extensionApiPolicies.js';
+export { Example, type ExampleInput } from './Example.js';
+export { bootstrapExample, migrateExample, type ExampleWorkInput } from './work.js';
+export { exampleController, type ExampleControllerInput } from './controllers/ExampleController.js';
+export { bindGeneratedControllers, type GeneratedControllerInputs } from './config/extensionControllers.js';
 
 export const exampleModule = { name: 'Example{{hookPascalName}}', create: (input: ExampleInput) => new Example(input) };
 

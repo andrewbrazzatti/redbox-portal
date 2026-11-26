@@ -1,18 +1,18 @@
 import {
     FieldComponentConfigKind, FieldComponentDefinitionKind, FieldLayoutConfigKind, FieldLayoutDefinitionKind,
     FormComponentDefinitionKind, KeyValueStringProperty
-} from "../shared.outline";
+} from "../shared.outline.js";
 import {
     ButtonSectionAriaOrientationOptionsType,
     TabComponentName, TabFieldComponentConfigOutline, TabFieldComponentDefinitionOutline, TabFieldLayoutConfigOutline,
     TabFieldLayoutDefinitionOutline, TabFormComponentDefinitionOutline,
     TabLayoutName
-} from "./tab.outline";
-import {FormComponentDefinition} from "../form-component.model";
-import {FormConfigVisitorOutline} from "../visitor/base.outline";
-import {FieldComponentConfig, FieldComponentDefinition} from "../field-component.model";
-import {FieldLayoutConfig, FieldLayoutDefinition} from "../field-layout.model";
-import {TabContentFormComponentDefinitionOutline} from "./tab-content.outline";
+} from "./tab.outline.js";
+import {FormComponentDefinition} from "../form-component.model.js";
+import {FormConfigVisitorOutline} from "../visitor/base.outline.js";
+import {FieldComponentConfig, FieldComponentDefinition} from "../field-component.model.js";
+import {FieldLayoutConfig, FieldLayoutDefinition} from "../field-layout.model.js";
+import {TabContentFormComponentDefinitionOutline} from "./tab-content.outline.js";
 
 
 /* Tab Component */

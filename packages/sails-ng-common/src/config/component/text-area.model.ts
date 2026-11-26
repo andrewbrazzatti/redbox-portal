@@ -1,28 +1,28 @@
 import {
     FieldComponentConfig,
     FieldComponentDefinition,
-} from "../field-component.model";
+} from "../field-component.model.js";
 
 import {
     FieldModelConfig,
     FieldModelDefinition
-} from "../field-model.model";
-import {FormComponentDefinition,} from "../form-component.model";
-import {FormConfigVisitorOutline} from "../visitor/base.outline";
+} from "../field-model.model.js";
+import {FormComponentDefinition,} from "../form-component.model.js";
+import {FormConfigVisitorOutline} from "../visitor/base.outline.js";
 import {
     FieldComponentConfigKind,
     FieldComponentDefinitionKind,
     FieldModelConfigKind,
     FieldModelDefinitionKind, FormComponentDefinitionKind
-} from "../shared.outline";
+} from "../shared.outline.js";
 import {
     TextAreaComponentName,
     TextAreaFieldComponentConfigOutline,
     TextAreaFieldComponentDefinitionOutline,
     TextAreaFieldModelConfigOutline, TextAreaFieldModelDefinitionOutline,
     TextAreaFormComponentDefinitionOutline, TextAreaModelName, TextAreaModelValueType
-} from "./text-area.outline";
-import {AvailableFieldLayoutDefinitionOutlines} from "../dictionary.outline";
+} from "./text-area.outline.js";
+import {AvailableFieldLayoutDefinitionOutlines} from "../dictionary.outline.js";
 
 
 /* Text Area Component */

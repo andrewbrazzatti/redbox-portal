@@ -1,7 +1,7 @@
 # Architecture Overview
 
 ReDBox v6 uses a ReDBox-owned application runtime and Fastify HTTP composition on
-Node 26.12.1. The source and production image both start with `node app.js`.
+Node 26.12.1. The source and production image both start with `node app.mjs`.
 Angular applications remain embedded in EJS pages. Prisma repositories
 provide MongoDB persistence; owned native pools serve GridFS, sessions and Agenda.
 Published package names such as `sails-ng-common` and the storage/PDF hooks are

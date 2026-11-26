@@ -1,4 +1,4 @@
-import { ExpressionsConditionKindType, FormExpressionsTargetType } from './form-component.outline';
+import { ExpressionsConditionKindType, FormExpressionsTargetType } from './form-component.outline.js';
 
 /**
  * Form behaviours are the v1 form-level automation primitive described in

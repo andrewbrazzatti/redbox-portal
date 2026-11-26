@@ -6,7 +6,7 @@ import {
   handlebarsCompile,
   handlebarsTemplate,
   loadMarkdownParser
-} from '../../src';
+} from '../../src/index.js';
 
 describe('Shared Handlebars Helpers', async function () {
     let expect: Chai.ExpectStatic;

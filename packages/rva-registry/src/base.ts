@@ -13,11 +13,11 @@
  */
 
 
-import type { Configuration } from './configuration';
+import type { Configuration } from './configuration.js';
 // Some imports not used depending on template conditions
 // @ts-ignore
-import type { AxiosPromise, AxiosInstance, RawAxiosRequestConfig } from 'axios';
-import globalAxios from 'axios';
+import type { AxiosPromise, AxiosInstance, RawAxiosRequestConfig } from 'axios' with { 'resolution-mode': 'require' };
+import globalAxios = require('axios');
 
 export const BASE_PATH = "https://vocabs.ardc.edu.au/registry".replace(/\/+$/, "");
 

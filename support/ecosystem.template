@@ -1,7 +1,7 @@
 {
   "apps": [{
     "name": "rbportal",
-    "script": "app.js",
+    "script": "app.mjs",
     "args": [],
     "watch": false,
     "kill_timeout": 45000,

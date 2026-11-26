@@ -7,6 +7,13 @@ import { Project, SyntaxKind, ObjectLiteralExpression, ArrayLiteralExpression } 
 import { RedboxPaths } from './paths';
 import type { RouteAccess } from '@researchdatabox/redbox-core/http';
 
+function relativeImport(paths: RedboxPaths, specifier: string): string {
+  const manifest = path.join(paths.coreTypes, 'package.json');
+  return fs.existsSync(manifest) && JSON.parse(fs.readFileSync(manifest, 'utf8')).type === 'module'
+    ? `${specifier}.js`
+    : specifier;
+}
+
 /** Explicit author-side bindings; no runtime service lookup or action discovery. */
 export async function updateControllerRegistration(params: {
   project: Project;
@@ -36,7 +43,7 @@ export function bindGeneratedControllers(inputs: GeneratedControllerInputs): rea
 `
     );
   const alias = `${webservice ? 'Webservice' : 'Browser'}${controllerName}`;
-  const importPath = `../controllers/${webservice ? 'webservice/' : ''}${controllerName}`;
+  const importPath = relativeImport(paths, `../controllers/${webservice ? 'webservice/' : ''}${controllerName}`);
   if (!source.getImportDeclaration(importPath)) {
     source.addImportDeclaration({
       moduleSpecifier: importPath,
@@ -87,7 +94,10 @@ export async function updateControllerIndex(params: {
   dryRun: boolean;
 }): Promise<void> {
   const indexPath = path.join(params.paths.coreTypes, 'src', 'controllers', 'index.ts');
-  const importPath = params.webservice ? `./webservice/${params.controllerName}` : `./${params.controllerName}`;
+  const importPath = relativeImport(
+    params.paths,
+    params.webservice ? `./webservice/${params.controllerName}` : `./${params.controllerName}`
+  );
   if (!params.webservice) {
     const source =
       params.project.addSourceFileAtPathIfExists(indexPath) ?? params.project.createSourceFile(indexPath, '');
@@ -142,7 +152,7 @@ export async function updateServiceIndex(params: {
   await addPublicExport(
     params.project,
     path.join(params.paths.coreTypes, 'src', 'services', 'index.ts'),
-    `./${params.serviceName}`,
+    relativeImport(params.paths, `./${params.serviceName}`),
     params.dryRun
   );
 }

@@ -245,6 +245,84 @@ async function main() {
   );
   writeManifest(author, { ...dependencies, ...fixtures });
   install(author);
+  const leafExports = {
+    '@researchdatabox/raido-openapi-generated-node': 'RaidApi',
+    '@researchdatabox/rva-registry-openapi-generated-node': 'ResourcesApi',
+    '@researchdatabox/sails-ng-common': 'handlebarsCompile',
+    '@researchdatabox/sails-ng-common/runtime': 'handlebarsTemplate',
+    '@researchdatabox/sails-ng-common/record-save.model': 'isRecordSaveRequestId',
+  };
+  for (const type of ['commonjs', 'module']) {
+    const imports = Object.entries(leafExports).map(([name, member], index) => {
+      const binding = `leaf${index}`;
+      return (type === 'module' ? `import * as ${binding} from '${name}'` : `const ${binding} = require('${name}')`)
+        + `\nassert.equal(typeof ${binding}.${member}, 'function', '${name}');`;
+    });
+    run(process.execPath, [
+      `--input-type=${type}`, '--eval', [
+        type === 'module' ? "import assert from 'node:assert/strict'" : "const assert = require('node:assert/strict')",
+        ...imports,
+      ].join('\n'),
+    ], author);
+  }
+  run(process.execPath, ['--input-type=module', '--eval', `
+    import assert from 'node:assert/strict';
+    import { createRequire } from 'node:module';
+    import raid from '@researchdatabox/raido-openapi-generated-node';
+    import rva from '@researchdatabox/rva-registry-openapi-generated-node';
+    import models from '@researchdatabox/sails-ng-common';
+    const require = createRequire(import.meta.url);
+    for (const [name, api, legacyPaths] of [
+      ['@researchdatabox/raido-openapi-generated-node', raid, ['/dist', '/dist/index', '/dist/index.js']],
+      ['@researchdatabox/rva-registry-openapi-generated-node', rva, ['/dist', '/dist/index', '/dist/index.js']],
+      ['@researchdatabox/sails-ng-common', models, ['/dist/src/index', '/dist/src/index.js']],
+    ]) {
+      assert.equal(api, require(name), name);
+      const { default: exportedDefault, ...named } = await import(name);
+      assert.equal(exportedDefault, api);
+      assert.deepEqual(Object.keys(api).sort(), Object.keys(named).sort(), name);
+      for (const [key, member] of Object.entries(named)) assert.equal(api[key], member, name + ':' + key);
+      for (const subpath of legacyPaths) {
+        assert.equal((await import(name + subpath)).default, api, subpath);
+        assert.equal(require(name + subpath), api, subpath);
+      }
+    }
+    const shared = '@researchdatabox/sails-ng-common';
+    for (const subpath of ['/dist/node', '/dist/node/logger.model', '/dist/node/logger.model.js', '/dist/src/node-entry.js']) {
+      const request = shared + subpath;
+      assert.throws(() => require.resolve(request), { code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' });
+      await assert.rejects(import(request), { code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' });
+    }
+  `], author);
+  run(process.execPath, ['--no-require-module', '--input-type=module', '--eval', `
+    import assert from 'node:assert/strict';
+    import { createRequire } from 'node:module';
+    import models from '@researchdatabox/sails-ng-common';
+    const require = createRequire(import.meta.url);
+    const name = '@researchdatabox/sails-ng-common';
+    assert.match(require.resolve(name), /dist[\\/]src[\\/]index\\.js$/);
+    assert.equal(models, require(name));
+    assert.equal(typeof require(name).handlebarsCompile, 'function');
+    assert.equal(require(name + '/dist/src/logger.model').nothingLogger, require(name).nothingLogger);
+  `], author);
+  for (const extension of ['cts', 'mts']) {
+    const filename = path.join(author, `leaf-consumer.${extension}`);
+    fs.copyFileSync(path.join(__dirname, 'packed-leaf-consumer.ts'), filename);
+    const files = [filename];
+    if (extension === 'mts') {
+      const defaults = path.join(author, 'leaf-default-consumer.mts');
+      fs.copyFileSync(path.join(__dirname, 'packed-leaf-default-consumer.mts'), defaults);
+      files.push(defaults);
+    }
+    for (const mode of ['node16', 'nodenext']) {
+      compile(author, [
+        'node_modules/typescript/bin/tsc',
+        '--module', mode, '--strict', '--esModuleInterop', '--noEmit', '--types', 'node', '--listFiles', ...files,
+      ]);
+    }
+  }
+  fs.copyFileSync(path.join(__dirname, 'packed-leaf-state.cjs'), path.join(author, 'leaf-state.cjs'));
+  run(process.execPath, ['--test', 'leaf-state.cjs'], author);
   run(
     process.execPath,
     [
@@ -284,11 +362,18 @@ async function main() {
   fs.mkdirSync(hook);
   const cli = path.join(author, 'node_modules/@researchdatabox/redbox-dev-tools/bin/cli.js');
   run(process.execPath, [cli, 'init', 'fm039', '--template', 'v6'], hook);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(hook, 'package.json'), 'utf8')).type, 'module');
   run(
     process.execPath,
     [cli, '--root', hook, 'generate', 'controller', 'Held', '--public', '--routes', 'read:get:/hooks/fm039/hold'],
     hook
   );
+  const migrationInstructions = run(
+    process.execPath, [cli, '--root', hook, 'generate', 'migration', 'Qualification fixture'], hook
+  );
+  const [migrationFile] = fs.readdirSync(path.join(hook, 'src/migrations'));
+  const migration = migrationFile.replace(/\.ts$/, '');
+  assert(migrationInstructions.includes(`from './migrations/${migration}.js';`));
   // No generated source/configuration edits, repository paths or TS paths mapping.
   compile(hook, [
     path.join(author, 'node_modules/typescript/bin/tsc'),
@@ -298,6 +383,26 @@ async function main() {
     'false',
     '--listFiles',
   ]);
+  fs.mkdirSync(path.join(hook, 'test'));
+  fs.writeFileSync(path.join(hook, 'test/tsconfig.json'), JSON.stringify({
+    extends: '../tsconfig.json',
+    compilerOptions: { rootDir: '.', outDir: '../dist-test', types: ['node', 'mocha'] },
+    include: ['*.test.ts'],
+  }));
+  fs.writeFileSync(path.join(hook, 'test/esm.test.ts'), `
+    import assert from 'node:assert/strict';
+    import { registerRedboxExtension } from '../dist/index.js';
+    import { migration } from '../dist/migrations/${migration}.js';
+    it('runs compiled ESM hook tests with the generated migration', () => {
+      assert.match(import.meta.url, /dist-test/);
+      assert.equal(registerRedboxExtension().apiVersion, 2);
+      assert.equal(migration.name, '${migration}');
+    });
+  `);
+  run(process.execPath, [
+    path.join(author, 'node_modules/@researchdatabox/redbox-dev-tools/bin/run-hook-mocha.js'),
+    '--no-config', '--no-package', '--fail-zero', 'dist-test/*.test.js',
+  ], hook);
   const generated = pack(hook);
   fs.cpSync(hook, path.join(output, 'generated-hook'), { recursive: true });
   writeManifest(consumer, { ...dependencies, [generated[0]]: generated[1] });

@@ -1,11 +1,11 @@
-import { FormValidationGroups, FormValidatorConfig } from '../validation/form.model';
-import { AvailableFormComponentDefinitionOutlines } from './dictionary.outline';
-import { FormConfigOutline } from './form-config.outline';
-import { FormConfigVisitorOutline } from './visitor/base.outline';
-import { KeyValueStringNested, KeyValueStringProperty } from './shared.outline';
-import { FormExpressionsConfigOutline } from './form-component.outline';
-import { FormBehaviourConfigFrame } from './form-behaviour.outline';
-import { ValidationOperationDefinition } from '../validation/record-validation.model';
+import { FormValidationGroups, FormValidatorConfig } from '../validation/form.model.js';
+import { AvailableFormComponentDefinitionOutlines } from './dictionary.outline.js';
+import { FormConfigOutline } from './form-config.outline.js';
+import { FormConfigVisitorOutline } from './visitor/base.outline.js';
+import { KeyValueStringNested, KeyValueStringProperty } from './shared.outline.js';
+import { FormExpressionsConfigOutline } from './form-component.outline.js';
+import { FormBehaviourConfigFrame } from './form-behaviour.outline.js';
+import { ValidationOperationDefinition } from '../validation/record-validation.model.js';
 
 /**
  * The form definition.

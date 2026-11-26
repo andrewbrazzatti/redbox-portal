@@ -3,7 +3,7 @@ import {
   FormValidatorConfig,
   FormValidatorDefinition,
   FormValidatorFn,
-} from "./form.model";
+} from "./form.model.js";
 import {
   formValidatorBuildError,
   formValidatorGetDefinitionArray,
@@ -13,9 +13,9 @@ import {
   formValidatorGetDefinitionRegexp,
   formValidatorGetDefinitionString,
   formValidatorLengthOrSize
-} from "./helpers";
-import { JSONataEvaluate } from "../jsonata-helpers";
-import { get as _get } from "lodash";
+} from "./helpers.js";
+import { JSONataEvaluate } from "../jsonata-helpers.js";
+import lodash from 'lodash';
 
 function hasMeaningfulValue(value: unknown): boolean {
   if (value == null) {
@@ -227,7 +227,7 @@ export const formValidatorsSharedDefinitions: FormValidatorDefinition[] = [
           return null; // absent aggregates and unsupported control types are optional
         }
         let values = control.value.map(item => {
-          const value = valuePath ? _get(item, valuePath) : item;
+          const value = valuePath ? lodash.get(item, valuePath) : item;
           // Missing properties and non-primitive values are empty, never '[object Object]'.
           const text = typeof value === "string" || typeof value === "number" || typeof value === "boolean"
             ? String(value)

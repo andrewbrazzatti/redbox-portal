@@ -33,6 +33,7 @@ describe('v6 hook archetype', () => {
         })
       );
       const pkg = JSON.parse(fs.readFileSync(path.join(output, 'package.json'), 'utf8'));
+      assert.equal(pkg.type, 'module');
       assert.equal(pkg.redbox.extension, '.');
       assert.equal(pkg.sails, undefined);
       for (const value of Object.values({ ...pkg.devDependencies, ...pkg.peerDependencies }))

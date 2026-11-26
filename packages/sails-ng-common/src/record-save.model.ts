@@ -6,11 +6,11 @@
  * remains safe to consume from either side of the application.
  */
 
-import { LineagePath, LineagePathsOptional, LineagePathsPartial } from './config/names/naming-helpers';
-import { isPlainRecord } from './internal/plain-record';
+import { LineagePath, LineagePathsOptional, LineagePathsPartial } from './config/names/naming-helpers.js';
+import { isPlainRecord } from './internal/plain-record.js';
 // Type-only: erased at emit, so `record-concurrency` may import values from here
 // without creating a runtime module cycle.
-import type { RecordConcurrencyMetadata } from './record-concurrency.model';
+import type { RecordConcurrencyMetadata } from './record-concurrency.model.js';
 
 export interface ActionResult {
   /** True when the requested primary action was completed. */

@@ -1,4 +1,4 @@
-import {decodeBase64, encodeBase64} from "../../src";
+import {decodeBase64, encodeBase64} from "../../src/index.js";
 
 describe('HTML helpers', function () {
   let expect: Chai.ExpectStatic;

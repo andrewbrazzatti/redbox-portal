@@ -1,15 +1,15 @@
-import { FieldModelConfig, FieldModelDefinition } from "../field-model.model";
-import { FormComponentDefinition } from "../form-component.model";
-import { FormConfigVisitorOutline } from "../visitor/base.outline";
+import { FieldModelConfig, FieldModelDefinition } from "../field-model.model.js";
+import { FormComponentDefinition } from "../form-component.model.js";
+import { FormConfigVisitorOutline } from "../visitor/base.outline.js";
 import {
   FieldComponentConfigKind,
   FieldComponentDefinitionKind,
   FieldModelConfigKind,
   FieldModelDefinitionKind,
   FormComponentDefinitionKind,
-} from "../shared.outline";
-import { FieldComponentConfig, FieldComponentDefinition } from "../field-component.model";
-import { AvailableFieldLayoutDefinitionOutlines } from "../dictionary.outline";
+} from "../shared.outline.js";
+import { FieldComponentConfig, FieldComponentDefinition } from "../field-component.model.js";
+import { AvailableFieldLayoutDefinitionOutlines } from "../dictionary.outline.js";
 import {
   PublishDataLocationModelValueType,
   PublishDataLocationSelectorComponentName,
@@ -19,8 +19,8 @@ import {
   PublishDataLocationSelectorFieldModelDefinitionOutline,
   PublishDataLocationSelectorFormComponentDefinitionOutline,
   PublishDataLocationSelectorModelName,
-} from "./publish-data-location-selector.outline";
-import { DataLocationOption } from "./data-location.outline";
+} from "./publish-data-location-selector.outline.js";
+import { DataLocationOption } from "./data-location.outline.js";
 
 export class PublishDataLocationSelectorFieldComponentConfig
   extends FieldComponentConfig

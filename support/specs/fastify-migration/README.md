@@ -1,7 +1,7 @@
 # Fastify migration
 
 Revision 5 passed local qualification, and the WSU maintenance-window upgrade
-and both rollback paths passed the local rehearsal. `node app.js` starts the
+and both rollback paths passed the local rehearsal. `node app.mjs` starts the
 Fastify runtime. Production acceptance remains pending with the institution and
 its operators. [G7 closure](evidence/FM-048.md) · [G8 implementation report](evidence/FM-051.md) ·
 [Production acceptance checklist](production-acceptance-checklist.md)

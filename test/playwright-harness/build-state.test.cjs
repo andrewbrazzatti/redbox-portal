@@ -24,7 +24,7 @@ test('persistent freshness ignores derived bundles and detects all authored conf
   // The underlying host contents must not make the same prepared stack stale.
   await write('bootstrap-data/records/party.json', 'hidden beneath the container bind mount');
   assert.equal(run('check').status, 0);
-  for (const file of ['app.js', 'packages/redbox-core/src/application/portal/defaults.ts', 'angular/projects/form/src/app.ts', 'packages/hook/src/playwright/catalogue.ts',
+  for (const file of ['app.mjs', 'packages/redbox-core/src/application/portal/defaults.ts', 'angular/projects/form/src/app.ts', 'packages/hook/src/playwright/catalogue.ts',
     'views/record.ejs', 'packages/redbox-core/src/branding/typefaceMigration.ts', 'support/integration-testing/integration-fixtures.cjs', '.nvmrc',
     'support/resources/development/bootstrap-data/records/party.json']) {
     await write(file, 'changed authored input');

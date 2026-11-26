@@ -81,7 +81,7 @@ describe('executable maintenance backend selection', () => {
           agendaQueue.jobs = { custom: { fnName: 'configured.job' } };
         }
         const guide = readFileSync(path.join(appPath, 'support/wiki/Persistence-Index-Preparation.md'), 'utf8');
-        assert.ok(guide.includes(`--entrypoint node rbportal-mount app.js --maintenance=indexes:${mode}`));
+        assert.ok(guide.includes(`--entrypoint node rbportal-mount app.mjs --maintenance=indexes:${mode}`));
 
         const owner = {};
         const preflight = {};

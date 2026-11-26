@@ -9,33 +9,33 @@ import {
   FieldModelDefinitionKindType,
   FormComponentDefinitionFrameKindType,
   FormComponentDefinitionKindType,
-} from "../shared.outline";
+} from "../shared.outline.js";
 import {
   FieldComponentConfigFrame,
   FieldComponentConfigOutline,
   FieldComponentDefinitionFrame,
   FieldComponentDefinitionOutline,
-} from "../field-component.outline";
+} from "../field-component.outline.js";
 import {
   FieldModelConfigFrame,
   FieldModelConfigOutline,
   FieldModelDefinitionFrame,
   FieldModelDefinitionOutline,
-} from "../field-model.outline";
-import { FormComponentDefinitionFrame, FormComponentDefinitionOutline } from "../form-component.outline";
+} from "../field-model.outline.js";
+import { FormComponentDefinitionFrame, FormComponentDefinitionOutline } from "../form-component.outline.js";
 import {
   AvailableFieldLayoutDefinitionFrames,
   AvailableFieldLayoutDefinitionOutlines,
   AvailableFormComponentDefinitionFrames,
   AvailableFormComponentDefinitionOutlines,
-} from "../dictionary.outline";
+} from "../dictionary.outline.js";
 import {
   DataLocationAttachmentValue,
   DataLocationFileValue,
   DataLocationOption,
   DataLocationPhysicalValue,
   DataLocationUrlValue,
-} from "./data-location.outline";
+} from "./data-location.outline.js";
 
 export const PublishDataLocationSelectorComponentName = "PublishDataLocationSelectorComponent" as const;
 export type PublishDataLocationSelectorComponentNameType = typeof PublishDataLocationSelectorComponentName;

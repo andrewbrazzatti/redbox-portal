@@ -4,8 +4,8 @@ import {
   jsonataCompileAndEvaluate,
   jsonataEvaluate,
   jsonataEvaluateFunc,
-} from '../../src';
-import { jsonataParityFixtures } from '../../src/testing';
+} from '../../src/index.js';
+import { jsonataParityFixtures } from '../../src/testing.js';
 
 describe('JSONata helpers', function () {
   let expect: Chai.ExpectStatic;

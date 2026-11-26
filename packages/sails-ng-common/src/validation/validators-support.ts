@@ -3,8 +3,8 @@ import {
   FormValidatorConfig, FormValidatorCreateConfig,
   FormValidatorDefinition, FormValidatorErrors,
   FormValidatorFns, FormValidatorTargetFieldConfig
-} from "./form.model";
-import { isTypeFormValidatorDefinition } from "../config/form-types.model";
+} from "./form.model.js";
+import { isTypeFormValidatorDefinition } from "../config/form-types.model.js";
 
 
 export class ValidatorsSupport {

@@ -3,12 +3,12 @@ import {
     FieldLayoutConfigOutline,
     FieldLayoutDefinitionFrame,
     FieldLayoutDefinitionOutline
-} from "../field-layout.outline";
+} from "../field-layout.outline.js";
 import {
     FieldLayoutConfigFrameKindType, FieldLayoutConfigKindType,
     FieldLayoutDefinitionFrameKindType,
     FieldLayoutDefinitionKindType
-} from "../shared.outline";
+} from "../shared.outline.js";
 
 export const DefaultLayoutName = `DefaultLayout` as const;
 export type DefaultLayoutNameType = typeof DefaultLayoutName;

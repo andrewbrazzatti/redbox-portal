@@ -13,10 +13,11 @@
  */
 
 
-import { Configuration } from "./configuration";
+import { Configuration } from "./configuration.js";
 // Some imports not used depending on template conditions
 // @ts-ignore
-import globalAxios, { AxiosPromise, AxiosInstance, AxiosRequestConfig } from 'axios';
+import type { AxiosPromise, AxiosInstance, AxiosRequestConfig } from 'axios' with { 'resolution-mode': 'require' };
+import globalAxios = require('axios');
 
 export const BASE_PATH = "https://api.prod.raid.org.au".replace(/\/+$/, "");
 

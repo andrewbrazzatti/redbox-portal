@@ -73,8 +73,8 @@ test('README diagnostics use the current executable and readiness boundary', () 
   assert.doesNotMatch(guide, /STARTUP_TIMING|SHIM_VERBOSE|completion of the Sails/);
   assert.match(guide, /\/readyz/);
   assert.match(guide, /Fastify/);
-  assert.equal(JSON.parse(read('package.json')).scripts.start, 'node app.js');
-  assert.ok(fs.existsSync(path.join(root, 'app.js')));
+  assert.equal(JSON.parse(read('package.json')).scripts.start, 'node app.mjs');
+  assert.ok(fs.existsSync(path.join(root, 'app.mjs')));
 });
 
 test('configuration guides explicitly select data and the secrets example loads offline', async () => {

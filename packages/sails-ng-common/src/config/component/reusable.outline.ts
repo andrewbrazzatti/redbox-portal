@@ -1,14 +1,14 @@
 import {
     FieldComponentConfigFrame, FieldComponentConfigOutline, FieldComponentDefinitionFrame,
     FieldComponentDefinitionOutline,
-} from "../field-component.outline";
-import {FormComponentDefinitionFrame, FormComponentDefinitionOutline} from "../form-component.outline";
-import {AvailableFormComponentDefinitionFrames, AvailableFormComponentDefinitionOutlines} from "../dictionary.outline";
+} from "../field-component.outline.js";
+import {FormComponentDefinitionFrame, FormComponentDefinitionOutline} from "../form-component.outline.js";
+import {AvailableFormComponentDefinitionFrames, AvailableFormComponentDefinitionOutlines} from "../dictionary.outline.js";
 import {
     FieldComponentConfigFrameKindType, FieldComponentConfigKindType,
     FieldComponentDefinitionFrameKindType, FieldComponentDefinitionKindType,
     FormComponentDefinitionFrameKindType, FormComponentDefinitionKindType,
-} from "../shared.outline";
+} from "../shared.outline.js";
 
 /* Reusable Component */
 

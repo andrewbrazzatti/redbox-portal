@@ -1,14 +1,14 @@
-import {FieldComponentConfig, FieldComponentDefinition} from "../field-component.model";
-import {FieldModelConfig, FieldModelDefinition} from "../field-model.model";
-import {FormComponentDefinition,} from "../form-component.model";
-import {FormConfigVisitorOutline} from "../visitor/base.outline";
+import {FieldComponentConfig, FieldComponentDefinition} from "../field-component.model.js";
+import {FieldModelConfig, FieldModelDefinition} from "../field-model.model.js";
+import {FormComponentDefinition,} from "../form-component.model.js";
+import {FormConfigVisitorOutline} from "../visitor/base.outline.js";
 import {
     FieldComponentConfigKind,
     FieldComponentDefinitionKind,
     FieldModelConfigKind,
     FieldModelDefinitionKind,
     FormComponentDefinitionKind
-} from "../shared.outline";
+} from "../shared.outline.js";
 import {
     GroupFieldComponentConfigOutline,
     GroupFieldComponentDefinitionOutline,
@@ -18,10 +18,10 @@ import {
     GroupFieldModelName,
     GroupFieldModelValueType,
     GroupFormComponentDefinitionOutline,
-} from "./group.outline";
+} from "./group.outline.js";
 import {
     AvailableFieldLayoutDefinitionOutlines, AvailableFormComponentDefinitionOutlines
-} from "../dictionary.outline";
+} from "../dictionary.outline.js";
 
 
 /* Group Component */

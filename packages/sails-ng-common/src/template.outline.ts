@@ -1,4 +1,4 @@
-import {LineagePath, normaliseVisual} from "./config/names/naming-helpers";
+import {LineagePath, normaliseVisual} from "./config/names/naming-helpers.js";
 
 export const templateCompileKind = ["jsonata", "handlebars"] as const;
 

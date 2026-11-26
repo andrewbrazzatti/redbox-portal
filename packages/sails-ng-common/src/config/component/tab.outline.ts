@@ -1,15 +1,15 @@
-import {FormComponentDefinitionFrame, FormComponentDefinitionOutline} from "../form-component.outline";
+import {FormComponentDefinitionFrame, FormComponentDefinitionOutline} from "../form-component.outline.js";
 import {
     FieldLayoutConfigFrame, FieldLayoutConfigOutline,
     FieldLayoutDefinitionFrame,
     FieldLayoutDefinitionOutline
-} from "../field-layout.outline";
+} from "../field-layout.outline.js";
 import {
     FieldComponentConfigFrame, FieldComponentConfigOutline,
     FieldComponentDefinitionFrame,
     FieldComponentDefinitionOutline
-} from "../field-component.outline";
-import {TabContentFormComponentDefinitionFrame, TabContentFormComponentDefinitionOutline} from "./tab-content.outline";
+} from "../field-component.outline.js";
+import {TabContentFormComponentDefinitionFrame, TabContentFormComponentDefinitionOutline} from "./tab-content.outline.js";
 import {
     FieldComponentConfigFrameKindType, FieldComponentConfigKindType,
     FieldComponentDefinitionFrameKindType,
@@ -17,7 +17,7 @@ import {
     FieldLayoutConfigKindType, FieldLayoutDefinitionFrameKindType, FieldLayoutDefinitionKindType,
     FormComponentDefinitionFrameKindType,
     FormComponentDefinitionKindType
-} from "../shared.outline";
+} from "../shared.outline.js";
 
 /* Tab Component */
 

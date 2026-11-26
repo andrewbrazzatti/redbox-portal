@@ -247,7 +247,7 @@ export class FormModule { }
     await generator.generate();
     expect(fs.readFileSync(path.join(sourceDir, 'shared.ts'), 'utf-8')).to.equal(shared);
     for (const kind of ['model', 'outline']) {
-      expect(shared.split(`export * from "./config/component/my-widget.${kind}";`).length - 1).to.equal(1);
+      expect(shared.split(`export * from "./config/component/my-widget.${kind}.js";`).length - 1).to.equal(1);
     }
 
     const program = ts.createProgram(

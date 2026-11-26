@@ -3,12 +3,12 @@ import {
   QuestionTreeMeta,
   QuestionTreeQuestion,
   QuestionTreeQuestionRules
-} from "./question-tree.outline";
-import {AvailableFormComponentDefinitionFrames} from "../dictionary.outline";
-import {ReusableFormComponentDefinitionFrame} from "./reusable.outline";
-import {LineagePaths} from "../names/naming-helpers";
-import {ILogger} from "../../logger.model";
-import {guessType} from "../helpers";
+} from "./question-tree.outline.js";
+import {AvailableFormComponentDefinitionFrames} from "../dictionary.outline.js";
+import {ReusableFormComponentDefinitionFrame} from "./reusable.outline.js";
+import {LineagePaths} from "../names/naming-helpers.js";
+import {ILogger} from "../../logger.model.js";
+import {guessType} from "../helpers.js";
 
 export class QuestionTreeHelper {
   private readonly logName = "QuestionTreeHelper";

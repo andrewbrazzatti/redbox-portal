@@ -4,22 +4,22 @@ import {
     FieldModelConfigFrameKindType,
     FieldModelConfigKindType, FieldModelDefinitionFrameKindType,
     FieldModelDefinitionKindType, FormComponentDefinitionFrameKindType, FormComponentDefinitionKindType
-} from "../shared.outline";
+} from "../shared.outline.js";
 import {
     FieldComponentConfigFrame,
     FieldComponentConfigOutline,
     FieldComponentDefinitionFrame, FieldComponentDefinitionOutline
-} from "../field-component.outline";
+} from "../field-component.outline.js";
 
 import {
     FieldModelConfigFrame,
     FieldModelConfigOutline,
     FieldModelDefinitionFrame,
     FieldModelDefinitionOutline
-} from "../field-model.outline";
-import {FormComponentDefinitionFrame, FormComponentDefinitionOutline} from "../form-component.outline";
-import {AvailableFieldLayoutDefinitionFrames, AvailableFieldLayoutDefinitionOutlines} from "../dictionary.outline";
-import type {HistoricalVocabMode} from "./dropdown-input.outline";
+} from "../field-model.outline.js";
+import {FormComponentDefinitionFrame, FormComponentDefinitionOutline} from "../form-component.outline.js";
+import {AvailableFieldLayoutDefinitionFrames, AvailableFieldLayoutDefinitionOutlines} from "../dictionary.outline.js";
+import type {HistoricalVocabMode} from "./dropdown-input.outline.js";
 
 /* Checkbox Input Component */
 export const CheckboxInputComponentName = "CheckboxInputComponent" as const;

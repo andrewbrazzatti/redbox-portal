@@ -1,13 +1,5 @@
-import {
-    isBoolean as _isBoolean,
-    isArray as _isArray,
-    isString as _isString,
-    isPlainObject as _isPlainObject,
-    isObjectLike as _isObjectLike,
-    isFunction as _isFunction,
-    cloneDeep as _cloneDeep,
-} from "lodash";
-import {DateTime} from 'luxon';
+import lodash from 'lodash';
+import {DateTime} from '../internal/luxon.cjs';
 
 export type GuessedType = "null"
     | "undefined"
@@ -33,7 +25,7 @@ export function guessType(value: unknown): GuessedType {
         return "undefined";
     }
 
-    if (_isBoolean(value)) {
+    if (lodash.isBoolean(value)) {
         return "boolean";
     }
 
@@ -41,11 +33,11 @@ export function guessType(value: unknown): GuessedType {
         return "number";
     }
 
-    if (_isArray(value)) {
+    if (lodash.isArray(value)) {
         return "array";
     }
 
-    if (_isPlainObject(value)) {
+    if (lodash.isPlainObject(value)) {
         return "object";
     }
 
@@ -60,7 +52,7 @@ export function guessType(value: unknown): GuessedType {
         console.debug(`guessType custom object error with value '${value}': ${err}`);
     }
 
-    if (_isFunction(value)) {
+    if (lodash.isFunction(value)) {
         return "function";
     }
 
@@ -81,7 +73,7 @@ export function guessType(value: unknown): GuessedType {
         console.debug(`guessType parse error with value '${value}' formats ${JSON.stringify(dateTimeFormats)}: ${err}`);
     }
 
-    if (_isString(value)) {
+    if (lodash.isString(value)) {
         return "string";
     }
 
@@ -91,7 +83,7 @@ export function guessType(value: unknown): GuessedType {
 }
 
 function valueProtoInfo(value: any) {
-    const isObjectLike = _isObjectLike(value);
+    const isObjectLike = lodash.isObjectLike(value);
     const isValueStringTagObject = Object.prototype.toString.call(value) === '[object Object]';
     const valuePrototypeCtor = Object.getPrototypeOf(value).constructor;
     const isValueProtoCtorFunc = typeof valuePrototypeCtor === 'function';

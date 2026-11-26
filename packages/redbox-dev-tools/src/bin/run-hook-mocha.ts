@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { realpathSync } from 'node:fs';
 import path from 'node:path';
 import { createHookTsConfig } from '../utils/hook-tsconfig';
 
@@ -18,8 +19,16 @@ function main(): number {
   if (build.error) throw build.error;
   if (build.status !== 0) return build.status ?? 1;
 
-  const { runCompiledMocha } = require('../../bin/run-compiled-mocha.cjs');
-  return runCompiledMocha(process.argv.slice(2), env, project);
+  const entry = path.resolve(__dirname, '../../bin/run-hook-mocha-entry.cjs');
+  const resolver = path.resolve(__dirname, '../../bin/register-hook-test-packages.mjs');
+  // Mocha forwards its require list when it respawns for Node options or
+  // starts parallel workers.
+  const mocha = spawnSync(process.execPath, [entry, project, '--require', resolver, ...process.argv.slice(2)], {
+    stdio: 'inherit',
+    env: { ...env, REDBOX_HOOK_TEST_ROOT: realpathSync(process.cwd()) },
+  });
+  if (mocha.error) throw mocha.error;
+  return mocha.status ?? 1;
 }
 
 try {

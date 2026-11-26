@@ -1,11 +1,11 @@
 import {
     BaseFieldComponentConfig,
      BaseFieldComponentDefinition,
-} from "./base-field-component.model";
+} from "./base-field-component.model.js";
 import {
     FieldLayoutConfigOutline,
     FieldLayoutDefinitionOutline
-} from "./field-layout.outline";
+} from "./field-layout.outline.js";
 
 
 

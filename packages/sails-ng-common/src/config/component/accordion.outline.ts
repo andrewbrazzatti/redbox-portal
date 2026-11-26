@@ -1,16 +1,16 @@
-import { FormComponentDefinitionFrame, FormComponentDefinitionOutline } from '../form-component.outline';
+import { FormComponentDefinitionFrame, FormComponentDefinitionOutline } from '../form-component.outline.js';
 import {
   FieldLayoutConfigFrame,
   FieldLayoutConfigOutline,
   FieldLayoutDefinitionFrame,
   FieldLayoutDefinitionOutline,
-} from '../field-layout.outline';
+} from '../field-layout.outline.js';
 import {
   FieldComponentConfigFrame,
   FieldComponentConfigOutline,
   FieldComponentDefinitionFrame,
   FieldComponentDefinitionOutline,
-} from '../field-component.outline';
+} from '../field-component.outline.js';
 import {
   FieldComponentConfigFrameKindType,
   FieldComponentConfigKindType,
@@ -22,11 +22,11 @@ import {
   FieldLayoutDefinitionKindType,
   FormComponentDefinitionFrameKindType,
   FormComponentDefinitionKindType,
-} from '../shared.outline';
+} from '../shared.outline.js';
 import {
   AvailableFormComponentDefinitionFrames,
   AvailableFormComponentDefinitionOutlines,
-} from '../dictionary.outline';
+} from '../dictionary.outline.js';
 
 /* Accordion Component */
 

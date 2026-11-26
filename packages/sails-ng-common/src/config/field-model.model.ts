@@ -1,6 +1,6 @@
-import { FormValidatorConfig } from "../validation/form.model";
-import { FieldDefinition } from "./field.model";
-import { FieldModelConfigOutline, FieldModelDefinitionOutline } from "./field-model.outline";
+import { FormValidatorConfig } from "../validation/form.model.js";
+import { FieldDefinition } from "./field.model.js";
+import { FieldModelConfigOutline, FieldModelDefinitionOutline } from "./field-model.outline.js";
 
 
 /**

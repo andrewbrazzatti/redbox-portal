@@ -1,15 +1,15 @@
-import {FormConfigVisitorOutline} from "./visitor/base.outline";
+import {FormConfigVisitorOutline} from "./visitor/base.outline.js";
 import {
     FormComponentDefinitionOutline,
   FormConstraintAuthorizationConfigOutline,
     FormConstraintConfigOutline,
     FormExpressionsConfigOutline,
     FormOverrideConfigFrame
-} from "./form-component.outline";
-import {FieldComponentDefinitionOutline} from "./field-component.outline";
-import {FieldModelDefinitionOutline} from "./field-model.outline";
-import {FieldLayoutDefinitionOutline} from "./field-layout.outline";
-import {FormModesConfig} from "./shared.outline";
+} from "./form-component.outline.js";
+import {FieldComponentDefinitionOutline} from "./field-component.outline.js";
+import {FieldModelDefinitionOutline} from "./field-model.outline.js";
+import {FieldLayoutDefinitionOutline} from "./field-layout.outline.js";
+import {FormModesConfig} from "./shared.outline.js";
 
 export class FormExpressionsConfig implements FormExpressionsConfigOutline {
     name: string = '';

@@ -1,41 +1,41 @@
-import { SimpleInputComponentName, SimpleInputFormComponentDefinitionOutline } from './component/simple-input.outline';
+import { SimpleInputComponentName, SimpleInputFormComponentDefinitionOutline } from './component/simple-input.outline.js';
 import {
   ContentComponentName,
   ContentFormComponentDefinitionFrame,
   ContentFormComponentDefinitionOutline,
-} from './component/content.outline';
+} from './component/content.outline.js';
 import {
   AllFormComponentDefinitionOutlines,
   AvailableFormComponentDefinitionFrames,
   ReusableFormDefinitions,
-} from './dictionary.outline';
-import { TextAreaComponentName, TextAreaFormComponentDefinitionOutline } from './component/text-area.outline';
+} from './dictionary.outline.js';
+import { TextAreaComponentName, TextAreaFormComponentDefinitionOutline } from './component/text-area.outline.js';
 import {
   CheckboxInputComponentName,
   CheckboxInputFormComponentDefinitionFrame,
   CheckboxInputFormComponentDefinitionOutline,
-} from './component/checkbox-input.outline';
+} from './component/checkbox-input.outline.js';
 import {
   RadioInputComponentName,
   RadioInputFormComponentDefinitionFrame,
   RadioInputFormComponentDefinitionOutline,
-} from './component/radio-input.outline';
-import { DateInputComponentName, DateInputFormComponentDefinitionOutline } from './component/date-input.outline';
-import { DefaultTransformsType, KnownTransformsType } from './form-override.outline';
-import { cloneDeep as _cloneDeep, merge as _merge, mergeWith as _mergeWith } from 'lodash';
+} from './component/radio-input.outline.js';
+import { DateInputComponentName, DateInputFormComponentDefinitionOutline } from './component/date-input.outline.js';
+import { DefaultTransformsType, KnownTransformsType } from './form-override.outline.js';
+import lodash from 'lodash';
 
 import {
   DropdownInputComponentName,
   DropdownInputFormComponentDefinitionOutline,
-} from './component/dropdown-input.outline';
-import { TabContentComponentName } from './component/tab-content.outline';
+} from './component/dropdown-input.outline.js';
+import { TabContentComponentName } from './component/tab-content.outline.js';
 
-import { ReusableComponentName, ReusableFormComponentDefinitionFrame } from './component/reusable.outline';
-import { FormModesConfig } from './shared.outline';
-import { isTypeFormComponentDefinitionName, isTypeReusableComponent } from './form-types.outline';
-import { PropertiesHelper } from './visitor/common.model';
-import { ILogger } from '../logger.model';
-import { ContentFieldComponentConfig } from './component/content.model';
+import { ReusableComponentName, ReusableFormComponentDefinitionFrame } from './component/reusable.outline.js';
+import { FormModesConfig } from './shared.outline.js';
+import { isTypeFormComponentDefinitionName, isTypeReusableComponent } from './form-types.outline.js';
+import { PropertiesHelper } from './visitor/common.model.js';
+import { ILogger } from '../logger.model.js';
+import { ContentFieldComponentConfig } from './component/content.model.js';
 import {
   QuestionTreeFieldComponentDefinitionOutline,
   QuestionTreeFormComponentDefinitionOutline,
@@ -43,8 +43,8 @@ import {
   QuestionTreeQuestionAnswer,
   QuestionTreeComponentName,
   QuestionTreeOutcomeInfoKey,
-} from './component/question-tree.outline';
-import { TabFormComponentDefinitionOutline, TabComponentName } from './component/tab.outline';
+} from './component/question-tree.outline.js';
+import { TabFormComponentDefinitionOutline, TabComponentName } from './component/tab.outline.js';
 import {
   AccordionComponentName,
   AccordionFormComponentDefinitionFrame,
@@ -54,34 +54,34 @@ import {
   AccordionPanelFormComponentDefinitionFrame,
   AccordionPanelFormComponentDefinitionOutline,
   AccordionPanelLayoutName,
-} from './component/accordion.outline';
+} from './component/accordion.outline.js';
 import {
   AccordionFieldComponentConfig,
   AccordionFieldLayoutConfig,
   AccordionPanelFieldComponentConfig,
   AccordionPanelFieldLayoutConfig,
-} from './component/accordion.model';
-import { RepeatableComponentName, RepeatableFormComponentDefinitionOutline } from './component/repeatable.outline';
-import { GroupFieldComponentName, GroupFormComponentDefinitionOutline } from './component/group.outline';
-import { CheckboxTreeComponentName, CheckboxTreeFormComponentDefinitionOutline } from './component/checkbox-tree.outline';
-import { TypeaheadInputComponentName, TypeaheadInputFormComponentDefinitionOutline } from './component/typeahead-input.outline';
-import { RichTextEditorComponentName, RichTextEditorFormComponentDefinitionOutline } from './component/rich-text-editor.outline';
-import { MapComponentName } from './component/map.outline';
-import { FileUploadComponentName, FileUploadFormComponentDefinitionOutline } from './component/file-upload.outline';
-import { PDFListComponentName, PDFListFormComponentDefinitionOutline } from './component/pdf-list.outline';
-import { DataLocationComponentName, DataLocationFormComponentDefinitionOutline } from './component/data-location.outline';
+} from './component/accordion.model.js';
+import { RepeatableComponentName, RepeatableFormComponentDefinitionOutline } from './component/repeatable.outline.js';
+import { GroupFieldComponentName, GroupFormComponentDefinitionOutline } from './component/group.outline.js';
+import { CheckboxTreeComponentName, CheckboxTreeFormComponentDefinitionOutline } from './component/checkbox-tree.outline.js';
+import { TypeaheadInputComponentName, TypeaheadInputFormComponentDefinitionOutline } from './component/typeahead-input.outline.js';
+import { RichTextEditorComponentName, RichTextEditorFormComponentDefinitionOutline } from './component/rich-text-editor.outline.js';
+import { MapComponentName } from './component/map.outline.js';
+import { FileUploadComponentName, FileUploadFormComponentDefinitionOutline } from './component/file-upload.outline.js';
+import { PDFListComponentName, PDFListFormComponentDefinitionOutline } from './component/pdf-list.outline.js';
+import { DataLocationComponentName, DataLocationFormComponentDefinitionOutline } from './component/data-location.outline.js';
 import {
   PublishDataLocationSelectorComponentName,
   PublishDataLocationSelectorFormComponentDefinitionOutline,
-} from './component/publish-data-location-selector.outline';
+} from './component/publish-data-location-selector.outline.js';
 import {
   TypeaheadInputModelOptionValue,
   TypeaheadInputModelValueType,
-} from './component/typeahead-input.outline';
-import { FormConstraintConfigOutline } from './form-component.outline';
-import { SimpleInputFormComponentDefinitionFrame } from './component/simple-input.outline';
-import { LineagePaths } from './names/naming-helpers';
-import {QuestionTreeHelper} from "./component/question-tree.helper";
+} from './component/typeahead-input.outline.js';
+import { FormConstraintConfigOutline } from './form-component.outline.js';
+import { SimpleInputFormComponentDefinitionFrame } from './component/simple-input.outline.js';
+import { LineagePaths } from './names/naming-helpers.js';
+import {QuestionTreeHelper} from "./component/question-tree.helper.js";
 
 
 export class FormOverride {
@@ -438,7 +438,7 @@ export class FormOverride {
           }
         }
 
-        const newItem = _mergeWith(
+        const newItem = lodash.mergeWith(
           {},
           expandedItem,
           additionalItemsMatched.length === 1 ? additionalItemsMatched[0] : {},
@@ -481,7 +481,7 @@ export class FormOverride {
     formMode: FormModesConfig,
     options?: { phase?: 'construct' | 'client'; reusableFormDefs?: ReusableFormDefinitions; removeOverrides?: boolean; }
   ): AllFormComponentDefinitionOutlines {
-    const original: AllFormComponentDefinitionOutlines = _cloneDeep(source);
+    const original: AllFormComponentDefinitionOutlines = lodash.cloneDeep(source);
     const phase = options?.phase ?? 'construct';
     this.activeReusableFormDefs = options?.reusableFormDefs ?? {};
 
@@ -512,7 +512,7 @@ export class FormOverride {
       const defaultTransform = this.defaultTransforms[originalComponentClassName] ?? {};
       if (formMode in defaultTransform) {
         const defaultTransformClasses = defaultTransform[formMode] ?? {};
-        transforms = _merge({}, defaultTransformClasses, transforms);
+        transforms = lodash.merge({}, defaultTransformClasses, transforms);
       }
     }
     const transformComponentClassName = transforms?.component;

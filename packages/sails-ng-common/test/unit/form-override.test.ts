@@ -15,7 +15,7 @@ import {
   isTypeFieldDefinitionName,
   handlebarsCompile,
   nothingLogger as testLogger,
-} from '../../src';
+} from '../../src/index.js';
 
 let expect: Chai.ExpectStatic;
 

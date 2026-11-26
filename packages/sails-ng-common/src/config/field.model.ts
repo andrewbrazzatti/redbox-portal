@@ -1,5 +1,5 @@
-import {FormConfigVisitorOutline} from "./visitor/base.outline";
-import {FieldDefinitionOutline} from "./field.outline";
+import {FormConfigVisitorOutline} from "./visitor/base.outline.js";
+import {FieldDefinitionOutline} from "./field.outline.js";
 
 
 /**

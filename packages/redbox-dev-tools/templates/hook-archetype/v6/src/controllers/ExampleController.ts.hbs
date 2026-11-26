@@ -1,6 +1,6 @@
 import type { FastifyRequest, FastifyReply } from 'fastify';
 import { defineController } from '@researchdatabox/redbox-core/http';
-import type { Example } from '../Example';
+import type { Example } from '../Example.js';
 
 export interface ExampleControllerInput {
   readonly example: Pick<Example, 'greet'>;

@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert';
 
 import {
   sanitizeValidationOperationDiscovery,
-} from '../../src/validation/record-validation.model';
+} from '../../src/validation/record-validation.model.js';
 
 describe('record validation discovery contracts', () => {
   it('projects hostile values onto bounded caller-authorized metadata', () => {

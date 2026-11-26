@@ -3,14 +3,23 @@ const { resolve, join } = require('node:path');
 const { readFileSync, writeFileSync } = require('node:fs');
 const { format, resolveConfig } = require('prettier');
 const { generateSchema } = require('typescript-json-schema');
-const { readConfigFile, parseJsonConfigFileContent, createProgram, sys } = require('typescript');
+const { readConfigFile, parseJsonConfigFileContent, createProgram, ModuleKind, ModuleResolutionKind, sys } = require('typescript');
 const root = resolve(__dirname, '..');
 const input = join(root, 'src/configuration/PortalDomainConfiguration.ts');
 const file = join(root, 'src/configuration/portal-domains.schema.json');
 const config = readConfigFile(join(root, 'tsconfig.json'), sys.readFile);
 if (config.error) throw new Error('Cannot read core TypeScript configuration');
 const options = parseJsonConfigFileContent(config.config, sys, root).options;
-const program = createProgram([input], { ...options, composite: false, noEmit: true });
+// The schema is independent of the consumer's module format. Resolve its
+// imports uniformly so TypeScript does not encode machine-local resolution
+// mode specifiers in names from native ESM packages.
+const program = createProgram([input], {
+  ...options,
+  module: ModuleKind.ESNext,
+  moduleResolution: ModuleResolutionKind.Bundler,
+  composite: false,
+  noEmit: true,
+});
 const schema = generateSchema(program, 'PortalDomainConfiguration', {
   required: true,
   strictNullChecks: true,

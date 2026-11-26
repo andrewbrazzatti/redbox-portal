@@ -2,14 +2,14 @@ import {
     FieldComponentConfigFrame,
     FieldComponentConfigOutline,
     FieldComponentDefinitionFrame, FieldComponentDefinitionOutline
-} from "../field-component.outline";
-import {FormComponentDefinitionFrame, FormComponentDefinitionOutline} from "../form-component.outline";
-import {AvailableFieldLayoutDefinitionFrames, AvailableFieldLayoutDefinitionOutlines} from "../dictionary.outline";
+} from "../field-component.outline.js";
+import {FormComponentDefinitionFrame, FormComponentDefinitionOutline} from "../form-component.outline.js";
+import {AvailableFieldLayoutDefinitionFrames, AvailableFieldLayoutDefinitionOutlines} from "../dictionary.outline.js";
 import {
     FieldComponentConfigFrameKindType, FieldComponentConfigKindType,
     FieldComponentDefinitionFrameKindType, FieldComponentDefinitionKindType,
     FormComponentDefinitionFrameKindType, FormComponentDefinitionKindType
-} from "../shared.outline";
+} from "../shared.outline.js";
 
 /*  Validation Summary Component */
 

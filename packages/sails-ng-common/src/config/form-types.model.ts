@@ -1,5 +1,5 @@
-import {guessType} from "./helpers";
-import {FormValidatorDefinition} from "../validation/form.model";
+import {guessType} from "./helpers.js";
+import {FormValidatorDefinition} from "../validation/form.model.js";
 
 
 /**

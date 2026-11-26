@@ -1,4 +1,4 @@
-import {RecordPageDto, RecordPropViewMetaDto} from "./record.model";
+import {RecordPageDto, RecordPropViewMetaDto} from "./record.model.js";
 
 export interface ReportFilterDto {
   type: string;

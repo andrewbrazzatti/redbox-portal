@@ -1,4 +1,4 @@
-import {CanVisit} from "./visitor/base.outline";
+import {CanVisit} from "./visitor/base.outline.js";
 
 /**
  * The form field definition interface that provides typing for the object literal and schema.

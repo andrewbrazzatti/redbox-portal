@@ -1,10 +1,11 @@
-import { normaliseVisual } from './config/names/naming-helpers';
-import { handlebarsInstance as compilerInstance } from './handlebars-browser-compiler';
+import type Handlebars from 'handlebars';
+import { normaliseVisual } from './config/names/naming-helpers.js';
+import { handlebarsInstance as compilerInstance } from './handlebars-browser-compiler.js';
 
-export { handlebarsHelperDefinitions, loadMarkdownParser } from './handlebars-helper-definitions';
+export { handlebarsHelperDefinitions, loadMarkdownParser } from './handlebars-helper-definitions.js';
 
 /** The original full compiler instance for Node/CommonJS callers. */
-export function handlebarsInstance() {
+export function handlebarsInstance(): typeof Handlebars {
   return compilerInstance();
 }
 

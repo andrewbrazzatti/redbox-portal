@@ -1,10 +1,10 @@
-import {FieldDefinition} from "./field.model";
-import {KeyValueStringProperty} from "./shared.outline";
+import {FieldDefinition} from "./field.model.js";
+import {KeyValueStringProperty} from "./shared.outline.js";
 import {
     BaseFieldComponentConfigOutline,
     BaseFieldComponentDefinitionOutline,
     SyncSourceEntry
-} from "./base-field-component.outline";
+} from "./base-field-component.outline.js";
 
 
 /**

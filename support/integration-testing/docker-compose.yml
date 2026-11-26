@@ -21,7 +21,7 @@ services:
     init: true
     working_dir: /opt/redbox-portal
     stop_grace_period: 45s
-    entrypoint: ['node', 'app.js']
+    entrypoint: ['node', 'app.mjs']
   mongodb:
     volumes:
       - '../resources/mongodb-persistence-indexes.js:/docker-entrypoint-initdb.d/20-persistence-indexes.js:ro'

@@ -8,7 +8,7 @@ See the sample customisation repository for an example.
 
 ## Explicit v6 startup configuration
 
-The Fastify executable, `app.js`, awaits explicitly selected CommonJS/ESM data
+The Fastify executable, `app.mjs`, awaits explicitly selected CommonJS/ESM data
 modules. Set
 `REDBOX_APPLICATION_CONFIG`, `REDBOX_ENVIRONMENT_CONFIG` and `REDBOX_LOCAL_CONFIG`
 to absolute filenames. `module.exports = { ... }` or an ESM default object is

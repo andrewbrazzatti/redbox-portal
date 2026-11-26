@@ -1,9 +1,9 @@
-import {guessType} from "./helpers";
-import {FormComponentDefinitionFrame} from "./form-component.outline";
-import {FormConfigFrame} from "./form-config.outline";
-import {FieldDefinitionFrame} from "./field.outline";
-import {ReusableComponentName, ReusableFormComponentDefinitionFrame} from "./component/reusable.outline";
-import {AvailableFormComponentDefinitionFrames} from "./dictionary.outline";
+import {guessType} from "./helpers.js";
+import {FormComponentDefinitionFrame} from "./form-component.outline.js";
+import {FormConfigFrame} from "./form-config.outline.js";
+import {FieldDefinitionFrame} from "./field.outline.js";
+import {ReusableComponentName, ReusableFormComponentDefinitionFrame} from "./component/reusable.outline.js";
+import {AvailableFormComponentDefinitionFrames} from "./dictionary.outline.js";
 
 
 /*

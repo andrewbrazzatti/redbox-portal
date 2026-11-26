@@ -1,7 +1,7 @@
 # Installation Guide
 
 
-V6 starts the Fastify host with `node app.js` on Node 26.12.1. The qualified
+V6 starts the Fastify host with `node app.mjs` on Node 26.12.1. The qualified
 MongoDB floor is the 8.0 line at **8.0.38** with FCV 8.0. The other qualified
 version is **9.0.4** with FCV 9.0. Select an immutable, qualified image and exact
 API2 extension artifacts. G7 covers local qualification of candidate revision 5.
@@ -63,9 +63,9 @@ queues, byte stores, configuration and exact artifacts. Prepare indexes and run
 initialization using the selected Fastify build.
 
 ```sh
-REDBOX_APPLICATION_CONFIG=/etc/redbox/application.cjs node app.js --maintenance=indexes:inspect
-REDBOX_APPLICATION_CONFIG=/etc/redbox/application.cjs node app.js --maintenance=indexes:ensure
-REDBOX_APPLICATION_CONFIG=/etc/redbox/application.cjs node app.js --initialize-only
+REDBOX_APPLICATION_CONFIG=/etc/redbox/application.cjs node app.mjs --maintenance=indexes:inspect
+REDBOX_APPLICATION_CONFIG=/etc/redbox/application.cjs node app.mjs --maintenance=indexes:ensure
+REDBOX_APPLICATION_CONFIG=/etc/redbox/application.cjs node app.mjs --initialize-only
 ```
 
 Inspect exits 2 for required operator action and 1 for operational error. Ensure
@@ -80,7 +80,7 @@ reconciliation. Mixed-version rolling operation and starting v5 against v6-writt
 state are unsupported. Recovery restores the complete quiescent checkpoint and
 its matching image/hooks/configuration. Keep ingress closed until authentication,
 brand permissions, reads/writes, providers and successful drain are verified.
-Start the Fastify build with its baked command or `node app.js` under the
+Start the Fastify build with its baked command or `node app.mjs` under the
 selected supervisor. Wait for `GET /readyz` before restoring traffic.
 
 Persistent primary objects, GridFS, branding fonts, staging and Companion temporary
@@ -91,9 +91,9 @@ The [Docker example](../deployment-examples/docker/docker-compose.yml) requires
 an immutable v6 `RBPORTAL_IMAGE`, canonical `REDBOX_PUBLIC_URL` and session secret.
 Adapt its explicit `deployment.cjs` for the selected institution extensions,
 authentication and disks. Start Mongo/Solr, then run
-`docker compose run --rm redboxportal node app.js --maintenance=indexes:ensure`
+`docker compose run --rm redboxportal node app.mjs --maintenance=indexes:ensure`
 before starting the portal. The [PM2 template](../ecosystem.template) likewise
-selects `app.js`, an explicit configuration path and current environment
+selects `app.mjs`, an explicit configuration path and current environment
 inputs; it requires the same qualified Node26 runtime and index preparation.
 
 Prisma is the sole application persistence backend, including cache; GridFS bytes use the MongoDB driver. Remove retired backend selectors and Waterline settings before startup. [Persistence migration](Persistence-Migration.md) · [Backup and recovery](Cache-Persistence-Recovery.md)

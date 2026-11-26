@@ -1,16 +1,16 @@
-import {AvailableFieldLayoutDefinitionFrames, AvailableFieldLayoutDefinitionOutlines} from "../dictionary.outline";
-import {FormComponentDefinitionFrame, FormComponentDefinitionOutline} from "../form-component.outline";
+import {AvailableFieldLayoutDefinitionFrames, AvailableFieldLayoutDefinitionOutlines} from "../dictionary.outline.js";
+import {FormComponentDefinitionFrame, FormComponentDefinitionOutline} from "../form-component.outline.js";
 import {
     FieldComponentConfigFrame,
     FieldComponentConfigOutline,
     FieldComponentDefinitionFrame, FieldComponentDefinitionOutline
-} from "../field-component.outline";
+} from "../field-component.outline.js";
 import {
     FieldComponentConfigFrameKindType, FieldComponentConfigKindType,
     FieldComponentDefinitionFrameKindType, FieldComponentDefinitionKindType,
     FormComponentDefinitionFrameKindType,
     FormComponentDefinitionKindType
-} from "../shared.outline";
+} from "../shared.outline.js";
 
 /* Content Component */
 

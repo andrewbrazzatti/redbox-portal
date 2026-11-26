@@ -3,7 +3,7 @@ import { strict as assert } from 'node:assert';
 import {
   SaveButtonFieldComponentConfig,
   SaveButtonFieldComponentConfigFrame,
-} from '../../src';
+} from '../../src/index.js';
 
 describe('save-button validation operation contract', function () {
   it('retains operation intent alongside legacy client validation groups', function () {

@@ -3,7 +3,7 @@ import {
   formValidatorsSharedDefinitions,
   SimpleServerFormValidatorControl,
   ValidatorsSupport,
-} from "../../src";
+} from "../../src/index.js";
 
 describe("aggregateMaxLength", () => {
   let expect: Chai.ExpectStatic;

@@ -3,6 +3,8 @@ import path from 'path';
 import { createRequire } from 'module';
 import { createHash } from 'node:crypto';
 import ts from 'typescript';
+import { getResolutionPaths } from '../runtime-resolver';
+import { hookSharedPackages } from './hook-shared-packages';
 
 type PackageRequire = ReturnType<typeof createRequire>;
 
@@ -14,15 +16,6 @@ type HookCompilerOptions = {
 
 function toPosixPath(value: string): string {
   return value.split(path.sep).join('/');
-}
-
-function getPackageRequire(packageName: string): PackageRequire {
-  const packageJsonPath =
-    packageName === '@researchdatabox/redbox-dev-tools'
-      ? path.resolve(__dirname, '..', '..', 'package.json')
-      : require.resolve(`${packageName}/package.json`);
-
-  return createRequire(packageJsonPath);
 }
 
 function resolvePackageDir(resolver: PackageRequire, request: string): string | null {
@@ -41,51 +34,55 @@ function collectPathEntries(projectDir: string, entries: Array<string | null | u
 }
 
 function getHookCompilerOptions(projectDir: string, projectTsconfig: string): HookCompilerOptions {
-  const projectRequire = createRequire(projectTsconfig);
-  const redboxCoreRequire = getPackageRequire('@researchdatabox/redbox-core');
-  const redboxDevToolsRequire = getPackageRequire('@researchdatabox/redbox-dev-tools');
-  const redboxDevToolsDir = path.resolve(__dirname, '..', '..');
+  const anchors = [
+    projectTsconfig,
+    ...getResolutionPaths().map(directory => path.join(directory, 'package.json')),
+  ];
+  const devToolsDirectory = path.resolve(__dirname, '..', '..');
+  const devToolsRequire = createRequire(path.join(devToolsDirectory, 'package.json'));
   const localNodeTypes = path.join(projectDir, 'node_modules', '@types');
-  const devToolsNodeTypes = path.join(redboxDevToolsDir, 'node_modules', '@types');
+  const devToolsNodeTypes = path.join(devToolsDirectory, 'node_modules', '@types');
+  const paths: Record<string, string[]> = {};
+  const options = { module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext };
+  const declarations = new Set<string>([ts.Extension.Dts, ts.Extension.Dcts, ts.Extension.Dmts]);
+  const resolveType = (specifier: string, anchor: string) => {
+    const result = ts.resolveModuleName(specifier, anchor, options, ts.sys, undefined, undefined, ts.ModuleKind.CommonJS);
+    const entry = result.resolvedModule;
+    return entry && declarations.has(entry.extension) ? entry.resolvedFileName : undefined;
+  };
 
-  const sailsNgCommonDirs = [
-    resolvePackageDir(redboxCoreRequire, '@researchdatabox/sails-ng-common'),
-    resolvePackageDir(projectRequire, '@researchdatabox/sails-ng-common'),
-    resolvePackageDir(redboxDevToolsRequire, '@researchdatabox/sails-ng-common'),
-  ];
-  const axiosDirs = [
-    resolvePackageDir(redboxCoreRequire, 'axios'),
-    resolvePackageDir(projectRequire, 'axios'),
-    resolvePackageDir(redboxDevToolsRequire, 'axios'),
-  ];
-  const rxjsDirs = [
-    resolvePackageDir(redboxCoreRequire, 'rxjs'),
-    resolvePackageDir(projectRequire, 'rxjs'),
-    resolvePackageDir(redboxDevToolsRequire, 'rxjs'),
-  ];
-  const lodashDirs = [
-    resolvePackageDir(redboxCoreRequire, 'lodash'),
-    resolvePackageDir(projectRequire, 'lodash'),
-    resolvePackageDir(redboxDevToolsRequire, 'lodash'),
-  ];
+  for (const name of hookSharedPackages) {
+    const lookups = anchors.map(anchor => {
+      const directory = resolvePackageDir(createRequire(anchor), name);
+      const exports: Record<string, { types?: unknown; require?: { types?: unknown } }> = directory
+        ? JSON.parse(fs.readFileSync(path.join(directory, 'package.json'), 'utf8')).exports ?? {}
+        : {};
+      return { anchor, directory, exports };
+    });
+    const subpaths = new Set(['.', ...lookups.flatMap(({ exports }) => Object.keys(exports))]);
+    for (const subpath of subpaths) {
+      if (subpath !== '.' && (!subpath.startsWith('./') || subpath === './package.json')) continue;
+      const specifier = name + subpath.slice(1);
+      const targets = lookups.map(({ anchor, directory, exports }) => {
+        if (!subpath.includes('*')) return resolveType(specifier, anchor);
+        const entry = exports[subpath];
+        const types = entry?.require?.types ?? entry?.types;
+        const target = Array.isArray(types) ? types[0] : types;
+        return directory && typeof target === 'string' ? path.resolve(directory, target) : undefined;
+      });
+      const entries = collectPathEntries(projectDir, targets);
+      if (entries.length) paths[specifier] = entries;
+    }
+  }
 
   return {
     baseUrl: '.',
-    paths: {
-      '@researchdatabox/sails-ng-common': collectPathEntries(projectDir, sailsNgCommonDirs),
-      axios: collectPathEntries(projectDir, axiosDirs),
-      rxjs: collectPathEntries(projectDir, rxjsDirs),
-      'rxjs/*': collectPathEntries(
-        projectDir,
-        rxjsDirs.map(entry => (entry ? path.join(entry, '*') : null))
-      ),
-      lodash: collectPathEntries(projectDir, lodashDirs),
-    },
+    paths,
     typeRoots: [
       fs.existsSync(localNodeTypes) ? toPosixPath(path.relative(projectDir, localNodeTypes)) : null,
       fs.existsSync(devToolsNodeTypes) ? toPosixPath(path.relative(projectDir, devToolsNodeTypes)) : null,
       ...['@types/node', '@types/mocha', '@types/chai'].map(name => {
-        const directory = resolvePackageDir(redboxDevToolsRequire, name);
+        const directory = resolvePackageDir(devToolsRequire, name);
         return directory ? toPosixPath(path.relative(projectDir, path.dirname(directory))) : null;
       }),
     ]

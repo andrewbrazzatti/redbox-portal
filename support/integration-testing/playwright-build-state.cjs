@@ -26,7 +26,7 @@ const roots = [
   'Dockerfile',
   '.dockerignore',
   'app.ts',
-  'app.js',
+  'app.mjs',
   'tsconfig.json',
   'tsconfig.build.json',
 ];

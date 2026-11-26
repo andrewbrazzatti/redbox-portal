@@ -5,8 +5,8 @@
     "moduleResolution": "nodenext",
     "declaration": true,
     "strict": true,
-    "outDir": "./dist",
-    "rootDir": "./",
+    "outDir": "./dist/node",
+    "rootDir": "./src",
     "composite": true,
     "types": [
       "node",
@@ -24,7 +24,8 @@
     "node_modules/**"
   ],
   "include": [
-    "src/**/*.ts"
+    "src/**/*.ts",
+    "src/**/*.cts"
   ],
   "compileOnSave": true,
   "buildOnSave": false,

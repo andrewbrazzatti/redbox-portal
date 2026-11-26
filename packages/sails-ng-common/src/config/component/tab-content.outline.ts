@@ -2,21 +2,21 @@ import {
     FieldComponentConfigFrame,
     FieldComponentConfigOutline,
     FieldComponentDefinitionFrame, FieldComponentDefinitionOutline
-} from "../field-component.outline";
-import {AvailableFormComponentDefinitionFrames, AvailableFormComponentDefinitionOutlines} from "../dictionary.outline";
+} from "../field-component.outline.js";
+import {AvailableFormComponentDefinitionFrames, AvailableFormComponentDefinitionOutlines} from "../dictionary.outline.js";
 import {
     FieldLayoutConfigFrame,
     FieldLayoutDefinitionFrame,
     FieldLayoutDefinitionOutline
-} from "../field-layout.outline";
-import {FormComponentDefinitionFrame, FormComponentDefinitionOutline} from "../form-component.outline";
+} from "../field-layout.outline.js";
+import {FormComponentDefinitionFrame, FormComponentDefinitionOutline} from "../form-component.outline.js";
 import {
     FieldComponentConfigFrameKindType, FieldComponentConfigKindType,
     FieldComponentDefinitionFrameKindType, FieldComponentDefinitionKindType,
     FieldLayoutConfigFrameKindType,
     FieldLayoutConfigKindType, FieldLayoutDefinitionFrameKindType,
     FieldLayoutDefinitionKindType, FormComponentDefinitionFrameKindType, FormComponentDefinitionKindType
-} from "../shared.outline";
+} from "../shared.outline.js";
 
 /* Tab Content Component */
 

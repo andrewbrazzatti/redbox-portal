@@ -86,9 +86,9 @@ run the same command in a one-off application container with its existing config
 
 ```bash
 docker compose --profile mount -f support/development/docker-compose.yml run \
-  --rm --no-deps --entrypoint node rbportal-mount app.js --maintenance=indexes:inspect
+  --rm --no-deps --entrypoint node rbportal-mount app.mjs --maintenance=indexes:inspect
 docker compose --profile mount -f support/development/docker-compose.yml run \
-  --rm --no-deps --entrypoint node rbportal-mount app.js --maintenance=indexes:ensure
+  --rm --no-deps --entrypoint node rbportal-mount app.mjs --maintenance=indexes:ensure
 ```
 
 This executable mode consumes the service's portal configuration selectors and admin environment while keeping factories, listeners, migrations and workers offline.

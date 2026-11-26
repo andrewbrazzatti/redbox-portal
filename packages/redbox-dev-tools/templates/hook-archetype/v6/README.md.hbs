@@ -2,8 +2,9 @@
 
 Generate with `redbox-dev-tools init {{hookShortName}} --template v6` in an empty
 directory. Install the deployment's qualified v6 core and Fastify **5.12.8**, then
-run `npm run build`. The scaffold uses strict TypeScript and public package
-entrypoints. Exact pins identify the required artifacts; historical npm packages
+run `npm run build`. The scaffold uses native ES modules, strict TypeScript and
+public package entrypoints. Use `.js` specifiers for relative imports in TypeScript
+source. Exact pins identify the required artifacts; historical npm packages
 with the same core version may lack these exports. For local development use
 `npm install --save-dev --save-exact /absolute/path/to/redbox-portal/packages/redbox-core`.
 

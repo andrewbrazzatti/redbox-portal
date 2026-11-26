@@ -53,5 +53,5 @@ WSU worked example. See [hook ordering](../specs/fastify-migration/hooks.md),
 [generated references](Generated-Reference-Documentation.md).
 
 The production bootstrap binds these contracts on the Fastify listener started
-by `app.js`. [G7 evidence](../specs/fastify-migration/evidence/FM-048.md) records
+by `app.mjs`. [G7 evidence](../specs/fastify-migration/evidence/FM-048.md) records
 route, policy and installed-consumer qualification.

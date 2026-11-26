@@ -1,10 +1,10 @@
-import { ILogger } from '../../logger.model';
-import { FieldLayoutConfigFrame } from '../field-layout.outline';
-import { FieldComponentConfigFrame } from '../field-component.outline';
-import { FieldModelConfigFrame } from '../field-model.outline';
-import { FormComponentDefinitionFrame, FormComponentDefinitionOutline } from '../form-component.outline';
-import { CanVisit, FormConfigVisitorOutline } from './base.outline';
-import { FormConstraintAuthorizationConfig, FormConstraintConfig } from '../form-component.model';
+import { ILogger } from '../../logger.model.js';
+import { FieldLayoutConfigFrame } from '../field-layout.outline.js';
+import { FieldComponentConfigFrame } from '../field-component.outline.js';
+import { FieldModelConfigFrame } from '../field-model.outline.js';
+import { FormComponentDefinitionFrame, FormComponentDefinitionOutline } from '../form-component.outline.js';
+import { CanVisit, FormConfigVisitorOutline } from './base.outline.js';
+import { FormConstraintAuthorizationConfig, FormConstraintConfig } from '../form-component.model.js';
 import {
   FieldComponentDefinitionMap,
   FieldLayoutDefinitionMap,
@@ -16,16 +16,16 @@ import {
   VisitorFormComponentClassDefMapType,
   VisitorLayoutClassDefMapType,
   VisitorModelClassDefMapType,
-} from '../dictionary.model';
+} from '../dictionary.model.js';
 import {
   buildLineagePaths,
   LineagePath,
   LineagePaths,
   LineagePathsPartial,
   normaliseVisual
-} from '../names/naming-helpers';
-import { AllFormComponentDefinitionOutlines } from '../dictionary.outline';
-import { FieldLayoutDefinitionKind, FieldModelDefinitionKind, FormComponentDefinitionKind } from '../shared.outline';
+} from '../names/naming-helpers.js';
+import { AllFormComponentDefinitionOutlines } from '../dictionary.outline.js';
+import { FieldLayoutDefinitionKind, FieldModelDefinitionKind, FormComponentDefinitionKind } from '../shared.outline.js';
 
 export class PropertiesHelper {
   private fieldComponentMap: VisitorComponentClassDefMapType;

@@ -28,7 +28,7 @@ git clone -b dev_build "https://github.com/redbox-mint/redbox-portal"
   "apps" : [{
     // Application #1
     "name"        : "rbportal",
-    "script"      : "app.js",
+    "script"      : "app.mjs",
     "args"        : [],
     "watch"       : true,
     "node_args"   : "",

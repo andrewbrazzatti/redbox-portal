@@ -1,7 +1,7 @@
-import {FormModesConfig} from "./shared.outline";
-import {AllFormComponentDefinitionOutlines} from "./dictionary.outline";
-import {VisitorComponentClassNamesType} from "./dictionary.model";
-import {FormOverrideModesClassConfig} from "./form-component.outline";
+import {FormModesConfig} from "./shared.outline.js";
+import {AllFormComponentDefinitionOutlines} from "./dictionary.outline.js";
+import {VisitorComponentClassNamesType} from "./dictionary.model.js";
+import {FormOverrideModesClassConfig} from "./form-component.outline.js";
 
 /**
  * The type that specifies the known transformations.

@@ -18,7 +18,7 @@
 // 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
 import {find, findByPointer, formatJsonPointer} from '@jsonjoy.com/json-pointer';
-import {arrayStartsWithArray} from "../helpers";
+import {arrayStartsWithArray} from "../helpers.js";
 
 // Shared lineage path helpers and types.
 // Moved from FormService and form-field-base.component to make them reusable across libs.

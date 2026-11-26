@@ -1,4 +1,4 @@
-import {guessNameParts, isLikelyNaturalLanguage} from "../../src";
+import {guessNameParts, isLikelyNaturalLanguage} from "../../src/index.js";
 
 describe('Translation helpers', function () {
   let expect: any;

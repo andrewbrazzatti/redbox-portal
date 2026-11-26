@@ -13,8 +13,8 @@
     "@researchdatabox/sails-ng-common": "0.2.1"
   },
   "scripts": {
-    "debug": "node --inspect app.js",
-    "start": "node app.js",
+    "debug": "node --inspect app.mjs",
+    "start": "node app.mjs",
     "lint": "node scripts/verify-core-imports.cjs && oxlint typescript packages/*/src",
     "lint:fix": "oxlint typescript packages/*/src --fix",
     "format": "prettier --write \".oxlintrc.json\" \".prettierrc.json\" \".editorconfig\" \".vscode/*.json\" \"{test,typescript}/**/*.{ts,tsx,js,json}\" \"packages/*/{src,test}/**/*.{ts,tsx,js,json}\"",
@@ -98,7 +98,7 @@
     "build:playwright-harness": "npm run build:playwright-catalogue && node packages/redbox-dev-tools/bin/build-test-project.cjs test/playwright-harness/tsconfig.json",
     "test:playwright:harness": "npm run build:playwright-harness && node --test test/playwright-harness/*.test.cjs"
   },
-  "main": "app.js",
+  "main": "app.mjs",
   "repository": {
     "type": "git",
     "url": "https://github.com/redbox-mint/redbox-portal.git"

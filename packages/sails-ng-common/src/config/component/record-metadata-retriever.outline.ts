@@ -1,14 +1,14 @@
 import {
   AvailableFieldLayoutDefinitionFrames,
   AvailableFieldLayoutDefinitionOutlines,
-} from '../dictionary.outline';
+} from '../dictionary.outline.js';
 import {
   FieldComponentConfigFrame,
   FieldComponentConfigOutline,
   FieldComponentDefinitionFrame,
   FieldComponentDefinitionOutline,
-} from '../field-component.outline';
-import { FormComponentDefinitionFrame, FormComponentDefinitionOutline } from '../form-component.outline';
+} from '../field-component.outline.js';
+import { FormComponentDefinitionFrame, FormComponentDefinitionOutline } from '../form-component.outline.js';
 import {
   FieldComponentConfigFrameKindType,
   FieldComponentConfigKindType,
@@ -16,7 +16,7 @@ import {
   FieldComponentDefinitionKindType,
   FormComponentDefinitionFrameKindType,
   FormComponentDefinitionKindType,
-} from '../shared.outline';
+} from '../shared.outline.js';
 
 export const RecordMetadataRetrieverComponentName = 'RecordMetadataRetrieverComponent' as const;
 export type RecordMetadataRetrieverComponentNameType = typeof RecordMetadataRetrieverComponentName;

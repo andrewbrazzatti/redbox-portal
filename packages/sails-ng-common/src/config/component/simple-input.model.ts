@@ -1,13 +1,13 @@
 
-import {    FieldModelConfig,    FieldModelDefinition} from "../field-model.model";
-import {FormComponentDefinition} from "../form-component.model";
-import {FormConfigVisitorOutline} from "../visitor/base.outline";
+import {    FieldModelConfig,    FieldModelDefinition} from "../field-model.model.js";
+import {FormComponentDefinition} from "../form-component.model.js";
+import {FormConfigVisitorOutline} from "../visitor/base.outline.js";
 import {
     FieldComponentConfigKind,
     FieldComponentDefinitionKind,
     FieldModelConfigKind,
     FieldModelDefinitionKind, FormComponentDefinitionKind
-} from "../shared.outline";
+} from "../shared.outline.js";
 import {
     SimpleInputComponentName,
     SimpleInputFieldComponentConfigOutline,
@@ -18,9 +18,9 @@ import {
     SimpleInputFormComponentDefinitionOutline,
     SimpleInputModelName,
     SimpleInputModelValueType
-} from "./simple-input.outline";
-import {FieldComponentConfig, FieldComponentDefinition} from "../field-component.model";
-import {AvailableFieldLayoutDefinitionOutlines} from "../dictionary.outline";
+} from "./simple-input.outline.js";
+import {FieldComponentConfig, FieldComponentDefinition} from "../field-component.model.js";
+import {AvailableFieldLayoutDefinitionOutlines} from "../dictionary.outline.js";
 
 
 /* Simple Input Component */

@@ -24,8 +24,8 @@
  * Note: these functions are intended to be generic and reusable across contexts, i.e. server and client-side. Further specialisation may be required to be more useful in the specific context.
  */
 
-import {LineagePaths} from "./naming-helpers";
-import {jsonataCompileAndEvaluate} from "../../jsonata-helpers";
+import {LineagePaths} from "./naming-helpers.js";
+import {jsonataCompileAndEvaluate} from "../../jsonata-helpers.js";
 
 
 /**

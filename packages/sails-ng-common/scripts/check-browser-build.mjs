@@ -156,6 +156,8 @@ try {
 
   const browser = await import(new URL('../dist/esm/browser.js', import.meta.url));
   const node = require('@researchdatabox/sails-ng-common');
+  assert.equal((await import('@researchdatabox/sails-ng-common')).default, node);
+  assert.equal(require('@researchdatabox/sails-ng-common/dist/src/logger.model').nothingLogger, node.nothingLogger);
   assert.deepEqual(
     Object.keys(browser).sort(),
     Object.keys(node).sort(),
@@ -231,10 +233,12 @@ try {
       '-e',
       `
     import assert from 'node:assert/strict';
-    import { handlebarsInstance as full } from '@researchdatabox/sails-ng-common';
+    import { handlebarsInstance as full, nothingLogger } from '@researchdatabox/sails-ng-common';
+    import { nothingLogger as deepLogger } from '@researchdatabox/sails-ng-common/dist/src/logger.model';
     import { handlebarsInstance as runtime, handlebarsHelperDefinitions, loadMarkdownParser }
       from '@researchdatabox/sails-ng-common/handlebars-runtime';
     assert.equal(runtime().compile, undefined);
+    assert.equal(deepLogger, nothingLogger);
     assert.equal(full().helpers, runtime().helpers);
     assert.equal(runtime().helpers.markdownToHtml, handlebarsHelperDefinitions.markdownToHtml);
     await loadMarkdownParser();

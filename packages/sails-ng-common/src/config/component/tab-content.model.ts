@@ -1,21 +1,21 @@
-import {FormConfigVisitorOutline} from "../visitor/base.outline";
+import {FormConfigVisitorOutline} from "../visitor/base.outline.js";
 import {
     FieldComponentConfigKind,
     FieldComponentDefinitionKind,
     FieldLayoutConfigKind,
     FieldLayoutDefinitionKind, FormComponentDefinitionKind
-} from "../shared.outline";
-import {AvailableFormComponentDefinitionOutlines} from "../dictionary.outline";
-import {FieldComponentConfig, FieldComponentDefinition} from "../field-component.model";
-import {FieldLayoutConfig, FieldLayoutDefinition} from "../field-layout.model";
-import {FormComponentDefinition} from "../form-component.model";
+} from "../shared.outline.js";
+import {AvailableFormComponentDefinitionOutlines} from "../dictionary.outline.js";
+import {FieldComponentConfig, FieldComponentDefinition} from "../field-component.model.js";
+import {FieldLayoutConfig, FieldLayoutDefinition} from "../field-layout.model.js";
+import {FormComponentDefinition} from "../form-component.model.js";
 import {
     TabContentComponentName,
     TabContentFieldComponentConfigOutline,
     TabContentFieldComponentDefinitionOutline,
     TabContentFieldLayoutConfigOutline,
     TabContentFieldLayoutDefinitionOutline, TabContentFormComponentDefinitionOutline, TabContentLayoutName
-} from "./tab-content.outline";
+} from "./tab-content.outline.js";
 
 
 /* Tab Content Component */

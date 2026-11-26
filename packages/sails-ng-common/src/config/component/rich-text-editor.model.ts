@@ -1,19 +1,19 @@
 import {
     FieldComponentConfig,
     FieldComponentDefinition,
-} from "../field-component.model";
+} from "../field-component.model.js";
 import {
     FieldModelConfig,
     FieldModelDefinition
-} from "../field-model.model";
-import {FormComponentDefinition,} from "../form-component.model";
-import {FormConfigVisitorOutline} from "../visitor/base.outline";
+} from "../field-model.model.js";
+import {FormComponentDefinition,} from "../form-component.model.js";
+import {FormConfigVisitorOutline} from "../visitor/base.outline.js";
 import {
     FieldComponentConfigKind,
     FieldComponentDefinitionKind,
     FieldModelConfigKind,
     FieldModelDefinitionKind, FormComponentDefinitionKind
-} from "../shared.outline";
+} from "../shared.outline.js";
 import {
     RichTextEditorComponentName,
     RichTextEditorFieldComponentConfigOutline,
@@ -23,8 +23,8 @@ import {
     RichTextEditorFormComponentDefinitionOutline,
     RichTextEditorModelName,
     RichTextEditorModelValueType
-} from "./rich-text-editor.outline";
-import {AvailableFieldLayoutDefinitionOutlines} from "../dictionary.outline";
+} from "./rich-text-editor.outline.js";
+import {AvailableFieldLayoutDefinitionOutlines} from "../dictionary.outline.js";
 
 /* Rich Text Editor Component */
 

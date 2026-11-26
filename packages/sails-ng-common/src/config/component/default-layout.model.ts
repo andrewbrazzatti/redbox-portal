@@ -1,11 +1,11 @@
-import {FieldLayoutConfig, FieldLayoutDefinition} from "../field-layout.model";
-import {FormConfigVisitorOutline} from "../visitor/base.outline";
+import {FieldLayoutConfig, FieldLayoutDefinition} from "../field-layout.model.js";
+import {FormConfigVisitorOutline} from "../visitor/base.outline.js";
 import {
     DefaultFieldLayoutConfigOutline,
     DefaultFieldLayoutDefinitionOutline,
     DefaultLayoutName
-} from "./default-layout.outline";
-import {FieldLayoutConfigKind, FieldLayoutDefinitionKind} from "../shared.outline";
+} from "./default-layout.outline.js";
+import {FieldLayoutConfigKind, FieldLayoutDefinitionKind} from "../shared.outline.js";
 
 
 /* Default Layout */

@@ -2,7 +2,7 @@
   "apps": [
     {
       "name": "redboxportal",
-      "script": "./app.js",
+      "script": "./app.mjs",
       "watch": false,
       "kill_timeout": 45000,
       "env": {

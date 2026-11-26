@@ -49,7 +49,7 @@ x-rbportal-service: &rbportal-service
         - rbportal
   init: true
   stop_grace_period: 60s
-  entrypoint: ["node", "--enable-source-maps", "--inspect=0.0.0.0:9876", "app.js"]
+  entrypoint: ["node", "--enable-source-maps", "--inspect=0.0.0.0:9876", "app.mjs"]
   command: []
 
 networks:

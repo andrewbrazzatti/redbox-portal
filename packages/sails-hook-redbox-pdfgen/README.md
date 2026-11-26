@@ -357,6 +357,6 @@ GPL-3.0
 The development and Bruno Compose profiles now build the portal's `rehearsal`
 target (the bundled forms plus this PDF extension). They load
 `support/api-integration-testing/deployment.cjs` and prepare disposable indexes
-before starting the default Fastify executable, `app.js`. Customize the explicit fixture module for local
+before starting the default Fastify executable, `app.mjs`. Customize the explicit fixture module for local
 work; do not overwrite emitted core configuration. The synthetic fixture bearer
 authenticates the actor; it does not disable CSRF for browser sessions.
