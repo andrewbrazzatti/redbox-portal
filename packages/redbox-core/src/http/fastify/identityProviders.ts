@@ -1,4 +1,5 @@
-import jwt, { type Secret, type VerifyOptions } from 'jsonwebtoken';
+import jwt from 'jsonwebtoken';
+import type { Secret, VerifyOptions } from 'jsonwebtoken';
 import type { FastifyRequest } from 'fastify';
 import type { AuthenticationAccounts, AuthBrandConfig, AnyRecord, OidcAuthConfig } from '../../authentication/Accounts.js';
 import type { BrandingModel } from '../../model/storage/BrandingModel.js';

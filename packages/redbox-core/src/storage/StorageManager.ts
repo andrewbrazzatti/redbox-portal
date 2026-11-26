@@ -1,10 +1,10 @@
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import type { PersistenceOwner } from '../persistence/owner.js';
 import {
-  StorageConfig,
-  DiskConfig,
-  GridFSDriverOptions,
-  Visibility,
+  type StorageConfig,
+  type DiskConfig,
+  type GridFSDriverOptions,
+  type Visibility,
   storage as defaultStorageConfig,
 } from '../config/storage.config.js';
 import { GridFSDriver } from './GridFSDriver.js';

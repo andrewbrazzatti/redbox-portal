@@ -1,5 +1,5 @@
-import { ErrorResponseItemV2 } from './api/index.js';
-import { MetaResponseItemV2 } from './api/APIResponseVersion2.js';
+import type { ErrorResponseItemV2 } from './api/index.js';
+import type { MetaResponseItemV2 } from './api/APIResponseVersion2.js';
 import type { PublishedRecordJsonSchemaDocument } from '../record-contract/record-json-schema-artifact.js';
 import type { ContractJsonObject } from '../record-contract/types.js';
 

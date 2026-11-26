@@ -1,6 +1,6 @@
 import { requireFromCore } from '../utilities/modulePaths.mjs';
 import _ from 'lodash';
-import { Observable, of, from, throwError, firstValueFrom, defer } from 'rxjs';
+import { type Observable, of, from, throwError, firstValueFrom, defer } from 'rxjs';
 import { mergeMap as flatMap, map } from 'rxjs/operators';
 import * as crypto from 'node:crypto';
 import type { ILogger } from '@researchdatabox/sails-ng-common';

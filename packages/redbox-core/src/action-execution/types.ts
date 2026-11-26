@@ -1,4 +1,4 @@
-import * as Effect from 'effect/Effect';
+import type * as Effect from 'effect/Effect';
 import type { Fiber } from 'effect/Fiber';
 
 export const ACTION_FAILURE_KINDS = [

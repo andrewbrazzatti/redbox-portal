@@ -3,22 +3,22 @@ import type { ILogger } from '@researchdatabox/sails-ng-common';
 import type { RecordsService } from '../RecordsService.js';
 import type { FormRecordAccessContext } from '../services/FormsService.js';
 import {
-  AccordionFieldComponentDefinitionOutline,
-  AccordionFormComponentDefinitionOutline,
-  AccordionPanelFieldComponentDefinitionOutline,
-  AccordionPanelFormComponentDefinitionOutline,
-  FormConfigOutline,
+  type AccordionFieldComponentDefinitionOutline,
+  type AccordionFormComponentDefinitionOutline,
+  type AccordionPanelFieldComponentDefinitionOutline,
+  type AccordionPanelFormComponentDefinitionOutline,
+  type FormConfigOutline,
   FormConfigVisitor,
-  GroupFieldComponentDefinitionOutline,
-  GroupFormComponentDefinitionOutline,
-  RelatedObjectDataFieldComponentDefinitionOutline,
-  RelatedObjectDataFormComponentDefinitionOutline,
-  RepeatableFieldComponentDefinitionOutline,
-  RepeatableFormComponentDefinitionOutline,
-  TabContentFieldComponentDefinitionOutline,
-  TabContentFormComponentDefinitionOutline,
-  TabFieldComponentDefinitionOutline,
-  TabFormComponentDefinitionOutline,
+  type GroupFieldComponentDefinitionOutline,
+  type GroupFormComponentDefinitionOutline,
+  type RelatedObjectDataFieldComponentDefinitionOutline,
+  type RelatedObjectDataFormComponentDefinitionOutline,
+  type RepeatableFieldComponentDefinitionOutline,
+  type RepeatableFormComponentDefinitionOutline,
+  type TabContentFieldComponentDefinitionOutline,
+  type TabContentFormComponentDefinitionOutline,
+  type TabFieldComponentDefinitionOutline,
+  type TabFormComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';
 
 export class RelatedObjectDataInlineFormConfigVisitor extends FormConfigVisitor {

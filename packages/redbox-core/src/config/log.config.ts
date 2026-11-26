@@ -9,11 +9,12 @@
 
 import _ = require('lodash');
 import { fileURLToPath } from 'node:url';
-import pino, { type Logger, type LoggerOptions, type DestinationStream } from 'pino';
+import pino from 'pino';
+import type { Logger, LoggerOptions, DestinationStream } from 'pino';
 import { coreModuleUrl } from '../utilities/modulePaths.mjs';
-import { AvailableLogLevels, ILogger, isLogger } from '@researchdatabox/sails-ng-common';
+import { type AvailableLogLevels, type ILogger, isLogger } from '@researchdatabox/sails-ng-common';
 import { isPinoLogger, rememberPinoLoggerDestination } from '../utilities/PinoLoggerUtils.js';
-import { defaultRequestChronicleSettings, RequestChronicleSettings } from '../utilities/RequestChronicleSettings.js';
+import { defaultRequestChronicleSettings, type RequestChronicleSettings } from '../utilities/RequestChronicleSettings.js';
 import { cachePersistenceFailureForLog } from '../persistence/cache/errors.js';
 
 export { isPinoLogger } from '../utilities/PinoLoggerUtils.js';

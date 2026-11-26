@@ -2,7 +2,7 @@ import type { IdentityRepositories } from '../persistence/identity/IdentityRepos
 import type { RecordsService } from '../RecordsService.js';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import _ from 'lodash';
-import { Observable, from, defer } from 'rxjs';
+import { type Observable, from, defer } from 'rxjs';
 export interface WorkspaceInput {
   readonly identities: Pick<IdentityRepositories, 'one' | 'update' | 'remove' | 'findOrCreateWorkspace'>;
   readonly records: Pick<RecordsService, 'getMeta' | 'appendToRecord' | 'removeFromRecord'>;

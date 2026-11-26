@@ -2,7 +2,7 @@ import * as Context from 'effect/Context';
 import * as Effect from 'effect/Effect';
 import * as Layer from 'effect/Layer';
 import type { DoiPublishing, DoiOperationResult, DoiRunContext } from '../../services/doi-v2/types.js';
-import { DoiClientTag, makeClientLayer } from '../../services/doi-v2/http.js';
+import { DoiClientTag, type makeClientLayer } from '../../services/doi-v2/http.js';
 import type { IntegrationAuditContext } from '../../queries/IntegrationAudits.js';
 import type { DoiAudit } from './input.js';
 import type { ILogger } from '@researchdatabox/sails-ng-common';

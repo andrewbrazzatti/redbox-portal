@@ -30,7 +30,7 @@ import type {
   RecordContractComponentContribution,
   RecordContractContributorRegistration,
 } from './contributor-registry.js';
-import { RecordContractContributorRegistry } from './contributor-registry.js';
+import type { RecordContractContributorRegistry } from './contributor-registry.js';
 import {
   appendRecordContractPointer,
   joinRecordContractPointer,

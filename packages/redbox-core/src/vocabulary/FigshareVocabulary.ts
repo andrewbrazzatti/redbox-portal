@@ -14,7 +14,7 @@ import { isAllowedSyncRunTransition } from '../persistence/vocabulary/normalizat
 import { promiseWithTimeout } from '../utilities/PromiseUtils.js';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
-import _ from 'lodash';
+import type _ from 'lodash';
 import type { FigshareClient } from '../services/figshare-v2/http.js';
 import { FigshareHttpError, makeFixtureClient, makeLiveClient } from '../services/figshare-v2/http.js';
 import type { FigshareCategoryScope, FigshareRunContext } from '../services/figshare-v2/types.js';
@@ -23,19 +23,19 @@ import {
   buildIdentityProposals,
   buildProposals,
   classifyChanges,
-  ExistingMirrorCategory,
+  type ExistingMirrorCategory,
   FIGSHARE_NORMALIZER_VERSION,
-  FigshareDiffResult,
-  FigshareDiffRow,
-  FigshareProposal,
-  FigshareTaxonomySummary,
+  type FigshareDiffResult,
+  type FigshareDiffRow,
+  type FigshareProposal,
+  type FigshareTaxonomySummary,
   filterByTaxonomy,
   groupTaxonomies,
   hashSnapshot,
-  LocalEntryCandidate,
+  type LocalEntryCandidate,
   normalizeCategoryCode,
   normalizeFigshareCategories,
-  NormalizedFigshareCategory,
+  type NormalizedFigshareCategory,
 } from '../services/figshare-v2/categories.js';
 import {
   CatalogueInvalidError,

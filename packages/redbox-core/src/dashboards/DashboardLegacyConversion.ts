@@ -20,13 +20,13 @@
  */
 import type { DashboardViewConfig, DashboardViewDefinition } from '../config/dashboardview.config.js';
 import {
-  DashboardConfigurationData,
-  DashboardModeContext,
-  DashboardSettings,
-  DashboardSettingsQueryFilter,
-  DashboardSettingsRowConfig,
-  DashboardSettingsRuleSet,
-  DashboardTarget,
+  type DashboardConfigurationData,
+  type DashboardModeContext,
+  type DashboardSettings,
+  type DashboardSettingsQueryFilter,
+  type DashboardSettingsRowConfig,
+  type DashboardSettingsRuleSet,
+  type DashboardTarget,
   STRUCTURAL_FORMAT_RULE_FIELDS,
   builtInDashboardRowConfig,
   canonicalJson,

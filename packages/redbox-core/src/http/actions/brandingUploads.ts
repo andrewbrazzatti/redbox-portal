@@ -7,7 +7,7 @@ import { BRANDING_TYPEFACE_FACE_MAX_BYTES } from '../../model/BrandingTypeface.j
 import { mapBrandingError } from '../../branding/HttpErrors.js';
 import { validateApiRouteRequest, validateApiRouteFiles } from '../../api-routes/validation.js';
 import { administratorRefusal } from '../actors.js';
-import { StreamingMultipart, MultipartError, type MultipartResult } from '../integrations/multipart.js';
+import { type StreamingMultipart, MultipartError, type MultipartResult } from '../integrations/multipart.js';
 import { actionApiData, actionApiErrors, type ActionRequest, type JsonOutput } from './jsonOutput.js';
 export interface BrandingUploadInput {
   readonly branding: Pick<Branding.Branding, 'uploadTypefaceFace'>;

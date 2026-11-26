@@ -1,5 +1,5 @@
 import { Services as services } from '../CoreService.js';
-import * as BrandingThemeCssServiceModule from './BrandingThemeCssService.js';
+import type * as BrandingThemeCssServiceModule from './BrandingThemeCssService.js';
 
 /**
  * SassCompilerService

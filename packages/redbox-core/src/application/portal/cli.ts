@@ -1,5 +1,6 @@
 import path from 'node:path';
-import pino, { type Level, type Logger } from 'pino';
+import pino from 'pino';
+import type { Level, Logger } from 'pino';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import { ConfigurationError } from '../../configuration/resolution.js';
 import { ExtensionError } from '../../extensions/loading.js';

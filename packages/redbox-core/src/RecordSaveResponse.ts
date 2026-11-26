@@ -10,24 +10,24 @@ import {
   reduceAttachmentStatus,
   sanitizeRecordConcurrencyMetadata,
   sanitizeRecordSaveIssue,
-  RecordAttachmentCompletionItem,
-  RecordConcurrencyMetadata,
-  RecordConcurrencyProblemCode,
-  RecordConcurrencyResolution,
-  RecordSaveIssue,
-  RecordSaveLifecyclePhase,
-  RecordSaveProblem,
-  RecordSaveProblemKind,
-  RecordSaveResult,
-  RecordSaveOutcome,
-  StorageMutationApplicationState,
+  type RecordAttachmentCompletionItem,
+  type RecordConcurrencyMetadata,
+  type RecordConcurrencyProblemCode,
+  type RecordConcurrencyResolution,
+  type RecordSaveIssue,
+  type RecordSaveLifecyclePhase,
+  type RecordSaveProblem,
+  type RecordSaveProblemKind,
+  type RecordSaveResult,
+  type RecordSaveOutcome,
+  type StorageMutationApplicationState,
   RECORD_VALIDATION_REFERENCE_PATTERN,
   VALIDATION_OPERATION_NAME_PATTERN,
 } from '@researchdatabox/sails-ng-common';
 import type { RecordContractCompleteness, RecordContractEnforcement } from './record-contract/types.js';
 import { RECORD_SCHEMA_PROBLEM_CODES } from './record-contract/codes.js';
 import { normalizeRedboxCanonicalJsonV1 } from './record-contract/canonical-json.js';
-import { StorageMutationResponse, StorageServiceResponse } from './StorageServiceResponse.js';
+import { type StorageMutationResponse, StorageServiceResponse } from './StorageServiceResponse.js';
 
 export type RecordSaveRouteFamily = 'browser' | 'api' | 'internal';
 export type RecordSaveOperation = 'create' | 'update' | 'transition' | 'delete' | 'restore' | 'purge';

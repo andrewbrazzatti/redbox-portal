@@ -2,7 +2,7 @@ import { domainOperation } from '../domainOperation.js';
 import { suppliedDataProperties } from '../suppliedDataProperties.js';
 import { persistenceObjectId, persistenceObjectIdField } from '../mongodb/identity.js';
 import { persistenceStringTimestamps } from '../timestamps.js';
-import { ObjectId } from 'mongodb';
+import type { ObjectId } from 'mongodb';
 import { PersistenceError } from '../errors.js';
 import { assertJsonValue } from '../cache/validation.js';
 import { normalizePersistenceField } from '../scalars.js';

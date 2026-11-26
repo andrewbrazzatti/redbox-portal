@@ -22,9 +22,9 @@ import {
   handlebarsPrecompile,
   jsonataCompile,
   jsonataExpressionEncode,
-  TemplateCompileInput,
-  TemplateCompileItem,
-  TemplateCompileKey,
+  type TemplateCompileInput,
+  type TemplateCompileItem,
+  type TemplateCompileKey,
   templateCompileKind,
 } from '@researchdatabox/sails-ng-common';
 

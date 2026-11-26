@@ -1,4 +1,4 @@
-import { Observable, firstValueFrom, defer } from 'rxjs';
+import { type Observable, firstValueFrom, defer } from 'rxjs';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import type { ProgressRepositories } from '../persistence/progress/ProgressRepositories.js';
 export interface WorkspaceAsyncInput {

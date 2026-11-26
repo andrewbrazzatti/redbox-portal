@@ -4,7 +4,7 @@ import {
   type OniPublishingConfigData,
   type OniPublishingSiteConfig,
 } from '../../configmodels/OniPublishing.js';
-import { BrandingModel } from '../../model/storage/BrandingModel.js';
+import type { BrandingModel } from '../../model/storage/BrandingModel.js';
 import { RBValidationError } from '../../model/RBValidationError.js';
 import type { OniRecordModel, ResolvedOniPublishingConfigData } from '../../services/oni-v2/types.js';
 

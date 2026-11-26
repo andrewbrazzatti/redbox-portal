@@ -6,7 +6,7 @@ import type { CorePrismaClient } from '../prisma/client.js';
 import { prismaModelValues } from '../prisma/modelValues.js';
 import { prismaModelFilter } from '../prisma/modelFilter.js';
 import { attachmentObjectId, encodeAttachment, encodeAttachmentAudit } from './attachmentPhysical.js';
-import { AttachmentAccessAuditAttributes, AttachmentMetadataAttributes } from '../rows/index.js';
+import type { AttachmentAccessAuditAttributes, AttachmentMetadataAttributes } from '../rows/index.js';
 import { normalizeAttachmentStagingFileId } from '../../AttachmentStagingIdentity.js';
 
 import type {

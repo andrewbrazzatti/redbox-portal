@@ -1,4 +1,4 @@
-import { RecordMetaMetadata, RecordWorkflow, RecordAuthorization, RecordModel } from "./storage/RecordModel.js";
+import type { RecordMetaMetadata, RecordWorkflow, RecordAuthorization, RecordModel } from "./storage/RecordModel.js";
 
 //The same as RecordModel but adding storage_id hence it needs to be maintained in sync with RecordModel
 export class SolrDocument {

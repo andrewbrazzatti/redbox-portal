@@ -1,7 +1,7 @@
 import { normalizePersistenceField } from '../scalars.js';
 import { persistenceStringTimestamps } from '../timestamps.js';
 import { persistenceObjectId } from '../mongodb/identity.js';
-import { ObjectId } from 'mongodb';
+import type { ObjectId } from 'mongodb';
 import type { Document } from 'mongodb';
 import { PersistenceError } from '../errors.js';
 import { assertJsonValue } from '../cache/validation.js';

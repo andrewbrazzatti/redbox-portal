@@ -20,7 +20,7 @@ import type { InitOptions } from 'i18next' with { 'resolution-mode': 'require' }
 // with this program; if not, write to the Free Software Foundation, Inc.,
 // 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
-import { BrandingModel } from '../model/storage/BrandingModel.js';
+import type { BrandingModel } from '../model/storage/BrandingModel.js';
 import i18next = require('i18next');
 import type { i18n as I18nInstance } from 'i18next' with { 'resolution-mode': 'require' };
 

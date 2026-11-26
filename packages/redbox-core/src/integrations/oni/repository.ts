@@ -5,7 +5,7 @@ import { Readable } from 'node:stream';
 import * as Context from 'effect/Context';
 import * as Effect from 'effect/Effect';
 import * as Layer from 'effect/Layer';
-import {
+import type {
   OcflModuleAdapter,
   OcflStorageAdapter,
   OniCrateBuildResult,

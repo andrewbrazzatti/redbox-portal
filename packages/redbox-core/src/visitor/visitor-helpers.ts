@@ -4,15 +4,15 @@ import { coreModuleUrl } from '../utilities/modulePaths.mjs';
 import { Services as Sanitizers } from '../forms/DomSanitizer.js';
 import { dompurify } from '../config/dompurify.config.js';
 import {
-  FormConfigFrame,
-  FormModesConfig,
+  type FormConfigFrame,
+  type FormModesConfig,
   formValidatorsSharedDefinitions,
-  ILogger,
+  type ILogger,
   PropertiesHelper,
-  QuestionTreeFieldComponentConfigFrame,
-  ReusableFormDefinitions,
+  type QuestionTreeFieldComponentConfigFrame,
+  type ReusableFormDefinitions,
 } from '@researchdatabox/sails-ng-common';
-import { MigrationV4ToV5FormConfigVisitor } from './migrate-config-v4-v5.visitor.js';
+import type { MigrationV4ToV5FormConfigVisitor } from './migrate-config-v4-v5.visitor.js';
 import { TemplateFormConfigVisitor } from './template.visitor.js';
 import { ConstructFormConfigVisitor } from './construct.visitor.js';
 import { ValidatorFormConfigVisitor } from './validator.visitor.js';

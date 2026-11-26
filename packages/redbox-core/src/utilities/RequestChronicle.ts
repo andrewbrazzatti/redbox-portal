@@ -3,9 +3,9 @@ import { performance } from 'node:perf_hooks';
 import { isSpanContextValid, trace } from '@opentelemetry/api';
 import type { FastifyRequest } from 'fastify';
 import { requestPathname } from '../http/fastify/router.js';
-import { ILogger } from '@researchdatabox/sails-ng-common';
+import type { ILogger } from '@researchdatabox/sails-ng-common';
 import { redactSecret } from './RedactionUtils.js';
-import { RequestChronicleSettings, resolveRequestChronicleSettings } from './RequestChronicleSettings.js';
+import { type RequestChronicleSettings, resolveRequestChronicleSettings } from './RequestChronicleSettings.js';
 
 export { defaultRequestChronicleSettings, type RequestChronicleSettings } from './RequestChronicleSettings.js';
 

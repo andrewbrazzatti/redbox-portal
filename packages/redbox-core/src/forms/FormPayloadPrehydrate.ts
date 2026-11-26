@@ -1,5 +1,5 @@
 import _ = require('lodash');
-import { BrandingModel } from '../model/storage/BrandingModel.js';
+import type { BrandingModel } from '../model/storage/BrandingModel.js';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import type { Services as Vocabulary } from '../vocabulary/Vocabulary.js';
 export interface FormPrehydrateInput {
@@ -11,12 +11,12 @@ export interface FormPrehydrateInput {
 }
 import {
   CheckboxTreeComponentName,
-  CheckboxTreeFieldComponentConfigOutline,
-  FormConfigOutline,
-  FormPrehydratePayload,
+  type CheckboxTreeFieldComponentConfigOutline,
+  type FormConfigOutline,
+  type FormPrehydratePayload,
   FormPrehydrateRootKey,
-  FormPrehydrateVocabTreePayload,
-  VocabTreeChildrenResponse,
+  type FormPrehydrateVocabTreePayload,
+  type VocabTreeChildrenResponse,
 } from '@researchdatabox/sails-ng-common';
 
 type AnyRecord = Record<string, unknown>;

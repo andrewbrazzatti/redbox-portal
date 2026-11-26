@@ -1,6 +1,6 @@
 import * as Effect from 'effect/Effect';
 import * as Layer from 'effect/Layer';
-import { IntegrationAuditAction, IntegrationAuditName } from '../../model/storage/IntegrationAuditModel.js';
+import { type IntegrationAuditAction, IntegrationAuditName } from '../../model/storage/IntegrationAuditModel.js';
 import type { IntegrationAuditContext } from '../IntegrationAuditService.js';
 import { RaidAuditTag, RaidRunContextTag } from './tags.js';
 

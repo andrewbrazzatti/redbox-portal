@@ -17,10 +17,10 @@
 // with this program; if not, write to the Free Software Foundation, Inc.,
 // 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
-import {
+import type {
   ActionResult,
   StorageMutationApplicationState,
-  type RecordConcurrencyResolution,
+  RecordConcurrencyResolution,
 } from '@researchdatabox/sails-ng-common';
 import type { RecordModel } from './model/index.js';
 import type { StorageMutationNonApplicationReason } from './RecordStorageConcurrency.js';

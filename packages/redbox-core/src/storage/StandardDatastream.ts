@@ -1,9 +1,9 @@
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import type { Forms } from '../forms/Forms.js';
-import { DatastreamRequestContext, DatastreamService } from '../DatastreamService.js';
+import type { DatastreamRequestContext, DatastreamService } from '../DatastreamService.js';
 import { DatastreamServiceResponse } from '../DatastreamServiceResponse.js';
 import { Datastream } from '../Datastream.js';
-import { Observable, of } from 'rxjs';
+import { type Observable, of } from 'rxjs';
 import { mergeMap } from 'rxjs/operators';
 import _ = require('lodash');
 import { Readable } from 'node:stream';

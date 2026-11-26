@@ -99,23 +99,23 @@ import { assertRecordFieldPaths } from '../RecordWriteOptions.js';
 import { of, from, mergeMap as flatMap, firstValueFrom, throwError } from 'rxjs';
 import { concatMap, last, catchError } from 'rxjs/operators';
 
-import { DatastreamService } from '../DatastreamService.js';
+import type { DatastreamService } from '../DatastreamService.js';
 import { Datastream } from '../Datastream.js';
-import { QueueService } from '../QueueService.js';
+import type { QueueService } from '../QueueService.js';
 import {
   RecordAuditModel,
   RecordAuditActionType,
   type RecordMutationAuditConcurrency,
 } from '../model/storage/RecordAuditModel.js';
-import { RecordsService } from '../RecordsService.js';
-import { SearchService } from '../SearchService.js';
+import type { RecordsService } from '../RecordsService.js';
+import type { SearchService } from '../SearchService.js';
 
-import { StorageService } from '../StorageService.js';
-import { StorageMutationResponse, StorageServiceResponse } from '../StorageServiceResponse.js';
+import type { StorageService } from '../StorageService.js';
+import { StorageMutationResponse, type StorageServiceResponse } from '../StorageServiceResponse.js';
 import { RBValidationError } from '../model/RBValidationError.js';
-import { RecordModel } from '../model/storage/RecordModel.js';
-import { RecordTypeModel } from '../model/storage/RecordTypeModel.js';
-import { BrandingModel } from '../model/storage/BrandingModel.js';
+import type { RecordModel } from '../model/storage/RecordModel.js';
+import type { RecordTypeModel } from '../model/storage/RecordTypeModel.js';
+import type { BrandingModel } from '../model/storage/BrandingModel.js';
 import type { UserModel } from '../model/storage/UserModel.js';
 import {
   isDeletedRecordLifecycleOperation,
@@ -134,7 +134,7 @@ import * as path from 'node:path';
 import luxon = require('luxon');
 import DateTime = luxon.DateTime;
 
-import { Readable } from 'node:stream';
+import type { Readable } from 'node:stream';
 import { createHash, randomUUID } from 'node:crypto';
 import type { FormAttributes } from '../persistence/rows/index.js';
 import { normalizeRecordRelations } from '../config/recordtype.config.js';

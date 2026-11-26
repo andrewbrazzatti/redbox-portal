@@ -21,11 +21,11 @@ import { defer } from 'rxjs';
 // with this program; if not, write to the Free Software Foundation, Inc.,
 // 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
-import { Observable, of, from, firstValueFrom } from 'rxjs';
+import { type Observable, of, from, firstValueFrom } from 'rxjs';
 import { mergeMap as flatMap, last, map } from 'rxjs/operators';
 
-import { BrandingModel } from '../model/storage/BrandingModel.js';
-import { RoleModel } from '../model/storage/RoleModel.js';
+import type { BrandingModel } from '../model/storage/BrandingModel.js';
+import type { RoleModel } from '../model/storage/RoleModel.js';
 
 export namespace Services {
   interface AuthRoleConfig {

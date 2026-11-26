@@ -2,7 +2,7 @@ import { STATUS_CODES } from 'node:http';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import type { HttpRequestContext } from '../http/context.js';
 import { resolveLanguage } from '../http/language.js';
-import { PageArtifacts } from './Artifacts.js';
+import type { PageArtifacts } from './Artifacts.js';
 import { pageLocals } from './locals.js';
 import { pageCsp, type CspConfig } from './csp.js';
 import { Services as Navigation } from '../navigation/Navigation.js';

@@ -1,6 +1,6 @@
 import * as Effect from 'effect/Effect';
 import * as Cause from 'effect/Cause';
-import { isObservable, Observable } from 'rxjs';
+import { isObservable, type Observable } from 'rxjs';
 
 /**
  * A mutable cell reporting whether the value a hook returned can genuinely be

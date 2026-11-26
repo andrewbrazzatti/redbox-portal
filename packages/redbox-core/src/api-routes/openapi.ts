@@ -3,7 +3,7 @@ import zod = require('zod');
 import ZodType = zod.ZodType;
 
 import { apiErrorResponseSchema, responseField } from './schemas/common.js';
-import { ApiResponseDefinition, ApiRouteDefinition } from './types.js';
+import type { ApiResponseDefinition, ApiRouteDefinition } from './types.js';
 import {
   ensureUniqueApiRoutes,
   getFileConstraintDescription,

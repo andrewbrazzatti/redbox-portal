@@ -46,10 +46,10 @@ import luxon = require('luxon');
 import DateTime = luxon.DateTime;
 import { ListAPIResponse } from '../model/ListAPIResponse.js';
 import { firstValueFrom } from 'rxjs';
-import { BrandingModel } from '../model/storage/BrandingModel.js';
-import { RecordModel } from '../model/storage/RecordModel.js';
+import type { BrandingModel } from '../model/storage/BrandingModel.js';
+import type { RecordModel } from '../model/storage/RecordModel.js';
 import type { RecordsService } from '../RecordsService.js';
-import { NamedQueryAttributes } from '../persistence/rows/index.js';
+import type { NamedQueryAttributes } from '../persistence/rows/index.js';
 import { handlebarsCompile } from '@researchdatabox/sails-ng-common';
 
 export type NamedQueryResponseMetadata = Record<string, unknown> | string | number | boolean | null;

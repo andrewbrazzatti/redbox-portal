@@ -6,7 +6,7 @@
  * The config values are resolved from service paths to actual functions.
  */
 
-import { Observable } from 'rxjs';
+import type { Observable } from 'rxjs';
 
 export type PeopleSearchFunction = (givenNames: string, surname: string, page: number) => Observable<unknown>;
 

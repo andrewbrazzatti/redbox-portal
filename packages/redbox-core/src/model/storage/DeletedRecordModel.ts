@@ -1,4 +1,4 @@
-import { RecordModel } from './RecordModel.js';
+import type { RecordModel } from './RecordModel.js';
 import {
   isRecordConcurrencyResolution,
   isRecordRevision,

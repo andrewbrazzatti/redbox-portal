@@ -6,11 +6,11 @@ import {
   Configuration as RvaConfiguration,
   ResourcesApi,
   ServicesApi,
-  Version as RvaVersion,
-  Vocabulary as RvaVocabulary,
+  type Version as RvaVersion,
+  type Vocabulary as RvaVocabulary,
 } from '@researchdatabox/rva-registry-openapi-generated-node';
 import type { VocabularyRow as VocabularyAttributes } from '../persistence/vocabulary/VocabularyRepositories.js';
-import { Services as VocabularyServiceModule } from './Vocabulary.js';
+import type { Services as VocabularyServiceModule } from './Vocabulary.js';
 
 export namespace Services {
   interface RvaSearchResult {

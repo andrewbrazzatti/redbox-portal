@@ -1,13 +1,13 @@
 import * as Context from 'effect/Context';
 import * as Effect from 'effect/Effect';
 import * as Layer from 'effect/Layer';
-import { FigsharePublishingConfigData } from '../../configmodels/FigsharePublishing.js';
+import type { FigsharePublishingConfigData } from '../../configmodels/FigsharePublishing.js';
 import { RBValidationError } from '../../model/RBValidationError.js';
 import type { ResolvedFigsharePublishingConfigData } from './config.js';
-import { FigshareClient, FigshareClientTag } from '../../services/figshare-v2/http.js';
+import { type FigshareClient, FigshareClientTag } from '../../services/figshare-v2/http.js';
 import type { createFigshareMetadata } from './metadata.js';
 import type { makeClientLayer } from '../../services/figshare-v2/http.js';
-import {
+import type {
   FigshareArticle,
   FigshareFile,
   FigsharePublicationPlan,

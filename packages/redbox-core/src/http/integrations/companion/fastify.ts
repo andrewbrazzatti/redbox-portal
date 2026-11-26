@@ -1,4 +1,5 @@
-import express, { type Request, type Response } from 'express';
+import express from 'express';
+import type { Request, Response } from 'express';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { FastifyPreparation } from '../../fastify/preparation.js';
 import type { NativePolicy } from '../../fastify/policies.js';

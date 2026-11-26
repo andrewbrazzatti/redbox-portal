@@ -2,18 +2,18 @@ import { firstValueFrom } from 'rxjs';
 import _ from 'lodash';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import type { ReferenceRepositories } from '../persistence/reference/ReferenceRepositories.js';
-import { BrandingModel } from '../model/storage/BrandingModel.js';
+import type { BrandingModel } from '../model/storage/BrandingModel.js';
 import type { DashboardViewDefinition } from '../config/dashboardview.config.js';
 import type { DashboardAggregate as DashboardConfigurationAttributes } from '../persistence/configuration/ConfigurationRepositories.js';
 import {
   DASHBOARD_CONFIGURATION_SCHEMA_VERSION,
-  DashboardConfigurationData,
-  DashboardCopyGroup,
-  DashboardFinding,
-  DashboardGroupChange,
-  DashboardModeContext,
-  DashboardSettings,
-  DashboardTarget,
+  type DashboardConfigurationData,
+  type DashboardCopyGroup,
+  type DashboardFinding,
+  type DashboardGroupChange,
+  type DashboardModeContext,
+  type DashboardSettings,
+  type DashboardTarget,
   applyCopyGroups,
   builtInDashboardSettings,
   describeGroupChanges,
@@ -34,7 +34,7 @@ import {
 } from '../configmodels/DashboardSettings.js';
 import {
   DASHBOARD_SYSTEM_FIELDS,
-  DashboardFieldCatalogue,
+  type DashboardFieldCatalogue,
   collectSettingsFieldPaths,
   flattenRecordJsonSchema,
   isKnownFieldPath,
@@ -43,12 +43,12 @@ import {
 import type { FormRecordAccessContext } from '../forms/Forms.js';
 import type { DescribeRecordStageSchemaRequest, DescribeRecordStageSchemaResult } from '../recordSchema/RecordSchema.js';
 import {
-  LegacyCaptureInput,
-  LegacyConversionResult,
-  LegacyDashboardTypeInput,
-  LegacyMigrationFinding,
-  LegacyOverrideInput,
-  LegacyRecordTypeInput,
+  type LegacyCaptureInput,
+  type LegacyConversionResult,
+  type LegacyDashboardTypeInput,
+  type LegacyMigrationFinding,
+  type LegacyOverrideInput,
+  type LegacyRecordTypeInput,
   convertLegacyDashboardConfiguration,
   summariseLegacyConversion,
 } from './DashboardLegacyConversion.js';

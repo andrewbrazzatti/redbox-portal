@@ -10,7 +10,7 @@ import { toBoolean } from '@researchdatabox/sails-ng-common';
 import { metTriggerCondition } from '../utilities/metTriggerCondition.js';
 import type { DoiInput } from './doi/input.js';
 import { RBValidationError } from '../model/RBValidationError.js';
-import { BrandingModel } from '../model/storage/BrandingModel.js';
+import type { BrandingModel } from '../model/storage/BrandingModel.js';
 import type {
   VocabServiceLookupOption,
   VocabServiceLookupRequest,

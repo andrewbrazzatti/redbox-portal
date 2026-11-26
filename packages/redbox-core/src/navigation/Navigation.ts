@@ -20,31 +20,31 @@
 import _ = require('lodash');
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import {
-  MenuItem,
-  MenuConfigData,
-  ResolvedMenuItem,
-  ResolvedMenu,
+  type MenuItem,
+  type MenuConfigData,
+  type ResolvedMenuItem,
+  type ResolvedMenu,
   DEFAULT_MENU_CONFIG,
 } from '../configmodels/MenuConfig.js';
 import {
-  HomePanel,
-  HomePanelItem,
-  HomePanelConfigData,
-  ResolvedHomePanel,
-  ResolvedHomePanelItem,
-  ResolvedHomePanels,
+  type HomePanel,
+  type HomePanelItem,
+  type HomePanelConfigData,
+  type ResolvedHomePanel,
+  type ResolvedHomePanelItem,
+  type ResolvedHomePanels,
   DEFAULT_HOME_PANEL_CONFIG,
 } from '../configmodels/HomePanelConfig.js';
 import {
-  AdminSidebarSection,
-  AdminSidebarItem,
-  AdminSidebarConfigData,
-  ResolvedAdminSidebar,
-  ResolvedAdminSidebarSection,
-  ResolvedAdminSidebarItem,
+  type AdminSidebarSection,
+  type AdminSidebarItem,
+  type AdminSidebarConfigData,
+  type ResolvedAdminSidebar,
+  type ResolvedAdminSidebarSection,
+  type ResolvedAdminSidebarItem,
   DEFAULT_ADMIN_SIDEBAR_CONFIG,
 } from '../configmodels/AdminSidebarConfig.js';
-import { BrandingModel } from '../model/storage/BrandingModel.js';
+import type { BrandingModel } from '../model/storage/BrandingModel.js';
 
 /**
  * Context object containing request state for visibility checks

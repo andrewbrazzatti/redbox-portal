@@ -10,7 +10,8 @@ import type {
   RouteShorthandOptions,
 } from 'fastify';
 import type { HookLookup } from 'fastify/types/hooks.js';
-import cookiePlugin, { type FastifyCookieOptions } from '@fastify/cookie';
+import cookiePlugin from '@fastify/cookie';
+import type { FastifyCookieOptions } from '@fastify/cookie';
 import sessionPlugin from '@fastify/session';
 import {
   NativeMongoSessionStore,
@@ -19,7 +20,7 @@ import {
   sessionPeerTrust,
   type NativeSessionOptions,
 } from './session.js';
-import { requestHooks, requestOwnership } from './requestOwnership.js';
+import { requestHooks, type requestOwnership } from './requestOwnership.js';
 import { registerPortalRouterView, routerConstraints, routerUrl } from './router.js';
 import { HttpRouteRegistry } from './registry.js';
 import { requestStageHook } from './hooks.js';

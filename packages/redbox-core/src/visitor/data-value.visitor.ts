@@ -1,56 +1,56 @@
 import { FormConfigVisitor } from '@researchdatabox/sails-ng-common';
-import { FormConfigOutline } from '@researchdatabox/sails-ng-common';
+import type { FormConfigOutline } from '@researchdatabox/sails-ng-common';
 import lodash from 'lodash';
-import {
+import type {
   SimpleInputFieldComponentDefinitionOutline,
   SimpleInputFieldModelDefinitionOutline,
   SimpleInputFormComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';
-import {
+import type {
   ContentFieldComponentDefinitionOutline,
   ContentFormComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';
-import {
+import type {
   RelatedObjectDataFieldComponentDefinitionOutline,
   RelatedObjectDataFormComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';
-import {
+import type {
   RepeatableElementFieldLayoutDefinitionOutline,
   RepeatableFieldComponentDefinitionOutline,
   RepeatableFieldModelDefinitionOutline,
   RepeatableFormComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';
-import {
+import type {
   ValidationSummaryFieldComponentDefinitionOutline,
   ValidationSummaryFormComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';
-import {
+import type {
   SuggestedValidationSummaryFieldComponentDefinitionOutline,
   SuggestedValidationSummaryFormComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';
-import {
+import type {
   SaveStatusFieldComponentDefinitionOutline,
   SaveStatusFormComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';
-import {
+import type {
   IntegrationStatusFieldComponentDefinitionOutline,
   IntegrationStatusFormComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';
-import {
+import type {
   WorkspaceFieldComponentDefinitionOutline,
   WorkspaceFormComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';
-import {
+import type {
   GroupFieldComponentDefinitionOutline,
   GroupFieldModelDefinitionOutline,
   GroupFormComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';
-import {
+import type {
   TabFieldComponentDefinitionOutline,
   TabFieldLayoutDefinitionOutline,
   TabFormComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';
-import {
+import type {
   AccordionFieldComponentDefinitionOutline,
   AccordionFieldLayoutDefinitionOutline,
   AccordionFormComponentDefinitionOutline,
@@ -58,114 +58,114 @@ import {
   AccordionPanelFieldLayoutDefinitionOutline,
   AccordionPanelFormComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';
-import {
+import type {
   TabContentFieldComponentDefinitionOutline,
   TabContentFieldLayoutDefinitionOutline,
   TabContentFormComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';
-import {
+import type {
   SaveButtonFieldComponentDefinitionOutline,
   SaveButtonFormComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';
-import {
+import type {
   CancelButtonFieldComponentDefinitionOutline,
   CancelButtonFormComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';
-import {
+import type {
   DeleteButtonFieldComponentDefinitionOutline,
   DeleteButtonFormComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';
-import {
+import type {
   TabNavButtonFieldComponentDefinitionOutline,
   TabNavButtonFormComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';
-import {
+import type {
   TextAreaFieldComponentDefinitionOutline,
   TextAreaFieldModelDefinitionOutline,
   TextAreaFormComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';
-import { DefaultFieldLayoutDefinitionOutline } from '@researchdatabox/sails-ng-common';
-import {
+import type { DefaultFieldLayoutDefinitionOutline } from '@researchdatabox/sails-ng-common';
+import type {
   CheckboxInputFieldComponentDefinitionOutline,
   CheckboxInputFieldModelDefinitionOutline,
   CheckboxInputFormComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';
-import {
+import type {
   CheckboxTreeFieldComponentDefinitionOutline,
   CheckboxTreeFieldModelDefinitionOutline,
   CheckboxTreeFormComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';
-import {
+import type {
   RecordSelectorFieldComponentDefinitionOutline,
   RecordSelectorFieldModelDefinitionOutline,
   RecordSelectorFormComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';
-import {
+import type {
   DropdownInputFieldComponentDefinitionOutline,
   DropdownInputFieldModelDefinitionOutline,
   DropdownInputFormComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';
-import {
+import type {
   TypeaheadInputFieldComponentDefinitionOutline,
   TypeaheadInputFieldModelDefinitionOutline,
   TypeaheadInputFormComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';
-import {
+import type {
   RichTextEditorFieldComponentDefinitionOutline,
   RichTextEditorFieldModelDefinitionOutline,
   RichTextEditorFormComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';
-import {
+import type {
   MapFieldComponentDefinitionOutline,
   MapFieldModelDefinitionOutline,
   MapFormComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';
-import {
+import type {
   FileUploadFieldComponentDefinitionOutline,
   FileUploadFieldModelDefinitionOutline,
   FileUploadFormComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';
-import {
+import type {
   PDFListFieldComponentDefinitionOutline,
   PDFListFieldModelDefinitionOutline,
   PDFListFormComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';
-import {
+import type {
   RecordMetadataRetrieverFieldComponentDefinitionOutline,
   RecordMetadataRetrieverFormComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';
-import {
+import type {
   DataLocationFieldComponentDefinitionOutline,
   DataLocationFieldModelDefinitionOutline,
   DataLocationFormComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';
-import {
+import type {
   PublishDataLocationRefreshFieldComponentDefinitionOutline,
   PublishDataLocationRefreshFormComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';
-import {
+import type {
   PublishDataLocationSelectorFieldComponentDefinitionOutline,
   PublishDataLocationSelectorFieldModelDefinitionOutline,
   PublishDataLocationSelectorFormComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';
-import {
+import type {
   RadioInputFieldComponentDefinitionOutline,
   RadioInputFieldModelDefinitionOutline,
   RadioInputFormComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';
-import {
+import type {
   DateInputFieldComponentDefinitionOutline,
   DateInputFieldModelDefinitionOutline,
   DateInputFormComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';
-import {
+import type {
   QuestionTreeFieldComponentDefinitionOutline,
   QuestionTreeFieldModelDefinitionOutline,
   QuestionTreeFormComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';
-import { FormComponentDefinitionOutline } from '@researchdatabox/sails-ng-common';
-import { FieldModelDefinitionFrame } from '@researchdatabox/sails-ng-common';
-import { ILogger } from '@researchdatabox/sails-ng-common';
+import type { FormComponentDefinitionOutline } from '@researchdatabox/sails-ng-common';
+import type { FieldModelDefinitionFrame } from '@researchdatabox/sails-ng-common';
+import type { ILogger } from '@researchdatabox/sails-ng-common';
 import { FormConfig } from '@researchdatabox/sails-ng-common';
 import { FormPathHelper } from '@researchdatabox/sails-ng-common';
 

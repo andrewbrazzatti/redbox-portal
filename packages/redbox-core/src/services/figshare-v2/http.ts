@@ -4,9 +4,9 @@ import axios = require('axios');
 import type { AxiosError, AxiosResponse } from 'axios' with { 'resolution-mode': 'require' };
 import * as Context from 'effect/Context';
 import * as Layer from 'effect/Layer';
-import { FigsharePublishingConfigData } from '../../configmodels/FigsharePublishing.js';
-import { ResolvedFigsharePublishingConfigData } from './config.js';
-import {
+import type { FigsharePublishingConfigData } from '../../configmodels/FigsharePublishing.js';
+import type { ResolvedFigsharePublishingConfigData } from './config.js';
+import type {
   FigshareRunContext,
   FigshareArticle,
   FigshareFile,

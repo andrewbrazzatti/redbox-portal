@@ -1,11 +1,11 @@
-import { Observable, firstValueFrom, from } from 'rxjs';
+import { type Observable, firstValueFrom, from } from 'rxjs';
 import _ from 'lodash';
 import { defer } from 'rxjs';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import type { ReferenceRepositories } from '../persistence/reference/ReferenceRepositories.js';
-import { BrandingModel } from '../model/storage/BrandingModel.js';
-import { DashboardTypeModel } from '../model/storage/DashboardTypeModel.js';
-import { TemplateCompileInput } from '@researchdatabox/sails-ng-common';
+import type { BrandingModel } from '../model/storage/BrandingModel.js';
+import type { DashboardTypeModel } from '../model/storage/DashboardTypeModel.js';
+import type { TemplateCompileInput } from '@researchdatabox/sails-ng-common';
 import type { DashboardViewDefinition, DashboardViewStepDefinition } from '../config/dashboardview.config.js';
 import type {
   DashboardTableConfig as WorkflowDashboardTableConfig,

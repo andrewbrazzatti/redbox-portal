@@ -1,7 +1,7 @@
 import { buildApiBlueprint } from './apib.js';
 import { buildOpenApiDocument } from './openapi.js';
 import { getRedboxRoleExtension, type AuthRuleLike, ensureUniqueApiRoutes, toRouteMap } from './helpers.js';
-import { ApiRouteDefinition, type ApiRouteProvider } from './types.js';
+import type { ApiRouteDefinition, ApiRouteProvider } from './types.js';
 import { appConfigApiRoutes } from './groups/appconfig.js';
 import { adminApiRoutes } from './groups/admin.js';
 import { brandingApiRoutes } from './groups/branding.js';

@@ -2,7 +2,7 @@ import { referenceErrors } from '../actions/reference.js';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
-import { PageArtifacts } from '../../pages/Artifacts.js';
+import type { PageArtifacts } from '../../pages/Artifacts.js';
 import { applyPageHeaders, isImmutableAssetPath, type PageHeaderInput } from '../../pages/headers.js';
 import { sendSerializedJson, sendFreshResponse } from './responses.js';
 import { pagePreparationFailure } from './pages.js';

@@ -10,7 +10,7 @@ import { formatRaidDate } from './formatRaidDate.js';
 import { RaidConfigTag, RaidMappingTag, RaidRunContextTag } from './tags.js';
 import type { RaidOptions, RaidRecord } from './types.js';
 import {
-  JSONataFunctionRegistry,
+  type JSONataFunctionRegistry,
   jsonataCompile,
   jsonataEvaluate,
   registerJSONataFunctions,

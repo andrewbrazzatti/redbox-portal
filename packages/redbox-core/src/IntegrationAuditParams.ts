@@ -1,4 +1,4 @@
-import { IntegrationAuditStatus } from './model/storage/IntegrationAuditModel.js';
+import type { IntegrationAuditStatus } from './model/storage/IntegrationAuditModel.js';
 
 export class IntegrationAuditParams {
   oid: string = '';

@@ -7,7 +7,7 @@ import type { RecordTypeModel } from '../model/storage/RecordTypeModel.js';
 import type { WorkflowStepModel } from '../model/storage/WorkflowStepModel.js';
 import type { RecordTypes } from '../recordTypes/RecordTypes.js';
 import type { Services as Workflow } from '../workflows/WorkflowSteps.js';
-import { hasEditAccess, hasTransitionRoleAuthorization } from './access.js';
+import type { hasEditAccess, hasTransitionRoleAuthorization } from './access.js';
 
 type AnyRecord = Record<string, unknown>;
 type RecordTypeLike = Partial<RecordTypeModel>;

@@ -18,8 +18,8 @@ import { SolrReads } from './SolrReads.js';
 // with this program; if not, write to the Free Software Foundation, Inc.,
 // 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
-import { QueueService } from '../QueueService.js';
-import { SearchService } from '../SearchService.js';
+import type { QueueService } from '../QueueService.js';
+import type { SearchService } from '../SearchService.js';
 import type {
   SolrSearchConfig,
   SolrCoreConfig,
@@ -28,7 +28,7 @@ import type {
   SolrFieldDefinition,
   SolrCopyFieldDefinition,
 } from '../config/solr.config.js';
-import { RecordModel } from '../model/storage/RecordModel.js';
+import type { RecordModel } from '../model/storage/RecordModel.js';
 import { SolrDocument } from '../model/SolrDocument.js';
 import _ from 'lodash';
 import axios = require('axios');

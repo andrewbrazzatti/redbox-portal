@@ -1,7 +1,7 @@
-import { RecordModel } from '../../model/storage/RecordModel.js';
-import { UserModel } from '../../model/storage/UserModel.js';
-import { RoleModel } from '../../model/storage/RoleModel.js';
-import { FigsharePublishingConfigData } from '../../configmodels/FigsharePublishing.js';
+import type { RecordModel } from '../../model/storage/RecordModel.js';
+import type { UserModel } from '../../model/storage/UserModel.js';
+import type { RoleModel } from '../../model/storage/RoleModel.js';
+import type { FigsharePublishingConfigData } from '../../configmodels/FigsharePublishing.js';
 
 // ── Utility aliases ──────────────────────────────────────────────────
 

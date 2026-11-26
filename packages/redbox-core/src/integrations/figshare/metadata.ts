@@ -1,16 +1,16 @@
 import _ from 'lodash';
 import { FORM_VALIDATOR_DOI_REGEXP } from '@researchdatabox/sails-ng-common';
-import { FigsharePublishingConfigData } from '../../configmodels/FigsharePublishing.js';
+import type { FigsharePublishingConfigData } from '../../configmodels/FigsharePublishing.js';
 import { RBValidationError } from '../../model/RBValidationError.js';
-import { FigshareClient } from '../../services/figshare-v2/http.js';
+import type { FigshareClient } from '../../services/figshare-v2/http.js';
 import {
-  RecordModel,
-  FigshareArticle,
-  FigsharePublicationPlan,
-  FigshareLicense,
-  FigshareInstitutionAccount,
-  FigshareArticlePayload,
-  RecordContributor,
+  type RecordModel,
+  type FigshareArticle,
+  type FigsharePublicationPlan,
+  type FigshareLicense,
+  type FigshareInstitutionAccount,
+  type FigshareArticlePayload,
+  type RecordContributor,
   getRecordField,
 } from '../../services/figshare-v2/types.js';
 import type { createFigshareBindings } from './bindings.js';

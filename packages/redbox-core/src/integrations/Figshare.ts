@@ -10,7 +10,7 @@ import {
   ensureNoFileUploadInProgress as ensureNoUploadsInProgress,
 } from './figshare/runtime.js';
 import { makeFixtureClient, makeLiveClient } from '../services/figshare-v2/http.js';
-import {
+import type {
   RecordModel,
   UserModel,
   FigshareArticle,

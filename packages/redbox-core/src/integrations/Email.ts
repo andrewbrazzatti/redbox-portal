@@ -17,7 +17,7 @@
 // with this program; if not, write to the Free Software Foundation, Inc.,
 // 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
-import { Observable, from, firstValueFrom } from 'rxjs';
+import { type Observable, from, firstValueFrom } from 'rxjs';
 import { settleLegacyHookResult } from '../action-execution/legacy-result.js';
 import _ from 'lodash';
 import type { EmailNotificationConfig } from '../config/emailnotification.config.js';
@@ -25,7 +25,7 @@ import type { ILogger } from '@researchdatabox/sails-ng-common';
 import { metTriggerCondition } from '../utilities/metTriggerCondition.js';
 import { recordServiceChronicle } from '../utilities/serviceChronicle.js';
 // removed deprecated rxjs/add/operator imports; use firstValueFrom instead
-import { type TemplateDelegate as HandlebarsTemplateDelegate } from 'handlebars';
+import type { TemplateDelegate as HandlebarsTemplateDelegate } from 'handlebars';
 import fs from 'graceful-fs';
 import nodemailer = require('nodemailer');
 import { handlebarsCompile } from '@researchdatabox/sails-ng-common';

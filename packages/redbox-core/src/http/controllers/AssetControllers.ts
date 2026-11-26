@@ -1,7 +1,7 @@
 import type { FastifyRequest, FastifyReply } from 'fastify';
 import { defineController } from '../controllers.js';
 import { BrandingController, brandingController, type BrandingControllerInput } from './IntegrationControllers.js';
-import { BrandingDelivery } from '../../pages/brandingDelivery.js';
+import type { BrandingDelivery } from '../../pages/brandingDelivery.js';
 import { deliverDynamicAsset, type DynamicPageAssetsInput } from '../../pages/dynamicAssets.js';
 import { pagePreparationFailure } from '../fastify/pages.js';
 

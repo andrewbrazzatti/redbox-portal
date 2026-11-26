@@ -1,8 +1,8 @@
 import type { TemplateCompileInput } from '@researchdatabox/sails-ng-common';
 import { buildKeyString } from '@researchdatabox/sails-ng-common';
 import { referenceValue as singleHttpResult } from '../http/actions/reference.js';
-import { PageArtifacts } from './Artifacts.js';
-import { Services as Templates } from './Templates.js';
+import type { PageArtifacts } from './Artifacts.js';
+import type { Services as Templates } from './Templates.js';
 import { clientConfiguration, type ClientConfigurationInput } from './clientConfiguration.js';
 import { BrandingModel } from '../model/storage/BrandingModel.js';
 import { hasEditAccess, hasViewAccess } from '../records/access.js';

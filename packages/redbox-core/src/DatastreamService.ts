@@ -1,6 +1,6 @@
-import DatastreamServiceResponse from './DatastreamServiceResponse.js';
-import Datastream from './Datastream.js';
-import { Observable } from 'rxjs';
+import type DatastreamServiceResponse from './DatastreamServiceResponse.js';
+import type Datastream from './Datastream.js';
+import type { Observable } from 'rxjs';
 import type { Services as StorageManagerServices } from './services/StorageManagerService.js';
 
 type DatastreamContent = {

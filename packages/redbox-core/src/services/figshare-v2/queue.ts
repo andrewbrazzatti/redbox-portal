@@ -1,4 +1,4 @@
-import { FigshareJobData, UserModel } from './types.js';
+import type { FigshareJobData, UserModel } from './types.js';
 
 export function buildPublishAfterUploadsMessage(oid: string, articleId: string, user: UserModel, brandId: string): FigshareJobData {
   return { oid, articleId, user, brandId };

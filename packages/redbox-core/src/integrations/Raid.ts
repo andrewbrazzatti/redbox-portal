@@ -1,6 +1,6 @@
 import * as Effect from 'effect/Effect';
 import * as Layer from 'effect/Layer';
-import _ from 'lodash';
+import type _ from 'lodash';
 import { metTriggerCondition } from '../utilities/metTriggerCondition.js';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import type { Services as Records } from '../records/Records.js';

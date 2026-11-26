@@ -122,10 +122,10 @@ export type {
 } from './RecordEntityTag.js';
 export { DatastreamServiceResponse } from './DatastreamServiceResponse.js';
 
-export { DatastreamService } from './DatastreamService.js';
-export { QueueService } from './QueueService.js';
-export { RecordsService, createRecordMetadataDelta } from './RecordsService.js';
-export { HarvestRunService } from './HarvestRunService.js';
+export type { DatastreamService } from './DatastreamService.js';
+export type { QueueService } from './QueueService.js';
+export { type RecordsService, createRecordMetadataDelta } from './RecordsService.js';
+export type { HarvestRunService } from './HarvestRunService.js';
 export type {
   RecordRelationshipExpandOptions,
   RecordRelationshipGraph,
@@ -137,9 +137,9 @@ export type {
 } from './RecordsService.js';
 export { classifyRecordWrite, recordWriteRequiresFormValidation } from './RecordWriteClassification.js';
 export type { RecordWriteClassification } from './RecordWriteClassification.js';
-export { SearchService } from './SearchService.js';
+export type { SearchService } from './SearchService.js';
 export {
-  StorageService,
+  type StorageService,
   RECORD_SCHEMA_STORAGE_CAPABILITY_METHODS,
   getMissingRecordSchemaStorageCapabilities,
 } from './StorageService.js';

@@ -1,5 +1,5 @@
-import { APIHarvestResponse, BrandingModel, RecordTypeModel, UserModel } from './model/index.js';
-import {
+import type { APIHarvestResponse, BrandingModel, RecordTypeModel, UserModel } from './model/index.js';
+import type {
   HarvestRunDetailResult,
   HarvestRunEventsQuery,
   HarvestRunEventsResult,

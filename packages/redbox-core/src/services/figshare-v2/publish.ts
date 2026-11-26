@@ -1,6 +1,6 @@
-import { FigsharePublishingConfigData } from '../../configmodels/FigsharePublishing.js';
-import { FigshareClient } from './http.js';
-import { RecordModel, FigshareSyncState, FigsharePublishResult } from './types.js';
+import type { FigsharePublishingConfigData } from '../../configmodels/FigsharePublishing.js';
+import type { FigshareClient } from './http.js';
+import type { RecordModel, FigshareSyncState, FigsharePublishResult } from './types.js';
 import { setSyncState } from '../../integrations/figshare/config.js';
 
 export async function publishIfNeededPhase(client: FigshareClient, config: FigsharePublishingConfigData, record: RecordModel, articleId: string, syncState: FigshareSyncState): Promise<FigsharePublishResult> {

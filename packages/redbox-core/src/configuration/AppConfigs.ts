@@ -22,7 +22,7 @@ import { siemSecretPaths, existingSiemSecretPath } from '../services/siem/SiemCo
 // with this program; if not, write to the Free Software Foundation, Inc.,
 // 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
-import { BrandingModel } from '../model/storage/BrandingModel.js';
+import type { BrandingModel } from '../model/storage/BrandingModel.js';
 import type { AppConfiguration as AppConfigAttributes } from '../persistence/configuration/ConfigurationRepositories.js';
 import type { ConfigModelRegistry, ConfigModelInfo } from './ConfigModelRegistry.js';
 import type { BrandingConfigurationDefaultsConfig } from '../config/brandingConfigurationDefaults.config.js';

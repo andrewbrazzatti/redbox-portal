@@ -36,16 +36,16 @@ export interface ReportsInput {
 // with this program; if not, write to the Free Software Foundation, Inc.,
 // 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
-import { Observable, firstValueFrom } from 'rxjs';
-import { ListAPIResponse } from '../model/ListAPIResponse.js';
+import { type Observable, firstValueFrom } from 'rxjs';
+import type { ListAPIResponse } from '../model/ListAPIResponse.js';
 import { ReportConfig, ReportFilterType, ReportSource, ReportResult } from '../model/config/ReportConfig.js';
 import type { ReportDefinition } from '../config/report.config.js';
-import { NamedQueryConfig } from './NamedQueries.js';
-import { ReportModel } from '../model/storage/ReportModel.js';
-import { SearchService } from '../SearchService.js';
+import type { NamedQueryConfig } from './NamedQueries.js';
+import type { ReportModel } from '../model/storage/ReportModel.js';
+import type { SearchService } from '../SearchService.js';
 
-import { BrandingModel } from '../model/storage/BrandingModel.js';
-import { handlebarsCompile, ReportDto, TemplateCompileInput } from '@researchdatabox/sails-ng-common';
+import type { BrandingModel } from '../model/storage/BrandingModel.js';
+import { handlebarsCompile, ReportDto, type TemplateCompileInput } from '@researchdatabox/sails-ng-common';
 import csv = require('csv-stringify/sync');
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';

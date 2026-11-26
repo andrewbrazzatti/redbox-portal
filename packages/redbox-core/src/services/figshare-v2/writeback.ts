@@ -1,11 +1,11 @@
 import _ from 'lodash';
-import { FigsharePublishingConfigData, WriteBackBinding } from '../../configmodels/FigsharePublishing.js';
+import type { FigsharePublishingConfigData, WriteBackBinding } from '../../configmodels/FigsharePublishing.js';
 import {
-  RecordModel,
-  FigshareArticle,
-  FigsharePublishResult,
-  AssetSyncResult,
-  FigshareSyncState,
+  type RecordModel,
+  type FigshareArticle,
+  type FigsharePublishResult,
+  type AssetSyncResult,
+  type FigshareSyncState,
   getRecordField,
   setRecordField,
 } from './types.js';

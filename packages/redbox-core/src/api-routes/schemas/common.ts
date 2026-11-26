@@ -1,7 +1,7 @@
 import { z } from '../zod-openapi.js';
 import type { ZodRawShape, ZodType } from 'zod' with { 'resolution-mode': 'require' };
 
-import { ApiSchemaField } from '../types.js';
+import type { ApiSchemaField } from '../types.js';
 import {
   RECORD_ENTITY_TAG_MAX_LENGTH,
   RECORD_ENTITY_TAG_PATTERN,

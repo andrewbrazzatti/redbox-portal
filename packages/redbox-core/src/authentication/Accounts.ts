@@ -1,7 +1,7 @@
 import _ from 'lodash';
-import { Observable, of, firstValueFrom, isObservable, defer } from 'rxjs';
+import { type Observable, of, firstValueFrom, isObservable, defer } from 'rxjs';
 import { mergeMap as flatMap, map } from 'rxjs/operators';
-import { type IdentityRepositories } from '../persistence/identity/IdentityRepositories.js';
+import type { IdentityRepositories } from '../persistence/identity/IdentityRepositories.js';
 import { identityProfilePatch } from '../persistence/identity/profile.js';
 import type { UserAttributes } from '../persistence/rows/index.js';
 import type { UserModel } from '../model/storage/UserModel.js';

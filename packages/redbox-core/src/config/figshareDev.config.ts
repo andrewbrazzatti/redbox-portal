@@ -1,4 +1,4 @@
-import { FigshareFixtureConfig } from '../configmodels/FigsharePublishing.js';
+import type { FigshareFixtureConfig } from '../configmodels/FigsharePublishing.js';
 
 /**
  * Developer-only Figshare runtime overrides.

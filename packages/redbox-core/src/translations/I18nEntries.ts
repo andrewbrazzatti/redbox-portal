@@ -21,7 +21,7 @@ import _ from 'lodash';
 // with this program; if not, write to the Free Software Foundation, Inc.,
 // 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
-import { BrandingModel } from '../model/storage/BrandingModel.js';
+import type { BrandingModel } from '../model/storage/BrandingModel.js';
 import type { TranslationBundle as I18nBundleAttributes } from '../persistence/configuration/ConfigurationRepositories.js';
 import type { TranslationEntry as I18nTranslationAttributes } from '../persistence/configuration/ConfigurationRepositories.js';
 import { sanitizeTranslationHtml } from '../utilities/TranslationHtml.js';

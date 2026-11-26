@@ -1,5 +1,5 @@
-import { SearchFilter } from './storage/RecordTypeModel.js';
-import { NormalizedRecordRelation } from '../config/recordtype.config.js';
+import type { SearchFilter } from './storage/RecordTypeModel.js';
+import type { NormalizedRecordRelation } from '../config/recordtype.config.js';
 import {
   coerceRecordConcurrentModificationConfig,
   type RecordConcurrentModificationConfig,

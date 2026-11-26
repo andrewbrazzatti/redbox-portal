@@ -14,7 +14,7 @@ import type {
   ResolvedOniPublishingConfigData,
 } from '../../services/oni-v2/types.js';
 import { buildOniRoCrate } from '../../services/oni-v2/crate.js';
-import { makeOniAuditLayer, OniAuditService, OniAuditServiceTag } from './audit.js';
+import { makeOniAuditLayer, type OniAuditService, OniAuditServiceTag } from './audit.js';
 import { runEffectProgram } from '../../services/integration-v2/runtime.js';
 
 export const OniConfigTag = Context.Service<ResolvedOniPublishingConfigData>('redbox/OniConfig');

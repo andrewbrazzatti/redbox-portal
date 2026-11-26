@@ -1,6 +1,6 @@
 import { convertToType } from './utilities/convertToType.js';
 import { metTriggerCondition } from './utilities/metTriggerCondition.js';
-import { bindNodeCallback, bindCallback, Observable, defer } from 'rxjs';
+import { bindNodeCallback, bindCallback, type Observable, defer } from 'rxjs';
 
 import _ = require('lodash');
 import { CoreBase } from './CoreBase.js';

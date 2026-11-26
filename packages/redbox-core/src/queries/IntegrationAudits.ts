@@ -17,9 +17,9 @@ import {
   IntegrationAuditName,
   IntegrationAuditStatus,
 } from '../model/storage/IntegrationAuditModel.js';
-import { StorageServiceResponse } from '../StorageServiceResponse.js';
+import type { StorageServiceResponse } from '../StorageServiceResponse.js';
 import { redactObject } from '../utilities/RedactionUtils.js';
-import { StorageService } from '../StorageService.js';
+import type { StorageService } from '../StorageService.js';
 
 type AnyRecord = Record<string, unknown>;
 

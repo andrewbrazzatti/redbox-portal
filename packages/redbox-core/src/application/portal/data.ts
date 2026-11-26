@@ -9,7 +9,7 @@ import type { ResolvedRegistration } from '../../extensions/resolution.js';
 import type { StorageService } from '../../StorageService.js';
 import type { RecordTypes } from '../../recordTypes/index.js';
 import type { Forms } from '../../forms/Forms.js';
-import { ConfigModelRegistry } from '../../configuration/ConfigModelRegistry.js';
+import type { ConfigModelRegistry } from '../../configuration/ConfigModelRegistry.js';
 import { AuthenticationAccounts } from '../../authentication/Accounts.js';
 import { recordServiceChronicle } from '../../utilities/serviceChronicle.js';
 import { Services as Users } from '../../identity/Users.js';

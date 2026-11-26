@@ -1,13 +1,13 @@
 import { FormConfigVisitor } from '@researchdatabox/sails-ng-common';
-import { ILogger } from '@researchdatabox/sails-ng-common';
-import { FormConfigOutline } from '@researchdatabox/sails-ng-common';
-import { FileUploadFormComponentDefinitionOutline } from '@researchdatabox/sails-ng-common';
-import { DataLocationFormComponentDefinitionOutline } from '@researchdatabox/sails-ng-common';
-import { GroupFieldComponentDefinitionOutline, GroupFormComponentDefinitionOutline } from '@researchdatabox/sails-ng-common';
-import { TabFieldComponentDefinitionOutline, TabFormComponentDefinitionOutline } from '@researchdatabox/sails-ng-common';
-import { TabContentFieldComponentDefinitionOutline, TabContentFormComponentDefinitionOutline } from '@researchdatabox/sails-ng-common';
-import { RepeatableFieldComponentDefinitionOutline, RepeatableFormComponentDefinitionOutline } from '@researchdatabox/sails-ng-common';
-import {
+import type { ILogger } from '@researchdatabox/sails-ng-common';
+import type { FormConfigOutline } from '@researchdatabox/sails-ng-common';
+import type { FileUploadFormComponentDefinitionOutline } from '@researchdatabox/sails-ng-common';
+import type { DataLocationFormComponentDefinitionOutline } from '@researchdatabox/sails-ng-common';
+import type { GroupFieldComponentDefinitionOutline, GroupFormComponentDefinitionOutline } from '@researchdatabox/sails-ng-common';
+import type { TabFieldComponentDefinitionOutline, TabFormComponentDefinitionOutline } from '@researchdatabox/sails-ng-common';
+import type { TabContentFieldComponentDefinitionOutline, TabContentFormComponentDefinitionOutline } from '@researchdatabox/sails-ng-common';
+import type { RepeatableFieldComponentDefinitionOutline, RepeatableFormComponentDefinitionOutline } from '@researchdatabox/sails-ng-common';
+import type {
     AccordionFieldComponentDefinitionOutline,
     AccordionFormComponentDefinitionOutline,
     AccordionPanelFieldComponentDefinitionOutline,

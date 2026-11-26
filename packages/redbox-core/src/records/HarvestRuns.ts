@@ -2,34 +2,34 @@ import { HarvestHistory } from '../queries/HarvestHistory.js';
 import { toRunModel, toChunkModel } from '../queries/harvestModels.js';
 import _ = require('lodash');
 import { createHash } from 'node:crypto';
-import { firstValueFrom, Observable } from 'rxjs';
+import { firstValueFrom, type Observable } from 'rxjs';
 
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import type { RecordSchemaConfig } from '../config/recordSchema.config.js';
 import type { Services as Workflow } from '../workflows/WorkflowSteps.js';
 import type { HarvestRepositories } from '../persistence/harvest/HarvestRepositories.js';
-import { RecordsService as RecordsServiceContract } from '../RecordsService.js';
+import type { RecordsService as RecordsServiceContract } from '../RecordsService.js';
 import {
-  HarvestRunService as HarvestRunServiceContract,
+  type HarvestRunService as HarvestRunServiceContract,
   HarvestRunServiceError,
-  HarvestTrackedChunkRequest,
-  HarvestTrackedChunkResponse,
-  HarvestTrackedRecordRequest,
-  HarvestTrackedRecordResponse,
+  type HarvestTrackedChunkRequest,
+  type HarvestTrackedChunkResponse,
+  type HarvestTrackedRecordRequest,
+  type HarvestTrackedRecordResponse,
 } from '../HarvestRunService.js';
 import { APIHarvestResponse } from '../model/APIHarvestResponse.js';
-import { BrandingModel } from '../model/storage/BrandingModel.js';
-import { RecordModel } from '../model/storage/RecordModel.js';
-import { RecordTypeModel } from '../model/storage/RecordTypeModel.js';
-import { UserModel } from '../model/storage/UserModel.js';
+import type { BrandingModel } from '../model/storage/BrandingModel.js';
+import type { RecordModel } from '../model/storage/RecordModel.js';
+import type { RecordTypeModel } from '../model/storage/RecordTypeModel.js';
+import type { UserModel } from '../model/storage/UserModel.js';
 import {
   HarvestChunkStatus,
-  HarvestCounterSummary,
+  type HarvestCounterSummary,
   HarvestOperation,
   HarvestOutcome,
   HarvestRunStatus,
 } from '../model/storage/HarvestRunModel.js';
-import { HarvestRunsConfig } from '../config/harvestRuns.config.js';
+import type { HarvestRunsConfig } from '../config/harvestRuns.config.js';
 import { isRecordSchemaEnabled } from '../config/recordSchema.config.js';
 import {
   createRecordSaveContext,

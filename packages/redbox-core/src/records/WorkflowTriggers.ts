@@ -17,11 +17,11 @@
 // with this program; if not, write to the Free Software Foundation, Inc.,
 // 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
-import { Observable, of, from } from 'rxjs';
+import { type Observable, of, from } from 'rxjs';
 import { concatMap, last } from 'rxjs/operators';
 import { RBValidationError } from '../model/RBValidationError.js';
-import { BrandingModel } from '../model/storage/BrandingModel.js';
-import { RecordModel } from '../model/storage/RecordModel.js';
+import type { BrandingModel } from '../model/storage/BrandingModel.js';
+import type { RecordModel } from '../model/storage/RecordModel.js';
 import _ from 'lodash';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import type { RecordsService } from '../RecordsService.js';

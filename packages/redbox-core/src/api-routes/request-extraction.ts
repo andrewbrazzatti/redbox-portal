@@ -2,7 +2,7 @@ import type { ApiRequestInput } from './types.js';
 import zod = require('zod');
 import ZodType = zod.ZodType;
 
-import { ApiRequestDefinition, ApiRequestSource } from './types.js';
+import type { ApiRequestDefinition, ApiRequestSource } from './types.js';
 import {
   coerceValueForSchema,
   getObjectSchemaShape,

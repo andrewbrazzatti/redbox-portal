@@ -1,6 +1,6 @@
-import { FigsharePublishingConfigData } from '../../configmodels/FigsharePublishing.js';
-import { FigshareClient } from '../../services/figshare-v2/http.js';
-import {
+import type { FigsharePublishingConfigData } from '../../configmodels/FigsharePublishing.js';
+import type { FigshareClient } from '../../services/figshare-v2/http.js';
+import type {
   RecordModel,
   FigshareArticle,
   FigshareEmbargoPayload,

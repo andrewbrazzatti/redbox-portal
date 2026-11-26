@@ -17,9 +17,9 @@
 // with this program; if not, write to the Free Software Foundation, Inc.,
 // 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
-import { Observable, of, throwError, defer } from 'rxjs';
+import { type Observable, of, throwError, defer } from 'rxjs';
 import { mergeMap as flatMap } from 'rxjs/operators';
-import { BrandingModel } from '../model/storage/BrandingModel.js';
+import type { BrandingModel } from '../model/storage/BrandingModel.js';
 import type {
   BrandRow as BrandingConfigAttributes,
   BrandingHistoryRow as BrandingConfigHistoryAttributes,
@@ -28,8 +28,8 @@ import type { BrandingRepository } from '../persistence/branding/BrandingReposit
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import _ from 'lodash';
 import * as crypto from 'crypto';
-import * as BrandingThemeCssServiceModule from './BrandingThemeCss.js';
-import * as BrandingTypefaceServiceModule from './BrandingTypeface.js';
+import type * as BrandingThemeCssServiceModule from './BrandingThemeCss.js';
+import type * as BrandingTypefaceServiceModule from './BrandingTypeface.js';
 import {
   BRANDING_HISTORY_MAX_VERSIONS,
   BRANDING_TYPEFACE_FACE_MAX_BYTES,

@@ -1,5 +1,5 @@
 import type { FigshareFixtureConfig, FigsharePublishingConfigData } from '../../configmodels/FigsharePublishing.js';
-import { FigshareSyncState, getRecordField, setRecordField, RecordModel } from '../../services/figshare-v2/types.js';
+import { type FigshareSyncState, getRecordField, setRecordField, type RecordModel } from '../../services/figshare-v2/types.js';
 export interface ResolvedFigsharePublishingConfigData extends FigsharePublishingConfigData {
   /** Keeps source saves valid while preventing queued execution until configuration is corrected. */
   processingError?: string;

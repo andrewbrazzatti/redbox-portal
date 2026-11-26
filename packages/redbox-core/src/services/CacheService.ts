@@ -17,7 +17,7 @@
 // with this program; if not, write to the Free Software Foundation, Inc.,
 // 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
-import { defer, Observable, of } from 'rxjs';
+import { defer, type Observable, of } from 'rxjs';
 import _ = require('lodash');
 import type { CacheEntryRepository } from '../persistence/cache/CacheEntryRepository.js';
 import type { ILogger } from '@researchdatabox/sails-ng-common';

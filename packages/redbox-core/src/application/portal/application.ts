@@ -11,7 +11,7 @@ import * as persistence from '../../persistence/runtime.js';
 import { initializeCachePersistence } from '../../persistence/cache/runtime.js';
 import { initializeStoragePersistence } from '../../persistence/storage/runtime.js';
 import { prepareSelectedPersistenceIndexes, type StorageIndexPreparation } from '../../persistence/maintenance.js';
-import { type ExtensionFactory, type ExtensionWork, type ResolvedRegistration } from '../../extensions/index.js';
+import type { ExtensionFactory, ExtensionWork, ResolvedRegistration } from '../../extensions/index.js';
 import type { ResolvedExtensionData } from '../../extensions/resolution.js';
 import type { AgendaJobHandler } from '../../queues/AgendaQueue.js';
 import { ScheduledWork } from '../../queues/ScheduledWork.js';

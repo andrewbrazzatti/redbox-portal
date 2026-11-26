@@ -1,13 +1,13 @@
 import path from 'path';
-import _ from 'lodash';
+import type _ from 'lodash';
 import { randomUUID } from 'node:crypto';
 import { Readable } from 'node:stream';
-import { FigsharePublishingConfigData } from '../../configmodels/FigsharePublishing.js';
+import type { FigsharePublishingConfigData } from '../../configmodels/FigsharePublishing.js';
 import { RBValidationError } from '../../model/RBValidationError.js';
 import type { Services as StorageManagerServices } from '../../storage/StorageManager.js';
-import { FigshareClient } from '../../services/figshare-v2/http.js';
-import { ResolvedFigsharePublishingConfigData } from './config.js';
-import {
+import type { FigshareClient } from '../../services/figshare-v2/http.js';
+import type { ResolvedFigsharePublishingConfigData } from './config.js';
+import type {
   RecordModel,
   FigshareArticle,
   FigshareFile,

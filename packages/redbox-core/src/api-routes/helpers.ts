@@ -15,7 +15,7 @@ import UrlPattern from 'url-pattern';
 
 import { auth as defaultAuthConfig } from '../config/auth.config.js';
 
-import {
+import type {
   ApiFileConstraint,
   ApiRequestDefinition,
   ApiRouteDefinition,
