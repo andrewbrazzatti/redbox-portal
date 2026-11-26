@@ -116,7 +116,7 @@ export const formValidatorsSharedDefinitions: FormValidatorDefinition[] = [
         let value;
         try {
           value = parseFloat(control.value?.toString() ?? null);
-        } catch (err) {
+        } catch (_err) {
           value = undefined;
         }
 
@@ -146,7 +146,7 @@ export const formValidatorsSharedDefinitions: FormValidatorDefinition[] = [
         let value;
         try {
           value = parseFloat(control.value?.toString() ?? null);
-        } catch (err) {
+        } catch (_err) {
           value = undefined;
         }
 
@@ -403,7 +403,7 @@ export const formValidatorsSharedDefinitions: FormValidatorDefinition[] = [
         let value;
         try {
           value = structuredClone(control.value);
-        } catch (err) {
+        } catch (_err) {
           success = false;
           console.error(`Validator 'jsonata-expression' with description '${optionDescriptionValue}' could not run due to error: control value cannot be cloned`);
         }

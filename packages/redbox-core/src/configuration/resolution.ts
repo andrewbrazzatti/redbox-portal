@@ -1,5 +1,4 @@
-import zod = require('zod');
-import z = zod.z;
+import type { z } from 'zod';
 import type { ExtensionData } from '../extensions/contract.js';
 
 /** Configuration depends only on version-independent data contributions. */

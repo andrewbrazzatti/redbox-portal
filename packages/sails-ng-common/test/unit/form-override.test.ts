@@ -1226,7 +1226,7 @@ describe('FormOverride reusable expansion', () => {
     expect((transformed.component.config as { template?: string }).template).to.equal(customTemplate);
     expect((transformed.component.config as { content?: string }).content).to.equal('Project title');
     expect((transformed.component.config as { visible?: boolean }).visible).to.equal(true);
-    expect((transformed.layout?.config as { visible?: boolean }).visible).to.equal(true);
+    expect((transformed.layout?.config as { visible?: boolean } | undefined)?.visible).to.equal(true);
 
     const emptyTransformed = formOverride.applyOverrideTransform(
       {
@@ -1240,7 +1240,7 @@ describe('FormOverride reusable expansion', () => {
       { phase: 'client' }
     );
     expect((emptyTransformed.component.config as { visible?: boolean }).visible).to.equal(true);
-    expect((emptyTransformed.layout?.config as { visible?: boolean }).visible).to.equal(false);
+    expect((emptyTransformed.layout?.config as { visible?: boolean } | undefined)?.visible).to.equal(false);
   });
 
   it('ignores templates on identity view overrides', () => {

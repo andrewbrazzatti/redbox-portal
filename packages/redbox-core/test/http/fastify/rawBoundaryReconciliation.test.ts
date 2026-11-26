@@ -140,7 +140,7 @@ describe('FM-036 type-checked raw boundaries', function () {
         'this.ioDisk.getStream(this.keyFor(filePath))',
         'oni-v2/flydriveOcflStore',
       ],
-      ['services/oni-v2/flydriveOcflStore.ts', 296, 'typed-handoff', 'fromWeb', 'data', 'oni-v2/flydriveOcflStore'],
+      ['services/oni-v2/flydriveOcflStore.ts', 300, 'typed-handoff', 'fromWeb', 'data', 'oni-v2/flydriveOcflStore'],
     ] as const) {
       const row = result.boundaries.find(
         (site: any) =>
@@ -168,8 +168,8 @@ describe('FM-036 type-checked raw boundaries', function () {
       ['storage/StandardDatastream.ts', 882, 'service'],
       ['storage/writeGridFSStream.ts', 15, 'service'],
       ['integrations/figshare/managed-assets.ts', 97, 'service'],
-      ['integrations/figshare/managed-assets.ts', 189, 'service'],
-      ['integrations/figshare/managed-assets.ts', 329, 'service'],
+      ['integrations/figshare/managed-assets.ts', 192, 'service'],
+      ['integrations/figshare/managed-assets.ts', 344, 'service'],
     ] as const) {
       const row = rows.find(
         (site: any) =>
@@ -224,16 +224,16 @@ describe('FM-036 type-checked raw boundaries', function () {
     const rows = currentInventory().boundaries;
     for (const [file, line, operation] of [
       ['http/fastify/resumableUploads.ts', 86, 'setHeader'],
-      ['http/integrations/companion/fastify.ts', 113, 'setHeader'],
-      ['http/integrations/companion/fastify.ts', 134, 'setHeader'],
-      ['http/integrations/progressSockets.ts', 197, 'disconnect'],
-      ['http/integrations/progressSockets.ts', 330, 'disconnectSockets'],
-      ['http/integrations/progressSockets.ts', 331, 'close'],
-      ['http/integrations/progressSockets.ts', 332, 'close'],
-      ['http/fastify/routes.ts', 970, 'cancel'],
-      ['http/integrations/progressSockets.ts', 146, 'call'],
-      ['http/integrations/progressSockets.ts', 165, 'prependListener'],
-      ['http/integrations/progressSockets.ts', 193, 'on'],
+      ['http/integrations/companion/fastify.ts', 114, 'setHeader'],
+      ['http/integrations/companion/fastify.ts', 135, 'setHeader'],
+      ['http/integrations/progressSockets.ts', 199, 'disconnect'],
+      ['http/integrations/progressSockets.ts', 332, 'disconnectSockets'],
+      ['http/integrations/progressSockets.ts', 333, 'close'],
+      ['http/integrations/progressSockets.ts', 334, 'close'],
+      ['http/fastify/routes.ts', 973, 'cancel'],
+      ['http/integrations/progressSockets.ts', 148, 'call'],
+      ['http/integrations/progressSockets.ts', 167, 'prependListener'],
+      ['http/integrations/progressSockets.ts', 195, 'on'],
       ['http/integrations/companion/uploads.ts', 174, 'set'],
       ['http/integrations/companion/uploads.ts', 213, 'setTimeout'],
       ['http/integrations/companion/uploads.ts', 245, 'setTimeout'],

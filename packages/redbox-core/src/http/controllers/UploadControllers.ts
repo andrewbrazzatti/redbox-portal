@@ -77,7 +77,7 @@ export class RecordUploadController extends RecordMutationController {
   constructor(private readonly uploadInput: RecordUploadControllerInput) {
     super(uploadInput);
   }
-  doAttachment(request: FastifyRequest, reply: FastifyReply) {
+  override doAttachment(request: FastifyRequest, reply: FastifyReply) {
     return isResumableUpload(request)
       ? resumableUploadAction(request, reply, this.uploadInput)
       : super.doAttachment(request, reply);
@@ -94,7 +94,7 @@ export class RecordUploadBrowserController extends RecordBrowserController {
   constructor(private readonly uploadInput: RecordUploadBrowserControllerInput) {
     super(uploadInput);
   }
-  doAttachment(request: FastifyRequest, reply: FastifyReply) {
+  override doAttachment(request: FastifyRequest, reply: FastifyReply) {
     return isResumableUpload(request)
       ? resumableUploadAction(request, reply, this.uploadInput)
       : super.doAttachment(request, reply);

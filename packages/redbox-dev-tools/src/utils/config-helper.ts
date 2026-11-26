@@ -659,7 +659,7 @@ export async function updateLanguageDefaults(params: {
       let json: Record<string, any> = {};
       try {
         json = JSON.parse(raw);
-      } catch (err) {
+      } catch (_err) {
         console.warn(`  [LANG] Failed to parse ${translationPath}. Skipping.`);
         continue;
       }

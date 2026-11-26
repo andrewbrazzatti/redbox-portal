@@ -99,7 +99,7 @@ function legacySaveBody(result: RecordSaveResponse): Record<string, unknown> {
     ...(result.workspaceData !== undefined ? { workspaceData: result.workspaceData } : {}),
   };
 }
-export function recordMutationPrelude(req: ReferenceRequest): ReferenceResult | undefined {
+export function recordMutationPrelude(req: ReferenceRequest): ReferenceResult | void {
   const refusal = recordMetadataActorPrelude(req);
   if (refusal) return refusal;
   object(req.body ?? {});

@@ -703,7 +703,9 @@ describe("MapComponent", () => {
     (fixture.nativeElement.querySelector(".rb-map-import-btn") as HTMLButtonElement).click();
     await fixture.whenStable();
 
-    const features = (formComponent.form?.controls["map_coverage"].value as any).features;
+    const coverage = formComponent.form?.get("map_coverage")?.value;
+    if (!coverage) throw new Error("Expected map coverage");
+    const features = coverage.features;
     expect(features.map((feature: any) => feature.geometry.type)).toEqual([
       "LineString", "LineString", "Polygon", "Polygon", "Point", "LineString"
     ]);

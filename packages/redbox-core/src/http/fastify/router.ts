@@ -1,4 +1,4 @@
-import fastify, { LogController, type FastifyInstance, type FastifyServerOptions } from 'fastify';
+import fastify, { LogController, type FastifyReply, type FastifyInstance, type FastifyServerOptions } from 'fastify';
 import qs from 'qs';
 import Router from 'find-my-way';
 import { ExtensionError } from '../../extensions/loading.js';
@@ -172,7 +172,7 @@ export function createPortalRouter(
     done();
   });
   app.addConstraintStrategy(nonemptyPathConstraint());
-  app.addHook('onRequest', (request, reply, done) => {
+  app.addHook('onRequest', (request, reply, done): FastifyReply | void => {
     // Fastify retains the original before rewriteUrl. Restore it for guards,
     // actions, redirects and not-found handling, including malformed captures.
     const original: unknown = Reflect.get(request.raw, 'originalUrl');

@@ -21,7 +21,7 @@ export class RecordBrowserController extends m.RecordMutationController {
   constructor(private readonly browserInput: RecordBrowserControllerInput) {
     super(browserInput);
   }
-  protected attachmentNotFound(request: FastifyRequest, reply: FastifyReply) {
+  protected override attachmentNotFound(request: FastifyRequest, reply: FastifyReply) {
     const pages = this.browserInput.browser.pages;
     return () => sendPageError(request, reply, pages.rendering, () => pages.csrfToken(request), 404);
   }

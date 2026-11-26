@@ -19,6 +19,18 @@ jobs:
           name: Verify committed Prisma contracts before compilation
           command: npm run check:prisma
       - run:
+          name: Verify formatting
+          command: npm run format:check
+      - run:
+          name: Build backend workspace declarations
+          command: npm run compile:server
+      - run:
+          name: Type-check backend workspaces
+          command: |
+            for project in $(node -p 'require("./tsconfig.build.json").references.map(ref => ref.path).join(" ")'); do
+              node node_modules/typescript/bin/tsc --noEmit --project "$project"
+            done
+      - run:
           name: Run lint
           command: npm run lint
       - run:

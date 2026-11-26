@@ -59,7 +59,7 @@ function text(value: unknown, required = true): string {
   return value;
 }
 /** Same early actor and body guards on both hosts, before declared validation. */
-export function identityAdministrationPrelude(request: ReferenceRequest, self = false): ReferenceResult | undefined {
+export function identityAdministrationPrelude(request: ReferenceRequest, self = false): ReferenceResult | void {
   const { brand, actor } = request.context;
   const refusal = self
     ? !actor

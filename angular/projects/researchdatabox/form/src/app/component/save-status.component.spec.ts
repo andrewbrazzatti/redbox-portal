@@ -259,7 +259,9 @@ describe('SaveStatusComponent', () => {
 
   it('should use a configured warning translation code', async () => {
     const saveStatus = formConfig.componentDefinitions.find(component => component.name === 'save_status');
-    (saveStatus?.component?.config as Record<string, unknown>)['warningMessageCreate'] = '@storage-workspace-save-warning';
+    const config = saveStatus?.component?.config;
+    if (!config) throw new Error('Expected save-status configuration');
+    (config as Record<string, unknown>)['warningMessageCreate'] = '@storage-workspace-save-warning';
     const { fixture, formComponent } = await createFormAndWaitForReady(formConfig);
     const store = TestBed.inject(Store);
     const eventBus = TestBed.inject(FormComponentEventBus);

@@ -18,7 +18,6 @@ import { FigshareCategoryMappingEditorTypeComponent } from './fieldTypes/figshar
 import { CheckboxTypeComponent } from './fieldTypes/checkbox.type';
 
 let configService: any;
-let userService: any;
 let translationService: any;
 let appConfigService: any;
 
@@ -116,7 +115,7 @@ describe('AppConfigComponent', () => {
         },
         {
           provide: UserService,
-          useValue: userService
+          useValue: {}
         }
       ]
     }).compileComponents();

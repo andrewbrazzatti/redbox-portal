@@ -248,7 +248,7 @@ function mergeMetaItems(opts: {
 }): MetaEntryValue {
   // content format
   const contentFormatRaw = lastNonEmptyString(
-    ...opts.items?.map(i => i?.contentFormat)
+    ...opts.items.map(i => i?.contentFormat)
   );
   let contentFormat: ContentFormats | undefined = isContentFormat(contentFormatRaw) ? contentFormatRaw : undefined;
 
@@ -268,7 +268,7 @@ function mergeMetaItems(opts: {
   const description = lastNonEmptyString(
     ...[
       opts?.key === undefined ? "" : `Translation for ${opts.key}`,
-      ...opts.items?.map(i => i?.description),
+      ...opts.items.map(i => i?.description),
     ]
   );
 
@@ -277,7 +277,7 @@ function mergeMetaItems(opts: {
   const category = lastNonEmptyString(
     ...[
       keySplit.length > 0 ? keySplit[0] : undefined,
-      ...opts.items?.map(i => i?.category),
+      ...opts.items.map(i => i?.category),
     ]
   );
 

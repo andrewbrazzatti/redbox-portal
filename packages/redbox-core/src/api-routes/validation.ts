@@ -1,7 +1,5 @@
 import type { ApiRequestInput } from './types.js';
-import zod = require('zod');
-import ZodIssue = zod.ZodIssue;
-import ZodType = zod.ZodType;
+import type { ZodIssue, ZodType } from 'zod';
 
 import type { ApiFileConstraint, ApiRequestDefinition, ApiRouteDefinition } from './types.js';
 import { getRequestFiles, isRecord } from './helpers.js';

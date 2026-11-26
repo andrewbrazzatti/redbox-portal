@@ -1035,7 +1035,7 @@ function inventory(options = {}) {
       throw new Error(
         'Missing raw fixture boundary: ' + fixture.file + ' ' + fixture.source + '\n' + JSON.stringify(discovered)
       );
-    const { virtual, ...record } = fixture;
+    const { virtual: _virtual, ...record } = fixture;
     scannerFixtures[base + 'test/http/fastify/fixtures/raw-boundaries/' + fixture.file].cases.push({
       ...record,
       sites: discovered,

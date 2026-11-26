@@ -14,7 +14,7 @@ export type ApiRecordMutationControllerInput = r.RecordMutationInput &
   h.HarvestMutationInput &
   reads.ApiRecordReadControllerInput;
 export class ApiRecordMutationController extends reads.ApiRecordReadController {
-  constructor(protected readonly input: ApiRecordMutationControllerInput) {
+  constructor(protected override readonly input: ApiRecordMutationControllerInput) {
     super(input);
   }
   create(request: FastifyRequest, reply: FastifyReply) {
@@ -204,7 +204,7 @@ export const apiRecordMutationController = defineController({
 
 export type RecordMutationControllerInput = r.RecordMutationInput & reads.RecordReadControllerInput;
 export class RecordMutationController extends reads.RecordReadController {
-  constructor(protected readonly input: RecordMutationControllerInput) {
+  constructor(protected override readonly input: RecordMutationControllerInput) {
     super(input);
   }
   create(request: FastifyRequest, reply: FastifyReply) {
@@ -285,7 +285,7 @@ export const recordMutationController = defineController({
 export type ApiAppConfigMutationControllerInput = Pick<c.ConfigurationWriteInput, 'appConfigs'> &
   refs.AppConfigControllerInput;
 export class ApiAppConfigMutationController extends refs.AppConfigController {
-  constructor(protected readonly input: ApiAppConfigMutationControllerInput) {
+  constructor(protected override readonly input: ApiAppConfigMutationControllerInput) {
     super(input);
   }
   saveAppConfig(request: FastifyRequest, reply: FastifyReply) {
@@ -318,7 +318,7 @@ export const apiAppConfigMutationController = defineController({
 export type AppConfigMutationControllerInput = Pick<c.ConfigurationWriteInput, 'appConfigs'> &
   refs.AppConfigFormControllerInput;
 export class AppConfigMutationController extends refs.AppConfigFormController {
-  constructor(protected readonly input: AppConfigMutationControllerInput) {
+  constructor(protected override readonly input: AppConfigMutationControllerInput) {
     super(input);
   }
   saveAppConfig(request: FastifyRequest, reply: FastifyReply) {
@@ -344,7 +344,7 @@ export type ApiTranslationMutationControllerInput = Pick<
 > &
   refs.TranslationControllerInput;
 export class ApiTranslationMutationController extends refs.TranslationController {
-  constructor(protected readonly input: ApiTranslationMutationControllerInput) {
+  constructor(protected override readonly input: ApiTranslationMutationControllerInput) {
     super(input);
   }
   setEntry(request: FastifyRequest, reply: FastifyReply) {
@@ -400,7 +400,7 @@ export type TranslationMutationControllerInput = Pick<
 > &
   refs.BrowserTranslationControllerInput;
 export class TranslationMutationController extends refs.BrowserTranslationController {
-  constructor(protected readonly input: TranslationMutationControllerInput) {
+  constructor(protected override readonly input: TranslationMutationControllerInput) {
     super(input);
   }
   setEntryApp(request: FastifyRequest, reply: FastifyReply) {
@@ -433,7 +433,7 @@ export const translationMutationController = defineController({
 export type ApiDashboardMutationControllerInput = Pick<c.ConfigurationWriteInput, 'dashboardConfig'> &
   refs.DashboardConfigControllerInput;
 export class ApiDashboardMutationController extends refs.DashboardConfigController {
-  constructor(protected readonly input: ApiDashboardMutationControllerInput) {
+  constructor(protected override readonly input: ApiDashboardMutationControllerInput) {
     super(input);
   }
   saveWorkflowTarget(request: FastifyRequest, reply: FastifyReply) {
@@ -486,7 +486,7 @@ export class ApiDashboardMutationController extends refs.DashboardConfigControll
       true
     );
   }
-  retiredOperation(request: FastifyRequest, reply: FastifyReply) {
+  override retiredOperation(request: FastifyRequest, reply: FastifyReply) {
     return readAction(
       request,
       reply,
@@ -512,7 +512,7 @@ export const apiDashboardMutationController = defineController({
 export type DashboardMutationControllerInput = Pick<c.ConfigurationWriteInput, 'dashboardConfig'> &
   refs.DashboardConfigControllerInput;
 export class DashboardMutationController extends refs.DashboardConfigController {
-  constructor(protected readonly input: DashboardMutationControllerInput) {
+  constructor(protected override readonly input: DashboardMutationControllerInput) {
     super(input);
   }
   saveWorkflowTarget(request: FastifyRequest, reply: FastifyReply) {
@@ -581,7 +581,7 @@ export const dashboardMutationController = defineController({
 
 export type ApiNamedQueryMutationControllerInput = q.QueryWriteInput & reads.ApiNamedQueryReadControllerInput;
 export class ApiNamedQueryMutationController extends reads.ApiNamedQueryReadController {
-  constructor(protected readonly input: ApiNamedQueryMutationControllerInput) {
+  constructor(protected override readonly input: ApiNamedQueryMutationControllerInput) {
     super(input);
   }
   createQuery(request: FastifyRequest, reply: FastifyReply) {
@@ -623,7 +623,7 @@ export const apiNamedQueryMutationController = defineController({
 
 export type ApiReportMutationControllerInput = q.QueryWriteInput & reads.ApiReportReadControllerInput;
 export class ApiReportMutationController extends reads.ApiReportReadController {
-  constructor(protected readonly input: ApiReportMutationControllerInput) {
+  constructor(protected override readonly input: ApiReportMutationControllerInput) {
     super(input);
   }
   createConfig(request: FastifyRequest, reply: FastifyReply) {
@@ -665,7 +665,7 @@ export const apiReportMutationController = defineController({
 
 export type ReportMutationControllerInput = q.QueryWriteInput & reads.ReportReadControllerInput;
 export class ReportMutationController extends reads.ReportReadController {
-  constructor(protected readonly input: ReportMutationControllerInput) {
+  constructor(protected override readonly input: ReportMutationControllerInput) {
     super(input);
   }
   createConfig(request: FastifyRequest, reply: FastifyReply) {

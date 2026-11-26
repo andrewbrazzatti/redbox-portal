@@ -862,7 +862,6 @@ describe('Validator Visitor', async () => {
 
       // Use the same explicit configuration for the sanitizer and visitor
       environment = buildEnvironment('sanitize');
-      environment = environment;
 
       const visitor = createValidatorVisitor(consoleLogger);
       const validation = await visitor.startWithResult({
@@ -909,7 +908,6 @@ describe('Validator Visitor', async () => {
         reusableFormDefs: reusableFormDefinitions,
       });
       environment = buildEnvironment('sanitize');
-      environment = environment;
 
       const validation = await createValidatorVisitor(consoleLogger).startWithResult({
         form: constructed,
@@ -947,7 +945,6 @@ describe('Validator Visitor', async () => {
 
       // Set mode to reject
       environment = buildEnvironment('reject');
-      environment = environment;
 
       const visitor = createValidatorVisitor(consoleLogger);
       const actual = await visitor.start({
@@ -988,7 +985,6 @@ describe('Validator Visitor', async () => {
       });
 
       environment = buildEnvironment('sanitize');
-      environment = environment;
 
       const visitor = createValidatorVisitor(consoleLogger);
       const actual = await visitor.start({

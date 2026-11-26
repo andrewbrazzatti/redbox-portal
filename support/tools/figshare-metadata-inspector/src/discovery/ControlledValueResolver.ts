@@ -9,7 +9,7 @@ function classificationTokens(field: NormalisedField): string[] {
   return [field.name, field.displayName, field.type].flatMap(value => lower(value).match(/[a-z0-9]+/g) ?? []);
 }
 
-function controlledValue(value: unknown, index: number): ControlledValue | undefined {
+function controlledValue(value: unknown, _index: number): ControlledValue | undefined {
   if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
     return { value: String(value) };
   }

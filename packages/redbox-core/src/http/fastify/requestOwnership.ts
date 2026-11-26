@@ -236,7 +236,7 @@ export function requestOwnership(owner: PersistenceOwner) {
         const nativeDone = callback && outgoing && typeof args.at(-1) === 'function' ? args.at(-1) : undefined;
         let continued = false;
         if (nativeDone)
-          args[args.length - 1] = function (this: unknown, ...values: unknown[]) {
+          args[args.length - 1] = function (this: unknown, ...values: unknown[]): void {
             if (continued) return;
             continued = true;
             // A hijacked/committed response owns its bytes. Never resume a stale
@@ -245,7 +245,8 @@ export function requestOwnership(owner: PersistenceOwner) {
               return;
             if (values[0]) values[0] = normalizeHttpError(values[0]);
             try {
-              return Reflect.apply(nativeDone, this, values);
+              // TODO: Type the Fastify continuation when the proxy has a typed hook signature.
+              return Reflect.apply(nativeDone, this, values) as void;
             } catch (error) {
               // Native continuation work (for example writeHead) may throw too.
               // It must never become an unhandled promise from our callback.

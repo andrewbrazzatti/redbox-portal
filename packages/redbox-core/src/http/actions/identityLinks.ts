@@ -43,7 +43,7 @@ function text(value: unknown, required = true): string {
     throw new IdentityLinkError(400, 'Invalid user parameter');
   return value;
 }
-export function identityLinkPrelude(request: ReferenceRequest): ReferenceResult | undefined {
+export function identityLinkPrelude(request: ReferenceRequest): ReferenceResult | void {
   const refusal = administratorRefusal(request.context.actor, request.context.brand.id);
   if (refusal) return referenceErrors(request, refusal.status, [{ detail: refusal.detail }]);
 }

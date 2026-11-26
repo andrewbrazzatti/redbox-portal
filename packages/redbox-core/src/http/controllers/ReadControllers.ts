@@ -323,7 +323,7 @@ export const recordAuditReadController = defineController({
 export type ApiRecordReadControllerInput = r.RecordReadInput &
   RecordControllerInput & { readonly downloads: DatastreamReadInput };
 export class ApiRecordReadController extends RecordController {
-  constructor(protected readonly input: ApiRecordReadControllerInput) {
+  constructor(protected override readonly input: ApiRecordReadControllerInput) {
     super(input);
   }
   listDatastreams(request: FastifyRequest, reply: FastifyReply) {
@@ -406,7 +406,7 @@ export const apiRecordReadController = defineController({
 export type RecordReadControllerInput = r.RecordReadInput &
   RecordReferenceControllerInput & { readonly downloads: DatastreamReadInput };
 export class RecordReadController extends RecordReferenceController {
-  constructor(protected readonly input: RecordReadControllerInput) {
+  constructor(protected override readonly input: RecordReadControllerInput) {
     super(input);
   }
   protected attachmentNotFound(_request: FastifyRequest, _reply: FastifyReply): (() => Promise<unknown>) | undefined {

@@ -187,7 +187,7 @@ export async function readRecordMetadata(
 }
 
 /** Existing actor/brand-role precedence, shared with native pre-validation. */
-export function recordMetadataActorPrelude(request: RecordActionRequest): RecordActionResponse | undefined {
+export function recordMetadataActorPrelude(request: RecordActionRequest): RecordActionResponse | void {
   const { brand, actor } = request.context;
   if (!actor) return errorResponse(request, 401, [{ detail: 'Authentication required' }]);
   if (!actor.roles.some(role => role.brandId === brand.id))

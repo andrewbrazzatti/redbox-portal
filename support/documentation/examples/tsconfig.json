@@ -2,7 +2,7 @@
   "extends": "../../../packages/redbox-core/tsconfig.json",
   "compilerOptions": {
     "composite": false,
-    "baseUrl": "../../..",
+    "verbatimModuleSyntax": false,
     "noEmit": true,
     "paths": {},
     "rootDir": "../../..",

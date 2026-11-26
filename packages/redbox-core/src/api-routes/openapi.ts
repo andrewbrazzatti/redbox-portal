@@ -1,6 +1,5 @@
 import { OpenApiGeneratorV3, OpenAPIRegistry } from '@asteasolutions/zod-to-openapi';
-import zod = require('zod');
-import ZodType = zod.ZodType;
+import type { ZodType } from 'zod';
 
 import { apiErrorResponseSchema, responseField } from './schemas/common.js';
 import type { ApiResponseDefinition, ApiRouteDefinition } from './types.js';

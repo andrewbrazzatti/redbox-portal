@@ -31,7 +31,7 @@
     "typecheck:record-contracts": "tsc --noEmit -p scripts/tsconfig.json",
     "typecheck:record-schema-tests": "tsc --noEmit -p test/tsconfig.record-schema.json",
     "typecheck:effect": "tsc --noEmit -p test/tsconfig.effect.json",
-    "typecheck:strict": "tsc --noEmit -p tsconfig.strict.json",
+    "typecheck:strict": "tsc --noEmit",
     "generate-openapi": "npm run build:scripts && node dist-scripts/redbox-core/scripts/generate-openapi.js",
     "doc:api": "npm run generate-openapi --",
     "docs:serve": "npx serve ../../../support/docs/generated/api -p 8080",

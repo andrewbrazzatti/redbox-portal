@@ -44,7 +44,7 @@ export interface SiemWritesInput extends AdministrationAuditInput {
   >;
 }
 /** HEAD denial intentionally precedes actor/context validation for the three admin GET declarations. */
-export function administrationPrelude(request: ReferenceRequest, admin = false): ReferenceResult | undefined {
+export function administrationPrelude(request: ReferenceRequest, admin = false): ReferenceResult | void {
   if (admin && request.method === 'HEAD')
     return { kind: 'empty', status: 405, headers: { Allow: 'GET' }, body: undefined };
   const refusal = administratorRefusal(request.context.actor, request.context.brand.id);

@@ -56,7 +56,7 @@ export function checkCatalogue(program: ts.Program, catalogue: Catalogue): void 
 }
 
 export async function checkRestReference(directory: string): Promise<number> {
-  const api = require(path.join(repositoryRoot, 'packages/redbox-core/dist/api-routes'));
+  const api: typeof import('@researchdatabox/redbox-core') = require('@researchdatabox/redbox-core');
   const { apiRouteRegistrations } = require(path.join(repositoryRoot, 'packages/redbox-core/dist/http/fastify/routes'));
   const routes = api.getMergedApiRoutes();
   const registrations = apiRouteRegistrations({ declarations: routes });

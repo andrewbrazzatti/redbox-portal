@@ -55,7 +55,7 @@ function safeStorageGet(key: string): any {
     }
     const value = localStorage.getItem(key);
     return value ? JSON.parse(value) : null;
-  } catch (err) {
+  } catch (_err) {
     return null;
   }
 }
@@ -66,7 +66,7 @@ function safeStorageSet(key: string, value: any): void {
       return;
     }
     localStorage.setItem(key, JSON.stringify(value));
-  } catch (err) {
+  } catch (_err) {
     // Ignore storage failures (privacy mode/quota).
   }
 }
@@ -77,7 +77,7 @@ function safeStorageRemove(key: string): void {
       return;
     }
     localStorage.removeItem(key);
-  } catch (err) {
+  } catch (_err) {
     // Ignore storage failures (privacy mode/quota).
   }
 }

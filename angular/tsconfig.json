@@ -18,6 +18,7 @@
         "./dist/researchdatabox/portal-ng-form-custom"
       ]
     },
+    "rootDir": "./projects/researchdatabox",
     "outDir": "./dist/out-tsc",
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,

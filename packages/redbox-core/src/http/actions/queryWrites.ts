@@ -26,7 +26,7 @@ export interface QueryWriteInput {
   ): Promise<unknown>;
   readonly log: ILogger;
 }
-export function queryWritePrelude(req: ReferenceRequest): ReferenceResult | undefined {
+export function queryWritePrelude(req: ReferenceRequest): ReferenceResult | void {
   const refusal = administratorRefusal(req.context.actor, req.context.brand.id);
   if (refusal) return referenceErrors(req, refusal.status, [{ detail: refusal.detail }]);
 }

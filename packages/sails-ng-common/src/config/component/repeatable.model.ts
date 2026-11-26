@@ -1,7 +1,7 @@
 import { FieldComponentConfig, FieldComponentDefinition } from '../field-component.model.js';
 import { FieldModelConfig, FieldModelDefinition } from '../field-model.model.js';
 import { FormComponentDefinition } from '../form-component.model.js';
-import { FieldLayoutConfig, FieldLayoutDefinition } from '../field-layout.model.js';
+import { FieldLayoutDefinition } from '../field-layout.model.js';
 import { ActionRowFieldLayoutConfig } from './action-row-layout.model.js';
 import { FormConfigVisitorOutline } from '../visitor/base.outline.js';
 import {

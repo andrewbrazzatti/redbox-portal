@@ -65,7 +65,7 @@ export async function readAction(
   return sendSerializedJson(request, reply, result);
 }
 /** Schema validation keeps its problem media type before any extension action. */
-export function schemaReadPrelude(request: FastifyRequest, reply: FastifyReply) {
+export function schemaReadPrelude(request: FastifyRequest, reply: FastifyReply): FastifyReply | void {
   const input = readRequest(request);
   if (!validateApiRouteRequest(input, resolvedRequestContract(request)).valid) {
     const result = invalidSchemaRead({ ...input, path: requestPathname(request.raw.url ?? request.url)! });

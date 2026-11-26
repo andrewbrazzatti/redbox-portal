@@ -116,6 +116,7 @@ test('an interrupted run preserves logs and removes its disposable stack', { tim
     if (history.some(args => args[0] !== 'npm' && args.includes('run'))) break;
     await new Promise(resolve => setImmediate(resolve));
   }
+  assert.ok(child.pid, 'Expected the launcher to have a process ID');
   process.kill(-child.pid, 'SIGINT');
   const interrupted = await result;
   assert.equal(interrupted.code, 130, interrupted.output);

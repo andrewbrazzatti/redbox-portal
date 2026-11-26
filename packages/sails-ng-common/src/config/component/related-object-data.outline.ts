@@ -1,5 +1,5 @@
 import { AvailableFieldLayoutDefinitionFrames, AvailableFieldLayoutDefinitionOutlines } from '../dictionary.outline.js';
-import { FieldComponentConfigFrame, FieldComponentConfigOutline, FieldComponentDefinitionFrame, FieldComponentDefinitionOutline } from '../field-component.outline.js';
+import { FieldComponentDefinitionFrame, FieldComponentDefinitionOutline } from '../field-component.outline.js';
 import { FormComponentDefinitionFrame, FormComponentDefinitionOutline } from '../form-component.outline.js';
 import { FieldComponentConfigFrameKindType, FieldComponentConfigKindType, FieldComponentDefinitionFrameKindType, FieldComponentDefinitionKindType, FormComponentDefinitionFrameKindType, FormComponentDefinitionKindType } from '../shared.outline.js';
 import { ContentFieldComponentConfigFrame, ContentFieldComponentConfigOutline } from './content.outline.js';

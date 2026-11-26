@@ -28,7 +28,7 @@ export async function companionDispatch(
     context(): HttpRequestContext;
     audit(actor: AuthenticatedActor, action: string, context: { brandId: string; method: string }): Promise<unknown>;
   }
-) {
+): Promise<{ headers: Record<string, string>; html: string } | void> {
   const relative = req.path.slice(input.path.length).split('/').filter(Boolean);
   if (req.method === 'GET' && input.appUrl && relative.length === 2 && relative[1] === 'send-token')
     return {

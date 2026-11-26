@@ -25,7 +25,7 @@ function send(request: MetadataRequest, reply: FastifyReply, result: RecordActio
   return sendSerializedJson(request, reply, { ...result, json });
 }
 /** Existing validation position: policies and CSRF precede the envelope check. */
-export function recordMetadataBodyPrelude(request: FastifyRequest, reply: FastifyReply) {
+export function recordMetadataBodyPrelude(request: FastifyRequest, reply: FastifyReply): FastifyReply | void {
   const refusal = recordMetadataActorPrelude({
     headers: request.headers,
     query: request.query as Record<string, unknown>,

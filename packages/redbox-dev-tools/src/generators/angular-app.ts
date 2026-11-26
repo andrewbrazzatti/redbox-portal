@@ -53,8 +53,6 @@ export class AngularAppGenerator extends Generator {
 
   private scaffoldAngularApp(): void {
     const projectRoot = path.join(this.paths.angular, 'projects', 'researchdatabox', this.name);
-    const srcRoot = path.join(projectRoot, 'src');
-    const appRoot = path.join(srcRoot, 'app');
 
     const files = {
       'tsconfig.app.json': JSON.stringify(

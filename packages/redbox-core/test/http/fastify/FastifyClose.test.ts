@@ -3105,7 +3105,7 @@ describe('FM-012 real Mongo ownership regressions', function () {
           app.addHook('onClose', async () => {
             transportCloses++;
           });
-          app.post('/probe', async (req, reply) => {
+          app.post('/probe', async (req, reply): Promise<string | void> => {
             if (entry === 'callback-this') {
               (req.body as { items: number[] }).items.forEach(function (this: FastifyRequest) {
                 assert.equal(this, req);

@@ -408,7 +408,7 @@ export const apiAdminOperationsController = defineController({
 
 export type ApiSiemAdministrationControllerInput = admin.SiemWritesInput & ApiSiemReadControllerInput;
 export class ApiSiemAdministrationController extends ApiSiemReadController {
-  constructor(protected readonly input: ApiSiemAdministrationControllerInput) {
+  constructor(protected override readonly input: ApiSiemAdministrationControllerInput) {
     super(input);
   }
   saveConfig(request: FastifyRequest, reply: FastifyReply) {

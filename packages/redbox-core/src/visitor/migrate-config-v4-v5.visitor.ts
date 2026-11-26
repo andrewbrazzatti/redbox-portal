@@ -186,8 +186,6 @@ import type {
 } from '@researchdatabox/sails-ng-common';
 import { SaveStatusFieldComponentConfig } from '@researchdatabox/sails-ng-common';
 import type {
-  IntegrationStatusComponentName,
-  IntegrationStatusFieldComponentDefinitionFrame,
   IntegrationStatusFieldComponentDefinitionOutline,
   IntegrationStatusFormComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';

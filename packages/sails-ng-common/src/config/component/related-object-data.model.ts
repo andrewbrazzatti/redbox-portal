@@ -1,5 +1,5 @@
 import { AvailableFieldLayoutDefinitionOutlines } from '../dictionary.outline.js';
-import { FieldComponentConfig, FieldComponentDefinition } from '../field-component.model.js';
+import { FieldComponentDefinition } from '../field-component.model.js';
 import { FormComponentDefinition } from '../form-component.model.js';
 import { FieldComponentConfigKind, FieldComponentDefinitionKind, FormComponentDefinitionKind } from '../shared.outline.js';
 import { FormConfigVisitorOutline } from '../visitor/base.outline.js';

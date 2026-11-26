@@ -269,7 +269,7 @@ describe('Migrate v4 to v5 Visitor', async () => {
     expect(migratedFieldConfig?.labelTemplate).to.equal('{{default (split notation "/" -1) notation}} - {{label}}');
     expect(migratedField.model?.class).to.equal('CheckboxTreeModel');
     expect(Array.isArray(migratedField.model?.config?.defaultValue)).to.equal(true);
-    expect((migratedField.model?.config?.defaultValue as unknown[]).length).to.equal(0);
+    expect(migratedField.model?.config?.defaultValue).to.deep.equal([]);
     expect(warnings.some(msg => msg.includes('missing vocabId/vocabRef'))).to.equal(true);
     expect(warnings.some(msg => msg.includes("malformed 'leafOnly'"))).to.equal(true);
     expect(warnings.some(msg => msg.includes("invalid 'maxDepth'"))).to.equal(true);

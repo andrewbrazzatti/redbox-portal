@@ -5,7 +5,7 @@ import {
   FormComponentDefinitionKind,
 } from './shared.outline.js';
 
-import { DefaultLayoutDefaults, DefaultLayoutMap } from './component/default-layout.model.js';
+import { DefaultLayoutMap } from './component/default-layout.model.js';
 import { ActionRowLayoutMap } from './component/action-row-layout.model.js';
 import { InlineLayoutMap } from './component/inline-layout.model.js';
 import { RepeatableDefaults, RepeatableMap } from './component/repeatable.model.js';

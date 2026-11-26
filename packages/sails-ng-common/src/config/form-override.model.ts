@@ -1962,7 +1962,7 @@ export class FormOverride {
 
   private commonContentComponent(
     source: AllFormComponentDefinitionOutlines,
-    formMode: FormModesConfig
+    _formMode: FormModesConfig
   ): ContentFormComponentDefinitionOutline {
     const frame: ContentFormComponentDefinitionFrame = {
       name: source.name,

@@ -416,7 +416,7 @@ describe('FM-016 async logger shutdown ownership', () => {
               },
             },
             prepare: async app => {
-              app.get('/log', (req, reply) => {
+              app.get('/log', (req, reply): Promise<never> | void => {
                 if (point === 'request') req.log.warn('credential-secret');
                 if (point.startsWith('callback'))
                   reply.then(

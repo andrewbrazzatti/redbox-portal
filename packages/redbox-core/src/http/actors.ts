@@ -3,7 +3,10 @@ import { UserModel } from '../model/storage/UserModel.js';
 import { BrandingModel } from '../model/storage/BrandingModel.js';
 
 /** Shared action guard; run before route-specific validation/error mapping. */
-export function administratorRefusal(actor: AuthenticatedActor | undefined, brandId: string) {
+export function administratorRefusal(
+  actor: AuthenticatedActor | undefined,
+  brandId: string
+): { status: number; detail: string } | void {
   if (!actor) return { status: 401, detail: 'Authentication required' };
   if (!actor.roles.some(role => role.brandId === brandId && role.name === 'Admin'))
     return { status: 403, detail: 'Access Denied' };

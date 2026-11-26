@@ -31,7 +31,7 @@ type State = {
 };
 export type BrowserPageOperation = (state: State) => Promise<ReturnType<Page['error']> | void>;
 export const shellPage: BrowserPageOperation = async () => {};
-export const editPage: BrowserPageOperation = async state => {
+export const editPage: BrowserPageOperation = async (state): ReturnType<BrowserPageOperation> => {
   const { input, request, page, route, oid, record } = state;
   const { brand } = request.context;
   if (oid) {
@@ -57,7 +57,7 @@ export const editPage: BrowserPageOperation = async state => {
     state.title = 'Create ' + page.t(page.locals.recordType + '-title-label');
   }
 };
-export const dashboardViewPage: BrowserPageOperation = async ({ input, request, page }) => {
+export const dashboardViewPage: BrowserPageOperation = async ({ input, request, page }): ReturnType<BrowserPageOperation> => {
   const definition = input.dashboards.getDashboardView(String(request.routeParameters.dashboardView));
   if (
     !definition?.name ||
@@ -95,7 +95,7 @@ export const dashboardPage: BrowserPageOperation = async ({ input, request, page
       : page.t('edit-dashboard') + ' ' + page.t(page.locals.recordType + '-title-label'),
   });
 };
-export const appConfigPage: BrowserPageOperation = async ({ input, request, page }) => {
+export const appConfigPage: BrowserPageOperation = async ({ input, request, page }): ReturnType<BrowserPageOperation> => {
   const model = await input.configModel(String(request.routeParameters.appConfigId));
   if (!model) return page.error(404);
   Object.assign(page.locals, { configKey: request.routeParameters.appConfigId, formTitle: model.title });
