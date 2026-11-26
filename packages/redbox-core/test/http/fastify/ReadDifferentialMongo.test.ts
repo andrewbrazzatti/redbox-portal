@@ -1,28 +1,28 @@
-import { authorizationWitness } from './authorizationRequests';
-import { goldenControls } from './goldenContracts';
-import { assertProductionContract } from './productionContracts';
+import { authorizationWitness } from './authorizationRequests.js';
+import { goldenControls } from './goldenContracts.js';
+import { assertProductionContract } from './productionContracts.js';
 import assert from 'node:assert/strict';
-import { mutationWitnessCases } from './mutationWitnessSelection';
+import { mutationWitnessCases } from './mutationWitnessSelection.js';
 import { request } from 'node:http';
 import { writeFile } from 'node:fs/promises';
 import { Readable } from 'node:stream';
 import { ObjectId } from 'mongodb';
 import { stringify } from 'qs';
 import { of, throwError } from 'rxjs';
-import { recordQueryReadDeclarations, queryReadRoutes, recordSchemaReadRoutes } from '../../../src/http/readRoutes';
-import { portalHttpPolicies } from '../../../src/application/portal/httpPolicies';
-import { persistenceStatus } from '../../../src/persistence/runtime';
-import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture';
-import { assertNoObservedEffects, observeNoSideEffects, withoutSideEffects } from './noSideEffects';
+import { recordQueryReadDeclarations, queryReadRoutes, recordSchemaReadRoutes } from '../../../src/http/readRoutes.js';
+import { portalHttpPolicies } from '../../../src/application/portal/httpPolicies.js';
+import { persistenceStatus } from '../../../src/persistence/runtime.js';
+import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture.js';
+import { assertNoObservedEffects, observeNoSideEffects, withoutSideEffects } from './noSideEffects.js';
 
-import { getReferenceRepositories } from '../../../src/persistence/reference/runtime';
-import { getHarvestRepositories } from '../../../src/persistence/harvest/runtime';
-import { getSiemRepository } from '../../../src/persistence/siem/runtime';
-import { BrandingModel } from '../../../src/model/storage/BrandingModel';
-import { SiemReads } from '../../../src/queries/SiemReads';
-import { AuditReadError } from '../../../src/queries/RecordAuditViews';
-import { coreRouteName } from '../../../src/http/fastify/routes';
-import { seedReadSearch } from '../seedReadSearch';
+import { getReferenceRepositories } from '../../../src/persistence/reference/runtime.js';
+import { getHarvestRepositories } from '../../../src/persistence/harvest/runtime.js';
+import { getSiemRepository } from '../../../src/persistence/siem/runtime.js';
+import { BrandingModel } from '../../../src/model/storage/BrandingModel.js';
+import { SiemReads } from '../../../src/queries/SiemReads.js';
+import { AuditReadError } from '../../../src/queries/RecordAuditViews.js';
+import { coreRouteName } from '../../../src/http/fastify/routes.js';
+import { seedReadSearch } from '../seedReadSearch.js';
 import {
   namedQueryDefaultDefinitions,
   namedQueryConversionCases,
@@ -30,7 +30,7 @@ import {
   namedQueryDefaultInputs,
   defaultReport,
   defaultQueryTitle,
-} from '../../helpers/namedQueryDefaults';
+} from '../../helpers/namedQueryDefaults.js';
 type Fixture = Awaited<ReturnType<typeof referenceProductionFixture>>;
 type Route = (typeof recordQueryReadDeclarations)[number];
 type Wire = {
@@ -842,7 +842,7 @@ describe(readSuiteTitle, function () {
           {
             const installation = (
               f.portal as Awaited<
-                ReturnType<typeof import('../../../src/application/portal').createPortalFastifyApplication>
+                ReturnType<typeof import('../../../src/application/portal/index.js').createPortalFastifyApplication>
               >
             ).installation;
             for (const route of recordQueryReadDeclarations) {

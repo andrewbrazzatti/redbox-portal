@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import * as sinon from 'sinon';
 import { nothingLogger } from '@researchdatabox/sails-ng-common';
-import { ApplicationRuntime } from '../../src/application';
-import { persistenceOperation, persistenceStatus, runAcceptedPersistenceWork } from '../../src/persistence/runtime';
-import { Services as Vocab } from '../../src/vocabulary/Vocabulary';
-import { Services as Figshare } from '../../src/vocabulary/FigshareVocabulary';
+import { ApplicationRuntime } from '../../src/application/index.js';
+import { persistenceOperation, persistenceStatus, runAcceptedPersistenceWork } from '../../src/persistence/runtime.js';
+import { Services as Vocab } from '../../src/vocabulary/Vocabulary.js';
+import { Services as Figshare } from '../../src/vocabulary/FigshareVocabulary.js';
 
 describe('configured vocabulary import ownership', () => {
   for (const kind of ['Figshare', 'RVA settlement timeout', 'RVA early row'] as const)

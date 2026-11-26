@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module';
 import { Command } from 'commander';
 import fs from "fs";
 import * as path from 'path';
@@ -8,6 +9,8 @@ import {
   MigrationV4ToV5FormConfigVisitor, createQuestionTreeDiagram
 } from '@researchdatabox/redbox-core';
 
+
+const require = createRequire(import.meta.url);
 
 export function registerMigrateFormConfigCommand(program: Command): void {
   program

@@ -1,13 +1,16 @@
-import * as configuration from '../../src/integrations/doi/config';
-import { doiAudit } from '../../src/integrations/doi/audit';
+import axios = require('axios');
+import { Services } from '../../src/services/DoiService.js';
+import * as configuration from '../../src/integrations/doi/config.js';
+import { doiAudit } from '../../src/integrations/doi/audit.js';
+
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 import * as sinon from 'sinon';
 import { Buffer } from 'buffer';
 import _ from 'lodash';
-import { brandingConfigurationDefaults } from '../../src/config/brandingConfigurationDefaults.config';
-import { createDefaultBinding, type DoiProfile } from '../../src/configmodels/DoiPublishing';
-import { createDomainFixture } from './testHelper';
+import { brandingConfigurationDefaults } from '../../src/config/brandingConfigurationDefaults.config.js';
+import { createDefaultBinding, type DoiProfile } from '../../src/configmodels/DoiPublishing.js';
+import { createDomainFixture } from './testHelper.js';
 
 describe('DoiService', function () {
   let service: any;
@@ -15,7 +18,6 @@ describe('DoiService', function () {
   let programs: any;
   let collaborators: any;
   let originalEnv: NodeJS.ProcessEnv;
-  let axios: typeof import('axios');
   let axiosGetStub: sinon.SinonStub;
   const testDoiProfile: DoiProfile = {
     enabled: true,
@@ -133,7 +135,6 @@ describe('DoiService', function () {
     };
 
     programs = { create() {}, update() {}, delete() {}, changeState() {} };
-    axios = require('axios').default;
     axiosGetStub = sinon.stub(axios, 'get');
     sinon.stub(programs, 'create').resolves({
       doi: '10.1234/5678',
@@ -150,7 +151,6 @@ describe('DoiService', function () {
       responseSummary: {},
     });
 
-    const { Services } = require('../../src/services/DoiService');
     const input = { configuration: (name: string) => fixture.config.brandingAware(name).doiPublishing,
       brandById: (id: string) => collaborators.BrandingService.getBrandById(id), env: process.env };
     service = new Services.Doi({ log: fixture.log, programs,

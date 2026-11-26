@@ -1,18 +1,18 @@
-import type { PersistenceOwner } from '../../src/persistence/owner';
+import type { PersistenceOwner } from '../../src/persistence/owner.js';
 import assert from 'node:assert/strict';
 import { MongoClient } from 'mongodb';
-import { initializePersistence, mongoDatabase, cleanupPersistence } from '../../src/persistence/runtime';
+import { initializePersistence, mongoDatabase, cleanupPersistence } from '../../src/persistence/runtime.js';
 import {
   inspectPersistenceIndex,
   ensurePersistenceIndex,
   requirePersistenceIndex,
-} from '../../src/persistence/indexes';
-import type { PersistenceIndex } from '../../src/persistence/indexes';
+} from '../../src/persistence/indexes.js';
+import type { PersistenceIndex } from '../../src/persistence/indexes.js';
 import {
   initializeCachePersistence,
   getCacheEntryRepository,
   cleanupCachePersistence,
-} from '../../src/persistence/cache/runtime';
+} from '../../src/persistence/cache/runtime.js';
 
 const uri = process.env.P1_MONGO_URL;
 const suite = uri ? describe : describe.skip;

@@ -3,11 +3,11 @@ import { Readable } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import assert from 'node:assert/strict';
 import { nothingLogger } from '@researchdatabox/sails-ng-common';
-import { ApplicationRuntime } from '../../../src/application';
-import { runAcceptedPersistenceWork } from '../../../src/persistence/runtime';
-import { Services as Oni } from '../../../src/integrations/Oni';
+import { ApplicationRuntime } from '../../../src/application/index.js';
+import { runAcceptedPersistenceWork } from '../../../src/persistence/runtime.js';
+import { Services as Oni } from '../../../src/integrations/Oni.js';
 import * as sinon from 'sinon';
-import { createStorageManagerOcflStoreClass } from '../../../src/services/oni-v2/flydriveOcflStore';
+import { createStorageManagerOcflStoreClass } from '../../../src/services/oni-v2/flydriveOcflStore.js';
 
 class BaseStore {
   constructor(_options: Record<string, unknown>) {}

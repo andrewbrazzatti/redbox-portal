@@ -1,8 +1,11 @@
+import { createRequire } from 'node:module';
 import { expect } from 'chai';
 import * as sinon from 'sinon';
 import { createServer } from 'node:http';
-import { createDomainFixture } from './testHelper';
-import { Services } from '../../src/services/SolrSearchService';
+import { createDomainFixture } from './testHelper.js';
+import { Services } from '../../src/services/SolrSearchService.js';
+const require = createRequire(import.meta.url);
+
 const axios = require('axios');
 
 describe('SolrSearchService bootstrap readiness', function () {

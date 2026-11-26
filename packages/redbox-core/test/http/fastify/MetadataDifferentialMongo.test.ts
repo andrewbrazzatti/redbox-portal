@@ -1,14 +1,14 @@
-import { authorizationWitness } from './authorizationRequests';
-import { golden, goldenControls } from './goldenContracts';
+import { authorizationWitness } from './authorizationRequests.js';
+import { golden, goldenControls } from './goldenContracts.js';
 import assert from 'node:assert/strict';
-import { assertNoObservedEffects, observeNoSideEffects } from './noSideEffects';
+import { assertNoObservedEffects, observeNoSideEffects } from './noSideEffects.js';
 import { request } from 'node:http';
 import { ObjectId } from 'mongodb';
 import { setTimeout as delay } from 'node:timers/promises';
-import { BrandingModel } from '../../../src/model/storage/BrandingModel';
-import { getReferenceRepositories } from '../../../src/persistence/reference/runtime';
-import { formatRecordEntityTag } from '../../../src/RecordEntityTag';
-import { packed, preparePilot, fixture, login, normalize, target } from './pilotMongoFixture';
+import { BrandingModel } from '../../../src/model/storage/BrandingModel.js';
+import { getReferenceRepositories } from '../../../src/persistence/reference/runtime.js';
+import { formatRecordEntityTag } from '../../../src/RecordEntityTag.js';
+import { packed, preparePilot, fixture, login, normalize, target } from './pilotMongoFixture.js';
 
 type Fixture = Awaited<ReturnType<typeof fixture>>;
 type Case = {

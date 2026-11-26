@@ -6,7 +6,7 @@ import {
   RecordSaveResponse,
   RECORD_CONTRACT_FORMAT_V1,
   RECORD_SCHEMA_PROBLEM_CODES,
-} from '../../src';
+} from '../../src/index.js';
 import type {
   ContractNode,
   NormalizedRecordSchemaOperation,
@@ -23,8 +23,8 @@ import type {
   RecordSchemaSaveReferenceInput,
   RecordSchemaUpdateGrantReferenceInput,
   ResolveRecordSchemaResult,
-} from '../../src';
-import type { RecordSchemaRetentionReportRequest } from '../../src/services/RecordSchemaService';
+} from '../../src/index.js';
+import type { RecordSchemaRetentionReportRequest } from '../../src/services/RecordSchemaService.js';
 
 const commonReference = {
   referenceKey: 'reference-key-1',

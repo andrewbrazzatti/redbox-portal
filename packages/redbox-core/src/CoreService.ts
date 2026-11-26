@@ -2,7 +2,7 @@ import { convertToType } from './utilities/convertToType.js';
 import { metTriggerCondition } from './utilities/metTriggerCondition.js';
 import { bindNodeCallback, bindCallback, Observable, defer } from 'rxjs';
 
-import * as _ from 'lodash';
+import _ = require('lodash');
 import { CoreBase } from './CoreBase.js';
 import { recordServiceChronicle } from './utilities/serviceChronicle.js';
 

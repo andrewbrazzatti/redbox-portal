@@ -2,9 +2,9 @@ import { FormConfigFrame, consoleLogger} from "@researchdatabox/sails-ng-common"
 import { ConstructFormConfigVisitor,
   JsonTypeDefSchemaFormConfigVisitor ,
   reusableFormDefinitions,
-} from "../../src";
+} from "../../src/index.js";
 
-import {formConfigExample1} from "./example-data";
+import {formConfigExample1} from "./example-data.js";
 
 
 let expect: Chai.ExpectStatic;

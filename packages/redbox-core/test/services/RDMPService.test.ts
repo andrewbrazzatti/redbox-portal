@@ -1,13 +1,17 @@
-import { getIdentityRepositories as identityRepositories } from '../../src/persistence/identity/runtime';
+import { stubModule } from '../support/native-module-stubs.js';
+import { createRequire } from 'node:module';
+import { getIdentityRepositories as identityRepositories } from '../../src/persistence/identity/runtime.js';
 import assert from 'node:assert/strict';
+const require = createRequire(import.meta.url);
+
 const collaborators: any = {};
 const hooks = new Map<string, unknown>();
-import { repositoryFixtures } from '../helpers/repositoryFixtures';
-import { installIdentityRepositoryMock } from '../helpers/identityMock';
+import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
+import { installIdentityRepositoryMock } from '../helpers/identityMock.js';
 import * as sinon from 'sinon';
 import { of, firstValueFrom } from 'rxjs';
-import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture, createQueryObject, configureModelMethod } from './testHelper';
-import {createSinonStubLogger} from "../logger.test";
+import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture, createQueryObject, configureModelMethod } from './testHelper.js';
+import {createSinonStubLogger} from "../logger.test.js";
 
 let expect: Chai.ExpectStatic;
 
@@ -68,7 +72,7 @@ describe('RDMPService', function () {
     installRepositoryFixtures();
     repositoryFixtures.User = mockUser;
     repositoryFixtures.Counter = mockCounter;
-    sinon.stub(require('../../src/persistence/storage/runtime'), 'getStorageRepositories').returns({ counters: { incrementGlobal: sinon.stub().resolves(101) } });
+    stubModule(require('../../src/persistence/storage/runtime'), 'getStorageRepositories').returns({ counters: { incrementGlobal: sinon.stub().resolves(101) } });
     repositoryFixtures.RecordType = {
       findOne: sinon.stub()
     };

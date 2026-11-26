@@ -1,4 +1,7 @@
+import { createRequire } from 'node:module';
 import path from 'path';
+
+const require = createRequire(import.meta.url);
 
 export function getResolutionPaths(project = process.cwd()): string[] {
   const paths: string[] = [];
@@ -9,7 +12,7 @@ export function getResolutionPaths(project = process.cwd()): string[] {
   } catch (_error) {
   }
 
-  paths.push(__dirname);
+  paths.push(import.meta.dirname);
   paths.push(project);
 
   return paths;

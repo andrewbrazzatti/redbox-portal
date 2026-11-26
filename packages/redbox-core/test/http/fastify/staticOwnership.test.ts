@@ -1,16 +1,19 @@
+import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import type { FastifyRequest } from 'fastify';
 import { nothingLogger } from '@researchdatabox/sails-ng-common';
-import { createPortalFastifyApplication } from '../../../src/application/portal/application';
-import { StaticOwnershipTable } from '../../../src/http/fastify/staticOwnership';
-import { coreRouteName } from '../../../src/http/fastify/routes';
-import { resumableUploadRoutes } from '../../../src/http/uploadRoutes';
-import { progressSocketHttpOwners } from '../../../src/http/integrations/progressSockets';
-import { persistenceStatus } from '../../../src/persistence/runtime';
-import { getMetaRoute } from '../../../src/api-routes/groups/records';
+import { createPortalFastifyApplication } from '../../../src/application/portal/application.js';
+import { StaticOwnershipTable } from '../../../src/http/fastify/staticOwnership.js';
+import { coreRouteName } from '../../../src/http/fastify/routes.js';
+import { resumableUploadRoutes } from '../../../src/http/uploadRoutes.js';
+import { progressSocketHttpOwners } from '../../../src/http/integrations/progressSockets.js';
+import { persistenceStatus } from '../../../src/persistence/runtime.js';
+import { getMetaRoute } from '../../../src/api-routes/groups/records.js';
+
+const require = createRequire(import.meta.url);
 
 describe('complete production static ownership declarations', function () {
   this.timeout(30000);

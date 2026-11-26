@@ -1,3 +1,6 @@
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+
 const { expect } = require('chai');
 const completionModule = require('../../src/completion');
 

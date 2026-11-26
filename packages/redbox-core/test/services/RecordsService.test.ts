@@ -1,55 +1,60 @@
-import { getStorageRepositories } from '../../src/persistence/storage/runtime';
-import { FigshareSourceIntents } from '../../src/records/FigshareSourceIntents';
-import { ApplicationRuntime } from '../../src/application';
-import { attachmentFixture } from '../helpers/attachmentFixture';
-import { repositoryFixtures } from '../helpers/repositoryFixtures';
-import { installStorageRecordMock } from '../helpers/storageRecordMock';
-import { createSinonStubLogger } from '../logger.test';
+import { stubModule } from '../support/native-module-stubs.js';
+import { createRequire } from 'node:module';
+import { getStorageRepositories } from '../../src/persistence/storage/runtime.js';
+import { FigshareSourceIntents } from '../../src/records/FigshareSourceIntents.js';
+import { ApplicationRuntime } from '../../src/application/index.js';
+import { attachmentFixture } from '../helpers/attachmentFixture.js';
+import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
+import { installStorageRecordMock } from '../helpers/storageRecordMock.js';
+import { createSinonStubLogger } from '../logger.test.js';
+
+const require = createRequire(import.meta.url);
 
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 import * as sinon from 'sinon';
-import { Services as SecurityServices } from '../../src/services/SecurityEventService';
-import { Services as DatastreamServices } from '../../src/services/StandardDatastreamService';
-import { Services as AttachmentServices } from '../../src/services/AttachmentMetadataService';
-import { Datastream } from '../../src/Datastream';
-import { Settings } from 'luxon';
+import { Services as SecurityServices } from '../../src/services/SecurityEventService.js';
+import { Services as DatastreamServices } from '../../src/services/StandardDatastreamService.js';
+import { Services as AttachmentServices } from '../../src/services/AttachmentMetadataService.js';
+import { Datastream } from '../../src/Datastream.js';
+import luxon = require('luxon');
+import Settings = luxon.Settings;
 import _ from 'lodash';
 import { of, from, firstValueFrom, Subject } from 'rxjs';
 import * as Effect from 'effect/Effect';
-import { FastifyHost } from '../../src/http/fastify/FastifyHost';
-import { AgendaQueue } from '../../src/queues/AgendaQueue';
-import * as persistenceRuntime from '../../src/persistence/runtime';
+import { FastifyHost } from '../../src/http/fastify/FastifyHost.js';
+import { AgendaQueue } from '../../src/queues/AgendaQueue.js';
+import * as persistenceRuntime from '../../src/persistence/runtime.js';
 import {
   drainHttpRequests,
   hasActiveHttpRequest,
   retainHttpRequestFollowup,
   runHttpRequestWork,
-} from '../../src/middleware/requestLifetime';
+} from '../../src/middleware/requestLifetime.js';
 import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { createHash } from 'node:crypto';
 import { rejects } from 'node:assert/strict';
 import { Writable } from 'node:stream';
-import { log } from '../../src/config/log.config';
+import { log } from '../../src/config/log.config.js';
 import {
   formValidatorsSharedDefinitions,
   type FormConfigFrame,
   type RecordSaveIssue,
   type RecordSaveProblem,
 } from '@researchdatabox/sails-ng-common';
-import { createRecordSaveContext, type RecordSaveContext } from '../../src/RecordSaveResponse';
+import { createRecordSaveContext, type RecordSaveContext } from '../../src/RecordSaveResponse.js';
 import {
   RECORD_SCHEMA_STORAGE_CAPABILITY_METHODS,
   type RecordSchemaStorageCapabilityMethod,
   type StorageService,
-} from '../../src/StorageService';
-import { RECORD_STORAGE_CONCURRENCY_CAPABILITY_VERSION } from '../../src/RecordStorageConcurrency';
-import { formatRecordEntityTag } from '../../src/RecordEntityTag';
-import { StorageServiceResponse } from '../../src/StorageServiceResponse';
-import { recordSchema } from '../../src/config/recordSchema.config';
-import type { FormAttributes } from '../../src/persistence/rows';
+} from '../../src/StorageService.js';
+import { RECORD_STORAGE_CONCURRENCY_CAPABILITY_VERSION } from '../../src/RecordStorageConcurrency.js';
+import { formatRecordEntityTag } from '../../src/RecordEntityTag.js';
+import { StorageServiceResponse } from '../../src/StorageServiceResponse.js';
+import { recordSchema } from '../../src/config/recordSchema.config.js';
+import type { FormAttributes } from '../../src/persistence/rows/index.js';
 import type {
   RecordValidationCandidate,
   RecordValidationRequest,
@@ -57,27 +62,27 @@ import type {
   RecordValidationServiceDependencies,
   ResolvedRecordValidationResult,
   UnresolvedRecordValidationResult,
-} from '../../src/services/RecordValidationService';
-import type { Forms } from '../../src/services/FormsService';
-import type { BrandingModel } from '../../src/model/storage/BrandingModel';
-import type { UserModel } from '../../src/model/storage/UserModel';
+} from '../../src/services/RecordValidationService.js';
+import type { Forms } from '../../src/services/FormsService.js';
+import type { BrandingModel } from '../../src/model/storage/BrandingModel.js';
+import type { UserModel } from '../../src/model/storage/UserModel.js';
 import type {
   PersistRecordSchemaSaveUsageRequest,
   PersistRecordSchemaSaveUsageResult,
-} from '../../src/services/RecordSchemaService';
-import { isInternalRecordSchemaAuthorizationCapability } from '../../src/services/internal-record-schema-authorization';
-import { ValidatorFormConfigVisitor } from '../../src/visitor/validator.visitor';
+} from '../../src/services/RecordSchemaService.js';
+import { isInternalRecordSchemaAuthorizationCapability } from '../../src/services/internal-record-schema-authorization.js';
+import { ValidatorFormConfigVisitor } from '../../src/visitor/validator.visitor.js';
 import {
   createCoreRecordContractContributors,
   RecordContractContributorRegistry,
   serializeRedboxCanonicalJsonV1,
-} from '../../src/record-contract';
-import { buildResolvedRecordValidationResult } from '../fixtures/record-validation.fixtures';
-import { createDomainFixture, createQueryObject, configureModelMethod } from './testHelper';
+} from '../../src/record-contract/index.js';
+import { buildResolvedRecordValidationResult } from '../fixtures/record-validation.fixtures.js';
+import { createDomainFixture, createQueryObject, configureModelMethod } from './testHelper.js';
 
-import { RecordValidation } from '../../src/services/RecordValidationService';
+import { RecordValidation } from '../../src/services/RecordValidationService.js';
 const { Services: RecordSchemaServices } =
-  require('../../src/services/RecordSchemaService') as typeof import('../../src/services/RecordSchemaService');
+  require('../../src/services/RecordSchemaService') as typeof import('../../src/services/RecordSchemaService.js');
 const { Services: DomSanitizerServices } = require('../../src/services/DomSanitizerService');
 
 type FormsServiceStub = {
@@ -7860,7 +7865,7 @@ describe('RecordsService', function () {
         const { resolve } = installRichHtmlValidation(
           mode,
           'sanitize',
-          async () => ({ summaries: [], transformations: [unsafeTransformation as unknown as import('../../src/forms/ValidatorFormConfigVisitor').RichHtmlSanitizedTransformation] }),
+          async () => ({ summaries: [], transformations: [unsafeTransformation as unknown as import('../../src/forms/ValidatorFormConfigVisitor.js').RichHtmlSanitizedTransformation] }),
           async () => []
         );
 
@@ -11932,7 +11937,7 @@ describe('RecordsService', function () {
           config: { options: { backend: 'mongodb' }, jobs: {} },
           handler: () => undefined,
         });
-        sinon.stub(persistenceRuntime, 'mongoDatabase').resolves({} as any);
+        stubModule(persistenceRuntime, 'mongoDatabase').resolves({} as any);
         sinon.stub(queue as any, 'createAgendaForBackend').resolves(backend);
         sinon.stub(queue as any, 'prepareBackends').resolves();
         const app = new ApplicationRuntime(fixture, [
@@ -12030,7 +12035,7 @@ describe('RecordsService', function () {
           drainRequests: () => drainHttpRequests(fixture),
           hasAcceptedRequest: () => hasActiveHttpRequest(fixture),
         });
-        sinon.stub(persistenceRuntime, 'mongoDatabase').resolves({} as any);
+        stubModule(persistenceRuntime, 'mongoDatabase').resolves({} as any);
         sinon.stub(queue as any, 'createAgendaForBackend').resolves(backend);
         sinon.stub(queue as any, 'prepareBackends').resolves();
         const application = new ApplicationRuntime(fixture, [
@@ -12827,7 +12832,7 @@ describe('RecordsService', function () {
       it('stores two sequential WorkspaceService additions from null as an ordered array', async function () {
         current.metadata.workspaces = null;
         const { Services } =
-          require('../../src/services/WorkspaceService') as typeof import('../../src/services/WorkspaceService');
+          require('../../src/services/WorkspaceService') as typeof import('../../src/services/WorkspaceService.js');
         const workspaceService = new Services.WorkspaceService({
           records: RecordsService,
           identities: {} as any,

@@ -1,9 +1,10 @@
 /** Retained e0a41f5d9 NamedQueries parameter pipeline. Do not update with production changes.
  * Conversion, template and query helper bodies are copied verbatim from that revision. */
 import _ from 'lodash';
-import { DateTime } from 'luxon';
+import luxon = require('luxon');
+import DateTime = luxon.DateTime;
 import { handlebarsCompile } from '@researchdatabox/sails-ng-common';
-import { assertNamedQueryPath } from '../../src/persistence/reference/NamedQueryExecution';
+import { assertNamedQueryPath } from '../../src/persistence/reference/NamedQueryExecution.js';
 
 const parseSerializedValue = <T>(input: unknown, fallback: T): T => {
   if (typeof input === 'string') {

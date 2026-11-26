@@ -4,8 +4,8 @@ import {
   prismaRecordRevisionBatches,
   persistenceOperation,
 } from '@researchdatabox/redbox-core/extensions/storage';
-import { runRecordRevisionBackfill } from './recordRevisionBackfill';
-import type { BackfillOptions, RecordRevisionBackfillStats } from './recordRevisionBackfill';
+import { runRecordRevisionBackfill } from './recordRevisionBackfill.js';
+import type { BackfillOptions, RecordRevisionBackfillStats } from './recordRevisionBackfill.js';
 
 export interface RecordRevisionMaintenance {
   readonly backend: 'prisma';

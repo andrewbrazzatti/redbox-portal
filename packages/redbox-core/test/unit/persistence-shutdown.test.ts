@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { ApplicationRuntime } from '../../src/application';
-import { registerPersistenceResource } from '../../src/persistence/runtime';
+import { ApplicationRuntime } from '../../src/application/index.js';
+import { registerPersistenceResource } from '../../src/persistence/runtime.js';
 
 describe('owned application persistence shutdown', () => {
   it('coalesces a failed drain, retains resources and permits an explicit retry', async () => {

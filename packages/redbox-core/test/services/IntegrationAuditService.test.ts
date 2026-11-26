@@ -3,10 +3,10 @@ const collaborators: any = {};
 let fixture: any;
 import * as sinon from 'sinon';
 import { trace } from '@opentelemetry/api';
-import { Services } from '../../src/services/IntegrationAuditService';
-import { IntegrationAuditAction, IntegrationAuditName } from '../../src/model/storage/IntegrationAuditModel';
-import { restoreRepositoryFixtures, createDomainFixture, installRepositoryFixtures } from './testHelper';
-import {createSinonStubLogger} from "../logger.test";
+import { Services } from '../../src/services/IntegrationAuditService.js';
+import { IntegrationAuditAction, IntegrationAuditName } from '../../src/model/storage/IntegrationAuditModel.js';
+import { restoreRepositoryFixtures, createDomainFixture, installRepositoryFixtures } from './testHelper.js';
+import {createSinonStubLogger} from "../logger.test.js";
 
 let expect!: Chai.ExpectStatic;
 

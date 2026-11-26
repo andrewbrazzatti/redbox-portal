@@ -1,7 +1,8 @@
+import { stubModule } from '../support/native-module-stubs.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { render } from 'ejs';
+import ejs = require('ejs');
 import sinon from 'sinon';
 import { createTransport } from 'nodemailer';
 import SMTPTransport from 'nodemailer/lib/smtp-transport';
@@ -14,16 +15,16 @@ import {
   CheckboxTreeFieldModelDefinition,
   CheckboxTreeFieldModelConfig,
 } from '@researchdatabox/sails-ng-common';
-import { loadPortalConfiguration } from '../../src/configuration/portal';
-import { clientConfiguration } from '../../src/pages/clientConfiguration';
-import { Services as Prehydrate } from '../../src/forms/FormPayloadPrehydrate';
-import { Services as Sanitizer } from '../../src/forms/DomSanitizer';
-import { Services as Navigation } from '../../src/navigation/Navigation';
-import { Services as Email } from '../../src/integrations/Email';
+import { loadPortalConfiguration } from '../../src/configuration/portal.js';
+import { clientConfiguration } from '../../src/pages/clientConfiguration.js';
+import { Services as Prehydrate } from '../../src/forms/FormPayloadPrehydrate.js';
+import { Services as Sanitizer } from '../../src/forms/DomSanitizer.js';
+import { Services as Navigation } from '../../src/navigation/Navigation.js';
+import { Services as Email } from '../../src/integrations/Email.js';
 
-import { nativeBindingFixture } from '../application/nativeBindingFixture';
-import { createDefaultPortalHost } from '../../src/application/portal';
-import * as configuration from '../../src/configuration/portal';
+import { nativeBindingFixture } from '../application/nativeBindingFixture.js';
+import { createDefaultPortalHost } from '../../src/application/portal/index.js';
+import * as configuration from '../../src/configuration/portal.js';
 
 const env = { REDBOX_SESSION_SECRET: 'configuration-acceptance-synthetic-secret' };
 const load = (config: Record<string, unknown> = {}) =>
@@ -36,7 +37,7 @@ const load = (config: Record<string, unknown> = {}) =>
 async function productionInputs(config: Awaited<ReturnType<typeof load>>) {
   const sandbox = sinon.createSandbox();
   // Configuration resolution is exercised above; bind its exact resolved result.
-  sandbox.stub(configuration, 'loadPortalConfiguration').resolves(config);
+  stubModule(configuration, 'loadPortalConfiguration', sandbox).resolves(config);
   let selected: Awaited<ReturnType<typeof nativeBindingFixture>> | undefined;
   let host: Awaited<ReturnType<typeof createDefaultPortalHost>> | undefined;
   try {
@@ -254,7 +255,7 @@ describe('baseline configuration acceptance and production consumers', function 
     const source = readFileSync(resolve('../../views/default/default/listWorkspaces.ejs'), 'utf8');
     for (const angularDev of [true, false]) {
       const config = await load({ angularDev });
-      const html = render(source, {
+      const html = ejs.render(source, {
         page: { config, typeface: null, root: '', t: (key: string) => key },
         data: { branding: 'default', portal: 'rdmp' },
       });

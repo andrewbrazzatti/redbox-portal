@@ -1,4 +1,4 @@
-import {createSinonStubLogger} from "../logger.test";
+import {createSinonStubLogger} from "../logger.test.js";
 
 let expect: Chai.ExpectStatic;
 import * as fs from 'fs';
@@ -6,7 +6,7 @@ import * as os from 'os';
 import * as path from 'path';
 import * as sinon from 'sinon';
 
-import { runApplicationMigrations, toRunnableMigrations, type ApplicationMigration as RedboxMigration } from '../../src/application/migrations';
+import { runApplicationMigrations, toRunnableMigrations, type ApplicationMigration as RedboxMigration } from '../../src/application/migrations.js';
 
 
 const fsPromises = fs.promises;

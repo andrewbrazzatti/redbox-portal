@@ -1,16 +1,16 @@
-import { goldenControls } from './goldenContracts';
-import { assertProductionContract } from './productionContracts';
+import { goldenControls } from './goldenContracts.js';
+import { assertProductionContract } from './productionContracts.js';
 import assert from 'node:assert/strict';
 import { request } from 'node:http';
 import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import sinon from 'sinon';
-import { PageArtifacts } from '../../../src/pages/Artifacts';
-import { Services as Navigation } from '../../../src/navigation/Navigation';
-import { referenceProductionFixture } from './referenceProductionFixture';
-import { coreRouteName } from '../../../src/http/fastify/routes';
+import { PageArtifacts } from '../../../src/pages/Artifacts.js';
+import { Services as Navigation } from '../../../src/navigation/Navigation.js';
+import { referenceProductionFixture } from './referenceProductionFixture.js';
+import { coreRouteName } from '../../../src/http/fastify/routes.js';
 
-import { referenceReadDeclarations } from '../../../src/http/referenceRoutes';
+import { referenceReadDeclarations } from '../../../src/http/referenceRoutes.js';
 
 type Wire = {
   status: number;

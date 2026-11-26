@@ -1,3 +1,6 @@
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+
 const { expect } = require('@researchdatabox/redbox-dev-tools/testing');
 const { PDFGenConfig, PDFGEN_CONFIG_MODEL, PDFGEN_CONFIG_SCHEMA } = require('../../../dist/api/configmodels/PDFGenConfig');
 const { agendaQueue, mergeAgendaQueueJobs } = require('../../../dist/config/agendaQueue');

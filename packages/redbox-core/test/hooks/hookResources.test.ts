@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { loadInstalledExtensionProvidersV2, resolveExtensionsV2 } from '../../src/extensions/v2';
-import { PageArtifacts } from '../../src/pages/Artifacts';
+import { loadInstalledExtensionProvidersV2, resolveExtensionsV2 } from '../../src/extensions/v2.js';
+import { PageArtifacts } from '../../src/pages/Artifacts.js';
 
 async function loadResources(appPath: string, options: { includeDevDependencies?: boolean } = {}) {
   const installed = await loadInstalledExtensionProvidersV2(appPath, options);

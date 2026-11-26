@@ -1,3 +1,6 @@
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+
 const { expect } = require('chai');
 const fs = require('fs');
 const os = require('os');
@@ -43,7 +46,7 @@ const RawDefaults = [
     for (const entrypoint of ['index.ts', 'browser.ts', 'runtime.ts', 'shared.ts']) {
       writeFile(
         `packages/sails-ng-common/src/${entrypoint}`,
-        fs.readFileSync(path.resolve(__dirname, '../../../../sails-ng-common/src', entrypoint), 'utf-8')
+        fs.readFileSync(path.resolve(import.meta.dirname, '../../../../sails-ng-common/src', entrypoint), 'utf-8')
       );
     }
     writeFile(

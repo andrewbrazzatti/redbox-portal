@@ -1,14 +1,17 @@
-import { getIdentityRepositories as identityRepositories } from '../../src/persistence/identity/runtime';
+import axios = require('axios');
+import { Services } from '../../src/services/WorkspaceService.js';
+import { getIdentityRepositories as identityRepositories } from '../../src/persistence/identity/runtime.js';
+
 const collaborators: any = {};
-import { repositoryFixtures } from '../helpers/repositoryFixtures';
-import { installIdentityRepositoryMock } from '../helpers/identityMock';
-import { createSinonStubLogger } from '../logger.test';
+import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
+import { installIdentityRepositoryMock } from '../helpers/identityMock.js';
+import { createSinonStubLogger } from '../logger.test.js';
 
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 import * as sinon from 'sinon';
 import { of } from 'rxjs';
-import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture, createQueryObject } from './testHelper';
+import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture, createQueryObject } from './testHelper.js';
 
 describe('WorkspaceService', function () {
   let fixture: any;
@@ -16,6 +19,7 @@ describe('WorkspaceService', function () {
   let mockUser: any;
   let mockWorkspaceApp: any;
   let axiosStub: sinon.SinonStub;
+  let originalAxiosAdapter: typeof axios.defaults.adapter;
 
   beforeEach(function () {
     installIdentityRepositoryMock();
@@ -51,12 +55,9 @@ describe('WorkspaceService', function () {
       getBrand: sinon.stub().returns({ id: 'brand-1', name: 'default' }),
     };
 
-    // Mock axios
-    const axios = require('axios');
-    axiosStub = sinon.stub(axios, 'default');
-
-    // Import after mocks are set up
-    const { Services } = require('../../src/services/WorkspaceService');
+    originalAxiosAdapter = axios.defaults.adapter;
+    axiosStub = sinon.stub();
+    axios.defaults.adapter = axiosStub;
     WorkspaceService = new Services.WorkspaceService({ identities: identityRepositories(), records: collaborators.RecordsService, log: fixture.log });
   });
 
@@ -67,7 +68,7 @@ describe('WorkspaceService', function () {
     delete repositoryFixtures.Form;
     delete collaborators.RecordsService;
     delete collaborators.BrandingService;
-    axiosStub.restore();
+    axios.defaults.adapter = originalAxiosAdapter;
     sinon.restore();
   });
 

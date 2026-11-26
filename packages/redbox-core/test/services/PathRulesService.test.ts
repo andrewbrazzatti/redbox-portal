@@ -1,7 +1,7 @@
 import { expect } from 'chai';
 import * as sinon from 'sinon';
-import { PathRules } from '../../src/authorization/PathRules';
-import { bootstrapPathRules } from '../../src/identity/bootstrap';
+import { PathRules } from '../../src/authorization/PathRules.js';
+import { bootstrapPathRules } from '../../src/identity/bootstrap.js';
 
 describe('PathRulesService', function () {
   let service: PathRules;

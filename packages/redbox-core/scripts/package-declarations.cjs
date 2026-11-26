@@ -4,6 +4,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const ts = require('typescript');
+const { writeNativeModuleEntries } = require('../../../support/build/write-native-module-entries.cjs');
 function packageDeclarations(root) {
   const dist = path.join(root, 'dist');
   const output = path.join(root, 'types');
@@ -81,12 +82,18 @@ function packageDeclarations(root) {
 
   fs.rmSync(output, { recursive: true, force: true });
   function entries(target) {
-    if (typeof target === 'string') {
+    if (target?.require?.types?.endsWith('.d.cts')) {
+      entries(target.require.types.replace(/\.d\.cts$/, '.d.ts'));
+    } else if (typeof target === 'string') {
       if (target.startsWith('./types/') && target.endsWith('.d.ts'))
         copy(path.join(dist, target.slice('./types/'.length)));
     } else if (target && typeof target === 'object') Object.values(target).forEach(entries);
   }
   entries(manifest.exports);
+  // Retain the queries declaration barrel shipped by the CommonJS build.
+  const queries = path.join(dist, 'queries/index.d.ts');
+  if (fs.existsSync(queries)) copy(queries);
+  writeNativeModuleEntries(root, manifest);
   return seen.size;
 }
 

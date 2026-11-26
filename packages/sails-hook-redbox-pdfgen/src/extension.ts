@@ -1,10 +1,10 @@
 import type { RedboxExtensionV2 } from '@researchdatabox/redbox-core/extensions';
-import { Services } from './api/services/PDF';
-import { PDFGEN_CONFIG_MODEL } from './api/configmodels/PDFGenConfig';
-import { agendaQueue } from './config/agendaQueue';
-import { pdfgen } from './config/pdfgen';
-import type { PDFDependencies } from './dependencies';
-export type { PDFDependencies } from './dependencies';
+import { Services } from './api/services/PDF.js';
+import { PDFGEN_CONFIG_MODEL } from './api/configmodels/PDFGenConfig.js';
+import { agendaQueue } from './config/agendaQueue.js';
+import { pdfgen } from './config/pdfgen.js';
+import type { PDFDependencies } from './dependencies.js';
+export type { PDFDependencies } from './dependencies.js';
 export function registerRedboxExtension(): RedboxExtensionV2 {
   return {
     apiVersion: 2,
@@ -14,4 +14,4 @@ export function registerRedboxExtension(): RedboxExtensionV2 {
     jobs: agendaQueue.jobs,
   };
 }
-export { Services } from './api/services/PDF';
+export { Services } from './api/services/PDF.js';

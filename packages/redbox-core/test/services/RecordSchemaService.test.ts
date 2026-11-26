@@ -1,4 +1,4 @@
-import { hasEditAccess as recordHasEditAccess } from '../../src/records/access';
+import { hasEditAccess as recordHasEditAccess } from '../../src/records/access.js';
 import { expect } from 'chai';
 import * as sinon from 'sinon';
 import {
@@ -40,7 +40,7 @@ import {
   type RecordSchemaReferenceModel,
   StorageServiceResponse,
   UserModel,
-} from '../../src';
+} from '../../src/index.js';
 import {
   RECORD_SCHEMA_LIFECYCLE_ERROR_CODE,
   RECORD_SCHEMA_RETENTION_REPORT_DEFAULT_PAGE_SIZE,
@@ -50,14 +50,14 @@ import {
   type ResolveImmutableRecordSchemaRequest,
   type RecordSchemaServiceDependencies,
   Services,
-} from '../../src/services/RecordSchemaService';
-import { issueInternalRecordSchemaAuthorizationCapability } from '../../src/services/internal-record-schema-authorization';
-import { RecordSchemaService } from '../../src/services';
-import { Services as RecordsServices } from '../../src/services/RecordsService';
-import type { FormRecordAccessContext } from '../../src/services/FormsService';
-import type { RecordContractUpdateContext } from '../../src/record-contract';
-import { clearCapturedOpenTelemetryMeasurements, getCapturedOpenTelemetryMeasurements } from '../setup';
-import { createRecordContractFixture } from '../fixtures/record-contract.fixtures';
+} from '../../src/services/RecordSchemaService.js';
+import { issueInternalRecordSchemaAuthorizationCapability } from '../../src/services/internal-record-schema-authorization.js';
+import { RecordSchemaService } from '../../src/services/index.js';
+import { Services as RecordsServices } from '../../src/services/RecordsService.js';
+import type { FormRecordAccessContext } from '../../src/services/FormsService.js';
+import type { RecordContractUpdateContext } from '../../src/record-contract/index.js';
+import { clearCapturedOpenTelemetryMeasurements, getCapturedOpenTelemetryMeasurements } from '../setup.js';
+import { createRecordContractFixture } from '../fixtures/record-contract.fixtures.js';
 
 const DIGEST = 'a'.repeat(64);
 type RecordSchemaLifecycleOverrides = Partial<RecordSchemaServiceDependencies>;

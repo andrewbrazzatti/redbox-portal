@@ -1,4 +1,5 @@
-import type { PersistenceOwner } from '../../src/persistence/owner';
+import { createRequire } from 'node:module';
+import type { PersistenceOwner } from '../../src/persistence/owner.js';
 import assert from 'node:assert/strict';
 import * as sinon from 'sinon';
 import { MongoClient } from 'mongodb';
@@ -10,9 +11,11 @@ import {
   mongoSessionDatabase,
   cleanupPersistence,
   persistenceOperation,
-} from '../../src/persistence/runtime';
+} from '../../src/persistence/runtime.js';
 
 // Exercise real Prisma client construction; only network acquisition is stubbed.
+const require = createRequire(import.meta.url);
+
 describe('app-owned Prisma datastore clients', function () {
   afterEach(() => sinon.restore());
   it('reacquires shared native and Prisma clients after a failed connection', async function () {
@@ -154,11 +157,10 @@ describe('app-owned Prisma datastore clients', function () {
     poolClose.callsFake(async () => {
       order.push('pool');
     });
-    const modulePath = require.resolve('../../src/persistence/runtime');
-    const saved = require.cache[modulePath];
     try {
-      delete require.cache[modulePath];
-      const reloaded: typeof import('../../src/persistence/runtime') = require(modulePath);
+      const url = new URL('../../src/persistence/runtime.js?copy', import.meta.url);
+      const reloaded: typeof import('../../src/persistence/runtime.js') = await import(url.href);
+      assert.notEqual(reloaded.prismaDatabase, prismaDatabase);
       assert.equal(await reloaded.prismaDatabase(app, 'mongodb'), a);
       await assert.rejects(prismaDatabase(app, 'mongodb', 'another'), /already bound/);
       await Promise.all([cleanupPersistence(app), reloaded.cleanupPersistence(app)]);
@@ -171,14 +173,13 @@ describe('app-owned Prisma datastore clients', function () {
       assert.notEqual(await prismaDatabase(app, 'mongodb'), a);
       await cleanupPersistence(app);
     } finally {
-      if (saved) require.cache[modulePath] = saved;
       await cleanupPersistence(app);
     }
   });
   it('uses fixed SIEM collection contracts for both models', async function () {
     const {
       createCorePrismaClient,
-    }: typeof import('../../src/persistence/prisma/client') = require('../../src/persistence/prisma/client');
+    }: typeof import('../../src/persistence/prisma/client.js') = require('../../src/persistence/prisma/client');
     const client = createCorePrismaClient(new MongoClient('mongodb://fixture/unit'), 'unit');
     assert.equal(
       client.query

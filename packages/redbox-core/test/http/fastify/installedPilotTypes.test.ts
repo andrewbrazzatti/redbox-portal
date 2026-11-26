@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { checkConsumerSource } from './installedPilot';
+import { checkConsumerSource } from './installedPilot.js';
 describe('FM-019 installed consumer type erasure guard', () => {
   for (const source of [
     'input as any',

@@ -1,19 +1,19 @@
-import { authorizationWitness } from './authorizationRequests';
-import { goldenControls } from './goldenContracts';
-import { assertProductionContract } from './productionContracts';
+import { authorizationWitness } from './authorizationRequests.js';
+import { goldenControls } from './goldenContracts.js';
+import { assertProductionContract } from './productionContracts.js';
 import assert from 'node:assert/strict';
-import { mutationWitnessCases } from './mutationWitnessSelection';
+import { mutationWitnessCases } from './mutationWitnessSelection.js';
 import { open } from 'node:fs/promises';
 import { ObjectId, type Document } from 'mongodb';
-import { integrationDeclarations } from '../../../src/http/integrationRoutes';
-import { referenceReadDeclarations } from '../../../src/http/referenceRoutes';
-import { recordQueryReadDeclarations } from '../../../src/http/readRoutes';
-import { identityAdministrationDeclarations } from '../../../src/http/identityRoutes';
-import { mutationDeclarations } from '../../../src/http/mutationRoutes';
-import { portalHttpPolicies } from '../../../src/application/portal/httpPolicies';
-import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture';
+import { integrationDeclarations } from '../../../src/http/integrationRoutes.js';
+import { referenceReadDeclarations } from '../../../src/http/referenceRoutes.js';
+import { recordQueryReadDeclarations } from '../../../src/http/readRoutes.js';
+import { identityAdministrationDeclarations } from '../../../src/http/identityRoutes.js';
+import { mutationDeclarations } from '../../../src/http/mutationRoutes.js';
+import { portalHttpPolicies } from '../../../src/application/portal/httpPolicies.js';
+import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture.js';
 
-import { integrationProviderFixture } from './integrationProviderFixture';
+import { integrationProviderFixture } from './integrationProviderFixture.js';
 import {
   wire,
   session,
@@ -21,13 +21,13 @@ import {
   mutationJobs,
   type Fixture,
   type Wire,
-} from './mutationDifferentialSupport';
+} from './mutationDifferentialSupport.js';
 import {
   seedIntegrations,
   normalizeIntegrations,
   stateCollections,
   type IntegrationIds,
-} from './integrationDifferentialSupport';
+} from './integrationDifferentialSupport.js';
 type Route = (typeof integrationDeclarations)[number];
 const scope = [
   ...referenceReadDeclarations,

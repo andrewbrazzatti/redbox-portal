@@ -1,7 +1,7 @@
 import * as sinon from 'sinon';
-import { createFigshareBindings } from '../../src/integrations/figshare/bindings';
-import { createFigshareContext } from '../../src/integrations/figshare/context';
-import { createSinonStubLogger } from '../logger.test';
+import { createFigshareBindings } from '../../src/integrations/figshare/bindings.js';
+import { createFigshareContext } from '../../src/integrations/figshare/context.js';
+import { createSinonStubLogger } from '../logger.test.js';
 
 let expect!: Chai.ExpectStatic;
 

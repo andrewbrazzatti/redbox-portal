@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { JSDOM } from 'jsdom';
 import { getTranslationHtmlClasses, filterTranslationHtmlClasses } from '@researchdatabox/sails-ng-common';
-import { sanitizeTranslationHtml } from '../../src/utilities/TranslationHtml';
+import { sanitizeTranslationHtml } from '../../src/utilities/TranslationHtml.js';
 
 describe('HTML translation policy', () => {
   it('accepts only exact, element-specific developer additions', () => {

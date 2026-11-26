@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
-import { PathRules } from '../../../src/authorization/PathRules';
-import type { mongoFixture } from '../mongoFixture';
+import { PathRules } from '../../../src/authorization/PathRules.js';
+import type { mongoFixture } from '../mongoFixture.js';
 type Mongo = Awaited<ReturnType<typeof mongoFixture>>;
 export async function productionActors(mongo: Mongo, openPaths = false) {
   const hash = (token: string) => createHash('sha256').update(token).digest('base64');

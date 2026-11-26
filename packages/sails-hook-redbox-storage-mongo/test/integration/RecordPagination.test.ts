@@ -1,8 +1,8 @@
 import { expect } from 'chai';
 import { randomUUID } from 'node:crypto';
 import { MongoClient, ObjectId } from 'mongodb';
-import { prismaStorage } from '../helpers/prismaStorage';
-import type { PrismaStorage } from '../../src/persistence/PrismaStorage';
+import { prismaStorage } from '../helpers/prismaStorage.js';
+import type { PrismaStorage } from '../../src/persistence/PrismaStorage.js';
 
 const mongoUrl = process.env.MONGO_TEST_URL;
 const describeMongo = mongoUrl ? describe : describe.skip;

@@ -1,27 +1,30 @@
+import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { serialize } from 'node:v8';
 import _ from 'lodash';
-import { RetainedNamedQueryParameters } from '../helpers/retainedNamedQueryParameters';
-import { NamedQueryParameterError } from '../../src/queries/namedQueryParameters';
-import { namedQueryDefaultDefinitions, namedQueryDefaultInputs } from '../helpers/namedQueryDefaults';
+import { RetainedNamedQueryParameters } from '../helpers/retainedNamedQueryParameters.js';
+import { NamedQueryParameterError } from '../../src/queries/namedQueryParameters.js';
+import { namedQueryDefaultDefinitions, namedQueryDefaultInputs } from '../helpers/namedQueryDefaults.js';
+const require = createRequire(import.meta.url);
+
 const collaborators: any = {};
-import type { PersistenceOwner } from '../../src/persistence/owner';
-import { repositoryFixtures } from '../helpers/repositoryFixtures';
-import { installIdentityRepositoryMock } from '../helpers/identityMock';
-import { registerNamedQueryTarget, namedQueryCriteria } from '../../src/persistence/reference/NamedQueryExecution';
-import {createSinonStubLogger} from "../logger.test";
-import { RequestChronicleHelper } from '../../src/utilities/RequestChronicle';
-import { runWithRequestChronicle } from '../../src/utilities/RequestChronicleContext';
+import type { PersistenceOwner } from '../../src/persistence/owner.js';
+import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
+import { installIdentityRepositoryMock } from '../helpers/identityMock.js';
+import { registerNamedQueryTarget, namedQueryCriteria } from '../../src/persistence/reference/NamedQueryExecution.js';
+import {createSinonStubLogger} from "../logger.test.js";
+import { RequestChronicleHelper } from '../../src/utilities/RequestChronicle.js';
+import { runWithRequestChronicle } from '../../src/utilities/RequestChronicleContext.js';
 
 let expect: Chai.ExpectStatic;
 import("chai").then(mod => expect = mod.expect);
 import * as sinon from 'sinon';
-import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture, createQueryObject } from './testHelper';
+import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture, createQueryObject } from './testHelper.js';
 
 const storageQueries = new WeakMap<PersistenceOwner, typeof executeStorageQuery>();
-export const executeStorageQuery: typeof import('../../src/persistence/storage/NamedQueryTargets').executeStorageQuery =
+export const executeStorageQuery: typeof import('../../src/persistence/storage/NamedQueryTargets.js').executeStorageQuery =
   (app, request, count) => {
     const query = storageQueries.get(app);
     assert.ok(query, 'Expected a storage query fixture for this application');
@@ -43,7 +46,7 @@ describe('NamedQueryService', function() {
   let loader: ReturnType<typeof registerHooks>;
   before(() => {
     // Native imports can cache CommonJS named exports before a Sinon stub is installed.
-    const url = pathToFileURL(__filename).href;
+    const url = pathToFileURL(import.meta.filename).href;
     loader = registerHooks({
       resolve(specifier, context, nextResolve) {
         if (specifier === '../storage/NamedQueryTargets.js' && context.parentURL?.endsWith('/NamedQueryExecution.js'))

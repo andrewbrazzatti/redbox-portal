@@ -3,10 +3,10 @@ import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { nothingLogger } from '@researchdatabox/sails-ng-common';
-import { createPortalFastifyApplication } from '../../src/application/portal/application';
-import { persistenceStatus } from '../../src/persistence/runtime';
+import { createPortalFastifyApplication } from '../../src/application/portal/application.js';
+import { persistenceStatus } from '../../src/persistence/runtime.js';
 
-import { getMetaRoute } from '../../src/api-routes/groups/records';
+import { getMetaRoute } from '../../src/api-routes/groups/records.js';
 
 describe('production storage extension entrypoint', () => {
   it('reuses the discovered root-only ESM export without assuming /extension or constructing resources', async () => {

@@ -1,12 +1,15 @@
+import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import { MongoClient, ObjectId } from 'mongodb';
 import * as sinon from 'sinon';
-import { ApplicationRuntime } from '../../src/application';
-import type { PersistenceOwner } from '../../src/persistence/owner';
-import { mongoDatabase, persistenceOperation } from '../../src/persistence/runtime';
-import { initializeReferencePersistence, getReferenceRepositories } from '../../src/persistence/reference/runtime';
-import { referenceIndexes } from '../../src/persistence/reference/preflight';
-import type { RecordTypeRepository } from '../../src/persistence/reference/ReferenceRepositories';
+import { ApplicationRuntime } from '../../src/application/index.js';
+import type { PersistenceOwner } from '../../src/persistence/owner.js';
+import { mongoDatabase, persistenceOperation } from '../../src/persistence/runtime.js';
+import { initializeReferencePersistence, getReferenceRepositories } from '../../src/persistence/reference/runtime.js';
+import { referenceIndexes } from '../../src/persistence/reference/preflight.js';
+import type { RecordTypeRepository } from '../../src/persistence/reference/ReferenceRepositories.js';
+
+const require = createRequire(import.meta.url);
 
 function deferred() {
   let resolve!: () => void;

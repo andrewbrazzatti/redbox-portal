@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import sinon from 'sinon';
-import { getConfigurationRepositories } from '../../../src/persistence/configuration/runtime';
-import type { Fixture, Wire } from './mutationDifferentialSupport';
+import { getConfigurationRepositories } from '../../../src/persistence/configuration/runtime.js';
+import type { Fixture, Wire } from './mutationDifferentialSupport.js';
 
 type Participant = 'winner' | 'loser';
 function gate() {

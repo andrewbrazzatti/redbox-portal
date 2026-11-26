@@ -1,12 +1,12 @@
 import { metTriggerCondition } from '@researchdatabox/redbox-core/extensions/storage';
 import { prismaModelRow } from '@researchdatabox/redbox-core/extensions/storage';
-import type { RecordDocuments } from './RecordDocuments';
+import type { RecordDocuments } from './RecordDocuments.js';
 import { firstValueFrom, Observable, of } from 'rxjs';
 import { mergeMap } from 'rxjs';
 import { randomUUID } from 'crypto';
-import { isDeepStrictEqual } from 'node:util';
 
-import { DateTime } from 'luxon';
+import luxon = require('luxon');
+import DateTime = luxon.DateTime;
 
 import mongodb = require('mongodb');
 import type {
@@ -15,8 +15,6 @@ import type {
   FindCursor,
   FindOptions,
   GridFSFile,
-  IndexDescriptionInfo,
-  IndexDirection,
   SortDirection,
 } from 'mongodb';
 import stream = require('node:stream');
@@ -79,7 +77,7 @@ import type {
 } from '@researchdatabox/redbox-core/extensions/storage';
 import { ExportJSONTransformer } from '@researchdatabox/redbox-core/extensions/storage';
 import { normalizeRecordRelations, NormalizedRecordRelation } from '@researchdatabox/redbox-core/extensions/storage';
-import { RECORD_SCHEMA_REFERENCE_KEY_PATTERN } from './schemaConstants';
+import { RECORD_SCHEMA_REFERENCE_KEY_PATTERN } from './schemaConstants.js';
 import {
   RECORD_SCHEMA_REFERENCE_QUERY_LIMIT_MAX,
   RECORD_SCHEMA_STORAGE_CODES,
@@ -92,7 +90,7 @@ import {
   validateRecordSchemaArtifactInput,
   validateRecordSchemaDigest,
   validateRecordSchemaReferenceInput,
-} from './recordSchemaCodec';
+} from './recordSchemaCodec.js';
 
 const { flatten } = transforms;
 const UTF8_BOM = '\uFEFF';
@@ -123,9 +121,9 @@ function sanitizeCsvRecord(record: Record<string, unknown>): Record<string, unkn
   return sanitized;
 }
 
-import * as _ from 'lodash';
+import _ = require('lodash');
 import type { PersistenceOwner } from '@researchdatabox/redbox-core/extensions/storage';
-import type { StorageCollaborators } from '../collaborators';
+import type { StorageCollaborators } from '../collaborators.js';
 type JsonMap = Record<string, unknown>;
 type StorageRecord = RecordModel;
 type MongoRecordDocument = Document;
@@ -145,127 +143,17 @@ export interface SchemaDocumentRepository {
   list(criteria: Document, options?: SchemaReadOptions): Promise<Document[]>;
 }
 
-export const RECORD_SCHEMA_ARTIFACT_INDEXES: mongodb.IndexDescription[] = [
-  {
-    key: { digest: 1 },
-    // Retain the established physical unique index name on existing databases.
-    name: 'digest_1',
-    unique: true,
-  },
-];
+export {
+  RECORD_SCHEMA_ARTIFACT_INDEXES,
+  RECORD_SCHEMA_AUTHORIZATION_CURSOR_INDEX_KEY,
+  RECORD_SCHEMA_AUTHORIZATION_CURSOR_INDEX_NAME,
+  RECORD_SCHEMA_AUTHORIZATION_LOOKUP_MAX_TIME_MS,
+  RECORD_SCHEMA_REFERENCE_INDEXES,
+  indexKeysEqual,
+  indexOptionsEqual,
+} from './schemaIndexes.js';
 
-export const RECORD_SCHEMA_AUTHORIZATION_CURSOR_INDEX_NAME = 'record_schema_reference_authorization_cursor_lookup';
-export const RECORD_SCHEMA_AUTHORIZATION_CURSOR_INDEX_KEY = {
-  digest: 1,
-  kind: 1,
-  brand: 1,
-  portal: 1,
-  schemaKind: 1,
-  recordType: 1,
-  operation: 1,
-  referenceKey: 1,
-} as const;
-
-export const RECORD_SCHEMA_REFERENCE_INDEXES: mongodb.IndexDescription[] = [
-  {
-    key: { referenceKey: 1 },
-    name: 'referenceKey_1',
-    unique: true,
-  },
-  {
-    key: { digest: 1, kind: 1 },
-    name: 'record_schema_reference_digest_kind',
-  },
-  {
-    key: { digest: 1, kind: 1, brand: 1, portal: 1, referenceKey: 1 },
-    name: 'record_schema_reference_grant_lookup',
-  },
-  {
-    key: { digest: 1, kind: 1, brand: 1, portal: 1, schemaKind: 1, recordType: 1, operation: 1, oid: 1 },
-    name: 'record_schema_reference_authorization_lookup',
-  },
-  {
-    key: RECORD_SCHEMA_AUTHORIZATION_CURSOR_INDEX_KEY,
-    name: RECORD_SCHEMA_AUTHORIZATION_CURSOR_INDEX_NAME,
-  },
-  {
-    key: { oid: 1, kind: 1 },
-    name: 'record_schema_reference_oid_kind',
-    sparse: true,
-  },
-  {
-    key: { kind: 1, expiresAt: 1 },
-    name: 'record_schema_reference_pin_expiry',
-    partialFilterExpression: { kind: 'pin' },
-  },
-];
-
-/**
- * Authorization lookups fail as unavailable instead of consuming an
- * unbounded database work budget. This is a time/availability boundary, not
- * a result cap: a query that cannot complete is never reported as a denial.
- */
-export const RECORD_SCHEMA_AUTHORIZATION_LOOKUP_MAX_TIME_MS = 1_000;
-
-type PersistentIndexBooleanOption = 'unique' | 'sparse' | 'hidden';
-type PersistentIndexValueOption =
-  | 'partialFilterExpression'
-  | 'expireAfterSeconds'
-  | 'storageEngine'
-  | 'weights'
-  | 'default_language'
-  | 'language_override'
-  | 'textIndexVersion'
-  | '2dsphereIndexVersion'
-  | 'bits'
-  | 'min'
-  | 'max'
-  | 'bucketSize'
-  | 'wildcardProjection'
-  | 'collation';
-
-const PERSISTENT_INDEX_BOOLEAN_OPTIONS: readonly PersistentIndexBooleanOption[] = ['unique', 'sparse', 'hidden'];
-const PERSISTENT_INDEX_VALUE_OPTIONS: readonly PersistentIndexValueOption[] = [
-  'partialFilterExpression',
-  'expireAfterSeconds',
-  'storageEngine',
-  'weights',
-  'default_language',
-  'language_override',
-  'textIndexVersion',
-  '2dsphereIndexVersion',
-  'bits',
-  'min',
-  'max',
-  'bucketSize',
-  'wildcardProjection',
-  'collation',
-];
-
-function indexKeyEntries(
-  key: mongodb.IndexDescription['key'] | IndexDescriptionInfo['key']
-): readonly (readonly [string, IndexDirection])[] {
-  if (key instanceof Map) return [...key.entries()];
-  return Object.keys(key).map(name => [name, key[name]] as const);
-}
-
-export function indexKeysEqual(existing: IndexDescriptionInfo, required: mongodb.IndexDescription): boolean {
-  return isDeepStrictEqual(indexKeyEntries(existing.key), indexKeyEntries(required.key));
-}
-
-export function indexOptionsEqual(existing: IndexDescriptionInfo, required: mongodb.IndexDescription): boolean {
-  for (const option of PERSISTENT_INDEX_BOOLEAN_OPTIONS) {
-    if (Boolean(existing[option]) !== Boolean(required[option])) return false;
-  }
-  return PERSISTENT_INDEX_VALUE_OPTIONS.every(option => {
-    if (option === 'collation') {
-      // MongoDB 9 reports the default simple collation explicitly; earlier versions omit it.
-      return isDeepStrictEqual(existing.collation ?? { locale: 'simple' }, required.collation ?? { locale: 'simple' });
-    }
-    return isDeepStrictEqual(existing[option], required[option]);
-  });
-}
-
+import { RECORD_SCHEMA_AUTHORIZATION_LOOKUP_MAX_TIME_MS } from './schemaIndexes.js';
 type RelatedRecordsContext = {
   rootOid: string;
   processedRelationships: string[];
@@ -295,9 +183,9 @@ import {
   prismaRecordSnapshot,
 } from '@researchdatabox/redbox-core/extensions/storage';
 import type { StoragePrismaClient } from '@researchdatabox/redbox-core/extensions/storage';
-import { prismaSchemaDocuments } from './PrismaSchemaDocuments';
-import { prismaRecordDocuments } from './PrismaRecordDocuments';
-import { inspectPrismaStagedStorage } from './preflight';
+import { prismaSchemaDocuments } from './PrismaSchemaDocuments.js';
+import { prismaRecordDocuments } from './PrismaRecordDocuments.js';
+import { inspectPrismaStagedStorage } from './preflight.js';
 function auditDocument(collection: 'recordaudit' | 'integrationaudit', payload: object): Document {
   const fields = storageAuditFields(collection);
   const input: Document = { ...payload };

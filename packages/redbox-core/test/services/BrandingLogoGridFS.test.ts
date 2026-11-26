@@ -1,10 +1,14 @@
+import { stubModule } from '../support/native-module-stubs.js';
+import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import * as sinon from 'sinon';
 import { Readable } from 'node:stream';
 import { GridFSBucket, MongoClient, ObjectId } from 'mongodb';
-import * as runtime from '../../src/persistence/runtime';
-import { Services } from '../../src/services/BrandingLogoService';
-import { restoreRepositoryFixtures, createDomainFixture, installRepositoryFixtures } from './testHelper';
+import * as runtime from '../../src/persistence/runtime.js';
+import { Services } from '../../src/services/BrandingLogoService.js';
+import { restoreRepositoryFixtures, createDomainFixture, installRepositoryFixtures } from './testHelper.js';
+
+const require = createRequire(import.meta.url);
 
 describe('legacy branding GridFS download ownership', () => {
   afterEach(() => {
@@ -24,7 +28,7 @@ describe('legacy branding GridFS download ownership', () => {
       }),
     };
     await runtime.initializePersistence(app);
-    sinon.stub(runtime, 'mongoDatabase').resolves(new MongoClient('mongodb://fixture/logos').db());
+    stubModule(runtime, 'mongoDatabase').resolves(new MongoClient('mongodb://fixture/logos').db());
     let release!: () => void, entered!: () => void;
     const held = new Promise<void>(resolve => {
       release = resolve;

@@ -1,5 +1,5 @@
 import { withTimeout } from '../utilities/withTimeout.js';
-import * as _ from 'lodash';
+import _ = require('lodash');
 import {
   hasActivePersistenceWork,
   mongoDatabase,

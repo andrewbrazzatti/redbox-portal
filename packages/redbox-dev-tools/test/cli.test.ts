@@ -1,10 +1,13 @@
+import { createRequire as createModuleRequire } from 'node:module';
+const require = createModuleRequire(import.meta.url);
+
 const { expect } = require('chai');
 const { spawnSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const packageRoot = path.resolve(__dirname, '../..');
+const packageRoot = path.resolve(import.meta.dirname, '../..');
 const cliPath = path.join(packageRoot, 'bin', 'cli.js');
 
 // Runs the real CLI entry in a subprocess so the commander dependency is

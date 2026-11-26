@@ -4,15 +4,15 @@ import { cp, mkdir, mkdtemp, readFile, rename, rm, symlink } from 'node:fs/promi
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { sourcePath } from '../support/source-paths';
+import { sourcePath } from '../support/source-paths.js';
 
 describe('lazy persistence module resolution', function () {
   let directory: string;
 
   before(async () => {
     directory = await mkdtemp(join(tmpdir(), 'redbox-core-only-'));
-    await cp(sourcePath(__dirname, '../../dist'), join(directory, 'dist'), { recursive: true });
-    const manifest = sourcePath(__dirname, '../../package.json');
+    await cp(sourcePath(import.meta.dirname, '../../dist'), join(directory, 'dist'), { recursive: true });
+    const manifest = sourcePath(import.meta.dirname, '../../package.json');
     const load = createRequire(manifest);
     const { dependencies } = JSON.parse(await readFile(manifest, 'utf8'));
     for (const name of Object.keys(dependencies)) {

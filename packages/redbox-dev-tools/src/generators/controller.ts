@@ -1,8 +1,8 @@
 import * as path from 'path';
 import { Project, QuoteKind } from 'ts-morph';
-import { identifier } from '../utils/identifier';
-import { Generator, GeneratorOptions } from '../utils/generator';
-import { RedboxPaths } from '../utils/paths';
+import { identifier } from '../utils/identifier.js';
+import { Generator, GeneratorOptions } from '../utils/generator.js';
+import { RedboxPaths } from '../utils/paths.js';
 import {
   updateRoutes,
   updateAuth,
@@ -12,7 +12,7 @@ import {
   updateLanguageDefaults,
   NavigationMapping,
   LanguageDefaultEntry,
-} from '../utils/config-helper';
+} from '../utils/config-helper.js';
 import type { RouteAccess } from '@researchdatabox/redbox-core/http';
 
 export interface RouteMapping {

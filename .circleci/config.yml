@@ -676,8 +676,10 @@ jobs:
             mkdir -p support/junit .tmp
             export FM043_AUTHORIZATION_REPORT="$PWD/.tmp/authorization-passes.json"
             nvm install && npm run test:compile
-            timeout 5400s npx nyc --no-clean --report-dir ./coverage/redbox-core --reporter=lcov --exclude-after-remap=false \
-              npx mocha --config .mocharc.js --reporter ../../support/tooling/fastify-retirement/authorization-reporter.cjs \
+            timeout 5400s npx c8 --all --src dist-test/redbox-core/src --include 'dist-test/redbox-core/src/**/*.js' \
+              --report-dir ./coverage/redbox-core --reporter=lcov --merge-async --exclude-after-remap=false \
+              --temp-directory ./coverage/.v8-redbox-core \
+              npx mocha --config .mocharc.cjs --reporter ../../support/tooling/fastify-retirement/authorization-reporter.cjs \
                 --exit
       - run:
           name: Show test MongoDB state on failure
@@ -933,7 +935,10 @@ jobs:
             mkdir -p coverage/redbox-dev-tools
             mkdir -p support/junit
             status=0
-            ../../node_modules/.bin/nyc --no-clean --report-dir ./coverage/redbox-dev-tools --reporter=lcov --exclude-after-remap=false \
+            ../../node_modules/.bin/c8 --all --src dist-test/src --src dist \
+              --include 'dist-test/src/**/*.js' --include 'dist/**/*.js' \
+              --report-dir ./coverage/redbox-dev-tools --reporter=lcov --merge-async --exclude-after-remap=false \
+              --temp-directory ./coverage/.v8-redbox-dev-tools \
               npm test || status=$?
             if [ "$status" -ne 0 ]; then
               echo "redbox-dev-tools tests failed with status $status"

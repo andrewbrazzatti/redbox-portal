@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import * as sinon from 'sinon';
 import { firstValueFrom } from 'rxjs';
-import { RecordAuditReader } from '../../src/queries/RecordAuditReader';
-import { RecordAuditParams } from '../../src/RecordAuditParams';
-import { Services as Reports } from '../../src/queries/Reports';
-import { Services as Workflows } from '../../src/workflows/WorkflowSteps';
-import { Services as Workspaces } from '../../src/workspaces/WorkspaceTypes';
-import { Services as Queries } from '../../src/queries/NamedQueries';
-import { createSinonStubLogger } from '../logger.test';
+import { RecordAuditReader } from '../../src/queries/RecordAuditReader.js';
+import { RecordAuditParams } from '../../src/RecordAuditParams.js';
+import { Services as Reports } from '../../src/queries/Reports.js';
+import { Services as Workflows } from '../../src/workflows/WorkflowSteps.js';
+import { Services as Workspaces } from '../../src/workspaces/WorkspaceTypes.js';
+import { Services as Queries } from '../../src/queries/NamedQueries.js';
+import { createSinonStubLogger } from '../logger.test.js';
 
 describe('query reads and creation ownership', () => {
   afterEach(() => sinon.restore());

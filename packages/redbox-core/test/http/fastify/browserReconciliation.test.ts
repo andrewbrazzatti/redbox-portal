@@ -1,10 +1,14 @@
+import { stubModule } from '../../support/native-module-stubs.js';
+import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import sinon from 'sinon';
-import type { ResolvedPortalInstallation } from '../../../src/application/portal/installation';
-import * as rendering from '../../../src/pages/rendering';
-import { browserPage, type BrowserPageInput } from '../../../src/pages/browser';
-import { pageRoutes } from '../../../src/http/pageRoutes';
-import { HttpFailure } from '../../../src/http/fastify/errorBoundary';
+import type { ResolvedPortalInstallation } from '../../../src/application/portal/installation.js';
+import * as rendering from '../../../src/pages/rendering.js';
+import { browserPage, type BrowserPageInput } from '../../../src/pages/browser.js';
+import { pageRoutes } from '../../../src/http/pageRoutes.js';
+import { HttpFailure } from '../../../src/http/fastify/errorBoundary.js';
+const require = createRequire(import.meta.url);
+
 const audit = require('../../../../support/specs/fastify-migration/evidence/reconcile-FM-030.cjs') as {
   offlineApplication(): Promise<{ portal: { installation: ResolvedPortalInstallation }; close(): Promise<void> }>;
   reconcile(
@@ -87,7 +91,7 @@ describe('FM-030 browser action error boundary', () => {
   for (const status of [400, 403, 404])
     it('preserves typed ' + status + ' from the browser operation', async () => {
       const failure = new HttpFailure(status);
-      const preparation = sinon.stub(rendering, 'preparePageRendering').resolves({
+      const preparation = stubModule(rendering, 'preparePageRendering').resolves({
         locals: {},
         t: (key: string) => key,
         error: (status: number) => ({ status, headers: {} }),

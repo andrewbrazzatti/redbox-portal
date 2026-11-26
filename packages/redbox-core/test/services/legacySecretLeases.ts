@@ -1,5 +1,5 @@
-import type { SecretLeaseRepository } from '../../src/persistence/configuration/ConfigurationRepositories';
-import { PersistenceError } from '../../src/persistence/errors';
+import type { SecretLeaseRepository } from '../../src/persistence/configuration/ConfigurationRepositories.js';
+import { PersistenceError } from '../../src/persistence/errors.js';
 
 /** Private borrowed-manager/driver shape. Filters and BSON dates never reach services. */
 export interface LockCollection {

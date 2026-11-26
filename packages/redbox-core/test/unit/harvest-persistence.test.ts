@@ -1,14 +1,14 @@
-import { prismaModelRow } from '../../src/persistence/prisma/modelRow';
+import { prismaModelRow } from '../../src/persistence/prisma/modelRow.js';
 import assert from 'node:assert/strict';
 import { ObjectId } from 'mongodb';
-import { encodeHarvest } from '../../src/persistence/harvest/physical';
-import { missingRunCounters } from '../../src/persistence/harvest/atomicCounters';
+import { encodeHarvest } from '../../src/persistence/harvest/physical.js';
+import { missingRunCounters } from '../../src/persistence/harvest/atomicCounters.js';
 import {
   initializeHarvestPersistence,
   getHarvestRepositories,
   cleanupPersistence,
-} from '../../src/persistence/runtime';
-import type { HarvestRunRow } from '../../src/persistence/harvest/HarvestRepositories';
+} from '../../src/persistence/runtime.js';
+import type { HarvestRunRow } from '../../src/persistence/harvest/HarvestRepositories.js';
 
 describe('J2 harvest boundaries', () => {
   const values = {

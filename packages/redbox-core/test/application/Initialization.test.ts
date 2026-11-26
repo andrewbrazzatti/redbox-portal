@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { ApplicationRuntime } from '../../src/application';
+import { ApplicationRuntime } from '../../src/application/index.js';
 
 const owner = () => ({ config: {}, log: { warn() {} } });
 describe('fixed initialization stages', () => {

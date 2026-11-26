@@ -1,6 +1,6 @@
 import { FormConfigVisitor } from '@researchdatabox/sails-ng-common';
 import { FormConfigOutline } from '@researchdatabox/sails-ng-common';
-import { set as _set } from 'lodash';
+import lodash from 'lodash';
 import {
   SimpleInputFieldComponentDefinitionOutline,
   SimpleInputFieldModelDefinitionOutline,
@@ -502,7 +502,7 @@ export class JsonTypeDefSchemaFormConfigVisitor extends FormConfigVisitor {
   ): Promise<void> {}
 
   override async visitRecordSelectorFieldModelDefinition(_item: RecordSelectorFieldModelDefinitionOutline): Promise<void> {
-    _set(this.jsonTypeDef, this.jsonTypeDefPath, {
+    lodash.set(this.jsonTypeDef, this.jsonTypeDefPath, {
       properties: {
         oid: { type: 'string' },
       },
@@ -561,7 +561,7 @@ export class JsonTypeDefSchemaFormConfigVisitor extends FormConfigVisitor {
               value: { type: 'string' as const },
             };
 
-      _set(this.jsonTypeDef, this.jsonTypeDefPath, {
+      lodash.set(this.jsonTypeDef, this.jsonTypeDefPath, {
         properties,
         optionalProperties: {
           sourceType: { type: 'string' },
@@ -597,7 +597,7 @@ export class JsonTypeDefSchemaFormConfigVisitor extends FormConfigVisitor {
   override async visitMapFieldComponentDefinition(_item: MapFieldComponentDefinitionOutline): Promise<void> {}
 
   override async visitMapFieldModelDefinition(_item: MapFieldModelDefinitionOutline): Promise<void> {
-    _set(this.jsonTypeDef, this.jsonTypeDefPath, {
+    lodash.set(this.jsonTypeDef, this.jsonTypeDefPath, {
       type: 'object',
     });
   }
@@ -611,7 +611,7 @@ export class JsonTypeDefSchemaFormConfigVisitor extends FormConfigVisitor {
   override async visitFileUploadFieldComponentDefinition(_item: FileUploadFieldComponentDefinitionOutline): Promise<void> {}
 
   override async visitFileUploadFieldModelDefinition(_item: FileUploadFieldModelDefinitionOutline): Promise<void> {
-    _set(this.jsonTypeDef, this.jsonTypeDefPath, {
+    lodash.set(this.jsonTypeDef, this.jsonTypeDefPath, {
       elements: {
         type: 'object',
       },
@@ -625,7 +625,7 @@ export class JsonTypeDefSchemaFormConfigVisitor extends FormConfigVisitor {
   override async visitPDFListFieldComponentDefinition(_item: PDFListFieldComponentDefinitionOutline): Promise<void> {}
 
   override async visitPDFListFieldModelDefinition(_item: PDFListFieldModelDefinitionOutline): Promise<void> {
-    _set(this.jsonTypeDef, this.jsonTypeDefPath, {
+    lodash.set(this.jsonTypeDef, this.jsonTypeDefPath, {
       elements: {
         type: 'object',
       },
@@ -651,7 +651,7 @@ export class JsonTypeDefSchemaFormConfigVisitor extends FormConfigVisitor {
   override async visitDataLocationFieldComponentDefinition(_item: DataLocationFieldComponentDefinitionOutline): Promise<void> {}
 
   override async visitDataLocationFieldModelDefinition(_item: DataLocationFieldModelDefinitionOutline): Promise<void> {
-    _set(this.jsonTypeDef, this.jsonTypeDefPath, {
+    lodash.set(this.jsonTypeDef, this.jsonTypeDefPath, {
       elements: {
         type: 'object',
       },
@@ -681,7 +681,7 @@ export class JsonTypeDefSchemaFormConfigVisitor extends FormConfigVisitor {
   override async visitPublishDataLocationSelectorFieldModelDefinition(
     _item: PublishDataLocationSelectorFieldModelDefinitionOutline
   ): Promise<void> {
-    _set(this.jsonTypeDef, this.jsonTypeDefPath, {
+    lodash.set(this.jsonTypeDef, this.jsonTypeDefPath, {
       elements: {
         type: 'object',
       },
@@ -758,7 +758,7 @@ export class JsonTypeDefSchemaFormConfigVisitor extends FormConfigVisitor {
       }
     }
     // type: https://jsontypedef.com/docs/jtd-in-5-minutes/#type-schemas
-    _set(this.jsonTypeDef, this.jsonTypeDefPath, { type: guessedType });
+    lodash.set(this.jsonTypeDef, this.jsonTypeDefPath, { type: guessedType });
   }
 
   /**

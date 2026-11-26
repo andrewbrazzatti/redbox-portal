@@ -2,21 +2,40 @@
   "name": "redbox-hook-dev",
   "version": "1.0.0",
   "description": "ReDBox development hook. Supplies the demo record types, workflows, dashboards and forms that ship with the core repo for development and testing only. Not installed into client or published production images.",
+  "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.js"
+      },
+      "import": {
+        "types": "./dist/esm-exports/index.d.ts",
+        "default": "./dist/esm-exports/index.js"
+      }
     },
     "./package.json": "./package.json",
     "./extension": {
-      "types": "./dist/extension.d.ts",
-      "default": "./dist/extension.js"
+      "require": {
+        "types": "./dist/extension.d.cts",
+        "default": "./dist/extension.js"
+      },
+      "import": {
+        "types": "./dist/esm-exports/extension.d.ts",
+        "default": "./dist/esm-exports/extension.js"
+      }
     },
     "./playwright": {
-      "types": "./dist/playwright/index.d.ts",
-      "default": "./dist/playwright/index.js"
+      "require": {
+        "types": "./dist/playwright/index.d.cts",
+        "default": "./dist/playwright/index.js"
+      },
+      "import": {
+        "types": "./dist/esm-exports/playwright/index.d.ts",
+        "default": "./dist/esm-exports/playwright/index.js"
+      }
     }
   },
   "files": [
@@ -27,8 +46,9 @@
     "extension": "./extension"
   },
   "scripts": {
+    "build:entries": "node ../../support/build/write-native-module-entries.cjs",
     "compile": "npm run build",
-    "build": "tsc -b"
+    "build": "tsc -b && npm run build:entries"
   },
   "keywords": [
     "sails",

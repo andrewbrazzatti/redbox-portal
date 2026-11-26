@@ -1,5 +1,5 @@
 import type { PersistenceOwner } from '@researchdatabox/redbox-core/extensions/storage';
-import { storage } from '../config/storage';
+import { storage } from '../config/storage.js';
 import {
   inspectPersistenceIndex,
   ensurePersistenceIndex,
@@ -20,7 +20,7 @@ import {
   RECORD_SCHEMA_REFERENCE_INDEXES,
   indexKeysEqual,
   indexOptionsEqual,
-} from './StorageProtocol';
+} from './schemaIndexes.js';
 
 export const prismaStagedStorageIndexes: readonly PersistenceIndex[] = [
   ...[

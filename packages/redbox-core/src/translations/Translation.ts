@@ -1,6 +1,6 @@
 import type { ConfigurationRepositories } from '../persistence/configuration/ConfigurationRepositories.js';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { InitOptions } from 'i18next';
+import type { InitOptions } from 'i18next' with { 'resolution-mode': 'require' };
 // Copyright (c) 2017 Queensland Cyber Infrastructure Foundation (http://www.qcif.edu.au/)
 //
 // GNU GENERAL PUBLIC LICENSE
@@ -21,7 +21,8 @@ import type { InitOptions } from 'i18next';
 // 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
 import { BrandingModel } from '../model/storage/BrandingModel.js';
-import i18next, { type i18n as I18nInstance } from 'i18next';
+import i18next = require('i18next');
+import type { i18n as I18nInstance } from 'i18next' with { 'resolution-mode': 'require' };
 
 export interface TranslationInput {
   readonly repository: Pick<ConfigurationRepositories, 'bundles'>;

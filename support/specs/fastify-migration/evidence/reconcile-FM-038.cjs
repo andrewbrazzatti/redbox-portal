@@ -14,7 +14,18 @@ const hash = value => crypto.createHash('sha256').update(value).digest('hex');
 const git = file =>
   execFileSync('git', ['show', `${baseline}:${file}`], { cwd: root, encoding: 'utf8', timeout: 10000 });
 
+// Compare the old and current declarations with the same CommonJS emit.
+// A .js suffix changes TypeScript's generated binding name and therefore
+// Function#toString(), even when the import resolves to the same module.
 function declaration(file, source) {
+  const parsed = ts.createSourceFile(file, source, ts.ScriptTarget.Latest);
+  for (const statement of [...parsed.statements].reverse()) {
+    if (!ts.isImportDeclaration(statement) && !ts.isExportDeclaration(statement)) continue;
+    const specifier = statement.moduleSpecifier;
+    if (!specifier || !ts.isStringLiteral(specifier) || !/^\.\.?\/.*\.js$/.test(specifier.text)) continue;
+    const end = specifier.getEnd() - 1;
+    source = source.slice(0, end - 3) + source.slice(end);
+  }
   const compiled = ts.transpileModule(source, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2024 },
   });

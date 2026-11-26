@@ -17,8 +17,8 @@ import {
   resolveRecordSchemaUnknownProperties,
   validateRecordSchemaConfig,
   validateRecordTypeRecordSchemaConfig,
-} from '../../src';
-import type { RecordTypeDefinition } from '../../src';
+} from '../../src/index.js';
+import type { RecordTypeDefinition } from '../../src/index.js';
 
 function withConfigValue(path: string, value: unknown): unknown {
   const candidate: Record<string, unknown> = structuredClone({ ...recordSchema });

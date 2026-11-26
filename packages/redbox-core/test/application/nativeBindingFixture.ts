@@ -3,7 +3,7 @@ import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { nothingLogger } from '@researchdatabox/sails-ng-common';
-import { createDefaultPortalApplication } from '../../src/application/portal';
+import { createDefaultPortalApplication } from '../../src/application/portal/index.js';
 
 /** Actual executable bootstrap with an offline API2 storage declaration. This
  * fixture is for input-binding checks; it never initializes business modules. */

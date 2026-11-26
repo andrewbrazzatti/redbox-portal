@@ -1,10 +1,13 @@
-import { sourceDirectory, sourcePath } from '../support/source-paths';
+import { createRequire } from 'node:module';
+import { sourceDirectory, sourcePath } from '../support/source-paths.js';
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-const { auditPublicExports, auditBundledHookImports } = require(sourcePath(__dirname, '../../scripts/public-export-audit.cjs'));
-const root = path.resolve(sourceDirectory(__dirname), '../..');
+const require = createRequire(import.meta.url);
+
+const { auditPublicExports, auditBundledHookImports } = require(sourcePath(import.meta.dirname, '../../scripts/public-export-audit.cjs'));
+const root = path.resolve(sourceDirectory(import.meta.dirname), '../..');
 
 describe('FM-038 public HTTP exports', function () {
   this.timeout(120000);

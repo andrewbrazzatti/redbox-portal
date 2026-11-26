@@ -1,6 +1,7 @@
 import { figshareExecution, workerClient, transportGuardedMethods } from './execution.js';
 import type { FigshareOperation } from '../../configmodels/FigsharePublishing.js';
-import axios, { AxiosError, type AxiosResponse } from 'axios';
+import axios = require('axios');
+import type { AxiosError, AxiosResponse } from 'axios' with { 'resolution-mode': 'require' };
 import * as Context from 'effect/Context';
 import * as Layer from 'effect/Layer';
 import { FigsharePublishingConfigData } from '../../configmodels/FigsharePublishing.js';

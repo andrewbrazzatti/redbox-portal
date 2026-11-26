@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import { inspect } from 'node:util';
 import sinon from 'sinon';
 import { of, throwError } from 'rxjs';
-import { createSinonStubLogger } from '../logger.test';
-import { Services as Audits } from '../../src/queries/IntegrationAudits';
-import { Services as Notifications, EmailChannel } from '../../src/integrations/IntegrationNotifications';
-import { RecordAuditReader } from '../../src/queries/RecordAuditReader';
-import { VocabInlineFormConfigVisitor } from '../../src/forms/VocabInlineFormConfigVisitor';
-import { ConstructFormConfigVisitor } from '../../src/visitor/construct.visitor';
+import { createSinonStubLogger } from '../logger.test.js';
+import { Services as Audits } from '../../src/queries/IntegrationAudits.js';
+import { Services as Notifications, EmailChannel } from '../../src/integrations/IntegrationNotifications.js';
+import { RecordAuditReader } from '../../src/queries/RecordAuditReader.js';
+import { VocabInlineFormConfigVisitor } from '../../src/forms/VocabInlineFormConfigVisitor.js';
+import { ConstructFormConfigVisitor } from '../../src/visitor/construct.visitor.js';
 
 const secret = 'private-provider-credential-should-not-be-logged';
 function safe(log: ReturnType<typeof createSinonStubLogger>) {

@@ -1,9 +1,9 @@
 import { expect } from 'chai';
 import { MongoClient } from 'mongodb';
 import type { MongoQueryPlan } from '@prisma/orm-mongo/query-ast';
-import type { FigshareSyncModel } from '../../src/model/storage/FigshareSyncModel';
-import { prismaFigshareRepository } from '../../src/persistence/figshare/PrismaFigshareRepository';
-import { createCorePrismaClient, type CorePrismaClient } from '../../src/persistence/prisma/client';
+import type { FigshareSyncModel } from '../../src/model/storage/FigshareSyncModel.js';
+import { prismaFigshareRepository } from '../../src/persistence/figshare/PrismaFigshareRepository.js';
+import { createCorePrismaClient, type CorePrismaClient } from '../../src/persistence/prisma/client.js';
 const work = () => ({ requested: 0, processed: 0, sourceGeneration: 0, dueAt: null, policies: [], requestedBy: '' });
 const initial = (): FigshareSyncModel => ({
   oid: 'one',

@@ -1,7 +1,7 @@
-import type { PlaywrightScenario } from './types';
-import { buildScenarioForm } from './builders';
-import { lifecycleRecordType } from './scenarios/lifecycle';
-import { scenarioSeedData } from './seed-data';
+import type { PlaywrightScenario } from './types.js';
+import { buildScenarioForm } from './builders.js';
+import { lifecycleRecordType } from './scenarios/lifecycle.js';
+import { scenarioSeedData } from './seed-data.js';
 
 const definitions: ReadonlyArray<readonly [string, string]> = [
   ['initialisation-modes', 'Create, edit and view a populated form'],

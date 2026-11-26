@@ -1,18 +1,18 @@
-import { securityCaptureInput, siemForwardingInput } from '../helpers/siemInputs';
+import { securityCaptureInput, siemForwardingInput } from '../helpers/siemInputs.js';
 const collaborators: any = {};
-import { repositoryFixtures } from '../helpers/repositoryFixtures';
-import { installSiemRepositoryStub } from './siemRepositoryStub';
+import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
+import { installSiemRepositoryStub } from './siemRepositoryStub.js';
 import { ObjectId } from 'mongodb';
 import { expect } from 'chai';
-import * as lodash from 'lodash';
+import lodash = require('lodash');
 import * as sinon from 'sinon';
 import { createServer } from 'node:http';
-import { Services as Capture } from '../../src/services/SecurityEventService';
-import { Services as Forwarding } from '../../src/services/SiemForwardingService';
-import { DEFAULT_SIEM_REDACTION } from '../../src/configmodels/SiemConfiguration';
-import { redactForSiem } from '../../src/services/siem/SiemPayloadRedactor';
-import type { SecurityEventAttributes } from '../../src/persistence/rows';
-import { createDomainFixture } from './testHelper';
+import { Services as Capture } from '../../src/services/SecurityEventService.js';
+import { Services as Forwarding } from '../../src/services/SiemForwardingService.js';
+import { DEFAULT_SIEM_REDACTION } from '../../src/configmodels/SiemConfiguration.js';
+import { redactForSiem } from '../../src/services/siem/SiemPayloadRedactor.js';
+import type { SecurityEventAttributes } from '../../src/persistence/rows/index.js';
+import { createDomainFixture } from './testHelper.js';
 
 describe('SIEM ownership and primitive privacy boundaries', () => {
   const originals = new Map<string, unknown>();

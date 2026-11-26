@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import sinon from 'sinon';
 import NodeCache from 'node-cache';
 import { firstValueFrom, Observable } from 'rxjs';
-import { stubCacheEntryRepository } from '../helpers/cacheRepository';
-import { Services } from '../../src/services/CacheService';
-import { createDomainFixture, installRepositoryFixtures } from './testHelper';
+import { stubCacheEntryRepository } from '../helpers/cacheRepository.js';
+import { Services } from '../../src/services/CacheService.js';
+import { createDomainFixture, installRepositoryFixtures } from './testHelper.js';
 import { MongoNetworkError } from 'mongodb';
 
 class CharacterizedCache extends Services.Cache {

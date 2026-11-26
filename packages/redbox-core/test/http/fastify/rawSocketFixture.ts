@@ -1,17 +1,20 @@
-import { sourceDirectory } from '../../support/source-paths';
+import { createRequire } from 'node:module';
+import { sourceDirectory } from '../../support/source-paths.js';
 import assert from 'node:assert/strict';
 import type { Server } from 'node:http';
 import type { Readable } from 'node:stream';
 import { mkdtemp, mkdir, writeFile, rm, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import type { StreamingMultipart } from '../../../src/http/integrations/multipart';
-import type { ProgressSockets } from '../../../src/http/integrations/progressSockets';
+import type { StreamingMultipart } from '../../../src/http/integrations/multipart.js';
+import type { ProgressSockets } from '../../../src/http/integrations/progressSockets.js';
 
-import { persistenceStatus } from '../../../src/persistence/runtime';
-import { productionRawPortal } from './productionRawPortal';
-import type { ApiRequestDefinition } from '../../../src/api-routes/types';
-import { assertOwnedHttpClosed } from './ownedCleanup';
+import { persistenceStatus } from '../../../src/persistence/runtime.js';
+import { productionRawPortal } from './productionRawPortal.js';
+import type { ApiRequestDefinition } from '../../../src/api-routes/types.js';
+import { assertOwnedHttpClosed } from './ownedCleanup.js';
+const require = createRequire(import.meta.url);
+
 export const canonical = 'https://portal.example.invalid';
 export const uploadPath = '/default/rdmp/api/records/datastreams/fm020-record';
 export const grantPath = '/default/rdmp/asynch/socket-token';
@@ -24,11 +27,11 @@ export async function rawSocketFixture(
   options: {
     retainExpress?: boolean;
     port?: number;
-    declarations?: import('./productionRawPortal').RawPortalOptions['declarations'];
+    declarations?: import('./productionRawPortal.js').RawPortalOptions['declarations'];
     uploadRequest?: ApiRequestDefinition;
-    companion?: import('./productionRawPortal').RawPortalOptions['companion'];
-    policyConfiguration?: import('./productionRawPortal').RawPortalOptions['policyConfiguration'];
-    beforeActivate?: import('./productionRawPortal').RawPortalOptions['beforeActivate'];
+    companion?: import('./productionRawPortal.js').RawPortalOptions['companion'];
+    policyConfiguration?: import('./productionRawPortal.js').RawPortalOptions['policyConfiguration'];
+    beforeActivate?: import('./productionRawPortal.js').RawPortalOptions['beforeActivate'];
   } = {}
 ) {
   const appPath = await mkdtemp(path.join(tmpdir(), 'fm020-installed-'));
@@ -43,8 +46,8 @@ export async function rawSocketFixture(
     path.join(extensionPath, 'package.json'),
     JSON.stringify({ name: 'fm020-storage', version: '1.0.0', main: 'index.cjs', redbox: { extension: '.' } })
   );
-  const storagePath = path.resolve(sourceDirectory(__dirname), '../../../../sails-hook-redbox-storage-mongo/dist/extension.js');
-  const controllersPath = path.resolve(__dirname, '../../../src/http/controllers');
+  const storagePath = path.resolve(sourceDirectory(import.meta.dirname), '../../../../sails-hook-redbox-storage-mongo/dist/extension.js');
+  const controllersPath = path.resolve(import.meta.dirname, '../../../src/http/controllers');
   await writeFile(
     path.join(extensionPath, 'index.cjs'),
     `
@@ -52,8 +55,8 @@ const storage = require(${JSON.stringify(storagePath)});
 exports.inspectPrismaStagedStorage = storage.inspectPrismaStagedStorage;
 exports.ensurePrismaStagedStorageIndexes = storage.ensurePrismaStagedStorageIndexes;
 const echo = { name: 'RawSiblingController', actions: ['echo'], create: () => ({ echo: async request => ({ body: request.body }) }) };
-const { addDataStreamsRoute: source } = require(${JSON.stringify(path.resolve(__dirname, '../../../src/api-routes/groups/records'))});
-const { coreRouteName } = require(${JSON.stringify(path.resolve(__dirname, '../../../src/http/fastify/routes'))});
+const { addDataStreamsRoute: source } = require(${JSON.stringify(path.resolve(import.meta.dirname, '../../../src/api-routes/groups/records'))});
+const { coreRouteName } = require(${JSON.stringify(path.resolve(import.meta.dirname, '../../../src/http/fastify/routes'))});
 exports.bindings = () => [require(${JSON.stringify(controllersPath)}).bindControllerFactory(echo, undefined)];
 exports.registerRedboxExtension = () => ({ ...storage.registerRedboxExtension(), apiVersion: ${2},
   ${"controllers: [echo], routes: [{ name: 'raw-sibling', method: 'post', path: '/echo', controller: echo.name, action: 'echo', access: { kind: 'public' } }, ...(exports.uploadRequest ? [{ name: coreRouteName(source.method, source.path), method: source.method, path: source.path, controller: source.controller, action: source.action, access: { kind: 'policies', names: ['nocache', 'brandingandportal', 'iswebserviceauthenticated', 'brandactor', 'checkauth'] }, replaces: true, csrf: source.csrf, api: { ...source, request: exports.uploadRequest } }] : [])]"}

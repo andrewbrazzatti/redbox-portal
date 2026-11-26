@@ -13,8 +13,8 @@ import type {
 } from '@researchdatabox/redbox-core/extensions/storage';
 import type { Document } from 'mongodb';
 
-import { RECORD_SCHEMA_DIGEST_PATTERN } from './schemaConstants';
-import { RECORD_SCHEMA_REFERENCE_KEY_PATTERN } from './schemaConstants';
+import { RECORD_SCHEMA_DIGEST_PATTERN } from './schemaConstants.js';
+import { RECORD_SCHEMA_REFERENCE_KEY_PATTERN } from './schemaConstants.js';
 
 export const RECORD_SCHEMA_REFERENCE_QUERY_LIMIT_MAX = 1_000;
 

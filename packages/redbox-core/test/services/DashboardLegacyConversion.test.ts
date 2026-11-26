@@ -1,7 +1,7 @@
 let expect: Chai.ExpectStatic;
 import("chai").then(mod => expect = mod.expect);
-import { LegacyCaptureInput, convertLegacyDashboardConfiguration, summariseLegacyConversion } from '../../src/services/DashboardLegacyConversion';
-import { getTargetSettings } from '../../src/configmodels/DashboardSettings';
+import { LegacyCaptureInput, convertLegacyDashboardConfiguration, summariseLegacyConversion } from '../../src/services/DashboardLegacyConversion.js';
+import { getTargetSettings } from '../../src/configmodels/DashboardSettings.js';
 
 const row = (title: string, variable: string, template = `{{${variable}}}`, extra: Record<string, unknown> = {}) => ({ title, variable, template, ...extra });
 

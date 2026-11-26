@@ -1,20 +1,23 @@
-import { pilotConfiguration as defaults, capturePilotResult } from './pilotFixture';
+import { createRequire } from 'node:module';
+import { pilotConfiguration as defaults, capturePilotResult } from './pilotFixture.js';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { MongoClient, ObjectId } from 'mongodb';
 import { firstValueFrom } from 'rxjs';
 import * as sinon from 'sinon';
-import { FastifyHost } from '../../src/http/fastify/FastifyHost';
-import { ApplicationRuntime } from '../../src/application';
+import { FastifyHost } from '../../src/http/fastify/FastifyHost.js';
+import { ApplicationRuntime } from '../../src/application/index.js';
 import {
   RecordTypes,
   RecordTypeRecordSchemaConfigurationError,
   type RecordTypesConfiguration,
-} from '../../src/recordTypes';
-import type { PersistenceOwner } from '../../src/persistence/owner';
-import { initializeReferencePersistence, getReferenceRepositories } from '../../src/persistence/reference/runtime';
-import { referenceIndexes } from '../../src/persistence/reference/preflight';
-import { RECORD_STORAGE_CONCURRENCY_CAPABILITY_VERSION } from '../../src/RecordStorageConcurrency';
+} from '../../src/recordTypes/index.js';
+import type { PersistenceOwner } from '../../src/persistence/owner.js';
+import { initializeReferencePersistence, getReferenceRepositories } from '../../src/persistence/reference/runtime.js';
+import { referenceIndexes } from '../../src/persistence/reference/preflight.js';
+import { RECORD_STORAGE_CONCURRENCY_CAPABILITY_VERSION } from '../../src/RecordStorageConcurrency.js';
+
+const require = createRequire(import.meta.url);
 
 const supportedStorage = {
   getCapabilities: () => ({ recordConcurrency: RECORD_STORAGE_CONCURRENCY_CAPABILITY_VERSION }),

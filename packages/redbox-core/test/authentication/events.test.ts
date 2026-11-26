@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { authenticationFailureEvent } from '../../src/authentication';
+import { authenticationFailureEvent } from '../../src/authentication/index.js';
 
 describe('authentication failure event public contract', () => {
   const context = { brandId: 'institution', portalId: 'rdmp' };

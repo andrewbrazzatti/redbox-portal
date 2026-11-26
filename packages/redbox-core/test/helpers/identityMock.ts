@@ -1,9 +1,13 @@
-import { repositoryFixtures } from './repositoryFixtures';
+import { stubModule } from '../support/native-module-stubs.js';
+import { createRequire } from 'node:module';
+import { repositoryFixtures } from './repositoryFixtures.js';
 import * as sinon from 'sinon';
-import * as runtime from '../../src/persistence/runtime';
-import { safeIdentityValue } from '../../src/persistence/identity/safety';
+import * as runtime from '../../src/persistence/runtime.js';
+import { safeIdentityValue } from '../../src/persistence/identity/safety.js';
 
 /** Existing domain fixtures keep their model spies behind an explicit plain repository fake. */
+const require = createRequire(import.meta.url);
+
 export function installIdentityRepositoryMock() {
   const names: Record<string, string> = {
     user: 'User',
@@ -57,8 +61,7 @@ export function installIdentityRepositoryMock() {
     findByApiTokenHash: async (token: string, options?: unknown) =>
       safeIdentityValue(await read('user', { token }, options, true)),
   };
-  sinon
-    .stub(require('../../src/persistence/identity/runtime'), 'getIdentityRepositories')
+  stubModule(require('../../src/persistence/identity/runtime'), 'getIdentityRepositories')
     .returns(repository as unknown as ReturnType<typeof runtime.getIdentityRepositories>);
   return repository;
 }

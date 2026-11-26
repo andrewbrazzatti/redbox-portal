@@ -1,4 +1,4 @@
-import type { ZodType } from 'zod';
+import type { ZodType } from 'zod' with { 'resolution-mode': 'require' };
 
 /** Transport data consumed by contracts; no Sails helpers or mutable Express query required. */
 export interface ApiRequestInput {

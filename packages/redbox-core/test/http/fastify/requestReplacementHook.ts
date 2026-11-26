@@ -1,4 +1,4 @@
-import type { HttpHookContribution } from '../../../src/http/contracts';
+import type { HttpHookContribution } from '../../../src/http/contracts.js';
 
 export interface ReplaceableRequest {
   headers: Record<string, string | string[] | undefined>;

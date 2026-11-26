@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { inspect } from 'node:util';
-import { ApplicationRuntime } from '../../../src/application';
-import { FastifyHost } from '../../../src/http/fastify/FastifyHost';
-import { composeRoutes } from '../../../src/http/fastify/routes';
-import { httpLogStats, type HttpLogRecord } from '../../../src/http/fastify/logging';
-import { rawRequest } from './securityFixture';
+import { ApplicationRuntime } from '../../../src/application/index.js';
+import { FastifyHost } from '../../../src/http/fastify/FastifyHost.js';
+import { composeRoutes } from '../../../src/http/fastify/routes.js';
+import { httpLogStats, type HttpLogRecord } from '../../../src/http/fastify/logging.js';
+import { rawRequest } from './securityFixture.js';
 
 const points = [
   'handler-sync',

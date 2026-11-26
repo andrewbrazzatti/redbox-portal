@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import sinon from 'sinon';
-import { createNamedQueryRoute, updateNamedQueryRoute } from '../../../src/api-routes/groups/named-query';
-import { updateVocabularyRoute, syncVocabularyRoute } from '../../../src/api-routes/groups/vocabulary';
-import { identityLinkRoutes } from '../../../src/http/identityRoutes';
-import { integrationProviderFixture } from './integrationProviderFixture';
-import { getMetaRoute } from '../../../src/api-routes/groups/records';
-import { referenceOrigin, referenceProductionFixture } from './referenceProductionFixture';
-import { wire, type Wire, settleMutationWork } from './mutationDifferentialSupport';
-import { assertGolden, goldenControls } from './goldenContracts';
-import { withoutSideEffects } from './noSideEffects';
+import { createNamedQueryRoute, updateNamedQueryRoute } from '../../../src/api-routes/groups/named-query.js';
+import { updateVocabularyRoute, syncVocabularyRoute } from '../../../src/api-routes/groups/vocabulary.js';
+import { identityLinkRoutes } from '../../../src/http/identityRoutes.js';
+import { integrationProviderFixture } from './integrationProviderFixture.js';
+import { getMetaRoute } from '../../../src/api-routes/groups/records.js';
+import { referenceOrigin, referenceProductionFixture } from './referenceProductionFixture.js';
+import { wire, type Wire, settleMutationWork } from './mutationDifferentialSupport.js';
+import { assertGolden, goldenControls } from './goldenContracts.js';
+import { withoutSideEffects } from './noSideEffects.js';
 
 const family = 'retirementTargetIsolation';
 function stable(response: Wire) {

@@ -1,5 +1,5 @@
-import { assertGoldenNext, goldenControls } from './goldenContracts';
-import { recordApiRoutes } from '../../../src/api-routes/groups/records';
+import { assertGoldenNext, goldenControls } from './goldenContracts.js';
+import { recordApiRoutes } from '../../../src/api-routes/groups/records.js';
 import { firstValueFrom } from 'rxjs';
 import type { Document } from 'mongodb';
 import assert from 'node:assert/strict';
@@ -8,14 +8,14 @@ import { once } from 'node:events';
 import { writeFile } from 'node:fs/promises';
 import { setTimeout as pause } from 'node:timers/promises';
 
-import { mutationDeclarations, recordMutationRoutes, configurationWriteRoutes } from '../../../src/http/mutationRoutes';
-import { referenceReadDeclarations } from '../../../src/http/referenceRoutes';
-import { recordQueryReadDeclarations } from '../../../src/http/readRoutes';
-import { getReferenceRepositories } from '../../../src/persistence/reference/runtime';
-import { BrandingModel } from '../../../src/model/storage/BrandingModel';
-import { formatRecordEntityTag } from '../../../src/RecordEntityTag';
-import { persistenceStatus } from '../../../src/persistence/runtime';
-import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture';
+import { mutationDeclarations, recordMutationRoutes, configurationWriteRoutes } from '../../../src/http/mutationRoutes.js';
+import { referenceReadDeclarations } from '../../../src/http/referenceRoutes.js';
+import { recordQueryReadDeclarations } from '../../../src/http/readRoutes.js';
+import { getReferenceRepositories } from '../../../src/persistence/reference/runtime.js';
+import { BrandingModel } from '../../../src/model/storage/BrandingModel.js';
+import { formatRecordEntityTag } from '../../../src/RecordEntityTag.js';
+import { persistenceStatus } from '../../../src/persistence/runtime.js';
+import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture.js';
 
 import {
   recordRace,
@@ -23,7 +23,7 @@ import {
   raceRequestIds,
   dashboardRace,
   dashboardInterleavings,
-} from './mutationRaceSupport';
+} from './mutationRaceSupport.js';
 import {
   wire,
   session,
@@ -34,7 +34,7 @@ import {
   mutationJobs,
   dashboardMutationPayload,
   type Fixture,
-} from './mutationDifferentialSupport';
+} from './mutationDifferentialSupport.js';
 const retainedObservations: Record<string, any> = {};
 const modes = ['fastify'] as const;
 const scope = [...referenceReadDeclarations, ...recordQueryReadDeclarations, ...mutationDeclarations];

@@ -1,9 +1,9 @@
-import { authorizationWitness } from './authorizationRequests';
-import { goldenControls } from './goldenContracts';
-import { assertProductionContract } from './productionContracts';
+import { authorizationWitness } from './authorizationRequests.js';
+import { goldenControls } from './goldenContracts.js';
+import { assertProductionContract } from './productionContracts.js';
 import assert from 'node:assert/strict';
-import { mutationWitnessCases } from './mutationWitnessSelection';
-import { assertNoObservedEffects, observeNoSideEffects } from './noSideEffects';
+import { mutationWitnessCases } from './mutationWitnessSelection.js';
+import { assertNoObservedEffects, observeNoSideEffects } from './noSideEffects.js';
 import { createServer, request } from 'node:http';
 import { once } from 'node:events';
 import { createHash } from 'node:crypto';
@@ -11,14 +11,14 @@ import { writeFile } from 'node:fs/promises';
 import { ObjectId, type Document } from 'mongodb';
 import { of, throwError } from 'rxjs';
 import sinon from 'sinon';
-import { identityAdministrationDeclarations as routes } from '../../../src/http/identityRoutes';
-import { queryReadRoutes } from '../../../src/http/readRoutes';
-import { portalHttpPolicies } from '../../../src/application/portal/httpPolicies';
-import { getIdentityRepositories } from '../../../src/persistence/identity/runtime';
-import { RoleModel } from '../../../src/model/storage/RoleModel';
-import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture';
+import { identityAdministrationDeclarations as routes } from '../../../src/http/identityRoutes.js';
+import { queryReadRoutes } from '../../../src/http/readRoutes.js';
+import { portalHttpPolicies } from '../../../src/application/portal/httpPolicies.js';
+import { getIdentityRepositories } from '../../../src/persistence/identity/runtime.js';
+import { RoleModel } from '../../../src/model/storage/RoleModel.js';
+import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture.js';
 
-import type { createPortalFastifyApplication } from '../../../src/application/portal/application';
+import type { createPortalFastifyApplication } from '../../../src/application/portal/application.js';
 type Fixture = Awaited<ReturnType<typeof referenceProductionFixture>>;
 type Route = (typeof routes)[number];
 type Wire = {

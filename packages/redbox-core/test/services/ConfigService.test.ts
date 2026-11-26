@@ -1,10 +1,13 @@
-import {createSinonStubLogger} from "../logger.test";
+import { createRequire } from 'node:module';
+import {createSinonStubLogger} from "../logger.test.js";
+
+const require = createRequire(import.meta.url);
 
 let expect: Chai.ExpectStatic;
 import("chai").then(mod => expect = mod.expect);
 import * as sinon from 'sinon';
-import { createDomainFixture } from './testHelper';
-import { resolveBrandConfiguration } from '../../src/configuration/brand';
+import { createDomainFixture } from './testHelper.js';
+import { resolveBrandConfiguration } from '../../src/configuration/brand.js';
 const createFixture = createDomainFixture;
 function configuration(config: any) { return { getBrand: (brand: string, block: string) => resolveBrandConfiguration(brand, block, { defaultBrand: config.auth.defaultBrand, readBrand: name => config.brandingAware(name), defaults: config.brandingConfigurationDefaults, legacy: config }) }; }
 

@@ -1,23 +1,26 @@
-import { authorizationWitness } from './authorizationRequests';
-import { goldenControls } from './goldenContracts';
-import { assertProductionContract } from './productionContracts';
+import { createRequire } from 'node:module';
+import { authorizationWitness } from './authorizationRequests.js';
+import { goldenControls } from './goldenContracts.js';
+import { assertProductionContract } from './productionContracts.js';
 import assert from 'node:assert/strict';
-import { assertNoObservedEffects, observeNoSideEffects } from './noSideEffects';
-import { mutationWitnessCases } from './mutationWitnessSelection';
+import { assertNoObservedEffects, observeNoSideEffects } from './noSideEffects.js';
+import { mutationWitnessCases } from './mutationWitnessSelection.js';
 import { request } from 'node:http';
 import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { pageRoutes } from '../../../src/http/pageRoutes';
-import { coreRouteName } from '../../../src/http/fastify/routes';
-import { getReferenceRepositories } from '../../../src/persistence/reference/runtime';
-import { referenceProductionFixture } from './referenceProductionFixture';
+import { pageRoutes } from '../../../src/http/pageRoutes.js';
+import { coreRouteName } from '../../../src/http/fastify/routes.js';
+import { getReferenceRepositories } from '../../../src/persistence/reference/runtime.js';
+import { referenceProductionFixture } from './referenceProductionFixture.js';
 
-import { oidcFixture } from './oidcFixture';
-import { aafAssertion, availablePort } from './authenticationFixture';
-import type { ResolvedPortalInstallation } from '../../../src/application/portal/installation';
-import type { ApiRouteSource } from '../../../src/http/fastify/routes';
+import { oidcFixture } from './oidcFixture.js';
+import { aafAssertion, availablePort } from './authenticationFixture.js';
+import type { ResolvedPortalInstallation } from '../../../src/application/portal/installation.js';
+import type { ApiRouteSource } from '../../../src/http/fastify/routes.js';
 
-import type { OidcAuthConfig } from '../../../src/authentication/Accounts';
+import type { OidcAuthConfig } from '../../../src/authentication/Accounts.js';
+const require = createRequire(import.meta.url);
+
 const audit = require('../../../../support/specs/fastify-migration/evidence/reconcile-FM-030.cjs') as {
   declarations: readonly ApiRouteSource[];
   reconcile(installation: ResolvedPortalInstallation, runtime: unknown): unknown;

@@ -1,4 +1,4 @@
-import type { Result } from './sessionDifferential';
+import type { Result } from './sessionDifferential.js';
 /** Volatile signed credentials become continuity identities. All other native
  * body fields and non-volatile headers remain in the full wire expectation. */
 export function sessionWire(result: Result, identity: (id: string | null) => unknown) {

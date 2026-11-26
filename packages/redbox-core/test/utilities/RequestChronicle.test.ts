@@ -1,6 +1,6 @@
 import type { FastifyRequest as Request } from 'fastify';
-import { merge } from 'lodash';
-import { RBValidationError } from '../../src';
+import lodash from 'lodash';
+import { RBValidationError } from '../../src/index.js';
 
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
@@ -13,8 +13,8 @@ import {
   sanitizeChronicleValue,
   toChronicleError,
   toChronicleLogRecord,
-} from '../../src/utilities/RequestChronicle';
-import { createSinonStubLogger } from '../logger.test';
+} from '../../src/utilities/RequestChronicle.js';
+import { createSinonStubLogger } from '../logger.test.js';
 
 type StubLogger = ReturnType<typeof createSinonStubLogger>;
 
@@ -65,24 +65,18 @@ describe('RequestChronicleHelper', () => {
       const { rc, req } = createHelper();
 
       expect(RequestChronicleHelper.fromReq(logger, req)).to.equal(rc);
-      Reflect.set(req, 'options', merge({}, { action: 'user/info' }, Reflect.get(req, 'options')));
+      Reflect.set(req, 'options', lodash.merge({}, { action: 'user/info' }, Reflect.get(req, 'options')));
       expect(RequestChronicleHelper.existing(req)).to.equal(rc);
     });
 
-    it('recognises a helper created by another loaded copy of the module', () => {
+    it('recognises a helper created by another loaded copy of the module', async () => {
       const { rc, req } = startedHelper();
-      const moduleId = require.resolve('../../src/utilities/RequestChronicle');
-      const cached = require.cache[moduleId];
-      try {
-        delete require.cache[moduleId];
-        const second = require(moduleId) as typeof import('../../src/utilities/RequestChronicle');
-        expect(rc instanceof second.RequestChronicleHelper).to.equal(false);
-        expect(second.RequestChronicleHelper.existing(req)).to.equal(rc);
-        second.RequestChronicleHelper.existing(req)?.addInfo({ fromSecondModule: true });
-        expect(rc.data.fromSecondModule).to.equal(true);
-      } finally {
-        require.cache[moduleId] = cached;
-      }
+      const url = new URL('../../src/utilities/RequestChronicle.js?copy', import.meta.url);
+      const second: typeof import('../../src/utilities/RequestChronicle.js') = await import(url.href);
+      expect(rc instanceof second.RequestChronicleHelper).to.equal(false);
+      expect(second.RequestChronicleHelper.existing(req)).to.equal(rc);
+      second.RequestChronicleHelper.existing(req)?.addInfo({ fromSecondModule: true });
+      expect(rc.data.fromSecondModule).to.equal(true);
     });
 
     it('does not create a helper when looking up an existing helper', () => {

@@ -1,11 +1,14 @@
-import { sourceDirectory } from '../../support/source-paths';
-import { assertGoldenNext, goldenControls } from './goldenContracts';
+import { createRequire } from 'node:module';
+import { sourceDirectory } from '../../support/source-paths.js';
+import { assertGoldenNext, goldenControls } from './goldenContracts.js';
 import assert from 'node:assert/strict';
 import { mkdir, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { referenceReadDeclarations } from '../../../src/http/referenceRoutes';
-import { referenceProductionFixture } from './referenceProductionFixture';
-import { wire } from './mutationDifferentialSupport';
+import { referenceReadDeclarations } from '../../../src/http/referenceRoutes.js';
+import { referenceProductionFixture } from './referenceProductionFixture.js';
+import { wire } from './mutationDifferentialSupport.js';
+const require = createRequire(import.meta.url);
+
 describe('FM-038 bundled hooks on the production composition', function () {
   this.timeout(120000);
   it('loads the real three public extension entrypoints with concrete storage/PDF bindings and preserves configured HTTP behavior', async () => {
@@ -15,7 +18,7 @@ describe('FM-038 bundled hooks on the production composition', function () {
         declarations: referenceReadDeclarations,
         pages: {},
         artifacts: async directory => {
-          const repository = path.resolve(sourceDirectory(__dirname), '../../../../..');
+          const repository = path.resolve(sourceDirectory(import.meta.dirname), '../../../../..');
           const packages = ['redbox-hook-dev', 'sails-hook-redbox-storage-mongo', 'sails-hook-redbox-pdfgen'];
           const dependencies: Record<string, string> = {};
           for (const directoryName of packages) {

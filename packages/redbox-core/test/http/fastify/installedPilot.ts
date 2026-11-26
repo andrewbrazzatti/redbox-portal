@@ -1,4 +1,5 @@
-import { sourceDirectory } from '../../support/source-paths';
+import { createRequire } from 'node:module';
+import { sourceDirectory } from '../../support/source-paths.js';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -7,10 +8,12 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import ts from 'typescript';
 import { createHash } from 'node:crypto';
-import { assertResolvedPilotPins, pilotPins } from './pilotPins';
-import { registerAuthorizationPortal } from './authorizationRequests';
+import { assertResolvedPilotPins, pilotPins } from './pilotPins.js';
+import { registerAuthorizationPortal } from './authorizationRequests.js';
 
 /** Reject consumer-side type erasure independently of tsc, including suppression comments. */
+const require = createRequire(import.meta.url);
+
 export function checkConsumerSource(source: string) {
   assert(!/@ts-(?:ignore|nocheck|expect-error)/.test(source), 'Consumer cannot suppress type checking');
   const file = ts.createSourceFile('consumer.ts', source, ts.ScriptTarget.Latest, true);
@@ -36,7 +39,7 @@ export async function installedPilot(options: { integrated?: boolean } = {}) {
     resolvedPins: ReturnType<typeof assertResolvedPilotPins>;
   }) {
     const makeFixture = require(path.join(installation.directory, 'harness/fastify/productionPilotFixture.js'))
-      .productionPilotFixture as typeof import('./productionPilotFixture').productionPilotFixture;
+      .productionPilotFixture as typeof import('./productionPilotFixture.js').productionPilotFixture;
     const nativeProductionFixture: typeof makeFixture = async (...args) => {
       const fixture = await makeFixture(...args);
       const url = new URL(fixture.url);
@@ -52,7 +55,7 @@ export async function installedPilot(options: { integrated?: boolean } = {}) {
     return {
       ...installation,
       nativeProductionFixture,
-      module: require(installation.installed) as import('./productionPilotFixture').PilotExtension,
+      module: require(installation.installed) as import('./productionPilotFixture.js').PilotExtension,
       close: async () => {
         if (!scratch) await rm(installation.directory, { recursive: true, force: true });
       },
@@ -60,7 +63,7 @@ export async function installedPilot(options: { integrated?: boolean } = {}) {
   }
   if (receipt && existsSync(receipt)) return load(JSON.parse(await readFile(receipt, 'utf8')));
   const directory = await mkdtemp(path.join(scratch ?? tmpdir(), 'fm019-consumer-'));
-  const root = path.resolve(sourceDirectory(__dirname), '../../../../..');
+  const root = path.resolve(sourceDirectory(import.meta.dirname), '../../../../..');
   const run = (cmd: string, args: string[], cwd = directory) =>
     execFileSync('timeout', ['300', cmd, ...args], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   try {
@@ -94,14 +97,14 @@ export async function installedPilot(options: { integrated?: boolean } = {}) {
       })
     );
     run('npm', ['install', '--ignore-scripts', '--prefer-offline', '--no-audit', '--no-fund', '--package-lock=false']);
-    const source = await readFile(path.join(sourceDirectory(__dirname), 'fixtures/api2-pilot/index.ts'), 'utf8');
+    const source = await readFile(path.join(sourceDirectory(import.meta.dirname), 'fixtures/api2-pilot/index.ts'), 'utf8');
     checkConsumerSource(source);
     const author = path.join(directory, 'author');
     await mkdir(author);
     await writeFile(path.join(author, 'index.ts'), source);
     await writeFile(
       path.join(author, 'package.json'),
-      await readFile(path.join(sourceDirectory(__dirname), 'fixtures/api2-pilot/package.json'))
+      await readFile(path.join(sourceDirectory(import.meta.dirname), 'fixtures/api2-pilot/package.json'))
     );
     if (options.integrated) {
       const manifest = JSON.parse(await readFile(path.join(author, 'package.json'), 'utf8'));
@@ -205,7 +208,7 @@ export async function installedPilot(options: { integrated?: boolean } = {}) {
       'node',
       'consumer.ts',
     ]);
-    const contracts = await readFile(path.join(sourceDirectory(__dirname), 'fixtures/pilot-contracts.types.ts'), 'utf8');
+    const contracts = await readFile(path.join(sourceDirectory(import.meta.dirname), 'fixtures/pilot-contracts.types.ts'), 'utf8');
     checkConsumerSource(contracts);
     await writeFile(path.join(directory, 'pilot-contracts.ts'), contracts);
     run(compiler, [

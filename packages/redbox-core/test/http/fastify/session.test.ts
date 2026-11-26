@@ -8,23 +8,23 @@ import sinon from 'sinon';
 import cookiePlugin, { Signer } from '@fastify/cookie';
 import sessionPlugin from '@fastify/session';
 import type { FastifyRequest, FastifyInstance } from 'fastify';
-import { ApplicationRuntime } from '../../../dist/application';
-import { FastifyHost } from '../../../dist/http/fastify/FastifyHost';
-import type { FastifyPreparation } from '../../../dist/http/fastify/preparation';
-import type { PersistenceOwner } from '../../../dist/persistence/owner';
+import { ApplicationRuntime } from '../../../dist/application/index.js';
+import { FastifyHost } from '../../../dist/http/fastify/FastifyHost.js';
+import type { FastifyPreparation } from '../../../dist/http/fastify/preparation.js';
+import type { PersistenceOwner } from '../../../dist/persistence/owner.js';
 import {
   prepareNativeSessions,
   nativeSessionNamespace,
   type NativeSessionConfiguration,
-} from '../../../dist/http/fastify/session';
+} from '../../../dist/http/fastify/session.js';
 import {
   mongoDatabase,
   mongoSessionDatabase,
   persistenceStatus,
   hasActivePersistenceWork,
-} from '../../../dist/persistence/runtime';
-import { prepareSessionIndexes } from '../../../dist/persistence/sessions/indexes';
-import { hasActiveHttpRequest } from '../../../dist/middleware/requestLifetime';
+} from '../../../dist/persistence/runtime.js';
+import { prepareSessionIndexes } from '../../../dist/persistence/sessions/indexes.js';
+import { hasActiveHttpRequest } from '../../../dist/middleware/requestLifetime.js';
 
 const url = process.env.FM014_TEST_MONGO_URL;
 if (url && !/\/fm014_sessions(?:\?|$)/.test(url))

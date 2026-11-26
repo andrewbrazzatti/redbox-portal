@@ -7,7 +7,7 @@
  * Using pino for namespace logging and different formats to different transports.
  */
 
-import * as _ from 'lodash';
+import _ = require('lodash');
 import { fileURLToPath } from 'node:url';
 import pino, { type Logger, type LoggerOptions, type DestinationStream } from 'pino';
 import { coreModuleUrl } from '../utilities/modulePaths.mjs';

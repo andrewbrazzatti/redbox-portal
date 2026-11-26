@@ -1,7 +1,10 @@
-import { sourcePath } from '../support/source-paths';
+import { createRequire } from 'node:module';
+import { sourcePath } from '../support/source-paths.js';
 import { expect } from 'chai';
 import * as sinon from 'sinon';
-const { runWebpack } = require(sourcePath(__dirname, '../../../redbox-dev-tools/bin/wrapper-webpack.js'));
+const require = createRequire(import.meta.url);
+
+const { runWebpack } = require(sourcePath(import.meta.dirname, '../../../redbox-dev-tools/bin/wrapper-webpack.js'));
 
 describe('Explicit webpack build command', () => {
   let compiler: any, webpack: sinon.SinonStub, options: any, log: any;

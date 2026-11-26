@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { ApplicationRuntime, type ApplicationModule } from '../../src/application';
-import type { PersistenceOwner } from '../../src/persistence/owner';
+import { ApplicationRuntime, type ApplicationModule } from '../../src/application/index.js';
+import type { PersistenceOwner } from '../../src/persistence/owner.js';
 
 const owner = (): PersistenceOwner => ({ config: Object.freeze({}), log: { warn() {} } });
 const turn = () => new Promise<void>(resolve => setImmediate(resolve));

@@ -1,10 +1,13 @@
+const require = createRequire(import.meta.url);
+
 const collaborators: any = {};
-import {createSinonStubLogger} from "../logger.test";
+import { createRequire } from 'node:module';
+import {createSinonStubLogger} from "../logger.test.js";
 
 let expect: Chai.ExpectStatic;
 import("chai").then(mod => expect = mod.expect);
 import * as sinon from 'sinon';
-import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture } from './testHelper';
+import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture } from './testHelper.js';
 
 describe('NavigationService', function () {
   let fixture: any;

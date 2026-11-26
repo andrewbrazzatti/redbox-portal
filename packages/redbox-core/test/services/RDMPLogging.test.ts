@@ -1,15 +1,15 @@
-import { repositoryFixtures } from '../helpers/repositoryFixtures';
-import { installIdentityRepositoryMock } from '../helpers/identityMock';
+import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
+import { installIdentityRepositoryMock } from '../helpers/identityMock.js';
 import assert from 'node:assert/strict';
 import { inspect } from 'node:util';
 import * as sinon from 'sinon';
 import { firstValueFrom, of } from 'rxjs';
-import { QueueService } from '../../src/QueueService';
-import { RecordTriggers } from '../../src/services/RDMPService';
-import { getIdentityRepositories } from '../../src/persistence/identity/runtime';
-import { RequestChronicleHelper } from '../../src/utilities/RequestChronicle';
-import { runWithRequestChronicle } from '../../src/utilities/RequestChronicleContext';
-import { createSinonStubLogger } from '../logger.test';
+import { QueueService } from '../../src/QueueService.js';
+import { RecordTriggers } from '../../src/services/RDMPService.js';
+import { getIdentityRepositories } from '../../src/persistence/identity/runtime.js';
+import { RequestChronicleHelper } from '../../src/utilities/RequestChronicle.js';
+import { runWithRequestChronicle } from '../../src/utilities/RequestChronicleContext.js';
+import { createSinonStubLogger } from '../logger.test.js';
 
 let selectedQueue: QueueService | undefined;
 class TestRDMP extends RecordTriggers {

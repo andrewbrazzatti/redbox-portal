@@ -1,8 +1,8 @@
-import { sourceDirectory } from '../../support/source-paths';
-import { goldenControls } from './goldenContracts';
-import { assertWireContract } from './wireContracts';
+import { sourceDirectory } from '../../support/source-paths.js';
+import { goldenControls } from './goldenContracts.js';
+import { assertWireContract } from './wireContracts.js';
 import assert from 'node:assert/strict';
-import { assertNoNewConnections } from './ownedCleanup';
+import { assertNoNewConnections } from './ownedCleanup.js';
 import { fork } from 'node:child_process';
 import { request } from 'node:http';
 import { once } from 'node:events';
@@ -10,12 +10,12 @@ import { setTimeout as delay } from 'node:timers/promises';
 import path from 'node:path';
 import WebSocket from 'ws';
 import { io } from 'socket.io-client';
-import { canonical, socketPath } from './rawSocketFixture';
+import { canonical, socketPath } from './rawSocketFixture.js';
 if (!process.env.HTTP_PILOT_TEST_MONGO_URL || !process.env.HTTP_READ_SOLR_PORT)
   throw new Error('FM-021 requires disposable real Mongo and Solr.');
 const credentials = { Authorization: 'Bearer pilot-api-token', Origin: canonical };
 function child(native: boolean, mode = 'enabled') {
-  const process = fork(path.join(sourceDirectory(__dirname), 'fixtures/companion-portal.cjs'), ['fastify', mode], {
+  const process = fork(path.join(sourceDirectory(import.meta.dirname), 'fixtures/companion-portal.cjs'), ['fastify', mode], {
     execArgv: ['--unhandled-rejections=strict'],
     env: { ...global.process.env, NODE_ENV: 'test' },
     silent: true,

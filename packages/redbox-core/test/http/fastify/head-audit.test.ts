@@ -1,5 +1,5 @@
-import { sourceDirectory } from '../../support/source-paths';
-import { assertGoldenNext, goldenControls } from './goldenContracts';
+import { sourceDirectory } from '../../support/source-paths.js';
+import { assertGoldenNext, goldenControls } from './goldenContracts.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -11,9 +11,9 @@ import {
   createPortalRouter,
   type RouteDeclaration,
   type RouteRegistration,
-} from '../../../dist/http/fastify/routes';
+} from '../../../dist/http/fastify/routes.js';
 
-const repository = path.resolve(sourceDirectory(__dirname), '../../../../..');
+const repository = path.resolve(sourceDirectory(import.meta.dirname), '../../../../..');
 interface InventoryRow {
   name: string;
   method: RouteDeclaration['method'];

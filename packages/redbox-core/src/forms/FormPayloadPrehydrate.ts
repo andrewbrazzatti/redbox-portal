@@ -1,4 +1,4 @@
-import * as _ from 'lodash';
+import _ = require('lodash');
 import { BrandingModel } from '../model/storage/BrandingModel.js';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import type { Services as Vocabulary } from '../vocabulary/Vocabulary.js';

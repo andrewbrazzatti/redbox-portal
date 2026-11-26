@@ -1,7 +1,7 @@
 import * as path from 'path';
 import * as fs from 'fs';
-import { Generator, GeneratorOptions } from '../utils/generator';
-import { RedboxPaths } from '../utils/paths';
+import { Generator, GeneratorOptions } from '../utils/generator.js';
+import { RedboxPaths } from '../utils/paths.js';
 
 export interface AngularServiceGeneratorOptions extends GeneratorOptions {
   app: string;

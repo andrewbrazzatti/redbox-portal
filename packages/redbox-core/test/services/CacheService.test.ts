@@ -1,11 +1,14 @@
-import * as _ from 'lodash';
-import {createSinonStubLogger} from "../logger.test";
+import _ = require('lodash');
+import { createRequire } from 'node:module';
+import {createSinonStubLogger} from "../logger.test.js";
+
+const require = createRequire(import.meta.url);
 
 let expect: Chai.ExpectStatic;
 import("chai").then(mod => expect = mod.expect);
 import * as sinon from 'sinon';
-import { stubCacheEntryRepository } from '../helpers/cacheRepository';
-import { createDomainFixture } from './testHelper';
+import { stubCacheEntryRepository } from '../helpers/cacheRepository.js';
+import { createDomainFixture } from './testHelper.js';
 
 describe('CacheService', function() {
   let CacheService: any;

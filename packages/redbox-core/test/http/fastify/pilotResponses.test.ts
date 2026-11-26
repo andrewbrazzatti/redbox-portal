@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { securityFixture } from './securityFixture';
-import { FastifyHost } from '../../../src/http/fastify/FastifyHost';
-import { ApplicationRuntime } from '../../../src/application';
+import { securityFixture } from './securityFixture.js';
+import { FastifyHost } from '../../../src/http/fastify/FastifyHost.js';
+import { ApplicationRuntime } from '../../../src/application/index.js';
 import { nothingLogger } from '@researchdatabox/sails-ng-common';
-import { rawRequest } from './securityFixture';
+import { rawRequest } from './securityFixture.js';
 
 describe('FM-019 conditional refusal headers at the safe response boundary', function () {
   for (const failure of ['none', 'action', 'serializer'])

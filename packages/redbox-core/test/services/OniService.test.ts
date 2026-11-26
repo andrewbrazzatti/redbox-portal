@@ -1,28 +1,27 @@
 let expect: Chai.ExpectStatic;
 import * as sinon from 'sinon';
-import axios from 'axios';
+import axios = require('axios');
 import { of, firstValueFrom } from 'rxjs';
 import { finished } from 'node:stream/promises';
-import { Services } from '../../src/services/OniService';
-import { OniPublishing } from '../../src/configmodels/OniPublishing';
-import { IntegrationAuditAction, IntegrationAuditName } from '../../src/model/storage/IntegrationAuditModel';
-import { buildOniRoCrate, getPerson, getSelectedAttachments } from '../../src/services/oni-v2/crate';
-import { validateHandlebarsTemplate } from '../../src/services/oni-v2/bindings';
-import { mapDatasetFields, mapGraphEntities, validateMappedDataset } from '../../src/services/oni-v2/mapping';
+import { Services } from '../../src/services/OniService.js';
+import { OniPublishing } from '../../src/configmodels/OniPublishing.js';
+import { IntegrationAuditAction, IntegrationAuditName } from '../../src/model/storage/IntegrationAuditModel.js';
+import { buildOniRoCrate, getPerson, getSelectedAttachments } from '../../src/services/oni-v2/crate.js';
+import { validateHandlebarsTemplate } from '../../src/services/oni-v2/bindings.js';
+import { mapDatasetFields, mapGraphEntities, validateMappedDataset } from '../../src/services/oni-v2/mapping.js';
 import {
   getBrandName as getBrandNameWithInput,
   getBrand,
   resolveOniPublishingConfig as resolveOniPublishingConfigWithInput,
   resolveOniSite,
-} from '../../src/integrations/oni/config';
-import { makeOniAuditService } from '../../src/integrations/oni/audit';
-import { createStorageManagerOcflStoreClass } from '../../src/services/oni-v2/flydriveOcflStore';
-import { runPublishDatasetProgram as runPublishWithLog } from '../../src/integrations/oni/runtime';
-import * as ingestionModule from '../../src/services/oni-v2/ingestion';
-import { ingestOniRepository } from '../../src/services/oni-v2/ingestion';
-import type { Services as StorageManagerServices } from '../../src/services/StorageManagerService';
-import { RBValidationError } from '../../src/model/RBValidationError';
-import { createDomainFixture } from './testHelper';
+} from '../../src/integrations/oni/config.js';
+import { makeOniAuditService } from '../../src/integrations/oni/audit.js';
+import { createStorageManagerOcflStoreClass } from '../../src/services/oni-v2/flydriveOcflStore.js';
+import { runPublishDatasetProgram as runPublishWithLog } from '../../src/integrations/oni/runtime.js';
+import { ingestOniRepository } from '../../src/services/oni-v2/ingestion.js';
+import type { Services as StorageManagerServices } from '../../src/services/StorageManagerService.js';
+import { RBValidationError } from '../../src/model/RBValidationError.js';
+import { createDomainFixture } from './testHelper.js';
 
 describe('OniService', function () {
   let service: InstanceType<typeof Services.OniService>;
@@ -41,7 +40,7 @@ describe('OniService', function () {
   const resolveOniPublishingConfig = (record?: any) => resolveOniPublishingConfigWithInput(configInput(), record);
   const getBrandName = (record?: any) => getBrandNameWithInput(configInput(), record);
   const runPublishDatasetProgram = (
-    ...args: Parameters<import('../../src/integrations/oni/input').OniInput['publish']>
+    ...args: Parameters<import('../../src/integrations/oni/input.js').OniInput['publish']>
   ) => runPublishWithLog(fixture.log, ...args);
 
   before(async function () {
@@ -733,9 +732,10 @@ describe('OniService', function () {
     };
     const serviceInternals = service as unknown as Record<string, (...args: unknown[]) => unknown>;
     sinon.stub(serviceInternals, 'createRepository').returns(repository);
-    const ingestion = sinon
-      .stub(ingestionModule, 'ingestOniRepository')
-      .resolves({ structuralObjects: 2, searchItems: 1 });
+    const ingestion = sinon.stub(axios, 'post').resolves({ data: {}, status: 202 });
+    const indexStatus = sinon.stub(axios, 'get');
+    indexStatus.onFirstCall().resolves({ data: { isIndexed: true, count: 2 }, status: 200 });
+    indexStatus.onSecondCall().resolves({ data: { isIndexed: true, count: 1 }, status: 200 });
 
     const published = await service.exportDataset(
       'pub-1',
@@ -758,7 +758,7 @@ describe('OniService', function () {
       familyName: 'Hartwell',
       email: 'amelia@example.test',
     });
-    expect(ingestion.calledOnce).to.equal(true);
+    expect(ingestion.callCount).to.equal(2);
     expect(published.metadata.citation_url).to.equal('https://data.example.edu/pub-1');
     expect(published.metadata).not.to.have.property('citation_doi');
     expect(published.metadata).not.to.have.property('publication_error');
@@ -881,17 +881,19 @@ describe('OniService', function () {
       correlationId: 'job-1',
       triggerSource: 'test',
     };
-    const ingestStub = sinon.stub(ingestionModule, 'ingestOniRepository').resolves({
-      structuralObjects: 3,
-      searchItems: 4,
-    });
+    const ingestStub = sinon.stub(axios, 'post').resolves({ data: {}, status: 202 });
+    const indexStatus = sinon.stub(axios, 'get');
+    indexStatus.onFirstCall().resolves({ data: { isIndexed: true, count: 3 }, status: 200 });
+    indexStatus.onSecondCall().resolves({ data: { isIndexed: true, count: 4 }, status: 200 });
     const internals = service as unknown as {
       ingestDataset: (...args: unknown[]) => Promise<unknown>;
     };
 
     const result = await internals.ingestDataset('pub-1', site, runContext, null);
     expect(result).to.deep.equal({ structuralObjects: 3, searchItems: 4 });
-    expect(ingestStub.calledOnceWithExactly(site.ingestion)).to.equal(true);
+    expect(ingestStub.callCount).to.equal(2);
+    expect(ingestStub.firstCall.args[0]).to.equal('https://oni.example.test/admin/index/structural?force=true');
+    expect(ingestStub.firstCall.args[2]?.headers).to.have.property('Authorization', 'Bearer secret-token');
 
     const auditService = collaborators.IntegrationAuditService;
     expect(auditService.startAudit.firstCall.args[1]).to.equal(IntegrationAuditAction.ingestOniDataset);

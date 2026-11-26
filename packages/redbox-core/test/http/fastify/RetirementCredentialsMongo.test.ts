@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import sinon from 'sinon';
-import { getMetaRoute } from '../../../src/api-routes/groups/records';
-import { HttpIdentity } from '../../../src/authentication/HttpIdentity';
-import { referenceOrigin, referenceProductionFixture } from './referenceProductionFixture';
-import { session, wire, type Fixture, type Wire, settleMutationWork } from './mutationDifferentialSupport';
-import { assertGolden, goldenControls } from './goldenContracts';
-import { withoutSideEffects } from './noSideEffects';
+import { getMetaRoute } from '../../../src/api-routes/groups/records.js';
+import { HttpIdentity } from '../../../src/authentication/HttpIdentity.js';
+import { referenceOrigin, referenceProductionFixture } from './referenceProductionFixture.js';
+import { session, wire, type Fixture, type Wire, settleMutationWork } from './mutationDifferentialSupport.js';
+import { assertGolden, goldenControls } from './goldenContracts.js';
+import { withoutSideEffects } from './noSideEffects.js';
 
 const family = 'retirementCredentials';
 const reads = '/default/rdmp/api/records/metadata/reference-record';

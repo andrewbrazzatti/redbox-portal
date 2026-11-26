@@ -7,7 +7,7 @@ import {
   deploymentSchema,
   loadDeploymentConfiguration,
   resolveStartupConfiguration,
-} from '../../src/configuration';
+} from '../../src/configuration/index.js';
 
 describe('deployment conversion', () => {
   it('retains distinct datastores, session/auth and storage and converts host/proxy/root paths', () => {

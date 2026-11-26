@@ -1,15 +1,18 @@
-import { repositoryFixtures } from '../helpers/repositoryFixtures';
-import {stubVocabularyPersistence} from '../fixtures/vocabulary-stubs';
+import { createRequire } from 'node:module';
+import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
+import {stubVocabularyPersistence} from '../fixtures/vocabulary-stubs.js';
 import assert from 'node:assert/strict';
-import {createSinonStubLogger} from "../logger.test";
+import {createSinonStubLogger} from "../logger.test.js";
+
+const require = createRequire(import.meta.url);
 
 let expect: Chai.ExpectStatic;
 import("chai").then(mod => expect = mod.expect);
 import * as sinon from 'sinon';
-import * as lodash from 'lodash';
+import lodash = require('lodash');
 import * as fs from 'node:fs/promises';
-import { Services as VocabularyServiceModule } from '../../src/services/VocabularyService';
-import type { VocabularyAttributes } from '../../src/persistence/rows';
+import { Services as VocabularyServiceModule } from '../../src/services/VocabularyService.js';
+import type { VocabularyAttributes } from '../../src/persistence/rows/index.js';
 import { ILogger } from "@researchdatabox/sails-ng-common";
 
 type ReaddirResult = Awaited<ReturnType<typeof fs.readdir>>;

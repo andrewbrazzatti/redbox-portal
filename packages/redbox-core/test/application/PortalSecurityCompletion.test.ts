@@ -1,16 +1,17 @@
+import { stubModule } from '../support/native-module-stubs.js';
 import assert from 'node:assert/strict';
 import sinon from 'sinon';
 import { nothingLogger } from '@researchdatabox/sails-ng-common';
-import { portalProviderPlan } from '../../src/application/portal/providers';
-import { initializePersistence, cleanupPersistence, runAcceptedPersistenceWork } from '../../src/persistence/runtime';
-import * as siem from '../../src/persistence/siem/runtime';
+import { portalProviderPlan } from '../../src/application/portal/providers.js';
+import { initializePersistence, cleanupPersistence, runAcceptedPersistenceWork } from '../../src/persistence/runtime.js';
+import * as siem from '../../src/persistence/siem/runtime.js';
 
 describe('production security completion ownership', () => {
   afterEach(() => sinon.restore());
   it('keeps accepted producer completion admitted while the composed capture module drains', async () => {
     const owner = { config: {}, log: nothingLogger };
     await initializePersistence(owner);
-    sinon.stub(siem, 'getSiemRepository').returns({} as any);
+    stubModule(siem, 'getSiemRepository').returns({} as any);
     const now = sinon.stub().resolves();
     const plan = portalProviderPlan(
       owner,

@@ -1,23 +1,23 @@
-import { sourceDirectory } from '../../support/source-paths';
+import { sourceDirectory } from '../../support/source-paths.js';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { assertGolden, golden, goldenControls } from './goldenContracts';
-import { inventory, inventoryRegistration } from './inventory-fixture';
-import { observation } from './securityFixture';
-import { stableInventoryBody } from './securityInventoryWire';
-import { referenceProductionFixture } from './referenceProductionFixture';
-import { withoutSideEffects } from './noSideEffects';
-import { referenceReadDeclarations } from '../../../src/http/referenceRoutes';
-import { recordQueryReadDeclarations } from '../../../src/http/readRoutes';
-import { datastreamReadRoutes } from '../../../src/http/datastreamRoutes';
-import { uploadDeclarations } from '../../../src/http/uploadRoutes';
-import { identityAdministrationDeclarations } from '../../../src/http/identityRoutes';
-import { mutationDeclarations } from '../../../src/http/mutationRoutes';
-import { integrationDeclarations } from '../../../src/http/integrationRoutes';
-import { progressOperationRoutes } from '../../../src/http/progressRoutes';
-import { addDataStreamsRoute, getMetaRoute } from '../../../src/api-routes/groups/records';
+import { assertGolden, golden, goldenControls } from './goldenContracts.js';
+import { inventory, inventoryRegistration } from './inventory-fixture.js';
+import { observation } from './securityFixture.js';
+import { stableInventoryBody } from './securityInventoryWire.js';
+import { referenceProductionFixture } from './referenceProductionFixture.js';
+import { withoutSideEffects } from './noSideEffects.js';
+import { referenceReadDeclarations } from '../../../src/http/referenceRoutes.js';
+import { recordQueryReadDeclarations } from '../../../src/http/readRoutes.js';
+import { datastreamReadRoutes } from '../../../src/http/datastreamRoutes.js';
+import { uploadDeclarations } from '../../../src/http/uploadRoutes.js';
+import { identityAdministrationDeclarations } from '../../../src/http/identityRoutes.js';
+import { mutationDeclarations } from '../../../src/http/mutationRoutes.js';
+import { integrationDeclarations } from '../../../src/http/integrationRoutes.js';
+import { progressOperationRoutes } from '../../../src/http/progressRoutes.js';
+import { addDataStreamsRoute, getMetaRoute } from '../../../src/api-routes/groups/records.js';
 
 const declarations = [
   ...new Set([
@@ -35,7 +35,7 @@ const declarations = [
 ];
 const ordering = JSON.parse(
   readFileSync(
-    path.resolve(sourceDirectory(__dirname), '../../../../../support/specs/fastify-migration/evidence/FM-004.ordering.json'),
+    path.resolve(sourceDirectory(import.meta.dirname), '../../../../../support/specs/fastify-migration/evidence/FM-004.ordering.json'),
     'utf8'
   )
 );

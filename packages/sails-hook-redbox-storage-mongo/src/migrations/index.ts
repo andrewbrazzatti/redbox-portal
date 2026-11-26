@@ -1,1 +1,1 @@
-export * from './recordRevisionBackfill';
+export * from './recordRevisionBackfill.js';

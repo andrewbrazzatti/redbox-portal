@@ -1,17 +1,17 @@
-import { ApplicationRuntime } from '../../../src/application';
-import { FastifyHost } from '../../../src/http/fastify/FastifyHost';
-import { prepareNativeSessions } from '../../../src/http/fastify/session';
-import { prepareNativeAuthentication } from '../../../src/http/fastify/authentication';
+import { ApplicationRuntime } from '../../../src/application/index.js';
+import { FastifyHost } from '../../../src/http/fastify/FastifyHost.js';
+import { prepareNativeSessions } from '../../../src/http/fastify/session.js';
+import { prepareNativeAuthentication } from '../../../src/http/fastify/authentication.js';
 import assert from 'node:assert/strict';
 
-import { installedPilot } from './installedPilot';
-import { BrandingModel } from '../../../src/model/storage/BrandingModel';
-import { HttpIdentity } from '../../../src/authentication/HttpIdentity';
-import { initializeIdentityPersistence, getIdentityRepositories } from '../../../src/persistence/identity/runtime';
+import { installedPilot } from './installedPilot.js';
+import { BrandingModel } from '../../../src/model/storage/BrandingModel.js';
+import { HttpIdentity } from '../../../src/authentication/HttpIdentity.js';
+import { initializeIdentityPersistence, getIdentityRepositories } from '../../../src/persistence/identity/runtime.js';
 
-import { persistenceStatus } from '../../../src/persistence/runtime';
+import { persistenceStatus } from '../../../src/persistence/runtime.js';
 
-import type { ProductionPilotOptions } from './productionPilotFixture';
+import type { ProductionPilotOptions } from './productionPilotFixture.js';
 
 if (!process.env.HTTP_PILOT_TEST_MONGO_URL || !process.env.HTTP_READ_SOLR_PORT)
   throw new Error('FM-019 needs disposable real Mongo (/sr_p4_http) and Solr');

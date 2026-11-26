@@ -1,6 +1,6 @@
 let expect: Chai.ExpectStatic;
 import("chai").then(mod => expect = mod.expect);
-import { AuthorizedDomainsEmails } from '../../src/configmodels/AuthorizedDomainsEmails';
+import { AuthorizedDomainsEmails } from '../../src/configmodels/AuthorizedDomainsEmails.js';
 
 describe('AuthorizedDomainsEmails', function() {
   it('should have defaults', function() {

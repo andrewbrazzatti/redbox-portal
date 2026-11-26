@@ -1,9 +1,12 @@
+import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
-import type { ResolvedPortalInstallation } from '../../../src/application/portal/installation';
-import { deliverDynamicAsset, type DynamicPageAssetsInput } from '../../../src/pages/dynamicAssets';
+import type { ResolvedPortalInstallation } from '../../../src/application/portal/installation.js';
+import { deliverDynamicAsset, type DynamicPageAssetsInput } from '../../../src/pages/dynamicAssets.js';
 import type { FastifyRequest, FastifyReply } from 'fastify';
-import { resolveRequestBrand, resolveRequestActor } from '../../../src/http/context';
-import { HttpFailure } from '../../../src/http/fastify/errorBoundary';
+import { resolveRequestBrand, resolveRequestActor } from '../../../src/http/context.js';
+import { HttpFailure } from '../../../src/http/fastify/errorBoundary.js';
+const require = createRequire(import.meta.url);
+
 const audit = require('../../../../support/specs/fastify-migration/evidence/reconcile-FM-031.cjs') as {
   offlineApplication(): Promise<{ portal: { installation: ResolvedPortalInstallation }; close(): Promise<void> }>;
   reconcile(installation: ResolvedPortalInstallation, runtime?: unknown): { assetCounts: unknown };

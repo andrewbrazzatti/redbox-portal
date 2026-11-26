@@ -1,11 +1,14 @@
-import { assertGoldenNext, goldenControls } from './goldenContracts';
+import { createRequire } from 'node:module';
+import { assertGoldenNext, goldenControls } from './goldenContracts.js';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { request } from 'node:http';
-import { authenticationFixture, aafAssertion, availablePort, type FixtureOptions } from './authenticationFixture';
-import { oidcFixture } from './oidcFixture';
-import { persistenceStatus } from '../../../src/persistence/runtime';
+import { authenticationFixture, aafAssertion, availablePort, type FixtureOptions } from './authenticationFixture.js';
+import { oidcFixture } from './oidcFixture.js';
+import { persistenceStatus } from '../../../src/persistence/runtime.js';
 import { hash } from 'bcryptjs';
+const require = createRequire(import.meta.url);
+
 type Fixture = Awaited<ReturnType<typeof authenticationFixture>>;
 const enabled = process.env.HTTP_PILOT_TEST_MONGO_URL;
 const cookie = (response: Response) => response.headers.get('set-cookie')?.split(';')[0] ?? '';
@@ -1122,7 +1125,7 @@ goldenControls('authentication');
 
 describe('authentication persisted-audit assertion control', () => {
   it('rejects a login/logout observation with both persisted audits suppressed', () => {
-    const { golden, assertGolden } = require('./goldenContracts') as typeof import('./goldenContracts');
+    const { golden, assertGolden } = require('./goldenContracts') as typeof import('./goldenContracts.js');
     const key =
       'FM-015 retained Express/native authentication differential (real Mongo) rotates local login, saves safe mapped profiles/audits, refreshes roles and destroys logout #0';
     const value = structuredClone(golden('authentication', key)) as any;

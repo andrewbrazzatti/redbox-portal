@@ -1,7 +1,7 @@
 import type { FastifyBaseLogger } from 'fastify';
 import { EventEmitter } from 'node:events';
 import { Worker } from 'node:worker_threads';
-import { writeSync } from 'node:fs';
+import fs from 'node:fs';
 import type { PersistenceOwner } from '../../persistence/owner.js';
 import { runAcceptedPersistenceWork } from '../../persistence/runtime.js';
 import { retainHttpRequestFollowup } from '../../middleware/requestLifetime.js';
@@ -140,7 +140,7 @@ export function createHttpLogger(target?: HttpLogTarget, owner?: PersistenceOwne
       // A synchronous fd write cannot emit an unhandled stderr stream error.
       // Never interpolate the caught value, a URL, or any request-derived data.
       try {
-        writeSync(2, `HTTP_LOG_${kind}_FAILURE\n`);
+        fs.writeSync(2, `HTTP_LOG_${kind}_FAILURE\n`);
         counts.fallbackWrites++;
       } catch {
         counts.fallbackFailures++;

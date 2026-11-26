@@ -4,7 +4,7 @@
 //    Version 2, June 1991
 
 import { of } from 'rxjs';
-import axios from 'axios';
+import axios = require('axios');
 import _ from 'lodash';
 import { toBoolean } from '@researchdatabox/sails-ng-common';
 import { metTriggerCondition } from '../utilities/metTriggerCondition.js';

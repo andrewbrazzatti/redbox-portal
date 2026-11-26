@@ -1,13 +1,16 @@
-import { getIdentityRepositories as identityRepositories } from '../../src/persistence/identity/runtime';
+import { createRequire } from 'node:module';
+import { getIdentityRepositories as identityRepositories } from '../../src/persistence/identity/runtime.js';
+const require = createRequire(import.meta.url);
+
 const collaborators: any = {};
-import { repositoryFixtures } from '../helpers/repositoryFixtures';
-import { installIdentityRepositoryMock } from '../helpers/identityMock';
-import {createSinonStubLogger} from "../logger.test";
+import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
+import { installIdentityRepositoryMock } from '../helpers/identityMock.js';
+import {createSinonStubLogger} from "../logger.test.js";
 
 let expect: Chai.ExpectStatic;
 import("chai").then(mod => expect = mod.expect);
 import * as sinon from 'sinon';
-import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture, createQueryObject } from './testHelper';
+import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture, createQueryObject } from './testHelper.js';
 import { of } from 'rxjs';
 
 describe('RolesService', function() {

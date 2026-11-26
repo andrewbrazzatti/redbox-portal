@@ -1,9 +1,12 @@
-import { securityCaptureInput, siemForwardingInput } from '../helpers/siemInputs';
+import { createRequire } from 'node:module';
+import sinon from 'sinon';
+import { securityCaptureInput, siemForwardingInput } from '../helpers/siemInputs.js';
+const require = createRequire(import.meta.url);
+
 const collaborators: any = {};
-import { installSiemRepositoryStub } from './siemRepositoryStub';
+import { installSiemRepositoryStub } from './siemRepositoryStub.js';
 // @ts-nocheck
 const { Effect } = require('effect');
-const sinon = require('sinon');
 const {
   DEFAULT_SIEM_DELIVERY,
   DEFAULT_SIEM_EVENT_SELECTION,

@@ -1,8 +1,8 @@
 import * as path from 'path';
 import { Project, QuoteKind } from 'ts-morph';
-import { Generator, GeneratorOptions } from '../utils/generator';
-import { RedboxPaths } from '../utils/paths';
-import { updateServiceIndex } from '../utils/config-helper';
+import { Generator, GeneratorOptions } from '../utils/generator.js';
+import { RedboxPaths } from '../utils/paths.js';
+import { updateServiceIndex } from '../utils/config-helper.js';
 
 export interface ServiceGeneratorOptions extends GeneratorOptions {
   name: string;

@@ -1,5 +1,5 @@
 import { firstValueFrom } from 'rxjs';
-import { get } from 'lodash';
+import lodash from 'lodash';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import type { PortalConfiguration } from '../../configuration/portal.js';
 import type { PersistenceOwner } from '../../persistence/owner.js';
@@ -190,7 +190,7 @@ export function portalDataPlan(
   );
   const intents = new FigshareSourceIntents({
     config: record => {
-      const brand = reference.branding.get().getBrandById(String(get(record, 'metaMetadata.brandId', '')));
+      const brand = reference.branding.get().getBrandById(String(lodash.get(record, 'metaMetadata.brandId', '')));
       return brand
         ? (reference.appConfigs.get().getAppConfigurationForBrand(brand.name).figsharePublishing ?? null)
         : null;

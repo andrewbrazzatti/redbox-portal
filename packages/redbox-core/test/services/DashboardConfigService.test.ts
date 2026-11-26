@@ -1,8 +1,12 @@
-import { referenceFixtures, configurationFixtures, brandingFixtures } from '../helpers/serviceRepositories';
+import { stubModule } from '../support/native-module-stubs.js';
+import { createRequire } from 'node:module';
+import { referenceFixtures, configurationFixtures, brandingFixtures } from '../helpers/serviceRepositories.js';
+const require = createRequire(import.meta.url);
+
 const collaborators: any = {};
-import { repositoryFixtures } from '../helpers/repositoryFixtures';
-import { assertJsonValue } from '../../src/persistence/cache/validation';
-import * as persistence from '../../src/persistence/runtime';
+import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
+import { assertJsonValue } from '../../src/persistence/cache/validation.js';
+import * as persistence from '../../src/persistence/runtime.js';
 let migrationExecuted: sinon.SinonStub;
 let expect: Chai.ExpectStatic;
 import("chai").then(mod => expect = mod.expect);
@@ -11,10 +15,10 @@ import * as os from 'os';
 import * as path from 'path';
 import * as sinon from 'sinon';
 import { of } from 'rxjs';
-import { Services, DASHBOARD_CONFIGURATION_MIGRATION_NAME, DASHBOARD_LEGACY_SNAPSHOT_KEY } from '../../src/services/DashboardConfigService';
-import { DashboardSettings, fingerprint, normaliseDashboardSettings } from '../../src/configmodels/DashboardSettings';
-import { convertLegacyDashboardConfiguration } from '../../src/services/DashboardLegacyConversion';
-import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture } from './testHelper';
+import { Services, DASHBOARD_CONFIGURATION_MIGRATION_NAME, DASHBOARD_LEGACY_SNAPSHOT_KEY } from '../../src/services/DashboardConfigService.js';
+import { DashboardSettings, fingerprint, normaliseDashboardSettings } from '../../src/configmodels/DashboardSettings.js';
+import { convertLegacyDashboardConfiguration } from '../../src/services/DashboardLegacyConversion.js';
+import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture } from './testHelper.js';
 
 type Doc = { id: string; branding: string; revision: number; configData: any; provenance?: any };
 
@@ -117,7 +121,7 @@ describe('DashboardConfigService', function () {
     };
     fixture.config.dashboardtype = { standard: { formatRules: { filterBy: {} } } };
     migrationExecuted = sinon.stub().resolves(true);
-    sinon.stub(require('../../src/persistence/migration/runtime'), 'getMigrationLedgerRepository').returns({ isExecuted: migrationExecuted } as any);
+    stubModule(require('../../src/persistence/migration/runtime'), 'getMigrationLedgerRepository').returns({ isExecuted: migrationExecuted } as any);
     installRepositoryFixtures();
     store = createStore();
     repositoryFixtures.DashboardConfiguration = store.model;

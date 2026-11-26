@@ -1,6 +1,9 @@
-import { BRANDING_TYPEFACE_MIGRATION_NAME, migrateBrandingTypefaces } from '../../src/branding/typefaceMigration';
-import { brandingFixtures } from '../helpers/serviceRepositories';
-import { repositoryFixtures } from '../helpers/repositoryFixtures';
+import { createRequire } from 'node:module';
+import { BRANDING_TYPEFACE_MIGRATION_NAME, migrateBrandingTypefaces } from '../../src/branding/typefaceMigration.js';
+import { brandingFixtures } from '../helpers/serviceRepositories.js';
+import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
+const require = createRequire(import.meta.url);
+
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 

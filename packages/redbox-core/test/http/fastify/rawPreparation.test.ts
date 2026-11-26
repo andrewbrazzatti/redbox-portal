@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
-import { ApplicationRuntime } from '../../../src/application';
-import { FastifyHost } from '../../../src/http/fastify/FastifyHost';
-import { prepareNativeParsers } from '../../../src/http/fastify/parsers';
-import { rawMultipartParserPlugin, receiveMultipart } from '../../../src/http/fastify/rawMultipart';
-import { prepareDatastreamUploads } from '../../../src/http/fastify/datastreamUploads';
-import { composeRoutes } from '../../../src/http/fastify/routes';
-import { ProgressSockets } from '../../../src/http/integrations/progressSockets';
+import { ApplicationRuntime } from '../../../src/application/index.js';
+import { FastifyHost } from '../../../src/http/fastify/FastifyHost.js';
+import { prepareNativeParsers } from '../../../src/http/fastify/parsers.js';
+import { rawMultipartParserPlugin, receiveMultipart } from '../../../src/http/fastify/rawMultipart.js';
+import { prepareDatastreamUploads } from '../../../src/http/fastify/datastreamUploads.js';
+import { composeRoutes } from '../../../src/http/fastify/routes.js';
+import { ProgressSockets } from '../../../src/http/integrations/progressSockets.js';
 import WebSocket from 'ws';
 import { Server as SocketServer } from 'socket.io';
 import { createServer, type RequestListener } from 'node:http';
 import { of } from 'rxjs';
-import { registerPersistenceResource } from '../../../src/persistence/runtime';
+import { registerPersistenceResource } from '../../../src/persistence/runtime.js';
 
 describe('qualified raw preparation capability', () => {
   it('scopes its native handoff, preserves sibling parsers and denies unqualified stream APIs', async () => {

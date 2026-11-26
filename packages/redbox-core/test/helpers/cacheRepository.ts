@@ -1,6 +1,7 @@
+import { stubModule } from '../support/native-module-stubs.js';
 import sinon from 'sinon';
-import * as runtime from '../../src/persistence/cache/runtime';
-import type { CacheEntryRepository } from '../../src/persistence/cache/CacheEntryRepository';
+import * as runtime from '../../src/persistence/cache/runtime.js';
+import type { CacheEntryRepository } from '../../src/persistence/cache/CacheEntryRepository.js';
 
 /** Service tests replace the ReDBox seam, never a Waterline query builder. */
 export function stubCacheEntryRepository() {
@@ -10,6 +11,6 @@ export function stubCacheEntryRepository() {
     updateByName: sinon.stub().resolves(),
     deleteById: sinon.stub().resolves(),
   } satisfies CacheEntryRepository;
-  sinon.stub(runtime, 'getCacheEntryRepository').returns(repository);
+  stubModule(runtime, 'getCacheEntryRepository').returns(repository);
   return repository;
 }

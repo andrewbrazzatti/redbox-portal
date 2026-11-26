@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { nothingLogger } from '@researchdatabox/sails-ng-common';
-import { ApplicationRuntime } from '../../../src/application';
-import { FastifyHost } from '../../../src/http/fastify/FastifyHost';
-import { sendSerializedJson } from '../../../src/http/fastify/responses';
-import { safeApiVersion, safeValidationApiVersion } from '../../../src/http/apiResponses';
-import { executeReferenceRead, jsonResult, type ReferenceRequest } from '../../../src/http/actions/reference';
-import { rawRequest } from './securityFixture';
+import { ApplicationRuntime } from '../../../src/application/index.js';
+import { FastifyHost } from '../../../src/http/fastify/FastifyHost.js';
+import { sendSerializedJson } from '../../../src/http/fastify/responses.js';
+import { safeApiVersion, safeValidationApiVersion } from '../../../src/http/apiResponses.js';
+import { executeReferenceRead, jsonResult, type ReferenceRequest } from '../../../src/http/actions/reference.js';
+import { rawRequest } from './securityFixture.js';
 
 describe('FM-023 shared serialized JSON freshness', function () {
   const modified = 'Wed, 01 Jan 2025 00:00:00 GMT';

@@ -1,5 +1,5 @@
 import { z } from '../zod-openapi.js';
-import type { ZodType } from 'zod';
+import type { ZodType } from 'zod' with { 'resolution-mode': 'require' };
 
 import { ApiSchemaField } from '../types.js';
 import {

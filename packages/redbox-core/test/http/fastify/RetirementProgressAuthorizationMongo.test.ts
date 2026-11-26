@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
-import { withoutSideEffects } from './noSideEffects';
+import { withoutSideEffects } from './noSideEffects.js';
 import sinon from 'sinon';
-import { progressOperationRoutes, progressSocketGrantRoute } from '../../../src/http/progressRoutes';
-import { getProgressRepositories } from '../../../src/persistence/progress/runtime';
-import { BrandingModel } from '../../../src/model/storage/BrandingModel';
-import { wire, type Wire } from './mutationDifferentialSupport';
-import { referenceOrigin, referenceProductionFixture } from './referenceProductionFixture';
-import { assertGolden, goldenControls } from './goldenContracts';
+import { progressOperationRoutes, progressSocketGrantRoute } from '../../../src/http/progressRoutes.js';
+import { getProgressRepositories } from '../../../src/persistence/progress/runtime.js';
+import { BrandingModel } from '../../../src/model/storage/BrandingModel.js';
+import { wire, type Wire } from './mutationDifferentialSupport.js';
+import { referenceOrigin, referenceProductionFixture } from './referenceProductionFixture.js';
+import { assertGolden, goldenControls } from './goldenContracts.js';
 
 const family = 'retirementProgressAuthorization';
 const target = '/default/rdmp/asynch';

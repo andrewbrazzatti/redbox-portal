@@ -3,9 +3,9 @@ import sinon from 'sinon';
 
 
 import path from 'node:path';
-import { validateApiRouteRequest } from '../../../src/api-routes/validation';
-import { getSiemEventsRoute, getSiemDeliveryStatusRoute, saveSiemConfigRoute, testSiemDestinationRoute } from '../../../src/api-routes/groups/siem';
-import { normalizeSiemConfiguration, SiemConfigurationError } from '../../../src/configmodels/SiemConfiguration';
+import { validateApiRouteRequest } from '../../../src/api-routes/validation.js';
+import { getSiemEventsRoute, getSiemDeliveryStatusRoute, saveSiemConfigRoute, testSiemDestinationRoute } from '../../../src/api-routes/groups/siem.js';
+import { normalizeSiemConfiguration, SiemConfigurationError } from '../../../src/configmodels/SiemConfiguration.js';
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 const destination = (id = 'one') => ({

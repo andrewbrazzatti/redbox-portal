@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { mkdir, writeFile, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import { PageArtifacts } from '../../src/pages/Artifacts';
-import { referenceProductionFixture } from '../http/fastify/referenceProductionFixture';
-import { referenceReadDeclarations } from '../../src/http/referenceRoutes';
+import { PageArtifacts } from '../../src/pages/Artifacts.js';
+import { referenceProductionFixture } from '../http/fastify/referenceProductionFixture.js';
+import { referenceReadDeclarations } from '../../src/http/referenceRoutes.js';
 
 describe('production page artifact precedence', () => {
   it('asserts the complete asset order across sources, specificity, generated routes and bundle selection', async function () {

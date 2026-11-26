@@ -1,9 +1,9 @@
-import { sourceDirectory } from '../../support/source-paths';
+import { sourceDirectory } from '../../support/source-paths.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { composeRoutes, coreRoutePrecedence, translateRoutePath } from '../../../dist/http/fastify/routes';
-import { inventory, inventoryRegistration, productionInventoryOrder } from './inventory-fixture';
+import { composeRoutes, coreRoutePrecedence, translateRoutePath } from '../../../dist/http/fastify/routes.js';
+import { inventory, inventoryRegistration, productionInventoryOrder } from './inventory-fixture.js';
 
 const registrations = productionInventoryOrder().map(inventoryRegistration);
 const policies = [
@@ -14,7 +14,7 @@ const policies = [
 const pairKey = (first: string, second: string) => JSON.stringify([first, second].sort());
 const report = JSON.parse(
   readFileSync(
-    path.resolve(sourceDirectory(__dirname), '../../../../../support/specs/fastify-migration/evidence/FM-010.overlaps.json'),
+    path.resolve(sourceDirectory(import.meta.dirname), '../../../../../support/specs/fastify-migration/evidence/FM-010.overlaps.json'),
     'utf8'
   )
 );

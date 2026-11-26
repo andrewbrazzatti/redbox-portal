@@ -1,11 +1,14 @@
+import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { mkdtemp, readFile, writeFile, cp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import type { ApiRouteSource } from '../../../src/http/fastify/routes';
-import type { ResolvedPortalInstallation } from '../../../src/application/portal/installation';
-import { generateOpenApiArtifacts } from '../../../scripts/generate-openapi';
-import { referenceProductionFixture } from './referenceProductionFixture';
+import type { ApiRouteSource } from '../../../src/http/fastify/routes.js';
+import type { ResolvedPortalInstallation } from '../../../src/application/portal/installation.js';
+import { generateOpenApiArtifacts } from '../../../scripts/generate-openapi.js';
+import { referenceProductionFixture } from './referenceProductionFixture.js';
+
+const require = createRequire(import.meta.url);
 
 const audit = require('../../../../support/specs/fastify-migration/evidence/reconcile-FM-028.cjs') as {
   migratedDeclarations: readonly ApiRouteSource[];

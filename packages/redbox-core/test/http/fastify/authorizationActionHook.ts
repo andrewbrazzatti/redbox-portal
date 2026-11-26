@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import type { HttpHookContribution } from '../../../src/http/contracts';
-import { clearRequestActor, requestContext } from '../../../src/http/context';
+import type { HttpHookContribution } from '../../../src/http/contracts.js';
+import { clearRequestActor, requestContext } from '../../../src/http/context.js';
 
 export const actorClearsAfterAdmission = { count: 0 };
 export const replacementHooks: readonly HttpHookContribution[] = [

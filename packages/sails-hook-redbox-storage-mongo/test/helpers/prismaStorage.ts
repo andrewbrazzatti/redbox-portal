@@ -1,8 +1,8 @@
 import type { MongoClient } from 'mongodb';
 import type { PersistenceOwner } from '@researchdatabox/redbox-core';
-import { storageFixture } from './storageFixture';
-import { PrismaStorage } from '../../src/persistence/PrismaStorage';
-import { prismaRecordDocuments } from '../../src/persistence/PrismaRecordDocuments';
+import { storageFixture } from './storageFixture.js';
+import { PrismaStorage } from '../../src/persistence/PrismaStorage.js';
+import { prismaRecordDocuments } from '../../src/persistence/PrismaRecordDocuments.js';
 import { initializePersistence, prismaDatabase, cleanupPersistence } from '@researchdatabox/redbox-core';
 
 /** Live tests borrow app-owned clients just like the deployed storage hook. */

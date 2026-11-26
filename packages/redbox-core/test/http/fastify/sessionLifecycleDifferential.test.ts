@@ -1,6 +1,6 @@
-import { sessionWire } from './sessionWire';
-import { goldenControls } from './goldenContracts';
-import { assertSessionContract } from './sessionContracts';
+import { sessionWire } from './sessionWire.js';
+import { goldenControls } from './goldenContracts.js';
+import { assertSessionContract } from './sessionContracts.js';
 import assert from 'node:assert/strict';
 import { Agent } from 'node:http';
 import sinon from 'sinon';
@@ -17,8 +17,8 @@ import {
   type Driver,
   type Result,
   script,
-} from './sessionDifferential';
-import { pairwise, assertPairwise } from './sessionMatrix';
+} from './sessionDifferential.js';
+import { pairwise, assertPairwise } from './sessionMatrix.js';
 const full = process.env.FM014_SESSION_FULL === '1';
 const lifetimes = ['session', 'maxAge', 'expires', 'maxAge-last', 'expires-last', 'zero', 'negative'] as const;
 type Lifetime = (typeof lifetimes)[number];

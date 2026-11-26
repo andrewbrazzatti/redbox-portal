@@ -5,13 +5,13 @@ import {
   decodeConfiguration,
   configurationFields,
   type ConfigurationCollection,
-} from '../../src/persistence/configuration/physical';
-import { namedQueryFieldType } from '../../src/persistence/reference/NamedQueryExecution';
+} from '../../src/persistence/configuration/physical.js';
+import { namedQueryFieldType } from '../../src/persistence/reference/NamedQueryExecution.js';
 import {
   initializeConfigurationPersistence,
   getConfigurationRepositories,
-} from '../../src/persistence/configuration/runtime';
-import { cleanupPersistence } from '../../src/persistence/runtime';
+} from '../../src/persistence/configuration/runtime.js';
+import { cleanupPersistence } from '../../src/persistence/runtime.js';
 
 describe('configuration persistence boundaries', () => {
   const brand = '012345678901234567890123';

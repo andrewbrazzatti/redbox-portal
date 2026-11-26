@@ -1,15 +1,15 @@
-import { sourceDirectory } from '../support/source-paths';
+import { sourceDirectory } from '../support/source-paths.js';
 import assert from 'node:assert/strict';
-import { loadPortalConfiguration } from '../../src/configuration/portal';
-import { resolveFigsharePublishingConfigData } from '../../src/queries/FigshareStatus';
-import { resolveFigshareVocabularyConfigData } from '../../src/vocabulary/FigshareConfiguration';
+import { loadPortalConfiguration } from '../../src/configuration/portal.js';
+import { resolveFigsharePublishingConfigData } from '../../src/queries/FigshareStatus.js';
+import { resolveFigshareVocabularyConfigData } from '../../src/vocabulary/FigshareConfiguration.js';
 
 describe('portal Figshare development configuration', () => {
   const env = { REDBOX_SESSION_SECRET: 'fixture-configuration-secret-at-least-32-characters' };
   const fixtures = { article: { id: 'fixture-123' }, categories: [{ id: 1, title: 'Fixture category' }] };
   const development = { enabled: true, mode: 'fixture', fixtures };
   const extensions = (figshareDev: unknown) => ({
-    providers: [{ name: 'fixture', root: sourceDirectory(__dirname), declaration: { apiVersion: 1 as const, config: { figshareDev } } }],
+    providers: [{ name: 'fixture', root: sourceDirectory(import.meta.dirname), declaration: { apiVersion: 1 as const, config: { figshareDev } } }],
   });
 
   it('retains fixture data and the production guard for publishing and vocabulary', async () => {

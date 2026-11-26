@@ -2,7 +2,7 @@ import { existsSync, realpathSync, statSync, readFileSync, readdirSync } from 'n
 import path from 'node:path';
 import { mkdtemp, cp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import ejs from 'ejs';
+import ejs = require('ejs');
 
 /** Installed, ordered roots supplied by extension resolution and the application artifact. */
 export class PageArtifacts {

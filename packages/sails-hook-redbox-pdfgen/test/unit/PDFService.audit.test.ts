@@ -1,4 +1,7 @@
+import { createRequire } from 'node:module';
 import type { SinonStub } from 'sinon';
+const require = createRequire(import.meta.url);
+
 const { Cause, Effect, Logger } = require('effect');
 const sinon = require('sinon');
 const { expect } = require('@researchdatabox/redbox-dev-tools/testing');

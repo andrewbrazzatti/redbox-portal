@@ -13,14 +13,14 @@ import {
   SimpleInputFormComponentDefinitionFrame,
   consoleLogger,
 } from '@researchdatabox/sails-ng-common';
-import { formConfigExample1 } from './example-data';
+import { formConfigExample1 } from './example-data.js';
 import {
   reusableFormDefinitions,
   VocabInlineFormConfigVisitor,
   ClientFormConfigVisitor,
   ConstructFormConfigVisitor,
   buildRelatedObjectsFieldDefinition,
-} from '../../src';
+} from '../../src/index.js';
 
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));

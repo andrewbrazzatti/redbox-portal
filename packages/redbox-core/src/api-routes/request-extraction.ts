@@ -1,5 +1,6 @@
 import type { ApiRequestInput } from './types.js';
-import { ZodType } from 'zod';
+import zod = require('zod');
+import ZodType = zod.ZodType;
 
 import { ApiRequestDefinition, ApiRequestSource } from './types.js';
 import {

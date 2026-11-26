@@ -1,13 +1,13 @@
-import { referenceFixtures } from '../helpers/serviceRepositories';
-import { repositoryFixtures } from '../helpers/repositoryFixtures';
+import { referenceFixtures } from '../helpers/serviceRepositories.js';
+import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 import * as sinon from 'sinon';
-import { RecordTypeRecordSchemaConfigurationError, RecordTypes } from '../../src/services/RecordTypesService';
-import { createDomainFixture } from './testHelper';
+import { RecordTypeRecordSchemaConfigurationError, RecordTypes } from '../../src/services/RecordTypesService.js';
+import { createDomainFixture } from './testHelper.js';
 import { firstValueFrom, of } from 'rxjs';
-import { RecordTypeResponseModel } from '../../src/model/RecordTypeResponseModel';
-import { RECORD_STORAGE_CONCURRENCY_CAPABILITY_VERSION } from '../../src/RecordStorageConcurrency';
+import { RecordTypeResponseModel } from '../../src/model/RecordTypeResponseModel.js';
+import { RECORD_STORAGE_CONCURRENCY_CAPABILITY_VERSION } from '../../src/RecordStorageConcurrency.js';
 
 describe('RecordTypesService', function () {
   let service: RecordTypes;

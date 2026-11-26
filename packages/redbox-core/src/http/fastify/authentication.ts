@@ -1,6 +1,6 @@
 import { authenticationRoutes } from '../authenticationRoutes.js';
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import cookie from '@fastify/cookie';
+import cookie = require('@fastify/cookie');
 import { sendLoginRedirect, sendProviderRedirect, sendSerializedJson, requestAccepts } from './responses.js';
 import { requestString } from '../requestValues.js';
 import type { AuthenticatedActor, HttpIdentity } from '../../authentication/HttpIdentity.js';
@@ -157,7 +157,7 @@ export function createNativeAuthenticationActions(
   const clear = (reply: FastifyReply) =>
     reply.header(
       'Set-Cookie',
-      cookie.serialize(input.sessionCookie?.name ?? 'redbox.v6.sid', '', {
+      cookie.default.serialize(input.sessionCookie?.name ?? 'redbox.v6.sid', '', {
         path: input.sessionCookie?.path ?? '/',
         domain: input.sessionCookie?.domain,
         expires: new Date(1),

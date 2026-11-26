@@ -1,4 +1,4 @@
-import * as _ from 'lodash';
+import _ = require('lodash');
 
 /** The explicit, request-scoped template API, shared by the portal hosts. */
 export interface PageLocalsInput {

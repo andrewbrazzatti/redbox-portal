@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { nothingLogger } from '@researchdatabox/sails-ng-common';
-import { mongoFixture } from './mongoFixture';
-import { RecordTypes } from '../../src/recordTypes';
-import { Services as Workflow } from '../../src/workflows/WorkflowSteps';
-import { RecordCreateAuthorization } from '../../src/records/RecordCreateAuthorization';
-import { hasEditAccess, hasTransitionRoleAuthorization } from '../../src/records/access';
-import { getReferenceRepositories } from '../../src/persistence/reference/runtime';
-import { BrandingModel } from '../../src/model/storage/BrandingModel';
+import { mongoFixture } from './mongoFixture.js';
+import { RecordTypes } from '../../src/recordTypes/index.js';
+import { Services as Workflow } from '../../src/workflows/WorkflowSteps.js';
+import { RecordCreateAuthorization } from '../../src/records/RecordCreateAuthorization.js';
+import { hasEditAccess, hasTransitionRoleAuthorization } from '../../src/records/access.js';
+import { getReferenceRepositories } from '../../src/persistence/reference/runtime.js';
+import { BrandingModel } from '../../src/model/storage/BrandingModel.js';
 
 describe('owned create/workflow authorization on Mongo', () => {
   let f: Awaited<ReturnType<typeof mongoFixture>>;

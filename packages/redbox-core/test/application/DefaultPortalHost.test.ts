@@ -1,13 +1,14 @@
+import { stubModule } from '../support/native-module-stubs.js';
 import assert from 'node:assert/strict';
 import type { FastifyRequest } from 'fastify';
 import sinon from 'sinon';
-import { HttpIdentity } from '../../src/authentication/HttpIdentity';
-import { BrandingModel } from '../../src/model/storage/BrandingModel';
-import * as brandingPersistence from '../../src/persistence/branding/runtime';
-import * as identityPersistence from '../../src/persistence/identity/runtime';
-import { createDefaultPortalHost } from '../../src/application/portal';
-import * as nativeHost from '../../src/application/portal/host';
-import { nativeBindingFixture } from './nativeBindingFixture';
+import { HttpIdentity } from '../../src/authentication/HttpIdentity.js';
+import { BrandingModel } from '../../src/model/storage/BrandingModel.js';
+import * as brandingPersistence from '../../src/persistence/branding/runtime.js';
+import * as identityPersistence from '../../src/persistence/identity/runtime.js';
+import { createDefaultPortalHost } from '../../src/application/portal/index.js';
+import * as nativeHost from '../../src/application/portal/host.js';
+import { nativeBindingFixture } from './nativeBindingFixture.js';
 
 describe('default portal host wiring', function () {
   this.timeout(30000);
@@ -35,10 +36,10 @@ describe('default portal host wiring', function () {
       sandbox.stub(reference.roles, 'get').returns({
         getDefUnathenticatedRole: defaultRole,
       } as unknown as ReturnType<typeof reference.roles.get>);
-      const getIdentity = sandbox.stub(identityPersistence, 'getIdentityRepositories').returns({} as never);
+      const getIdentity = stubModule(identityPersistence, 'getIdentityRepositories', sandbox).returns({} as never);
       const getBrand = sandbox.stub().resolves(brand);
-      const getBranding = sandbox.stub(brandingPersistence, 'getBrandingRepository').returns({ getBrand } as never);
-      const assemble = sandbox.stub(nativeHost, 'createPortalFastifyHost').resolves();
+      const getBranding = stubModule(brandingPersistence, 'getBrandingRepository', sandbox).returns({ getBrand } as never);
+      const assemble = stubModule(nativeHost, 'createPortalFastifyHost', sandbox).resolves();
 
       await createDefaultPortalHost(portal);
       sinon.assert.notCalled(getIdentity);

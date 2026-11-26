@@ -1,7 +1,7 @@
 let expect: Chai.ExpectStatic;
-import { validateHandlebarsTemplate as validateDoiHandlebarsTemplate } from '../../../src/services/doi-v2/bindings';
-import { createFigshareBindings } from '../../../src/integrations/figshare/bindings';
-import { validateHandlebarsTemplate as validateOniHandlebarsTemplate } from '../../../src/services/oni-v2/bindings';
+import { validateHandlebarsTemplate as validateDoiHandlebarsTemplate } from '../../../src/services/doi-v2/bindings.js';
+import { createFigshareBindings } from '../../../src/integrations/figshare/bindings.js';
+import { validateHandlebarsTemplate as validateOniHandlebarsTemplate } from '../../../src/services/oni-v2/bindings.js';
 
 const { validateHandlebarsTemplate: validateFigshareHandlebarsTemplate } = createFigshareBindings({ crosswalk: {}, log: { warn() {} } });
 

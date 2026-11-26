@@ -3,7 +3,7 @@ import sinon from 'sinon';
 
 
 import path from 'node:path';
-import { PathRules } from '../../src/authorization/PathRules';
+import { PathRules } from '../../src/authorization/PathRules.js';
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 

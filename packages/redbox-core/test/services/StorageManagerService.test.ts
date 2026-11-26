@@ -1,7 +1,10 @@
 
+const require = createRequire(import.meta.url);
+
 let expect: Chai.ExpectStatic;
+import { createRequire } from 'node:module';
 import * as sinon from 'sinon';
-import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture } from './testHelper';
+import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture } from './testHelper.js';
 
 describe('StorageManagerService', function () {
   let fixture: any;

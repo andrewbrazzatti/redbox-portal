@@ -1,10 +1,10 @@
-import axios from 'axios';
+import axios = require('axios');
 import { expect } from 'chai';
 import { Effect, Layer } from 'effect';
 import * as sinon from 'sinon';
 import { RaidApi } from '@researchdatabox/raido-openapi-generated-node';
-import { invalidateToken, makeHttpLayer } from '../../../src/integrations/raid/http';
-import { RaidConfigTag, RaidHttpClientTag, RaidRunContextTag } from '../../../src/services/raid-v2/tags';
+import { invalidateToken, makeHttpLayer } from '../../../src/integrations/raid/http.js';
+import { RaidConfigTag, RaidHttpClientTag, RaidRunContextTag } from '../../../src/services/raid-v2/tags.js';
 
 function config(overrides: Record<string, unknown> = {}): any {
   return {

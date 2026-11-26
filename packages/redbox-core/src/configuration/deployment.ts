@@ -1,4 +1,5 @@
-import { z } from 'zod';
+import zod = require('zod');
+import z = zod.z;
 import { agendaQueueDefaultOptions } from '../config/agendaQueueDefaults.js';
 import { datastores } from '../config/datastores.config.js';
 import { storage } from '../config/storage.config.js';

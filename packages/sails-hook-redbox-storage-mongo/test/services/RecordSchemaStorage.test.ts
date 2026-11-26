@@ -1,4 +1,7 @@
-import { storageFixture } from '../helpers/storageFixture';
+import { createRequire } from 'node:module';
+import { storageFixture } from '../helpers/storageFixture.js';
+const require = createRequire(import.meta.url);
+
 const { expect } = require('chai');
 const sinon = require('sinon');
 const { RECORD_CONTRACT_FORMAT_V1, RECORD_SCHEMA_PROBLEM_CODES } = require('@researchdatabox/redbox-core');
@@ -15,7 +18,7 @@ type ContractJsonValue = import('@researchdatabox/redbox-core').ContractJsonValu
 type RecordSchemaArtifactInput = import('@researchdatabox/redbox-core').RecordSchemaArtifactInput;
 type RecordSchemaArtifactSummary = import('@researchdatabox/redbox-core').RecordSchemaArtifactSummary;
 type RecordSchemaReferenceInput = import('@researchdatabox/redbox-core').RecordSchemaReferenceInput;
-type MongoStorageService = import('../../src/persistence/StorageProtocol').PrismaStorage;
+type MongoStorageService = import('../../src/persistence/StorageProtocol.js').PrismaStorage;
 
 type FakeDocument = { [key: string]: unknown };
 type TestContractJsonObject = { readonly [key: string]: ContractJsonValue };

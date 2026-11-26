@@ -1,13 +1,13 @@
 import type { FormConfigFrame } from '@researchdatabox/sails-ng-common';
-import { recordtype } from '../config/recordtype';
-import { workflow } from '../config/workflow';
-import { FormConfigExports } from '../form-config';
-import { createPlaywrightScenarios } from './catalogue';
-import { buildScenarioRegistration } from './builders';
-import type { ScenarioRegistration } from './types';
+import { recordtype } from '../config/recordtype.js';
+import { workflow } from '../config/workflow.js';
+import { FormConfigExports } from '../form-config/index.js';
+import { createPlaywrightScenarios } from './catalogue.js';
+import { buildScenarioRegistration } from './builders.js';
+import type { ScenarioRegistration } from './types.js';
 
-import { playwrightScenariosEnabled } from './environment';
-export { playwrightScenariosEnabled } from './environment';
+import { playwrightScenariosEnabled } from './environment.js';
+export { playwrightScenariosEnabled } from './environment.js';
 
 export function getPlaywrightRegistration(
   env: NodeJS.ProcessEnv = process.env

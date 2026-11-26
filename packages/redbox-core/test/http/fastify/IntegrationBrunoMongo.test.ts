@@ -1,15 +1,15 @@
-import { sourceDirectory } from '../../support/source-paths';
+import { sourceDirectory } from '../../support/source-paths.js';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { mkdtemp, readFile, writeFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { referenceProductionFixture } from './referenceProductionFixture';
-import { integrationDeclarations } from '../../../src/http/integrationRoutes';
-import { recordQueryReadDeclarations } from '../../../src/http/readRoutes';
-import { integrationProviderFixture } from './integrationProviderFixture';
-import { seedIntegrations } from './integrationDifferentialSupport';
+import { referenceProductionFixture } from './referenceProductionFixture.js';
+import { integrationDeclarations } from '../../../src/http/integrationRoutes.js';
+import { recordQueryReadDeclarations } from '../../../src/http/readRoutes.js';
+import { integrationProviderFixture } from './integrationProviderFixture.js';
+import { seedIntegrations } from './integrationDifferentialSupport.js';
 const execute = promisify(execFile);
 const brandingSequences = new Set([1, 18, 19, 20, 21, 22, 30, 31, 32, 35, 36, 37, 40, 41, 42, 43, 44, 45, 49, 50]);
 /** Existing requests/assertions run on the production native host. The selected
@@ -56,7 +56,7 @@ describe('FM-027 existing Bruno integration profiles on Fastify', function () {
                   emailnotification: {
                     settings: {
                       ...provider.configuration.emailnotification.settings,
-                      templateDir: path.resolve(sourceDirectory(__dirname), '../../../../../views/emailTemplates') + '/',
+                      templateDir: path.resolve(sourceDirectory(import.meta.dirname), '../../../../../views/emailTemplates') + '/',
                     },
                   },
                 }
@@ -95,7 +95,7 @@ describe('FM-027 existing Bruno integration profiles on Fastify', function () {
           slug: 'anzsrc-2020-for',
           entries: [{ label: 'Artificial intelligence', identifier: '0801', value: '0801' }],
         });
-        const collection = path.resolve(sourceDirectory(__dirname), '../../../../../test/bruno');
+        const collection = path.resolve(sourceDirectory(import.meta.dirname), '../../../../../test/bruno');
         let selected: string[];
         if (profile === 'REST-vocabulary') selected = ['1 - REST API/11 - Vocabulary'];
         else if (profile === 'REST-email') selected = ['1 - REST API/8 - Email'];

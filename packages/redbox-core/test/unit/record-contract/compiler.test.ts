@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module';
 import { expect } from 'chai';
 import { AllDefs, FormComponentDefinitionKind } from '@researchdatabox/sails-ng-common';
 import { performance } from 'perf_hooks';
@@ -17,15 +18,17 @@ import {
   recordContractPointer,
   renderRecordJsonSchema,
   recordSchema,
-} from '../../../src';
+} from '../../../src/index.js';
 import type {
   ContractNode,
   RecordContractComponentContributor,
   RecordContractContributorRegistration,
   RecordContractPublicContext,
   RecordSchemaLimitsConfig,
-} from '../../../src';
-import { createRecordContractFixture } from '../../fixtures/record-contract.fixtures';
+} from '../../../src/index.js';
+import { createRecordContractFixture } from '../../fixtures/record-contract.fixtures.js';
+
+const require = createRequire(import.meta.url);
 
 const publicContext: RecordContractPublicContext = {
   brand: 'default',

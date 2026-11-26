@@ -1,16 +1,16 @@
-import { sourceDirectory } from '../support/source-paths';
+import { sourceDirectory } from '../support/source-paths.js';
 import fs from 'node:fs';
 import path from 'node:path';
 
 import * as sinon from 'sinon';
 import fastify from 'fastify';
 
-import { BrandingDelivery } from '../../src/pages/brandingDelivery';
+import { BrandingDelivery } from '../../src/pages/brandingDelivery.js';
 import { nothingLogger } from '@researchdatabox/sails-ng-common';
-import { auth } from '../../src/config/auth.config';
-import { pageRoutes } from '../../src/http/pageRoutes';
-import { brandingDeliveryRoutes } from '../../src/http/assetRoutes';
-import { createSinonStubLogger } from '../logger.test';
+import { auth } from '../../src/config/auth.config.js';
+import { pageRoutes } from '../../src/http/pageRoutes.js';
+import { brandingDeliveryRoutes } from '../../src/http/assetRoutes.js';
+import { createSinonStubLogger } from '../logger.test.js';
 
 describe('admin API docs', function () {
   let expect: Chai.ExpectStatic;
@@ -75,7 +75,7 @@ describe('admin API docs', function () {
   });
 
   it('keeps the EJS view self-contained and local to the portal', function () {
-    const viewPath = path.resolve(sourceDirectory(__dirname), '../../../../views/default/default/admin/api-docs.ejs');
+    const viewPath = path.resolve(sourceDirectory(import.meta.dirname), '../../../../views/default/default/admin/api-docs.ejs');
     const contents = fs.readFileSync(viewPath, 'utf8');
 
     expect(contents).to.include('<!doctype html>');
@@ -87,12 +87,12 @@ describe('admin API docs', function () {
   });
 
   it('loads the Redoc 3 ES module bundle through a module bootstrap', function () {
-    const viewPath = path.resolve(sourceDirectory(__dirname), '../../../../views/default/default/admin/api-docs.ejs');
+    const viewPath = path.resolve(sourceDirectory(import.meta.dirname), '../../../../views/default/default/admin/api-docs.ejs');
     const view = fs.readFileSync(viewPath, 'utf8');
     expect(view).to.match(/js\/redoc\.standalone\.js" type="module"/);
     expect(view).to.match(/js\/admin-api-docs-bootstrap\.js" type="module"/);
 
-    const bootstrapPath = path.resolve(sourceDirectory(__dirname), '../../../../assets/default/default/js/admin-api-docs-bootstrap.js');
+    const bootstrapPath = path.resolve(sourceDirectory(import.meta.dirname), '../../../../assets/default/default/js/admin-api-docs-bootstrap.js');
     const bootstrap = fs.readFileSync(bootstrapPath, 'utf8');
     expect(bootstrap).to.include("import { init } from './redoc.standalone.js';");
     expect(bootstrap).to.include('disableTelemetry: true');
@@ -101,7 +101,7 @@ describe('admin API docs', function () {
   });
 
   it('copies the redoc bundle into the webpack public output', function () {
-    const webpackConfigPath = path.resolve(sourceDirectory(__dirname), '../../../redbox-dev-tools/src/webpack/portal-webpack.config.ts');
+    const webpackConfigPath = path.resolve(sourceDirectory(import.meta.dirname), '../../../redbox-dev-tools/src/webpack/portal-webpack.config.ts');
     const contents = fs.readFileSync(webpackConfigPath, 'utf8');
 
     expect(contents).to.include("from: './node_modules/redoc/bundles/redoc.standalone.js'");

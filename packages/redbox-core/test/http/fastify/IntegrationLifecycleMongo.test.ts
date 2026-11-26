@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { request } from 'node:http';
-import { integrationDeclarations } from '../../../src/http/integrationRoutes';
-import { persistenceStatus } from '../../../src/persistence/runtime';
-import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture';
+import { integrationDeclarations } from '../../../src/http/integrationRoutes.js';
+import { persistenceStatus } from '../../../src/persistence/runtime.js';
+import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture.js';
 
-import { integrationProviderFixture } from './integrationProviderFixture';
-import { session, type Fixture } from './mutationDifferentialSupport';
+import { integrationProviderFixture } from './integrationProviderFixture.js';
+import { session, type Fixture } from './mutationDifferentialSupport.js';
 /** Hold only the external socket response. Production registration, provider
  * request and request-lifetime ownership remain untouched. */
 describe('FM-027 accepted external provider work', function () {

@@ -1,9 +1,12 @@
+import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:net';
 import { createHmac } from 'node:crypto';
-import { mongoSessionDatabase } from '../../../src/persistence/runtime';
-import { fixture, target, cookie } from './pilotMongoFixture';
-import { nativeSessionNamespace } from '../../../src/http/fastify/session';
+import { mongoSessionDatabase } from '../../../src/persistence/runtime.js';
+import { fixture, target, cookie } from './pilotMongoFixture.js';
+import { nativeSessionNamespace } from '../../../src/http/fastify/session.js';
+const require = createRequire(import.meta.url);
+
 async function availablePort() {
   const server = createServer();
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));

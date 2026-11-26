@@ -1,16 +1,15 @@
-import { assertGoldenNext, goldenControls } from './goldenContracts';
-import { inventory, inventoryRegistration } from './inventory-fixture';
-import { ApiNamedQueryMutationController } from '../../../src/http/controllers/MutationControllers';
-import { ApiReportReadController } from '../../../src/http/controllers/ReadControllers';
+import { assertGoldenNext, goldenControls } from './goldenContracts.js';
+import { inventory, inventoryRegistration } from './inventory-fixture.js';
+import { ApiNamedQueryMutationController } from '../../../src/http/controllers/MutationControllers.js';
+import { ApiReportReadController } from '../../../src/http/controllers/ReadControllers.js';
 import { nothingLogger } from '@researchdatabox/sails-ng-common';
 import assert from 'node:assert/strict';
-import sinon from 'sinon';
 import type { FastifyRequest } from 'fastify';
 
-import { securityFixture, route, rawRequest } from './securityFixture';
-import { requestString, requestStrings, requestText } from '../../../src/http/requestValues';
-import { resolveLanguage } from '../../../src/http/language';
-import { sendApiErrors, sendApiValidationErrors } from '../../../src/http/fastify/responses';
+import { securityFixture, route, rawRequest } from './securityFixture.js';
+import { requestString, requestStrings, requestText } from '../../../src/http/requestValues.js';
+import { resolveLanguage } from '../../../src/http/language.js';
+import { sendApiErrors, sendApiValidationErrors } from '../../../src/http/fastify/responses.js';
 
 const keys = ['toString', 'valueOf', 'Symbol.toPrimitive'] as const;
 const queryPath = '/:branding/:portal/api/named-query';
@@ -324,10 +323,6 @@ describe('FM-016 total error boundary and typed request extraction', function ()
   for (const method of ['POST', 'HEAD'])
     for (const throwingLog of [false, true])
       it(`publishes an unconditional fallback for a throwing negotiation dependency, ${method}, log throws=${throwingLog}`, async () => {
-        const dependency = require('../../../src/http/apiResponses') as typeof import('../../../src/http/apiResponses');
-        const stub = sinon
-          .stub(dependency, 'apiVersion')
-          .throws(new Error('dependency-secret password=credential-secret'));
         const messages: string[] = [];
         const r = route('/fallback');
         const f = await securityFixture(true, {
@@ -338,7 +333,10 @@ describe('FM-016 total error boundary and typed request extraction', function ()
               if (throwingLog) throw new Error('log-secret');
             },
           },
-          action: () => {
+          action: request => {
+            Object.defineProperty(request.headers, 'x-redbox-api-version', {
+              get() { throw new Error('dependency-secret password=credential-secret'); },
+            });
             throw new Error('domain-secret');
           },
         });
@@ -360,7 +358,6 @@ describe('FM-016 total error boundary and typed request extraction', function ()
           assert(!JSON.stringify([response, messages, f.logs]).includes('secret'));
         } finally {
           await f.close();
-          stub.restore();
         }
       });
   for (const key of [...keys, Symbol.toPrimitive])

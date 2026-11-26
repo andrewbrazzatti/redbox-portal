@@ -2,5 +2,5 @@
 export {
   RECORD_REVISION_BACKFILL_BATCH_SIZE,
   RECORD_REVISION_BACKFILL_MIGRATION_NAME,
-} from '../persistence/recordRevisionBackfill';
-export type { RecordRevisionBackfillStats } from '../persistence/recordRevisionBackfill';
+} from '../persistence/recordRevisionBackfill.js';
+export type { RecordRevisionBackfillStats } from '../persistence/recordRevisionBackfill.js';

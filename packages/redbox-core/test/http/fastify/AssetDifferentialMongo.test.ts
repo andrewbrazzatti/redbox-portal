@@ -1,20 +1,23 @@
-import { authorizationWitness } from './authorizationRequests';
-import { goldenControls } from './goldenContracts';
-import { assertProductionContract } from './productionContracts';
+import { createRequire } from 'node:module';
+import { authorizationWitness } from './authorizationRequests.js';
+import { goldenControls } from './goldenContracts.js';
+import { assertProductionContract } from './productionContracts.js';
 import assert from 'node:assert/strict';
-import { mutationWitnessCases } from './mutationWitnessSelection';
+import { mutationWitnessCases } from './mutationWitnessSelection.js';
 import { request } from 'node:http';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
 import { mkdir, writeFile, readFile, utimes, symlink } from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { referenceProductionFixture } from './referenceProductionFixture';
+import { referenceProductionFixture } from './referenceProductionFixture.js';
 
-import { brandingDeliveryRoutes, dynamicAssetRoutes, fontDeliveryRoute } from '../../../src/http/assetRoutes';
-import { getBrandingRepository } from '../../../src/persistence/branding/runtime';
-import { declareAssetRouteCollisions } from './assetRouteCollisions';
-import { declareTranslationWildcardTargets } from './translationWildcardTargets';
+import { brandingDeliveryRoutes, dynamicAssetRoutes, fontDeliveryRoute } from '../../../src/http/assetRoutes.js';
+import { getBrandingRepository } from '../../../src/persistence/branding/runtime.js';
+import { declareAssetRouteCollisions } from './assetRouteCollisions.js';
+import { declareTranslationWildcardTargets } from './translationWildcardTargets.js';
+const require = createRequire(import.meta.url);
+
 const audit = require('../../../../support/specs/fastify-migration/evidence/reconcile-FM-028.cjs');
 export type Wire = { status: number; headers: Record<string, unknown>; body: string };
 const retainedBodies = new Set<string>();

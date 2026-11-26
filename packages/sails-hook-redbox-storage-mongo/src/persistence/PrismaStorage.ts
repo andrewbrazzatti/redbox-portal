@@ -1,2 +1,2 @@
-export { PrismaStorage } from './StorageProtocol';
-export { guardPrismaStorage } from './guardPrismaStorage';
+export { PrismaStorage } from './StorageProtocol.js';
+export { guardPrismaStorage } from './guardPrismaStorage.js';

@@ -1,4 +1,5 @@
-import { sourceDirectory } from '../../support/source-paths';
+import { createRequire } from 'node:module';
+import { sourceDirectory } from '../../support/source-paths.js';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -7,18 +8,20 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { MongoClient } from 'mongodb';
 import { nothingLogger } from '@researchdatabox/sails-ng-common';
-import { createPortalFastifyApplication, createPortalFastifyHost } from '../../../src/application/portal';
-import { prepareSelectedPersistenceIndexes } from '../../../src/persistence/maintenance';
-import { selectedAgendaMongoOptions } from '../../../src/queues/indexes';
-import { getIdentityRepositories } from '../../../src/persistence/identity/runtime';
-import { getBrandingRepository } from '../../../src/persistence/branding/runtime';
-import { HttpIdentity } from '../../../src/authentication/HttpIdentity';
-import { requestContext } from '../../../src/http/context';
-import { persistenceStatus } from '../../../src/persistence/runtime';
-import type { ApiRouteSource } from '../../../src/http/fastify/routes';
+import { createPortalFastifyApplication, createPortalFastifyHost } from '../../../src/application/portal/index.js';
+import { prepareSelectedPersistenceIndexes } from '../../../src/persistence/maintenance.js';
+import { selectedAgendaMongoOptions } from '../../../src/queues/indexes.js';
+import { getIdentityRepositories } from '../../../src/persistence/identity/runtime.js';
+import { getBrandingRepository } from '../../../src/persistence/branding/runtime.js';
+import { HttpIdentity } from '../../../src/authentication/HttpIdentity.js';
+import { requestContext } from '../../../src/http/context.js';
+import { persistenceStatus } from '../../../src/persistence/runtime.js';
+import type { ApiRouteSource } from '../../../src/http/fastify/routes.js';
+
+const require = createRequire(import.meta.url);
 
 const execute = promisify(execFile);
-const root = path.resolve(sourceDirectory(__dirname), '../../../../..');
+const root = path.resolve(sourceDirectory(import.meta.dirname), '../../../../..');
 const { migratedDeclarations } = require('../../../../support/specs/fastify-migration/evidence/reconcile-FM-028.cjs') as {
   migratedDeclarations: readonly ApiRouteSource[];
 };

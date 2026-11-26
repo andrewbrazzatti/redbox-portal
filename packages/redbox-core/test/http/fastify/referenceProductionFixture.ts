@@ -1,5 +1,6 @@
-import { sourceDirectory } from '../../support/source-paths';
-import { registerAuthorizationPortal } from './authorizationRequests';
+import { createRequire } from 'node:module';
+import { sourceDirectory } from '../../support/source-paths.js';
+import { registerAuthorizationPortal } from './authorizationRequests.js';
 import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile, rm, cp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -7,21 +8,23 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { MongoClient } from 'mongodb';
 import { nothingLogger } from '@researchdatabox/sails-ng-common';
-import { createPortalFastifyApplication, createPortalFastifyHost } from '../../../src/application/portal';
+import { createPortalFastifyApplication, createPortalFastifyHost } from '../../../src/application/portal/index.js';
 
-import { prepareSelectedPersistenceIndexes } from '../../../src/persistence/maintenance';
-import { selectedAgendaMongoOptions } from '../../../src/queues/indexes';
-import { initializeBrandingPersistence, getBrandingRepository } from '../../../src/persistence/branding/runtime';
-import { initializeIdentityPersistence, getIdentityRepositories } from '../../../src/persistence/identity/runtime';
-import { initializeReferencePersistence, getReferenceRepositories } from '../../../src/persistence/reference/runtime';
-import { HttpIdentity } from '../../../src/authentication/HttpIdentity';
-import { BrandingModel } from '../../../src/model/storage/BrandingModel';
-import { referenceReadDeclarations } from '../../../src/http/referenceRoutes';
-import { persistenceStatus } from '../../../src/persistence/runtime';
-import type { PoliciesConfig } from '../../../src/config/policies.config';
-import { requestContext } from '../../../src/http/context';
-import { requestPathname } from '../../../src/http/fastify/router';
-import { assertOwnedHttpClosed } from './ownedCleanup';
+import { prepareSelectedPersistenceIndexes } from '../../../src/persistence/maintenance.js';
+import { selectedAgendaMongoOptions } from '../../../src/queues/indexes.js';
+import { initializeBrandingPersistence, getBrandingRepository } from '../../../src/persistence/branding/runtime.js';
+import { initializeIdentityPersistence, getIdentityRepositories } from '../../../src/persistence/identity/runtime.js';
+import { initializeReferencePersistence, getReferenceRepositories } from '../../../src/persistence/reference/runtime.js';
+import { HttpIdentity } from '../../../src/authentication/HttpIdentity.js';
+import { BrandingModel } from '../../../src/model/storage/BrandingModel.js';
+import { referenceReadDeclarations } from '../../../src/http/referenceRoutes.js';
+import { persistenceStatus } from '../../../src/persistence/runtime.js';
+import type { PoliciesConfig } from '../../../src/config/policies.config.js';
+import { requestContext } from '../../../src/http/context.js';
+import { requestPathname } from '../../../src/http/fastify/router.js';
+import { assertOwnedHttpClosed } from './ownedCleanup.js';
+const require = createRequire(import.meta.url);
+
 let counter = 0;
 export const referenceOrigin = 'https://portal.example.invalid';
 /** Real production application, resolved installation and host. Only disposable
@@ -38,20 +41,20 @@ export async function referenceProductionFixture(
     /** Leave administrator creation to the real production bootstrap. */
     readonly bootstrapAdministrator?: boolean;
     readonly portals?: readonly string[];
-    readonly declarations: readonly import('../../../src/http/fastify/routes').ApiRouteSource[];
+    readonly declarations: readonly import('../../../src/http/fastify/routes.js').ApiRouteSource[];
     readonly configuration?: Record<string, unknown>;
     readonly env?: Record<string, string>;
     readonly sessionCookie?: Record<string, unknown>;
     readonly rootContext?: string;
     readonly log?: typeof nothingLogger;
-    readonly pages?: import('../../../src/application/portal/pageHttpPlan').PortalPageOptions;
+    readonly pages?: import('../../../src/application/portal/pageHttpPlan.js').PortalPageOptions;
     /** Write installed artifacts/configuration only, before production discovery. */
     readonly artifacts?: (directory: string, providerDirectory: string) => Promise<void>;
     /** Installed API2 provider hooks; no alternate host/controller composition. */
     readonly hooksModule?: string;
-    readonly bindings?: import('../../../src/application/portal/application').PortalApplicationOptions['bindings'];
-    readonly httpBindings?: import('../../../src/application/portal/installation').PortalFastifySelection['bindings'];
-    readonly actions?: Readonly<Record<string, import('../../../src/http/actions/configuredActions').ConfiguredAction>>;
+    readonly bindings?: import('../../../src/application/portal/application.js').PortalApplicationOptions['bindings'];
+    readonly httpBindings?: import('../../../src/application/portal/installation.js').PortalFastifySelection['bindings'];
+    readonly actions?: Readonly<Record<string, import('../../../src/http/actions/configuredActions.js').ConfiguredAction>>;
   }
 ) {
   assert(
@@ -102,7 +105,7 @@ export async function referenceProductionFixture(
     );
     for (const name of ['views', 'assets', '.tmp/public']) await mkdir(path.join(directory, name), { recursive: true });
     if (scope?.pages)
-      await cp(path.resolve(sourceDirectory(__dirname), '../../../../../views'), path.join(directory, 'views'), { recursive: true });
+      await cp(path.resolve(sourceDirectory(import.meta.dirname), '../../../../../views'), path.join(directory, 'views'), { recursive: true });
     await scope?.artifacts?.(directory, providerDirectory);
     const configFile = path.join(directory, 'config.cjs');
     await writeFile(

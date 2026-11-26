@@ -1,5 +1,5 @@
-import { sourceDirectory } from '../../support/source-paths';
-import { golden, assertGolden, goldenKey, goldenControls } from './goldenContracts';
+import { sourceDirectory } from '../../support/source-paths.js';
+import { golden, assertGolden, goldenKey, goldenControls } from './goldenContracts.js';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
@@ -10,10 +10,10 @@ import path from 'node:path';
 import inject from 'light-my-request';
 import { parse, type Token } from 'path-to-regexp';
 import fastify, { type HTTPMethods } from 'fastify';
-import { inventory, inventoryRegistration, productionInventoryOrder } from './inventory-fixture';
-import { getMergedApiRoutes, registerCoreApiRoutes } from '../../../dist/api-routes/route-registry';
-import { validateApiRouteRequest } from '../../../dist/api-routes/validation';
-import { updateMetaRoute } from '../../../dist/api-routes/groups/records';
+import { inventory, inventoryRegistration, productionInventoryOrder } from './inventory-fixture.js';
+import { getMergedApiRoutes, registerCoreApiRoutes } from '../../../dist/api-routes/route-registry.js';
+import { validateApiRouteRequest } from '../../../dist/api-routes/validation.js';
+import { updateMetaRoute } from '../../../dist/api-routes/groups/records.js';
 
 import {
   apiRouteRegistrations,
@@ -25,11 +25,11 @@ import {
   translateRoutePath,
   type RouteRegistration,
   type RoutePrecedence,
-} from '../../../dist/http/fastify/routes';
-import { routerConstraints, routerUrl } from '../../../dist/http/fastify/router';
-import { wildcardRequestTargets } from './wildcardRequestTargets';
+} from '../../../dist/http/fastify/routes.js';
+import { routerConstraints, routerUrl } from '../../../dist/http/fastify/router.js';
+import { wildcardRequestTargets } from './wildcardRequestTargets.js';
 
-const root = path.resolve(sourceDirectory(__dirname), '../../../../..');
+const root = path.resolve(sourceDirectory(import.meta.dirname), '../../../../..');
 const paths = [...new Set(inventory.routes.map(row => expressRuntimePath(row.original.path)))];
 const query =
   'nested[key]=A+Person&tag=a&tag=b&blank=&flag=false&count=02&mix=a&mix[]=b&arr[21]=x&a[b][c][d][e][f][g]=v&bad=%ZZ&short=%E0%A4%A&__proto__[polluted]=yes&constructor[prototype][own]=yes&toString=own';

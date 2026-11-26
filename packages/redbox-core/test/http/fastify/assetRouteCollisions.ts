@@ -1,19 +1,22 @@
-import { sourcePath } from '../../support/source-paths';
-import { authorizationWitness } from './authorizationRequests';
-import { mutationWitnessCases } from './mutationWitnessSelection';
-import { assertGolden, goldenControls } from './goldenContracts';
+import { createRequire } from 'node:module';
+import { sourcePath } from '../../support/source-paths.js';
+import { authorizationWitness } from './authorizationRequests.js';
+import { mutationWitnessCases } from './mutationWitnessSelection.js';
+import { assertGolden, goldenControls } from './goldenContracts.js';
 import assert from 'node:assert/strict';
 import { mkdir, rm, writeFile, readFile, utimes } from 'node:fs/promises';
 import path from 'node:path';
-import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture';
+import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture.js';
 
-import { oidcFixture } from './oidcFixture';
-import { availablePort } from './authenticationFixture';
+import { oidcFixture } from './oidcFixture.js';
+import { availablePort } from './authenticationFixture.js';
 
-import { progressSocketHttpOwners } from '../../../src/http/integrations/progressSockets';
-import type { Wire, assetWire } from './AssetDifferentialMongo.test';
+import { progressSocketHttpOwners } from '../../../src/http/integrations/progressSockets.js';
+import type { Wire, assetWire } from './AssetDifferentialMongo.test.js';
+const require = createRequire(import.meta.url);
+
 const audit = require('../../../../support/specs/fastify-migration/evidence/reconcile-FM-031.cjs');
-const inventory = require(sourcePath(__dirname, '../../../../../support/specs/fastify-migration/evidence/FM-002.inventory.json')) as {
+const inventory = require(sourcePath(import.meta.dirname, '../../../../../support/specs/fastify-migration/evidence/FM-002.inventory.json')) as {
   routes: {
     name: string;
     method: string;
@@ -23,7 +26,7 @@ const inventory = require(sourcePath(__dirname, '../../../../../support/specs/fa
     action: string;
   }[];
 };
-const responseContracts = require(sourcePath(__dirname, 'fixtures/asset-collision-responses.json')) as Record<
+const responseContracts = require(sourcePath(import.meta.dirname, 'fixtures/asset-collision-responses.json')) as Record<
   string,
   Record<string, { status: number; static: boolean }>
 >;

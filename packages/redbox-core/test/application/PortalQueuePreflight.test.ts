@@ -1,22 +1,23 @@
+import { stubModule } from '../support/native-module-stubs.js';
 import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import sinon from 'sinon';
 import { nothingLogger } from '@researchdatabox/sails-ng-common';
-import { createPortalFastifyApplication } from '../../src/application/portal/application';
-import * as maintenance from '../../src/persistence/maintenance';
-import { persistenceStatus } from '../../src/persistence/runtime';
-import { agendaQueueDefaultJobs } from '../../src/config/agendaQueueJobs';
+import { createPortalFastifyApplication } from '../../src/application/portal/application.js';
+import * as maintenance from '../../src/persistence/maintenance.js';
+import { persistenceStatus } from '../../src/persistence/runtime.js';
+import { agendaQueueDefaultJobs } from '../../src/config/agendaQueueJobs.js';
 
-import { getMetaRoute } from '../../src/api-routes/groups/records';
+import { getMetaRoute } from '../../src/api-routes/groups/records.js';
 
 describe('production queue index preflight', () => {
   for (const mongoOverride of [false, true]) {
     it(`selects only effective backends before initializing modules (Mongo override: ${mongoOverride})`, async () => {
       const directory = await mkdtemp(join(tmpdir(), 'sr-queue-preflight-'));
       const boundary = new Error('Observed startup preflight boundary');
-      const inspect = sinon.stub(maintenance, 'prepareSelectedPersistenceIndexes').rejects(boundary);
+      const inspect = stubModule(maintenance, 'prepareSelectedPersistenceIndexes').rejects(boundary);
       try {
         const installed = join(directory, 'node_modules/test-storage');
         await mkdir(installed, { recursive: true });

@@ -1,14 +1,18 @@
-import { referenceFixtures } from '../helpers/serviceRepositories';
+import { createRequire } from 'node:module';
+import { referenceFixtures } from '../helpers/serviceRepositories.js';
+const require = createRequire(import.meta.url);
+
 const collaborators: any = {};
-import { repositoryFixtures } from '../helpers/repositoryFixtures';
-import { createSinonStubLogger } from '../logger.test';
+import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
+import { createSinonStubLogger } from '../logger.test.js';
 
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 import * as sinon from 'sinon';
-import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture, createQueryObject } from './testHelper';
+import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture, createQueryObject } from './testHelper.js';
 import { of } from 'rxjs';
-import { DateTime } from 'luxon';
+import luxon = require('luxon');
+import DateTime = luxon.DateTime;
 
 describe('ReportsService', function () {
   let fixture: any;

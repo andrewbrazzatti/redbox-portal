@@ -1,10 +1,10 @@
-import { createSinonStubLogger } from './logger.test';
+import { createSinonStubLogger } from './logger.test.js';
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 import * as sinon from 'sinon';
-import { ApplicationRuntime } from '../src/application';
+import { ApplicationRuntime } from '../src/application/index.js';
 
-import { ApiRouteDefinition, getMergedApiRoutes } from '../src/api-routes';
+import { ApiRouteDefinition, getMergedApiRoutes } from '../src/api-routes/index.js';
 import {
   CORE_RECORD_CONTRACT_COMPONENT_INVENTORY,
   createCoreRecordContractContributors,
@@ -15,12 +15,12 @@ import {
   recordSchema,
   StorageServiceResponse,
   type RecordContractContributorRegistration,
-} from '../src';
+} from '../src/index.js';
 import {
   RecordSchemaLifecycleError,
   Services as RecordSchemaServices,
   type RecordSchemaServiceDependencies,
-} from '../src/services/RecordSchemaService';
+} from '../src/services/RecordSchemaService.js';
 
 describe('owned bootstrap ordering', function () {
   const applications: ApplicationRuntime[] = [];

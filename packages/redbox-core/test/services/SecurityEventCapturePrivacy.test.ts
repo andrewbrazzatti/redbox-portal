@@ -1,19 +1,19 @@
 const collaborators: any = {};
-import { repositoryFixtures } from '../helpers/repositoryFixtures';
-import { installIdentityRepositoryMock } from '../helpers/identityMock';
+import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
+import { installIdentityRepositoryMock } from '../helpers/identityMock.js';
 import { expect } from 'chai';
-import * as lodash from 'lodash';
+import lodash = require('lodash');
 import * as sinon from 'sinon';
-import { Services as SecurityServices } from '../../src/services/SecurityEventService';
-import { Services as RecordServices } from '../../src/services/RecordsService';
-import { Services as UserServices } from '../../src/services/UsersService';
+import { Services as SecurityServices } from '../../src/services/SecurityEventService.js';
+import { Services as RecordServices } from '../../src/services/RecordsService.js';
+import { Services as UserServices } from '../../src/services/UsersService.js';
 
-import { authenticationFailureEvent } from '../../src/authentication/events';
-import { getIdentityRepositories } from '../../src/persistence/identity/runtime';
+import { authenticationFailureEvent } from '../../src/authentication/events.js';
+import { getIdentityRepositories } from '../../src/persistence/identity/runtime.js';
 
-import { DEFAULT_SIEM_REDACTION } from '../../src/configmodels/SiemConfiguration';
-import { limitPayloadSize, redactForSiem } from '../../src/services/siem/SiemPayloadRedactor';
-import { createDomainFixture, createQueryObject } from './testHelper';
+import { DEFAULT_SIEM_REDACTION } from '../../src/configmodels/SiemConfiguration.js';
+import { limitPayloadSize, redactForSiem } from '../../src/services/siem/SiemPayloadRedactor.js';
+import { createDomainFixture, createQueryObject } from './testHelper.js';
 
 describe('SIEM capture and privacy regression boundaries', () => {
   const globals = [

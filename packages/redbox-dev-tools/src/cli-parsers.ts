@@ -1,5 +1,5 @@
-import { RouteMapping } from './generators/controller';
-import { NavigationMapping, LanguageDefaultEntry } from './utils/config-helper';
+import { RouteMapping } from './generators/controller.js';
+import { NavigationMapping, LanguageDefaultEntry } from './utils/config-helper.js';
 
 // Helper functions for parsing model options
 

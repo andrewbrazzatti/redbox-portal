@@ -1,7 +1,10 @@
+import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import * as sinon from 'sinon';
+const require = createRequire(import.meta.url);
+
 const { loadPortalConfiguration } = require('@researchdatabox/redbox-core/configuration');
-import { pdfgen } from '../../src/config/pdfgen';
+import { pdfgen } from '../../src/config/pdfgen.js';
 
 const load = (config: Record<string, unknown>) =>
   loadPortalConfiguration({

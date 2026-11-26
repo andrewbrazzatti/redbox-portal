@@ -2,14 +2,15 @@
   "name": "@researchdatabox/sails-hook-redbox-pdfgen",
   "version": "1.0.0",
   "description": "ReDBox hook for PDF generation using Puppeteer",
-  "type": "commonjs",
+  "type": "module",
   "main": "dist/index.js",
   "files": [
     "dist",
     "README.md"
   ],
   "scripts": {
-    "compile": "tsc -b",
+    "build:entries": "node ../../support/build/write-native-module-entries.cjs",
+    "compile": "tsc -b && npm run build:entries",
     "prepack": "npm run compile",
     "test": "npm run test:unit && npm run test:integration:bruno",
     "test:unit": "npm run compile && redbox-hook-mocha --config ./test/unit/.mocharc.cjs ./dist-test/test/unit",
@@ -45,10 +46,25 @@
     "extension": "./extension"
   },
   "exports": {
-    ".": "./dist/index.js",
+    ".": {
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.js"
+      },
+      "import": {
+        "types": "./dist/esm-exports/index.d.ts",
+        "default": "./dist/esm-exports/index.js"
+      }
+    },
     "./extension": {
-      "types": "./dist/extension.d.ts",
-      "default": "./dist/extension.js"
+      "require": {
+        "types": "./dist/extension.d.cts",
+        "default": "./dist/extension.js"
+      },
+      "import": {
+        "types": "./dist/esm-exports/extension.d.ts",
+        "default": "./dist/esm-exports/extension.js"
+      }
     },
     "./package.json": "./package.json"
   },

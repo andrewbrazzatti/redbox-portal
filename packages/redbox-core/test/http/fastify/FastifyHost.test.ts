@@ -1,5 +1,5 @@
-import { sourceDirectory } from '../../support/source-paths';
-import { assertGoldenNext, goldenControls } from './goldenContracts';
+import { sourceDirectory } from '../../support/source-paths.js';
+import { assertGoldenNext, goldenControls } from './goldenContracts.js';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -9,8 +9,8 @@ import { createServer, request, type IncomingHttpHeaders, type Server } from 'no
 import { connect } from 'node:net';
 import { resolve } from 'node:path';
 import sinon from 'sinon';
-import { ApplicationRuntime, type ApplicationModuleFactory } from '../../../dist/application';
-import { FastifyHost, type FastifyHostOptions } from '../../../dist/http/fastify/FastifyHost';
+import { ApplicationRuntime, type ApplicationModuleFactory } from '../../../dist/application/index.js';
+import { FastifyHost, type FastifyHostOptions } from '../../../dist/http/fastify/FastifyHost.js';
 
 const deferred = () => Promise.withResolvers<void>();
 const turn = () => new Promise<void>(done => setImmediate(done));
@@ -942,7 +942,7 @@ describe('internal late-listening Fastify host', function () {
           });
           `,
         ],
-        { cwd: resolve(sourceDirectory(__dirname), '../../..'), stdio: ['ignore', 'pipe', 'pipe', 'ipc'] }
+        { cwd: resolve(sourceDirectory(import.meta.dirname), '../../..'), stdio: ['ignore', 'pipe', 'pipe', 'ipc'] }
       );
       let stdout = '',
         stderr = '';

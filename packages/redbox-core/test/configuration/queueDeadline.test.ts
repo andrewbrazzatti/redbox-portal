@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { deploymentDefaults, deploymentSchema } from '../../src/configuration/deployment';
-import { resolveStartupConfiguration } from '../../src/configuration/resolution';
+import { deploymentDefaults, deploymentSchema } from '../../src/configuration/deployment.js';
+import { resolveStartupConfiguration } from '../../src/configuration/resolution.js';
 
 describe('queue connection deadline configuration', () => {
   it('retains a supported connection deadline through strict configuration resolution', () => {

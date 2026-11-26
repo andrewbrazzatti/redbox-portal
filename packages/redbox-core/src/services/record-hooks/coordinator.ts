@@ -1,5 +1,5 @@
 import * as Effect from 'effect/Effect';
-import { cloneDeep, get } from 'lodash';
+import lodash from 'lodash';
 import {
   createPhaseContext,
   dispatchDetachedActionPlan,
@@ -62,12 +62,12 @@ function invalidConfiguration(mode: string, phase: string): never {
 }
 
 function hookOptions(hook: unknown): AnyRecord {
-  const options = get(hook, 'options') as unknown;
+  const options = lodash.get(hook, 'options') as unknown;
   return options && typeof options === 'object' && !Array.isArray(options) ? (options as AnyRecord) : {};
 }
 
 function configuredDefinitions(recordType: unknown, mode: string, phase: string): RecordHookDefinition[] {
-  const configured = get(recordType, `hooks.${mode}.${phase}`) as unknown;
+  const configured = lodash.get(recordType, `hooks.${mode}.${phase}`) as unknown;
   if (configured === undefined) {
     return [];
   }
@@ -88,11 +88,11 @@ function parseHookDefinition(
   if (!hook || typeof hook !== 'object' || Array.isArray(hook)) {
     invalidConfiguration(mode, phase);
   }
-  const expression = String(get(hook, 'function') ?? '').trim();
+  const expression = String(lodash.get(hook, 'function') ?? '').trim();
   if (!expression) {
     invalidConfiguration(mode, phase);
   }
-  const actionId = resolveActionId(get(hook, 'id'), mode, phase, index, expression);
+  const actionId = resolveActionId(lodash.get(hook, 'id'), mode, phase, index, expression);
   if (seenIds.has(actionId)) {
     throw new RecordHookConfigurationError(`Duplicate ${phase} hook id '${actionId}' for ${mode}.`);
   }
@@ -241,7 +241,7 @@ export class RecordHookCoordinator {
     mode: string,
     invoke: (hook: RecordHookDefinition, index: number) => unknown
   ): ActionExecutionAction[] {
-    const configured = get(recordType, `hooks.${mode}.post`) as unknown;
+    const configured = lodash.get(recordType, `hooks.${mode}.post`) as unknown;
     if (!Array.isArray(configured)) {
       return [];
     }
@@ -319,7 +319,7 @@ export class RecordHookCoordinator {
       const fn = this.options.resolveHook(hook, mode, 'postSync');
       let hookInput = hookInputs.get(index);
       if (hookInput === undefined) {
-        hookInput = cloneDeep(response) as AnyRecord;
+        hookInput = lodash.cloneDeep(response) as AnyRecord;
         hookInputs.set(index, hookInput);
       }
       return fn(oid, currentRecord, hookOptions(hook), user, hookInput);

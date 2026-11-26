@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module';
 import {
   ValidatorsSupport,
   formValidatorsSharedDefinitions,
@@ -9,24 +10,26 @@ import type {
   RecordValidationRequest,
   RecordValidationResult,
   ResolvedRecordValidationResult,
-} from '../../src/services/RecordValidationService';
+} from '../../src/services/RecordValidationService.js';
+
+const require = createRequire(import.meta.url);
 
 const {
   clearCapturedOpenTelemetryMeasurements,
   getCapturedOpenTelemetryMeasurements,
-} = require('../setup') as typeof import('../setup');
+} = require('../setup') as typeof import('../setup.js');
 const {
   RECORD_VALIDATION_DIAGNOSTIC_CODES,
   resolveValidationMode,
   RecordValidation,
 } = require('../../src/services/RecordValidationService') as
-  typeof import('../../src/services/RecordValidationService');
+  typeof import('../../src/services/RecordValidationService.js');
 const { createRecordValidationFixture, validationForm } = require('../fixtures/record-validation.fixtures') as
-  typeof import('../fixtures/record-validation.fixtures');
-import { createSinonStubLogger } from '../logger.test';
+  typeof import('../fixtures/record-validation.fixtures.js');
+import { createSinonStubLogger } from '../logger.test.js';
 import * as sinon from 'sinon';
 const { Services: DomSanitizerServices } = require('../../src/services/DomSanitizerService') as
-  typeof import('../../src/services/DomSanitizerService');
+  typeof import('../../src/services/DomSanitizerService.js');
 
 let expect: Chai.ExpectStatic;
 

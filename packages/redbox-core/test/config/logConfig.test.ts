@@ -1,4 +1,7 @@
-import { sourcePath } from '../support/source-paths';
+import { createRequire } from 'node:module';
+import { sourcePath } from '../support/source-paths.js';
+const require = createRequire(import.meta.url);
+
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 import { Writable } from 'stream';
@@ -8,13 +11,13 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import * as sinon from 'sinon';
 import { ILogger, isLogger, logAtLevel, nothingLogger } from '@researchdatabox/sails-ng-common';
-import { bindExtensionFactory } from '../../src/extensions/bindings';
-import { isPinoLogger, log, logfmtTransportOptions } from '../../src/config/log.config';
-import { createSinonStubLogger } from '../logger.test';
+import { bindExtensionFactory } from '../../src/extensions/bindings.js';
+import { isPinoLogger, log, logfmtTransportOptions } from '../../src/config/log.config.js';
+import { createSinonStubLogger } from '../logger.test.js';
 import assert from 'node:assert/strict';
-import { InvalidCacheEntryError } from '../../src/persistence/cache/validation';
-import { DuplicateCacheEntryError } from '../../src/persistence/cache/errors';
-import { ApplicationRuntime } from '../../src/application';
+import { InvalidCacheEntryError } from '../../src/persistence/cache/validation.js';
+import { DuplicateCacheEntryError } from '../../src/persistence/cache/errors.js';
+import { ApplicationRuntime } from '../../src/application/index.js';
 
 type LogLine = { level: string; name?: string; msg?: string; [key: string]: unknown };
 
@@ -121,7 +124,7 @@ describe('log config', function () {
   });
 
   it('preserves logfmt field names and string values on one line per event', async function () {
-    const createTransport = require(sourcePath(__dirname, '../../logfmt-transport.cjs'));
+    const createTransport = require(sourcePath(import.meta.dirname, '../../logfmt-transport.cjs'));
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'logfmt-transport-'));
     const file = path.join(dir, 'out.log');
     const transport = await createTransport({ ...logfmtTransportOptions, destination: file, sync: true });

@@ -1,12 +1,15 @@
+const require = createRequire(import.meta.url);
+
 const collaborators: any = {};
 const hooks = new Map<string, unknown>();
-import { createSinonStubLogger } from '../logger.test';
+import { createRequire } from 'node:module';
+import { createSinonStubLogger } from '../logger.test.js';
 
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 import * as sinon from 'sinon';
-import { solr } from '../../src/config/solr.config';
-import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture } from './testHelper';
+import { solr } from '../../src/config/solr.config.js';
+import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture } from './testHelper.js';
 
 describe('SolrSearchService', function () {
   let fixture: any;

@@ -1,11 +1,14 @@
-import { repositoryFixtures } from './repositoryFixtures';
-import { repositoryFixtures as fixtures } from './repositoryFixtures';
-import { projectReferenceFields } from '../../src/persistence/reference/selection';
-import { secretLeaseRepository } from '../services/legacySecretLeases';
-import { PersistenceError } from '../../src/persistence/errors';
+import { createRequire } from 'node:module';
+import { repositoryFixtures } from './repositoryFixtures.js';
+import { repositoryFixtures as fixtures } from './repositoryFixtures.js';
+import { projectReferenceFields } from '../../src/persistence/reference/selection.js';
+import { secretLeaseRepository } from '../services/legacySecretLeases.js';
+import { PersistenceError } from '../../src/persistence/errors.js';
 
 // A fixture may return a promise or use a callback. Both are test data sources;
 // no runtime model discovery, codecs, datastore mappings or callbacks live here.
+const require = createRequire(import.meta.url);
+
 export async function fixtureResult(value: any): Promise<any> {
   if (value?.then) return value;
   if (value?.exec)

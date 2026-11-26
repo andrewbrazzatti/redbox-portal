@@ -1,13 +1,14 @@
-import type { PersistenceOwner } from '../../src/persistence/owner';
+import { stubModule } from '../support/native-module-stubs.js';
+import type { PersistenceOwner } from '../../src/persistence/owner.js';
 import assert from 'node:assert/strict';
 import * as sinon from 'sinon';
 import { MongoClient, ObjectId } from 'mongodb';
-import * as runtime from '../../src/persistence/runtime';
-import * as storage from '../../src/persistence/storage/runtime';
-import { executeStorageQuery } from '../../src/persistence/storage/NamedQueryTargets';
-import { namedQueryTarget } from '../../src/persistence/reference/NamedQueryExecution';
-import type { CorePrismaClient } from '../../src/persistence/prisma/client';
-import { prismaModelFilter } from '../../src/persistence/prisma/modelFilter';
+import * as runtime from '../../src/persistence/runtime.js';
+import * as storage from '../../src/persistence/storage/runtime.js';
+import { executeStorageQuery } from '../../src/persistence/storage/NamedQueryTargets.js';
+import { namedQueryTarget } from '../../src/persistence/reference/NamedQueryExecution.js';
+import type { CorePrismaClient } from '../../src/persistence/prisma/client.js';
+import { prismaModelFilter } from '../../src/persistence/prisma/modelFilter.js';
 
 describe('storage named-query translation', () => {
   const app = {
@@ -24,7 +25,7 @@ describe('storage named-query translation', () => {
     });
     await runtime.initializePersistence(app);
     client = await runtime.prismaDatabase(app, 'mongodb');
-    sinon.stub(storage, 'getStorageRepositories');
+    stubModule(storage, 'getStorageRepositories');
   });
   afterEach(async () => {
     await runtime.cleanupPersistence(app);

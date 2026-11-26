@@ -1,13 +1,13 @@
-import { referenceFixtures, configurationFixtures } from '../helpers/serviceRepositories';
+import { referenceFixtures, configurationFixtures } from '../helpers/serviceRepositories.js';
 const collaborators: any = {};
 let fixture: any;
-import { repositoryFixtures } from '../helpers/repositoryFixtures';
+import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
 let expect: Chai.ExpectStatic;
 import("chai").then(mod => expect = mod.expect);
 import * as sinon from 'sinon';
 import { firstValueFrom, of } from 'rxjs';
-import { Services } from '../../src/services/DashboardTypesService';
-import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture } from './testHelper';
+import { Services } from '../../src/services/DashboardTypesService.js';
+import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture } from './testHelper.js';
 
 describe('DashboardTypesService', function () {
   let service: Services.DashboardTypes;

@@ -1,7 +1,7 @@
-import { brandingFixtures } from './serviceRepositories';
-import { getCacheEntryRepository } from '../../src/persistence/cache/runtime';
-import { Services as Themes } from '../../src/branding/BrandingThemeCss';
-import { Services as Typefaces } from '../../src/branding/BrandingTypeface';
+import { brandingFixtures } from './serviceRepositories.js';
+import { getCacheEntryRepository } from '../../src/persistence/cache/runtime.js';
+import { Services as Themes } from '../../src/branding/BrandingThemeCss.js';
+import { Services as Typefaces } from '../../src/branding/BrandingTypeface.js';
 
 /** Explicit collaborators for the existing branding repository contract fixtures. */
 export function brandingInput(fixture: { config: any; log: any }, disk?: any) {

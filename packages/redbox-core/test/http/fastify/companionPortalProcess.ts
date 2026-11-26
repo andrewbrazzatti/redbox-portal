@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import { createServer, request as upstreamRequest } from 'node:http';
 import https from 'node:https';
@@ -5,14 +6,16 @@ import { once } from 'node:events';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { rawSocketFixture, canonical } from './rawSocketFixture';
-import { persistenceStatus } from '../../../src/persistence/runtime';
+import { rawSocketFixture, canonical } from './rawSocketFixture.js';
+import { persistenceStatus } from '../../../src/persistence/runtime.js';
 import WebSocket from 'ws';
-import { availablePort } from './authenticationFixture';
-import { resumableUploadRoutes } from '../../../src/http/uploadRoutes';
-import { getMetaRoute, updateMetaRoute, addDataStreamsRoute } from '../../../src/api-routes/groups/records';
-import { portalCompanion } from '../../../src/application/portal/rawHttp';
-import { NativeMongoSessionStore } from '../../../src/http/fastify/session';
+import { availablePort } from './authenticationFixture.js';
+import { resumableUploadRoutes } from '../../../src/http/uploadRoutes.js';
+import { getMetaRoute, updateMetaRoute, addDataStreamsRoute } from '../../../src/api-routes/groups/records.js';
+import { portalCompanion } from '../../../src/application/portal/rawHttp.js';
+import { NativeMongoSessionStore } from '../../../src/http/fastify/session.js';
+const require = createRequire(import.meta.url);
+
 export async function run() {
   const native = true;
   const mode = process.argv[3] ?? 'enabled';

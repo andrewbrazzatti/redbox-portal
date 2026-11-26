@@ -1,5 +1,6 @@
-import { goldenControls } from './goldenContracts';
-import { assertProductionContract } from './productionContracts';
+import { createRequire } from 'node:module';
+import { goldenControls } from './goldenContracts.js';
+import { assertProductionContract } from './productionContracts.js';
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import sinon from 'sinon';
@@ -9,13 +10,15 @@ import {
   integrationDeclarations,
   brandingOperationRoutes,
   vocabularyIntegrationRoutes,
-} from '../../../src/http/integrationRoutes';
-import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture';
+} from '../../../src/http/integrationRoutes.js';
+import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture.js';
 
-import { integrationProviderFixture } from './integrationProviderFixture';
-import { seedIntegrations, normalizeIntegrations } from './integrationDifferentialSupport';
-import { wire, session, settleMutationWork } from './mutationDifferentialSupport';
-import { onReplacement } from './requestReplacementHook';
+import { integrationProviderFixture } from './integrationProviderFixture.js';
+import { seedIntegrations, normalizeIntegrations } from './integrationDifferentialSupport.js';
+import { wire, session, settleMutationWork } from './mutationDifferentialSupport.js';
+import { onReplacement } from './requestReplacementHook.js';
+const require = createRequire(import.meta.url);
+
 const routes = [
   ...brandingOperationRoutes.filter(route => ['createPreview', 'preview'].includes(route.action)),
   ...vocabularyIntegrationRoutes.filter(route => route.action === 'sync'),

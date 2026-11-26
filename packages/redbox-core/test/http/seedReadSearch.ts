@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { solr } from '../../src/config/solr.config';
+import { solr } from '../../src/config/solr.config.js';
 
 export async function seedReadSearch(f: { brand: { id: string }; otherBrand: { id: string } }): Promise<void> {
   assert(process.env.HTTP_READ_SOLR_PORT, 'real Solr required');

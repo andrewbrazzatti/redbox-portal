@@ -2,8 +2,8 @@ import { expect } from 'chai';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { PageArtifacts } from '../../src/pages/Artifacts';
-import { pageLocals } from '../../src/pages/locals';
+import { PageArtifacts } from '../../src/pages/Artifacts.js';
+import { pageLocals } from '../../src/pages/locals.js';
 
 const input = { root: '', origin: 'http://localhost', brand: { name: 'default' }, portal: 'portal',
   typeface: null, faviconUrl: '/default/portal/images/favicon', settings: {}, config: {},

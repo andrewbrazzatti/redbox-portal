@@ -6,8 +6,8 @@ import {
   recordConcurrencyMetadataSchema,
   recordSaveIssueSchema,
   storageServiceResponseSchema,
-} from '../../src/api-routes/schemas/responses';
-import { formatRecordEntityTag } from '../../src/RecordEntityTag';
+} from '../../src/api-routes/schemas/responses.js';
+import { formatRecordEntityTag } from '../../src/RecordEntityTag.js';
 
 describe('record-save issue response schema', function () {
   let expect: Chai.ExpectStatic;

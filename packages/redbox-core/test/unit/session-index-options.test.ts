@@ -1,7 +1,8 @@
+import { stubModule } from '../support/native-module-stubs.js';
 import assert from 'node:assert/strict';
 import * as sinon from 'sinon';
-import * as runtime from '../../src/persistence/runtime';
-import { prepareSessionIndexes } from '../../src/persistence/sessions/indexes';
+import * as runtime from '../../src/persistence/runtime.js';
+import { prepareSessionIndexes } from '../../src/persistence/sessions/indexes.js';
 
 describe('session TTL index option inspection', () => {
   const sandbox = sinon.createSandbox();
@@ -15,7 +16,7 @@ describe('session TTL index option inspection', () => {
       existing = [{ key, ...options }];
       return options.name;
     });
-    sandbox.stub(runtime, 'mongoSessionDatabase').resolves({
+    stubModule(runtime, 'mongoSessionDatabase', sandbox).resolves({
       listCollections: () => ({ next: async () => ({ name: 'sessions' }) }),
       collection: () => ({ listIndexes: () => ({ toArray: async () => existing }), createIndex: create }),
     } as never);

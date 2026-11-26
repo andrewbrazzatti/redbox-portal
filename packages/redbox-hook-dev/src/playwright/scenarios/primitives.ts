@@ -1,6 +1,6 @@
 import type { FormConfigFrame } from '@researchdatabox/sails-ng-common';
-import { scenarioForm, textField } from '../fields';
-import type { ScenarioNames } from '../types';
+import { scenarioForm, textField } from '../fields.js';
+import type { ScenarioNames } from '../types.js';
 
 export function primitiveForm(names: ScenarioNames, id: string): FormConfigFrame {
   const fields: FormConfigFrame['componentDefinitions'] = [textField('title', 'Title', 'Component values')];

@@ -1,10 +1,11 @@
+import { stubModule } from '../support/native-module-stubs.js';
 import assert from 'node:assert/strict';
 import sinon from 'sinon';
-import * as brandingPersistence from '../../src/persistence/branding/runtime';
-import { nativeBindingFixture } from './nativeBindingFixture';
-import { createDefaultPortalHost } from '../../src/application/portal';
-import { resolveCompanionConfiguration } from '../../src/config/companionDefaults';
-import { portalCompanion } from '../../src/application/portal/rawHttp';
+import * as brandingPersistence from '../../src/persistence/branding/runtime.js';
+import { nativeBindingFixture } from './nativeBindingFixture.js';
+import { createDefaultPortalHost } from '../../src/application/portal/index.js';
+import { resolveCompanionConfiguration } from '../../src/config/companionDefaults.js';
+import { portalCompanion } from '../../src/application/portal/rawHttp.js';
 
 describe('production Companion configuration binding', function () {
   this.timeout(30000);
@@ -22,7 +23,7 @@ describe('production Companion configuration binding', function () {
       let host: Awaited<ReturnType<typeof createDefaultPortalHost>> | undefined;
       try {
         // Input-binding test: real production owner, with uninitialized domain ports.
-        sandbox.stub(brandingPersistence, 'getBrandingRepository').returns({} as never);
+        stubModule(brandingPersistence, 'getBrandingRepository', sandbox).returns({} as never);
         sandbox.stub(f.portal.data.disks, 'get').returns({ stagingDisk: () => ({}), primaryDisk: () => ({}),
           getStagingDiskConfig: () => ({ driver: 's3' }) } as never);
         sandbox.stub(f.portal.data.records, 'get').returns({} as never);

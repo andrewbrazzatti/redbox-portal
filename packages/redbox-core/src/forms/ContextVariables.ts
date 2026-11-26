@@ -1,4 +1,4 @@
-import { get as _get, escape as _escape } from 'lodash';
+import lodash from 'lodash';
 import { RecordContextVariableConfig } from '../config/record.config.js';
 
 export type ContextVariablesConfigMap = Record<string, RecordContextVariableConfig>;
@@ -62,7 +62,7 @@ export class ContextVariables {
       return '';
     }
     const path = basePath ? `${basePath}.${field}` : field;
-    return _get(recordData, path);
+    return lodash.get(recordData, path);
   }
 
   private resolveFromRequest(req: ContextVariableRequest, config: RecordContextVariableConfig): unknown {
@@ -77,9 +77,9 @@ export class ContextVariables {
 
     let value: unknown = '';
     if (sourceType === 'user') {
-      value = _get(req, `user.${field}`);
+      value = lodash.get(req, `user.${field}`);
     } else if (sourceType === 'session') {
-      value = _get(req, `session.${field}`);
+      value = lodash.get(req, `session.${field}`);
     } else if (sourceType === 'param') {
       value = req.param(field);
     } else if (sourceType === 'header') {
@@ -103,7 +103,7 @@ export class ContextVariables {
         return fromGet;
       }
     }
-    return _get(req, `headers.${normalizedName}`);
+    return lodash.get(req, `headers.${normalizedName}`);
   }
 
   private resolveParsedUrlValue(value: unknown, searchParam?: string): string {
@@ -125,8 +125,8 @@ export class ContextVariables {
       return '';
     }
     if (typeof value === 'object') {
-      return _escape(JSON.stringify(value));
+      return lodash.escape(JSON.stringify(value));
     }
-    return _escape(String(value));
+    return lodash.escape(String(value));
   }
 }

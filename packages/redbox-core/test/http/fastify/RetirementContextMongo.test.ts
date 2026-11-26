@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import sinon from 'sinon';
-import type { ConfiguredActionContext } from '../../../src/http/actions/configuredActions';
-import { mutationDeclarations } from '../../../src/http/mutationRoutes';
-import { referenceReadDeclarations } from '../../../src/http/referenceRoutes';
-import { referenceOrigin, referenceProductionFixture } from './referenceProductionFixture';
-import { normalizeMutation, session, wire, type Wire } from './mutationDifferentialSupport';
-import { assertGolden, golden, goldenControls } from './goldenContracts';
-import { withoutSideEffects } from './noSideEffects';
+import type { ConfiguredActionContext } from '../../../src/http/actions/configuredActions.js';
+import { mutationDeclarations } from '../../../src/http/mutationRoutes.js';
+import { referenceReadDeclarations } from '../../../src/http/referenceRoutes.js';
+import { referenceOrigin, referenceProductionFixture } from './referenceProductionFixture.js';
+import { normalizeMutation, session, wire, type Wire } from './mutationDifferentialSupport.js';
+import { assertGolden, golden, goldenControls } from './goldenContracts.js';
+import { withoutSideEffects } from './noSideEffects.js';
 
 describe('Named configured actions through production HTTP', function () {
   this.timeout(120000);

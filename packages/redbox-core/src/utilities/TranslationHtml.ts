@@ -1,4 +1,4 @@
-import domPurify from 'dompurify';
+import domPurify = require('dompurify');
 import { requireFromCore } from './modulePaths.mjs';
 import {
   filterTranslationHtmlClasses,

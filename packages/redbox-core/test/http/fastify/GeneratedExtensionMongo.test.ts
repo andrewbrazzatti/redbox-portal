@@ -1,27 +1,30 @@
-import { sourceDirectory } from '../../support/source-paths';
+import { createRequire } from 'node:module';
+import { sourceDirectory } from '../../support/source-paths.js';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtemp, mkdir, readFile, writeFile, symlink, cp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import type { FastifyRequest, FastifyReply } from 'fastify';
-import type { ApplicationModule } from '../../../src/application';
-import { bindExtensionFactory, type ExtensionFactory, type RedboxExtensionV2 } from '../../../src/extensions';
-import { portalHttpPolicies } from '../../../src/application/portal/httpPolicies';
-import { portalPageRenderingInput } from '../../../src/application/portal/pageHttpPlan';
+import type { ApplicationModule } from '../../../src/application/index.js';
+import { bindExtensionFactory, type ExtensionFactory, type RedboxExtensionV2 } from '../../../src/extensions/index.js';
+import { portalHttpPolicies } from '../../../src/application/portal/httpPolicies.js';
+import { portalPageRenderingInput } from '../../../src/application/portal/pageHttpPlan.js';
 import {
   PageArtifacts,
   prepareNativePage,
   renderPageShell,
   sendPageResponse,
   type PageRenderingInput,
-} from '../../../src/http';
-import { bindControllerFactory, type ControllerFactory } from '../../../src/http';
-import { createNativeCsrf } from '../../../src/http/fastify/csrf';
-import { HttpFailure } from '../../../src/http/fastify/errorBoundary';
-import { referenceReadDeclarations } from '../../../src/http/referenceRoutes';
-import { referenceProductionFixture } from './referenceProductionFixture';
-import { wire } from './mutationDifferentialSupport';
+} from '../../../src/http/index.js';
+import { bindControllerFactory, type ControllerFactory } from '../../../src/http/index.js';
+import { createNativeCsrf } from '../../../src/http/fastify/csrf.js';
+import { HttpFailure } from '../../../src/http/fastify/errorBoundary.js';
+import { referenceReadDeclarations } from '../../../src/http/referenceRoutes.js';
+import { referenceProductionFixture } from './referenceProductionFixture.js';
+import { wire } from './mutationDifferentialSupport.js';
+
+const require = createRequire(import.meta.url);
 
 type Operation = (request: FastifyRequest) => Promise<unknown>;
 type Example = ApplicationModule & { greet(): Promise<string> };
@@ -41,7 +44,7 @@ interface GeneratedHook {
     ReviewAppPageController: {
       render(request: FastifyRequest, reply: FastifyReply, view: string, title: string): Promise<unknown>;
     };
-  }): readonly import('../../../src/http').BoundControllerFactory[];
+  }): readonly import('../../../src/http/index.js').BoundControllerFactory[];
 }
 interface WorkInput {
   ensureNamedQuery(name: string, query: Readonly<Record<string, unknown>>): Promise<void>;
@@ -52,7 +55,7 @@ describe('FM-037 generated API2 extension on production Fastify', function () {
   this.timeout(300000);
   it('boots a strict generated extension, adds a method, recompiles and boots the same installed extension again', async () => {
     assert(process.env.HTTP_PILOT_TEST_MONGO_URL && process.env.HTTP_READ_SOLR_PORT, 'Disposable Mongo/Solr required');
-    const repository = path.resolve(sourceDirectory(__dirname), '../../../../..');
+    const repository = path.resolve(sourceDirectory(import.meta.dirname), '../../../../..');
     const directory = await mkdtemp(path.join(tmpdir(), 'fm037-generated-'));
     let pageArtifacts: PageArtifacts | undefined;
     let fixture: Awaited<ReturnType<typeof referenceProductionFixture>> | undefined;

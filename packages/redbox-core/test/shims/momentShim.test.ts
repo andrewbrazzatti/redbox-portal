@@ -1,7 +1,8 @@
 let expect: Chai.ExpectStatic;
 import("chai").then(mod => expect = mod.expect);
-import { momentShim, mapMomentToLuxonFormat } from '../../src/shims';
-import { DateTime } from 'luxon';
+import { momentShim, mapMomentToLuxonFormat } from '../../src/shims/index.js';
+import luxon = require('luxon');
+import DateTime = luxon.DateTime;
 
 describe('momentShim', () => {
     describe('mapMomentToLuxonFormat', () => {

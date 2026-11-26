@@ -1,4 +1,4 @@
-import type { NamedQueryParam } from '../../src/config/namedQuery.config';
+import type { NamedQueryParam } from '../../src/config/namedQuery.config.js';
 
 export const defaultQueryTitle = 'Référence 🌏';
 export const namedQueryDefaultDefinitions: ReadonlyArray<{ name: string; parameter: NamedQueryParam }> = [

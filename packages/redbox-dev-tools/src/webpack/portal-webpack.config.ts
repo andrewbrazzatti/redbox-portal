@@ -1,7 +1,10 @@
+import { createRequire } from 'node:module';
 import * as path from 'path';
 import type { Configuration } from 'webpack';
 
 // Plugins (CommonJS require due to compatibility)
+const require = createRequire(import.meta.url);
+
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 const CopyPlugin = require('copy-webpack-plugin');
 const CssMinimizerPlugin = require('css-minimizer-webpack-plugin');

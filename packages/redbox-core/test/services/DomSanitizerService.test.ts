@@ -1,11 +1,14 @@
+import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
-import {createSinonStubLogger} from "../logger.test";
+import {createSinonStubLogger} from "../logger.test.js";
+
+const require = createRequire(import.meta.url);
 
 let expect: Chai.ExpectStatic;
 import("chai").then(mod => expect = mod.expect);
 import * as sinon from 'sinon';
-import { createDomainFixture } from './testHelper';
-import { dompurify as dompurifyConfig, safeHtmlUriRegexp, safeSvgUriRegexp } from '../../src/config/dompurify.config';
+import { createDomainFixture } from './testHelper.js';
+import { dompurify as dompurifyConfig, safeHtmlUriRegexp, safeSvgUriRegexp } from '../../src/config/dompurify.config.js';
 
 describe('DomSanitizerService', function() {
   it('defers jsdom until synchronous sanitization and propagates missing jsdom', () => {

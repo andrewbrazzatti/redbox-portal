@@ -1,6 +1,6 @@
 import type { FormConfigFrame, FormExpressionsConfigFrame } from '@researchdatabox/sails-ng-common';
-import { scenarioForm, textField } from '../fields';
-import type { ScenarioNames } from '../types';
+import { scenarioForm, textField } from '../fields.js';
+import type { ScenarioNames } from '../types.js';
 
 const derived = (name: string, condition: string, template: string): FormExpressionsConfigFrame => ({
   name,

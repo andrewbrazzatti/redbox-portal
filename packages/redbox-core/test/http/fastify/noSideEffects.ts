@@ -1,12 +1,12 @@
-import { captureAuthorizationRequests } from './authorizationRequests';
+import { captureAuthorizationRequests } from './authorizationRequests.js';
 import assert from 'node:assert/strict';
 import { channel } from 'node:diagnostics_channel';
 import type { ClientRequest } from 'node:http';
 import sinon, { type SinonSpy } from 'sinon';
-import { drainHttpRequests } from '../../../src/middleware/requestLifetime';
-import type { RecordSchemaCreateGrantReferenceInput } from '../../../src/model/storage/record-schema';
-import { drainAcceptedPersistenceWork } from '../../../src/persistence/runtime';
-import { mutationCollections, settleMutationWork, type Fixture } from './mutationDifferentialSupport';
+import { drainHttpRequests } from '../../../src/middleware/requestLifetime.js';
+import type { RecordSchemaCreateGrantReferenceInput } from '../../../src/model/storage/record-schema.js';
+import { drainAcceptedPersistenceWork } from '../../../src/persistence/runtime.js';
+import { mutationCollections, settleMutationWork, type Fixture } from './mutationDifferentialSupport.js';
 
 const collections = [
   'user',

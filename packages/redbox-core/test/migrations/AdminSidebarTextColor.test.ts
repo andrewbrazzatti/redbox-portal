@@ -1,11 +1,12 @@
+import { stubModule } from '../support/native-module-stubs.js';
 import assert from 'node:assert/strict';
 import { nothingLogger } from '@researchdatabox/sails-ng-common';
-import type { ApplicationMigration } from '../../src/application/migrations';
-import { migrateBrandingSidebar } from '../../src/persistence/branding/sidebarMigration';
-import * as brandingPersistence from '../../src/persistence/branding/runtime';
-import type { CorePrismaClient, StoragePrismaClient } from '../../src/persistence/prisma/client';
+import type { ApplicationMigration } from '../../src/application/migrations.js';
+import { migrateBrandingSidebar } from '../../src/persistence/branding/sidebarMigration.js';
+import * as brandingPersistence from '../../src/persistence/branding/runtime.js';
+import type { CorePrismaClient, StoragePrismaClient } from '../../src/persistence/prisma/client.js';
 import * as sinon from 'sinon';
-import { nativeBindingFixture } from '../application/nativeBindingFixture';
+import { nativeBindingFixture } from '../application/nativeBindingFixture.js';
 
 let expect: Chai.ExpectStatic;
 const sidebarLedgerName = '20261014T000000-admin-sidebar-text-color';
@@ -58,7 +59,7 @@ describe('Admin sidebar text colour migration', function () {
   after(async () => fixture?.close());
 
   beforeEach(() => {
-    repositoryStub = sinon.stub(brandingPersistence, 'getBrandingRepository');
+    repositoryStub = stubModule(brandingPersistence, 'getBrandingRepository');
     info = sinon.spy(nothingLogger, 'info');
   });
   afterEach(() => {

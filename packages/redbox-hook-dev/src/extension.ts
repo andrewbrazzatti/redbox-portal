@@ -1,5 +1,5 @@
 import type { RedboxExtensionV2 } from '@researchdatabox/redbox-core/extensions';
-import { getDevelopmentRegistration } from './registration';
+import { getDevelopmentRegistration } from './registration.js';
 import { convertBuiltinRecordTypeHooks } from '@researchdatabox/redbox-core/record-types';
 
 export function registerRedboxExtension(): RedboxExtensionV2 {

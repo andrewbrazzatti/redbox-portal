@@ -1,6 +1,7 @@
 'use strict';
 
 const { spawnSync } = require('node:child_process');
+const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const ts = require('typescript');
@@ -29,11 +30,17 @@ if (fs.lstatSync(output, { throwIfNoEntry: false })?.isSymbolicLink()) {
 
 // Build mode leaves old output and can reuse a cache outside the output.
 const receipt = path.join(output, '.inputs.json');
+// A project that post-processes emitted files can invalidate those files when
+// its post-processing changes without a TypeScript source change.
+const emitInputs = process.argv.slice(3).map(file =>
+  [file, createHash('sha256').update(fs.readFileSync(file)).digest('hex')]
+);
 const inputs = JSON.stringify({
   project: configPath,
   compiler: ts.version,
   rootDir: config.options.rootDir,
   files: config.fileNames.sort(),
+  ...(emitInputs.length ? { emitInputs } : {}),
 }) + '\n';
 const rebuild = !fs.existsSync(receipt) || fs.readFileSync(receipt, 'utf8') !== inputs;
 if (rebuild) {

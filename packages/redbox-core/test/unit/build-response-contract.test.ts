@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 
-import type { BuildResponseType } from '../../src';
+import type { BuildResponseType } from '../../src/index.js';
 
 function assertRawResponseRestrictionsTypeCheck(): void {
   const unsupportedMedia = {

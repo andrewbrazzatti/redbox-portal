@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import sinon from 'sinon';
-import { formatRecordEntityTag } from '../../../src/RecordEntityTag';
-import type { RecordSaveResponse } from '../../../src/RecordSaveResponse';
-import { mutationDeclarations } from '../../../src/http/mutationRoutes';
-import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture';
-import { normalizeMutation, session, settleMutationWork, wire } from './mutationDifferentialSupport';
-import { assertGolden, goldenControls } from './goldenContracts';
+import { formatRecordEntityTag } from '../../../src/RecordEntityTag.js';
+import type { RecordSaveResponse } from '../../../src/RecordSaveResponse.js';
+import { mutationDeclarations } from '../../../src/http/mutationRoutes.js';
+import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture.js';
+import { normalizeMutation, session, settleMutationWork, wire } from './mutationDifferentialSupport.js';
+import { assertGolden, goldenControls } from './goldenContracts.js';
 
 describe('Committed browser record save warnings', function () {
   this.timeout(120000);

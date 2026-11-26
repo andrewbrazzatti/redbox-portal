@@ -3,11 +3,11 @@ import {
     TemplateCompileInput,
     consoleLogger,
 } from "@researchdatabox/sails-ng-common";
-import { ConstructFormConfigVisitor } from "../../src/visitor/construct.visitor";
-import { TemplateFormConfigVisitor } from "../../src/visitor/template.visitor";
+import { ConstructFormConfigVisitor } from "../../src/visitor/construct.visitor.js";
+import { TemplateFormConfigVisitor } from "../../src/visitor/template.visitor.js";
 
-import { formConfigExample1 } from "./example-data";
-import { reusableFormDefinitions } from "../../src";
+import { formConfigExample1 } from "./example-data.js";
+import { reusableFormDefinitions } from "../../src/index.js";
 
 let expect: Chai.ExpectStatic;
 import("chai").then(mod => expect = mod.expect);

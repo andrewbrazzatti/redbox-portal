@@ -3,12 +3,12 @@ import sinon from 'sinon';
 
 
 
-import { repositoryFixtures } from '../../helpers/repositoryFixtures';
-import { APP_CONFIG_SECRET_MASK, AppConfigs } from '../../../src/configuration/AppConfigs';
-import { ConfigModelRegistry } from '../../../src/configuration/ConfigModelRegistry';
-import { configurationFixtures } from '../../helpers/serviceRepositories';
-import { createDomainFixture } from '../../services/testHelper';
-import { normalizeSiemConfiguration, SiemConfigurationError } from '../../../src/configmodels/SiemConfiguration';
+import { repositoryFixtures } from '../../helpers/repositoryFixtures.js';
+import { APP_CONFIG_SECRET_MASK, AppConfigs } from '../../../src/configuration/AppConfigs.js';
+import { ConfigModelRegistry } from '../../../src/configuration/ConfigModelRegistry.js';
+import { configurationFixtures } from '../../helpers/serviceRepositories.js';
+import { createDomainFixture } from '../../services/testHelper.js';
+import { normalizeSiemConfiguration, SiemConfigurationError } from '../../../src/configmodels/SiemConfiguration.js';
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 const target = { id: 'one', adapterType: 'cef', endpointUrl: 'https://collector.example/ingest' };

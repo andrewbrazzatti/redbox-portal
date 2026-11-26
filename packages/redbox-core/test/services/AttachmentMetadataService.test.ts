@@ -1,10 +1,10 @@
-import { attachmentFixture } from '../helpers/attachmentFixture';
-import { repositoryFixtures } from '../helpers/repositoryFixtures';
+import { attachmentFixture } from '../helpers/attachmentFixture.js';
+import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 import * as sinon from 'sinon';
 import { inspect } from 'node:util';
-import { createDomainFixture, installRepositoryFixtures, restoreRepositoryFixtures } from './testHelper';
+import { createDomainFixture, installRepositoryFixtures, restoreRepositoryFixtures } from './testHelper.js';
 
 describe('AttachmentMetadataService mutation journal', function () {
   let model: any;

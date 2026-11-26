@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
-import { PersistenceError, safePersistenceFailure } from '../../src/persistence/errors';
+import { PersistenceError, safePersistenceFailure } from '../../src/persistence/errors.js';
 import {
   CachePersistenceError,
   cachePersistenceFailureForLog,
   safePersistenceFailure as safeCacheFailure,
-} from '../../src/persistence/cache/errors';
-import { initializeMigrationPersistence, getMigrationLedgerRepository } from '../../src/persistence/migration/runtime';
-import { cleanupPersistence, persistenceReady } from '../../src/persistence/runtime';
-import { PrismaMigrationLedgerRepository } from '../../src/persistence/migration/PrismaMigrationLedgerRepository';
-import type { CorePrismaClient } from '../../src/persistence/prisma/client';
+} from '../../src/persistence/cache/errors.js';
+import { initializeMigrationPersistence, getMigrationLedgerRepository } from '../../src/persistence/migration/runtime.js';
+import { cleanupPersistence, persistenceReady } from '../../src/persistence/runtime.js';
+import { PrismaMigrationLedgerRepository } from '../../src/persistence/migration/PrismaMigrationLedgerRepository.js';
+import type { CorePrismaClient } from '../../src/persistence/prisma/client.js';
 
 describe('migration persistence ownership and diagnostics', function () {
   it('uses shared safe diagnostics and preserves the cache error contract', () => {

@@ -1,10 +1,13 @@
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+
 const { expect } = require('chai');
 const fs = require('fs');
 const path = require('path');
 
-const packageRoot = fs.existsSync(path.resolve(__dirname, '..', '..', 'package.json'))
-  ? path.resolve(__dirname, '..', '..')
-  : path.resolve(__dirname, '..', '..', '..');
+const packageRoot = fs.existsSync(path.resolve(import.meta.dirname, '..', '..', 'package.json'))
+  ? path.resolve(import.meta.dirname, '..', '..')
+  : path.resolve(import.meta.dirname, '..', '..', '..');
 const testRoot = path.join(packageRoot, 'test');
 
 describe('generateHookArchetype version resolution', () => {

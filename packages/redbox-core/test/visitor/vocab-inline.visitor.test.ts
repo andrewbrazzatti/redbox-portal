@@ -9,9 +9,9 @@ import {
   RadioInputFormComponentDefinitionOutline,
   consoleLogger as testLogger,
 } from '@researchdatabox/sails-ng-common';
-import { ConstructFormConfigVisitor } from '../../src/visitor/construct.visitor';
-import { VocabInlineFormConfigVisitor } from '../../src/visitor/vocab-inline.visitor';
-import { ClientFormConfigVisitor } from '../../src/visitor/client.visitor';
+import { ConstructFormConfigVisitor } from '../../src/visitor/construct.visitor.js';
+import { VocabInlineFormConfigVisitor } from '../../src/visitor/vocab-inline.visitor.js';
+import { ClientFormConfigVisitor } from '../../src/visitor/client.visitor.js';
 
 describe('VocabInlineFormConfigVisitor', () => {
   let vocabulary: any;

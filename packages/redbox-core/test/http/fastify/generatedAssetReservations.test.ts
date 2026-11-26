@@ -1,5 +1,6 @@
-import { sourceDirectory, sourcePath } from '../../support/source-paths';
-import { assertGoldenNext, goldenControls } from './goldenContracts';
+import { createRequire } from 'node:module';
+import { sourceDirectory, sourcePath } from '../../support/source-paths.js';
+import { assertGoldenNext, goldenControls } from './goldenContracts.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -9,13 +10,15 @@ import { request as httpRequest, type Server } from 'node:http';
 import ts from 'typescript';
 import webpack from 'webpack';
 import MiniCssExtractPlugin from 'mini-css-extract-plugin';
-import { ApplicationRuntime } from '../../../dist/application';
-import { bindControllerFactory, defineController } from '../../../dist/http';
-import { createControllerHost } from '../../../dist/http/fastify/composition';
-import { HttpRouteRegistry } from '../../../dist/http/fastify/registry';
-import type { FastifyHost } from '../../../dist/http/fastify/FastifyHost';
+import { ApplicationRuntime } from '../../../dist/application/index.js';
+import { bindControllerFactory, defineController } from '../../../dist/http/index.js';
+import { createControllerHost } from '../../../dist/http/fastify/composition.js';
+import { HttpRouteRegistry } from '../../../dist/http/fastify/registry.js';
+import type { FastifyHost } from '../../../dist/http/fastify/FastifyHost.js';
 
-const derive = require(sourcePath(__dirname, '../../../scripts/http-generated-assets.cjs'));
+const require = createRequire(import.meta.url);
+
+const derive = require(sourcePath(import.meta.dirname, '../../../scripts/http-generated-assets.cjs'));
 type Pattern = { path: string; pattern: string; example: string };
 function patterns(configs: string) {
   const entries: Pattern[] = [],
@@ -63,7 +66,7 @@ describe('FM-018 generated static output reservations', function () {
     fs.rmSync(directory, { recursive: true, force: true });
   });
   it('derives effective resource patterns from tracked configuration, independent of emitted files', () => {
-    const root = path.resolve(sourceDirectory(__dirname), '../../../../..');
+    const root = path.resolve(sourceDirectory(import.meta.dirname), '../../../../..');
     const webpackFile = 'packages/redbox-dev-tools/src/webpack/portal-webpack.config.ts';
     const source = ts.createSourceFile(
       webpackFile,

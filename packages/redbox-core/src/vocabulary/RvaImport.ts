@@ -1,6 +1,7 @@
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import type { VocabularyRepositories } from '../persistence/vocabulary/VocabularyRepositories.js';
-import axios, { AxiosInstance } from 'axios';
+import axios = require('axios');
+import type { AxiosInstance } from 'axios' with { 'resolution-mode': 'require' };
 import {
   Configuration as RvaConfiguration,
   ResourcesApi,

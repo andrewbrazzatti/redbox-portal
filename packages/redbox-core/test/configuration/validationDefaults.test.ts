@@ -1,20 +1,20 @@
 import { nothingLogger } from '@researchdatabox/sails-ng-common';
 import assert from 'node:assert/strict';
 import { firstValueFrom } from 'rxjs';
-import { ConstructFormConfigVisitor } from '../../src/visitor/construct.visitor';
-import { createQuestionTreeDiagram } from '../../src/visitor/visitor-helpers';
-import { loadPortalConfiguration } from '../../src/configuration/portal';
-import { FigsharePublishing } from '../../src/configmodels/FigsharePublishing';
-import { resolveFigsharePublishingConfigData } from '../../src/queries/FigshareStatus';
-import { Services as Navigation } from '../../src/navigation/Navigation';
-import { Services as Solr } from '../../src/queries/Solr';
-import { Services as Dashboards } from '../../src/dashboards/DashboardTypes';
-import { Services as WorkspaceTypes } from '../../src/workspaces/WorkspaceTypes';
-import { convertLegacyDashboardConfiguration } from '../../src/dashboards/DashboardLegacyConversion';
-import { getTargetSettings } from '../../src/configmodels/DashboardSettings';
-import { Services as Storage } from '../../src/storage/StorageManager';
-import { pdfgen } from '../../../sails-hook-redbox-pdfgen/src/config/pdfgen';
-import { createSinonStubLogger } from '../logger.test';
+import { ConstructFormConfigVisitor } from '../../src/visitor/construct.visitor.js';
+import { createQuestionTreeDiagram } from '../../src/visitor/visitor-helpers.js';
+import { loadPortalConfiguration } from '../../src/configuration/portal.js';
+import { FigsharePublishing } from '../../src/configmodels/FigsharePublishing.js';
+import { resolveFigsharePublishingConfigData } from '../../src/queries/FigshareStatus.js';
+import { Services as Navigation } from '../../src/navigation/Navigation.js';
+import { Services as Solr } from '../../src/queries/Solr.js';
+import { Services as Dashboards } from '../../src/dashboards/DashboardTypes.js';
+import { Services as WorkspaceTypes } from '../../src/workspaces/WorkspaceTypes.js';
+import { convertLegacyDashboardConfiguration } from '../../src/dashboards/DashboardLegacyConversion.js';
+import { getTargetSettings } from '../../src/configmodels/DashboardSettings.js';
+import { Services as Storage } from '../../src/storage/StorageManager.js';
+import { pdfgen } from '../../../sails-hook-redbox-pdfgen/src/config/pdfgen.js';
+import { createSinonStubLogger } from '../logger.test.js';
 import * as sinon from 'sinon';
 
 const load = (config: Record<string, unknown>) =>

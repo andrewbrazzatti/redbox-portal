@@ -9,7 +9,7 @@ import type {
   RouteOptions,
   RouteShorthandOptions,
 } from 'fastify';
-import type { HookLookup } from 'fastify/types/hooks';
+import type { HookLookup } from 'fastify/types/hooks.js';
 import cookiePlugin, { type FastifyCookieOptions } from '@fastify/cookie';
 import sessionPlugin from '@fastify/session';
 import {

@@ -5,7 +5,7 @@ import path from 'node:path';
 describe('startup module loading', function () {
   it('loads core without a browser DOM or the full Effect barrel, then sanitizes on first use', function () {
     this.timeout(30000);
-    const packagePath = path.resolve(__dirname, '../..');
+    const packagePath = path.resolve(import.meta.dirname, '../..');
     const result = spawnSync(
       process.execPath,
       [

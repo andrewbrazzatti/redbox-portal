@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { ApplicationRuntime } from '../../src/application';
-import type { ApplicationInitialization } from '../../src/application';
+import { ApplicationRuntime } from '../../src/application/index.js';
+import type { ApplicationInitialization } from '../../src/application/index.js';
 
 function application(initialization: ApplicationInitialization) {
   const log = { warn() {}, error() {} };

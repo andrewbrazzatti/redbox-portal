@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { resolveBrandConfiguration } from '../../src/configuration';
-import { ApplicationRuntime } from '../../src/application';
+import { resolveBrandConfiguration } from '../../src/configuration/index.js';
+import { ApplicationRuntime } from '../../src/application/index.js';
 
 describe('dynamic brand settings and declared configuration writes', () => {
   it('reads invalidated dynamic state each time and retains false/null and startup defaults', () => {

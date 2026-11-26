@@ -1,14 +1,14 @@
 import { expect } from 'chai';
 import type { FormConfigFrame } from '@researchdatabox/sails-ng-common';
 
-import { RecordContractContextResolutionError } from '../../src';
+import { RecordContractContextResolutionError } from '../../src/index.js';
 import type {
   RecordValidationResult,
   ResolvedRecordValidationResult,
-} from '../../src/services/RecordValidationService';
-import { RecordValidation } from '../../src/services/RecordValidationService';
-import { createRecordValidationFixture, validationForm } from '../fixtures/record-validation.fixtures';
-import { createDomainFixture } from './testHelper';
+} from '../../src/services/RecordValidationService.js';
+import { RecordValidation } from '../../src/services/RecordValidationService.js';
+import { createRecordValidationFixture, validationForm } from '../fixtures/record-validation.fixtures.js';
+import { createDomainFixture } from './testHelper.js';
 
 function requireResolved(result: RecordValidationResult): ResolvedRecordValidationResult {
   expect(result.status, JSON.stringify(result.diagnostics)).to.equal('resolved');

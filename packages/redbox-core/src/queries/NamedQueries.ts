@@ -42,7 +42,8 @@ import { assertNamedQueryPath } from '../persistence/reference/NamedQueryExecuti
 import type { NamedQueryDefinition, NamedQueryParam } from '../config/namedQuery.config.js';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
-import { DateTime } from 'luxon';
+import luxon = require('luxon');
+import DateTime = luxon.DateTime;
 import { ListAPIResponse } from '../model/ListAPIResponse.js';
 import { firstValueFrom } from 'rxjs';
 import { BrandingModel } from '../model/storage/BrandingModel.js';

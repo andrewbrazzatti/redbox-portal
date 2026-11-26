@@ -1,9 +1,9 @@
 let expect: Chai.ExpectStatic;
 import * as sinon from 'sinon';
-import { brandingConfigurationDefaults } from '../../../src/config/brandingConfigurationDefaults.config';
-import { DoiPublishing } from '../../../src/configmodels/DoiPublishing';
-import { resolveDoiPublishingConfig, resolveDoiPublishingConfigAsync, resolveDoiPublishingConfigForBrand } from '../../../src/integrations/doi/config';
-import type { DoiConfigurationInput } from '../../../src/integrations/doi/config';
+import { brandingConfigurationDefaults } from '../../../src/config/brandingConfigurationDefaults.config.js';
+import { DoiPublishing } from '../../../src/configmodels/DoiPublishing.js';
+import { resolveDoiPublishingConfig, resolveDoiPublishingConfigAsync, resolveDoiPublishingConfigForBrand } from '../../../src/integrations/doi/config.js';
+import type { DoiConfigurationInput } from '../../../src/integrations/doi/config.js';
 
 describe('doi-v2 config', function () {
   let input: DoiConfigurationInput;

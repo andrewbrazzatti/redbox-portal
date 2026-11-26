@@ -1,6 +1,6 @@
 import type { RecordFieldWriteResult } from './RecordWriteOptions.js';
 import StorageServiceResponse from './StorageServiceResponse.js';
-import { cloneDeep, isEqual } from 'lodash';
+import lodash from 'lodash';
 import { DatastreamRequestContext } from './DatastreamService.js';
 import { DeletedRecordModel, RecordModel, UserModel } from './model/index.js';
 import type { FormAttributes } from './persistence/rows/index.js';
@@ -167,15 +167,15 @@ export function createRecordMetadataDelta(
 
     const previousValue: unknown = previousDescriptor?.value;
     const updatedValue: unknown = updatedDescriptor.value;
-    if (previousDescriptor !== undefined && isEqual(previousValue, updatedValue)) continue;
+    if (previousDescriptor !== undefined && lodash.isEqual(previousValue, updatedValue)) continue;
 
     if (isMetadataObject(previousValue) && isMetadataObject(updatedValue)) {
       const nestedDelta = createRecordMetadataDelta(previousValue, updatedValue);
-      setDeltaValue(key, Object.keys(nestedDelta).length > 0 ? nestedDelta : cloneDeep(updatedValue));
+      setDeltaValue(key, Object.keys(nestedDelta).length > 0 ? nestedDelta : lodash.cloneDeep(updatedValue));
       continue;
     }
 
-    setDeltaValue(key, cloneDeep(updatedValue));
+    setDeltaValue(key, lodash.cloneDeep(updatedValue));
   }
 
   return delta;

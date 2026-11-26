@@ -1,14 +1,17 @@
+import { createRequire } from 'node:module';
 import _ from 'lodash';
+const require = createRequire(import.meta.url);
+
 const hooks = new Map<string, unknown>();
 const collaborators: any = {};
-import {createSinonStubLogger} from "../logger.test";
+import {createSinonStubLogger} from "../logger.test.js";
 
 let expect: Chai.ExpectStatic;
 import("chai").then(mod => expect = mod.expect);
 import * as sinon from 'sinon';
-import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture } from './testHelper';
+import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture } from './testHelper.js';
 import nodemailer = require('nodemailer');
-import * as fs from 'graceful-fs';
+import fs from 'graceful-fs';
 import * as os from 'os';
 import * as path from 'path';
 import { of, firstValueFrom } from 'rxjs';

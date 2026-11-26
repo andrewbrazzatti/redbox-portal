@@ -1,10 +1,11 @@
-import { authorizationWitness } from './authorizationRequests';
-import { mutationWitnessCases } from './mutationWitnessSelection';
-import { assertGolden, goldenControls as matrixControls } from './goldenContracts';
-import { assertGoldenNext, goldenControls } from './goldenContracts';
-import { resumableUploadRoutes } from '../../../src/http/uploadRoutes';
+import { createRequire } from 'node:module';
+import { authorizationWitness } from './authorizationRequests.js';
+import { mutationWitnessCases } from './mutationWitnessSelection.js';
+import { assertGolden, goldenControls as matrixControls } from './goldenContracts.js';
+import { assertGoldenNext, goldenControls } from './goldenContracts.js';
+import { resumableUploadRoutes } from '../../../src/http/uploadRoutes.js';
 import assert from 'node:assert/strict';
-import { assertNoNewConnections } from './ownedCleanup';
+import { assertNoNewConnections } from './ownedCleanup.js';
 
 import { Agent, request, type IncomingMessage } from 'node:http';
 import { Readable } from 'node:stream';
@@ -14,10 +15,12 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import sinon from 'sinon';
 import { nothingLogger } from '@researchdatabox/sails-ng-common';
-import { datastreamReadRoutes } from '../../../src/http/datastreamRoutes';
-import { persistenceStatus } from '../../../src/persistence/runtime';
-import { getStorageRepositories } from '../../../src/persistence/storage/runtime';
-import { referenceOrigin, referenceProductionFixture } from './referenceProductionFixture';
+import { datastreamReadRoutes } from '../../../src/http/datastreamRoutes.js';
+import { persistenceStatus } from '../../../src/persistence/runtime.js';
+import { getStorageRepositories } from '../../../src/persistence/storage/runtime.js';
+import { referenceOrigin, referenceProductionFixture } from './referenceProductionFixture.js';
+
+const require = createRequire(import.meta.url);
 
 type Fixture = Awaited<ReturnType<typeof referenceProductionFixture>>;
 type Wire = {

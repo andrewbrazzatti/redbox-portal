@@ -1,6 +1,6 @@
 let expect: Chai.ExpectStatic;
 import("chai").then(mod => expect = mod.expect);
-import { WebAnalytics, WEB_ANALYTICS_SCHEMA } from '../../src/configmodels/WebAnalytics';
+import { WebAnalytics, WEB_ANALYTICS_SCHEMA } from '../../src/configmodels/WebAnalytics.js';
 
 describe('WebAnalytics', function() {
   it('should have defaults', function() {

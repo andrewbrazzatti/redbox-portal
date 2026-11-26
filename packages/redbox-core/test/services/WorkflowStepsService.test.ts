@@ -1,10 +1,10 @@
-import { referenceFixtures } from '../helpers/serviceRepositories';
-import { repositoryFixtures } from '../helpers/repositoryFixtures';
+import { referenceFixtures } from '../helpers/serviceRepositories.js';
+import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
 let expect: Chai.ExpectStatic;
 import("chai").then(mod => expect = mod.expect);
 import * as sinon from 'sinon';
-import { Services } from '../../src/services/WorkflowStepsService';
-import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture } from './testHelper';
+import { Services } from '../../src/services/WorkflowStepsService.js';
+import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture } from './testHelper.js';
 import { of } from 'rxjs';
 
 describe('WorkflowStepsService', function() {

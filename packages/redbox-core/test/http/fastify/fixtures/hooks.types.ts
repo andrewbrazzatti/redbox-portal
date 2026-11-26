@@ -1,5 +1,5 @@
-import type { HttpHookContribution, HttpFallbackContribution } from '../../../../dist/http';
-import type { RedboxExtensionV2 } from '../../../../dist/extensions';
+import type { HttpHookContribution, HttpFallbackContribution } from '../../../../dist/http/index.js';
+import type { RedboxExtensionV2 } from '../../../../dist/extensions/index.js';
 
 const requestHook: HttpHookContribution = {
   name: 'typed-request',

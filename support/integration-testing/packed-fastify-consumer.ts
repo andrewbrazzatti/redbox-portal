@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 import { connect } from 'node:net';
 import { MongoClient } from 'mongodb';
 import { nothingLogger } from '@researchdatabox/sails-ng-common';
-import {
+import core, {
   getBrandingRepository,
   getIdentityRepositories,
   getMigrationLedgerRepository,
@@ -25,9 +25,10 @@ import {
 import { bindExtensionFactory } from '@researchdatabox/redbox-core/extensions';
 import { bindControllerFactory, referenceReadDeclarations } from '@researchdatabox/redbox-core/http';
 import * as hook from 'redbox-hook-fm039';
+import legacy = require('redbox-hook-fm039-legacy');
 import { createPortalFastifyApplication as compatibilityApplication } from '@researchdatabox/redbox-core-types/portal';
 
-const directory = path.resolve(__dirname, '..');
+const directory = path.resolve(import.meta.dirname, '..');
 const signals = ['SIGINT', 'SIGTERM'].map(name => process.listenerCount(name));
 const log = nothingLogger;
 const delay = (milliseconds: number) => new Promise(resolve => setTimeout(resolve, milliseconds));
@@ -77,7 +78,7 @@ after(async () => {
   for (const timer of remaining) {
     const origin = timer.stack
       .split('\n')
-      .find(line => line.trim().startsWith('at ') && !/node:|<anonymous>|verify\.js/.test(line));
+      .find(line => line.trim().startsWith('at ') && !/node:|<anonymous>|verify\.mjs/.test(line));
     assert.match(
       origin ?? '',
       /node_modules\/(?:@agendajs\/|agenda\/)/,
@@ -230,6 +231,7 @@ test(
         env: { REDBOX_PUBLIC_URL: origin, REDBOX_SESSION_SECRET: 'fm039-synthetic-secret-at-least-32-characters' },
         bindings: {
           module: registration => {
+            if (registration.declaration.name === legacy.legacyModule.name) return () => legacy.legacyModule.create();
             assert.equal(registration.declaration.name, hook.exampleModule.name);
             const create = bindExtensionFactory(hook.exampleModule, { auditPath, greeting: 'Packed greeting' });
             return () => (example = create());
@@ -408,10 +410,12 @@ test(
           })
         );
       }
+      assert.equal(core.Config, legacy.configuration);
+      assert.deepEqual(legacy.lifecycleCounts(), { starts: 2, stops: 2 });
       assert.equal(workCalls, 3, 'One migration, two bootstrap runs');
       assert.equal((await readFile(auditPath, 'utf8')).trim().split('\n').length, 4);
       assert.equal(globalThis.hasOwnProperty('sails'), false);
-      const ownRequire = createRequire(__filename);
+      const ownRequire = createRequire(import.meta.url);
       for (const file of Object.keys(ownRequire.cache))
         assert(file.startsWith(directory + path.sep), 'Source-tree module: ' + file);
     } catch (error) {

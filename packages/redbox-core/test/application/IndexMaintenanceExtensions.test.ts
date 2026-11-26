@@ -1,16 +1,20 @@
+import { stubModule } from '../support/native-module-stubs.js';
+import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import sinon from 'sinon';
 import { nothingLogger } from '@researchdatabox/sails-ng-common';
-import { createPortalFastifyApplication } from '../../src/application/portal/application';
-import { runIndexMaintenance } from '../../src/maintenance/indexes';
-import * as maintenance from '../../src/persistence/maintenance';
-import { persistenceStatus } from '../../src/persistence/runtime';
-import { listRecordTypesRoute } from '../../src/api-routes/groups/recordtypes';
-import { coreRouteName } from '../../src/http/fastify/routes';
-import { bindControllerFactory } from '../../src/http/controllers';
+import { createPortalFastifyApplication } from '../../src/application/portal/application.js';
+import { runIndexMaintenance } from '../../src/maintenance/indexes.js';
+import * as maintenance from '../../src/persistence/maintenance.js';
+import { persistenceStatus } from '../../src/persistence/runtime.js';
+import { listRecordTypesRoute } from '../../src/api-routes/groups/recordtypes.js';
+import { coreRouteName } from '../../src/http/fastify/routes.js';
+import { bindControllerFactory } from '../../src/http/controllers.js';
+
+const require = createRequire(import.meta.url);
 
 describe('maintenance leaves the portal business graph offline', () => {
   for (const scenario of [
@@ -23,7 +27,7 @@ describe('maintenance leaves the portal business graph offline', () => {
     it(`accepts an otherwise valid hook with a ${scenario}`, async () => {
       const directory = await mkdtemp(join(tmpdir(), 'sr-maintenance-extension-'));
       const boundary = new Error('Observed index preparation boundary');
-      const inspect = sinon.stub(maintenance, 'prepareSelectedPersistenceIndexes').rejects(boundary);
+      const inspect = stubModule(maintenance, 'prepareSelectedPersistenceIndexes').rejects(boundary);
       try {
         const name = '@researchdatabox/sails-hook-redbox-storage-mongo';
         const installed = join(directory, 'node_modules', name);

@@ -1,11 +1,11 @@
-import { brandingFixtures } from '../helpers/serviceRepositories';
-import { repositoryFixtures } from '../helpers/repositoryFixtures';
+import { brandingFixtures } from '../helpers/serviceRepositories.js';
+import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
 let expect: Chai.ExpectStatic;
 import("chai").then(mod => expect = mod.expect);
 import crypto from 'crypto';
 import * as sinon from 'sinon';
-import { Services } from '../../src/services/BrandingLogoService';
-import { createDomainFixture } from './testHelper';
+import { Services } from '../../src/services/BrandingLogoService.js';
+import { createDomainFixture } from './testHelper.js';
 
 describe('BrandingLogoService', function() {
   let service: Services.BrandingLogo;

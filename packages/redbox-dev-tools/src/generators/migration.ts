@@ -1,5 +1,5 @@
 import * as path from 'path';
-import { Generator, GeneratorOptions } from '../utils/generator';
+import { Generator, GeneratorOptions } from '../utils/generator.js';
 
 export interface MigrationGeneratorOptions extends GeneratorOptions {
   description: string;

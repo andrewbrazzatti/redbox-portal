@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { ApplicationRuntime } from '../../src/application';
-import { persistenceOperation, runAcceptedPersistenceWork } from '../../src/persistence/runtime';
+import { ApplicationRuntime } from '../../src/application/index.js';
+import { persistenceOperation, runAcceptedPersistenceWork } from '../../src/persistence/runtime.js';
 
 describe('quiesce admission and retry', () => {
   it('denies unrelated operations immediately while an admitted scope completes, without transferring scope between owners', async () => {

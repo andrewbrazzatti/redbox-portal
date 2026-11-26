@@ -1,15 +1,18 @@
-import { sourceDirectory } from '../../support/source-paths';
+import { createRequire } from 'node:module';
+import { sourceDirectory } from '../../support/source-paths.js';
 import assert from 'node:assert/strict';
 import { writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { referenceProductionFixture } from './referenceProductionFixture';
-import { persistenceStatus } from '../../../src/persistence/runtime';
+import { referenceProductionFixture } from './referenceProductionFixture.js';
+import { persistenceStatus } from '../../../src/persistence/runtime.js';
+const require = createRequire(import.meta.url);
+
 const audit = require('../../../../support/specs/fastify-migration/evidence/reconcile-FM-031.cjs');
 
 /** Focused FM-031 browser initialization, not the FM-032 acceptance collection. */
 async function main() {
-  const root = path.resolve(sourceDirectory(__dirname), '../../../../..');
+  const root = path.resolve(sourceDirectory(import.meta.dirname), '../../../../..');
   const dns = JSON.parse(
     execFileSync('tailscale', ['status', '--json'], { encoding: 'utf8', timeout: 10000 })
   ).Self.DNSName.replace(/\.$/, '');
@@ -115,7 +118,7 @@ async function main() {
     assert.equal(persistenceStatus(f.owner).pools, 0);
   }
 }
-if (require.main === module)
+if (import.meta.main)
   main().then(
     () => process.exit(0),
     error => {

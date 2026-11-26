@@ -106,7 +106,7 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=180s --retries=5 \
 
 USER node
 
-RUN node -e "const { createRequire } = require('module'); const corePath = require.resolve('@researchdatabox/redbox-core'); require(corePath); createRequire(corePath)('@uppy/companion')"
+RUN node --input-type=module -e "import assert from 'node:assert/strict'; import { createRequire } from 'node:module'; const require = createRequire(import.meta.url); for (const id of ['@researchdatabox/redbox-core', '@researchdatabox/redbox-core/portal', '@researchdatabox/sails-hook-redbox-storage-mongo']) assert.equal((await import(id)).default, require(id), id); createRequire(require.resolve('@researchdatabox/redbox-core'))('@uppy/companion')"
 
 CMD ["node", "app.mjs"]
 
@@ -170,7 +170,7 @@ RUN --mount=type=bind,source=support/tooling/fastify-retirement,target=/tmp/runt
     npm install --omit=dev --ignore-scripts --save --package-lock=true --strict-peer-deps --legacy-peer-deps=false --no-audit \
     ./packages/sails-hook-redbox-pdfgen \
  && node /tmp/runtime-tools/prune-runtime.cjs
-RUN node -e "require('@researchdatabox/redbox-core'); require('@researchdatabox/sails-hook-redbox-pdfgen')"
+RUN node --input-type=module -e "import assert from 'node:assert/strict'; import { createRequire } from 'node:module'; const require = createRequire(import.meta.url); for (const id of ['@researchdatabox/sails-hook-redbox-pdfgen', '@researchdatabox/sails-hook-redbox-pdfgen/extension']) assert.equal((await import(id)).default, require(id), id)"
 USER root
 RUN apt-get purge -y --auto-remove git \
  && rm -rf /var/lib/apt/lists/*
@@ -188,7 +188,7 @@ RUN --mount=type=bind,source=support/tooling/fastify-retirement,target=/tmp/runt
     npm install --omit=dev --ignore-scripts --save-prod --strict-peer-deps --legacy-peer-deps=false --no-audit \
     ./packages/redbox-hook-dev \
  && node /tmp/runtime-tools/prune-runtime.cjs
-RUN node -e "require('@researchdatabox/redbox-core/portal'); require('redbox-hook-dev/extension'); require('@researchdatabox/sails-hook-redbox-pdfgen/extension')"
+RUN node --input-type=module -e "import assert from 'node:assert/strict'; import { createRequire } from 'node:module'; const require = createRequire(import.meta.url); for (const id of ['redbox-hook-dev', 'redbox-hook-dev/extension', '@researchdatabox/sails-hook-redbox-pdfgen/extension']) assert.equal((await import(id)).default, require(id), id)"
 
 # Development/test artifact. Reuse the clean builder's dependency layers instead
 # of copying and chowning the complete development graph into a second tree.

@@ -1,6 +1,6 @@
 import { firstValueFrom } from 'rxjs';
-import { Services as Progress } from '../../src/progress/Asynchs';
-import type { PersistenceOwner } from '../../src/persistence/owner';
+import { Services as Progress } from '../../src/progress/Asynchs.js';
+import type { PersistenceOwner } from '../../src/persistence/owner.js';
 import assert from 'node:assert/strict';
 import {
   namedQueryCriteria,
@@ -9,18 +9,18 @@ import {
   namedQueryTarget,
   executeNamedQuery,
   registerNamedQueryTarget,
-} from '../../src/persistence/reference/NamedQueryExecution';
-import { NamedQueryConfig } from '../../src/services/NamedQueryService';
-import { projectNamedQueryRecords } from '../../src/persistence/reference/projection';
+} from '../../src/persistence/reference/NamedQueryExecution.js';
+import { NamedQueryConfig } from '../../src/services/NamedQueryService.js';
+import { projectNamedQueryRecords } from '../../src/persistence/reference/projection.js';
 import {
   encodeReference,
   decodeReference,
   referenceFields,
   type ReferenceCollection,
-} from '../../src/persistence/reference/physical';
+} from '../../src/persistence/reference/physical.js';
 import { ObjectId } from 'mongodb';
-import { initializeReferencePersistence, getReferenceRepositories } from '../../src/persistence/reference/runtime';
-import { cleanupPersistence } from '../../src/persistence/runtime';
+import { initializeReferencePersistence, getReferenceRepositories } from '../../src/persistence/reference/runtime.js';
+import { cleanupPersistence } from '../../src/persistence/runtime.js';
 
 function application(): PersistenceOwner {
   return {

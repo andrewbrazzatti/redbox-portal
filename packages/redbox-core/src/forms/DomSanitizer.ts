@@ -1,7 +1,7 @@
 import _ from 'lodash';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import { safeSvgUriRegexp, type DomPurifyConfig } from '../config/dompurify.config.js';
-import domPurify from 'dompurify';
+import domPurify = require('dompurify');
 import { requireFromCore } from '../utilities/modulePaths.mjs';
 import { Buffer } from 'node:buffer';
 export interface DomSanitizerInput {

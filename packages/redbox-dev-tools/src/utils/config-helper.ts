@@ -1,10 +1,10 @@
 import * as path from 'path';
 import * as fs from 'fs';
 import { isDeepStrictEqual } from 'node:util';
-import { controllerFactory } from './controller-factory';
+import { controllerFactory } from './controller-factory.js';
 import { createHash } from 'node:crypto';
 import { Project, SyntaxKind, ObjectLiteralExpression, ArrayLiteralExpression } from 'ts-morph';
-import { RedboxPaths } from './paths';
+import { RedboxPaths } from './paths.js';
 import type { RouteAccess } from '@researchdatabox/redbox-core/http';
 
 function relativeImport(paths: RedboxPaths, specifier: string): string {

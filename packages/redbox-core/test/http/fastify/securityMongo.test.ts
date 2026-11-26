@@ -1,8 +1,8 @@
-import { assertGoldenNext, goldenControls } from './goldenContracts';
-import { retiredDashboardOperation } from '../../../src/http/actions/metadataReads';
+import { assertGoldenNext, goldenControls } from './goldenContracts.js';
+import { retiredDashboardOperation } from '../../../src/http/actions/metadataReads.js';
 import assert from 'node:assert/strict';
-import { securityFixture, route, canonical } from './securityFixture';
-import { requestContext } from '../../../src/http';
+import { securityFixture, route, canonical } from './securityFixture.js';
+import { requestContext } from '../../../src/http/index.js';
 if (!process.env.HTTP_PILOT_TEST_MONGO_URL)
   throw new Error('FM-016 security Mongo qualification requires HTTP_PILOT_TEST_MONGO_URL (/sr_p4_http).');
 const target = '/default/rdmp/api/probe';
@@ -232,13 +232,13 @@ describe('FM-016 native/Express real Mongo session-aware CSRF differential', fun
 // Retain the remaining action-local FM-004 ordering probes with genuine browser
 // sessions/tokens. Only the small native preludes below are probes; complete
 // controller migration remains assigned to later tasks.
-import { inventory, inventoryRegistration } from './inventory-fixture';
+import { inventory, inventoryRegistration } from './inventory-fixture.js';
 
-import type { ApiRouteDefinition } from '../../../src/api-routes/types';
-import { validateApiRouteRequest } from '../../../src/api-routes/validation';
-import { sendApiErrors, sendApiValidationErrors } from '../../../src/http/fastify/responses';
+import type { ApiRouteDefinition } from '../../../src/api-routes/types.js';
+import { validateApiRouteRequest } from '../../../src/api-routes/validation.js';
+import { sendApiErrors, sendApiValidationErrors } from '../../../src/http/fastify/responses.js';
 import { of } from 'rxjs';
-import { Services as Dashboard } from '../../../src/dashboards/DashboardConfig';
+import { Services as Dashboard } from '../../../src/dashboards/DashboardConfig.js';
 
 const browserCases = [
   {
@@ -415,7 +415,7 @@ describe('FM-016 real Mongo browser action-prelude ordering differential', funct
       assertGoldenNext('security-mongo', results[0]);
     });
 });
-import { authenticationFixture } from './authenticationFixture';
+import { authenticationFixture } from './authenticationFixture.js';
 describe('FM-016 native login observation failure isolation', function () {
   this.timeout(30000);
   for (const malformed of [false, true])

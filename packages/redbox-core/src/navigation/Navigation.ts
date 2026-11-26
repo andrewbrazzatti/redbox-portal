@@ -17,7 +17,7 @@
 // with this program; if not, write to the Free Software Foundation, Inc.,
 // 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
-import * as _ from 'lodash';
+import _ = require('lodash');
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import {
   MenuItem,

@@ -1,9 +1,12 @@
+const require = createModuleRequire(import.meta.url);
+
 const collaborators: any = {};
 let environment: any;
+import { createRequire as createModuleRequire } from 'node:module';
 import * as sinon from 'sinon';
 import { createRequire } from 'node:module';
 
-const testRequire = createRequire(__filename);
+const testRequire = createRequire(import.meta.filename);
 const { restoreRepositoryFixtures, createDomainFixture, installRepositoryFixtures } = testRequire('./testHelper');
 let resolveFigshareVocabularyConfig: any;
 let createBindingContext: any, resolveBrandId: any;

@@ -1,5 +1,5 @@
 // Core preparation is a closed capability, distinct from extension declarations.
-import type { FastifyPreparation } from '../../../../dist/http/fastify/preparation';
+import type { FastifyPreparation } from '../../../../dist/http/fastify/preparation.js';
 declare const preparation: FastifyPreparation;
 // @ts-expect-error Unqualified compiler APIs are absent from core preparation.
 preparation.setSchemaController({});

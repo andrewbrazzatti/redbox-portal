@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import type { FastifyRequest, FastifyReply } from 'fastify';
-import { HttpFailure, safeHttpErrorStatus } from '../../../src/http/fastify/errorBoundary';
-import { pagePreparationFailure, nativePageRenderingFacts } from '../../../src/http/fastify/pages';
-import { resolveRequestBrand } from '../../../src/http/context';
-import type { PageRenderingInput } from '../../../src/pages/rendering';
-import { applyPageHeaders } from '../../../src/pages/headers';
+import { HttpFailure, safeHttpErrorStatus } from '../../../src/http/fastify/errorBoundary.js';
+import { pagePreparationFailure, nativePageRenderingFacts } from '../../../src/http/fastify/pages.js';
+import { resolveRequestBrand } from '../../../src/http/context.js';
+import type { PageRenderingInput } from '../../../src/pages/rendering.js';
+import { applyPageHeaders } from '../../../src/pages/headers.js';
 
 describe('FM-029 shared page boundaries', () => {
   for (const status of [400, 403, 404])

@@ -1,6 +1,6 @@
 import path from 'node:path';
 
-const buildDirectory = path.resolve(__dirname, '../../..');
+const buildDirectory = path.resolve(import.meta.dirname, '../../..');
 
 // Tests load compiled modules but inspect authored files and run the original
 // shell and CommonJS fixtures from their source directories.

@@ -1,6 +1,6 @@
 let expect: Chai.ExpectStatic;
 import("chai").then(mod => expect = mod.expect);
-import { SystemMessage } from '../../src/configmodels/SystemMessage';
+import { SystemMessage } from '../../src/configmodels/SystemMessage.js';
 
 describe('SystemMessage', function() {
   it('should have defaults', function() {

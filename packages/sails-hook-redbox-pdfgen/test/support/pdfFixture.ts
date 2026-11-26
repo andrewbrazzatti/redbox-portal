@@ -1,3 +1,6 @@
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+
 const sinon = require('sinon');
 
 async function waitForAssertion(assertion: () => void, timeoutMs = 1000): Promise<void> {
@@ -59,4 +62,4 @@ function pdfDependencies(overrides: Record<string, unknown> = {}) {
   };
 }
 
-module.exports = { pdfDependencies, waitForAssertion, navigationResponse, navigationRequest };
+export { pdfDependencies, waitForAssertion, navigationResponse, navigationRequest };

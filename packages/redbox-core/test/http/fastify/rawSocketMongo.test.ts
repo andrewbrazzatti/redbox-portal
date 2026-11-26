@@ -1,4 +1,5 @@
-import { assertGoldenNext, goldenControls } from './goldenContracts';
+import { createRequire } from 'node:module';
+import { assertGoldenNext, goldenControls } from './goldenContracts.js';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -10,10 +11,12 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { Readable } from 'node:stream';
 import { io, type Socket } from 'socket.io-client';
 import WebSocket from 'ws';
-import { formatRecordEntityTag } from '../../../src/RecordEntityTag';
-import { runAcceptedPersistenceWork, persistenceStatus } from '../../../src/persistence/runtime';
-import { rawSocketFixture, uploadPath, grantPath, socketPath, canonical, deferred } from './rawSocketFixture';
-import { withoutSideEffects } from './noSideEffects';
+import { formatRecordEntityTag } from '../../../src/RecordEntityTag.js';
+import { runAcceptedPersistenceWork, persistenceStatus } from '../../../src/persistence/runtime.js';
+import { rawSocketFixture, uploadPath, grantPath, socketPath, canonical, deferred } from './rawSocketFixture.js';
+import { withoutSideEffects } from './noSideEffects.js';
+const require = createRequire(import.meta.url);
+
 if (!process.env.HTTP_PILOT_TEST_MONGO_URL || !process.env.HTTP_READ_SOLR_PORT)
   throw new Error('FM-020 requires disposable real Mongo and Solr; never skip these cases.');
 const boundary = 'fm020-raw-boundary';
@@ -612,7 +615,7 @@ describe('FM-020 scoped raw upload and progress upgrade on the owned server', fu
         const input = Reflect.get(f.sockets, 'input');
         const authenticate = input.authenticate as (input: {
           authorization?: string;
-        }) => Promise<import('../../../src/http/context').AuthenticatedActor | false>;
+        }) => Promise<import('../../../src/http/context.js').AuthenticatedActor | false>;
         try {
           for (const change of ['missing', 'different', 'foreign'] as const) {
             const token = await grant(f);
@@ -1210,7 +1213,7 @@ describe('FM-020 complete multipart validation stages', function () {
   ];
   const { z } = require('zod') as typeof import('zod');
   const source = require('../../../src/api-routes/groups/records')
-    .addDataStreamsRoute as import('../../../src/api-routes/types').ApiRouteDefinition;
+    .addDataStreamsRoute as import('../../../src/api-routes/types.js').ApiRouteDefinition;
   async function send(f: Fixture, body: string, query = '', extra: Record<string, string> = {}) {
     const response = await fetch(f.url + uploadPath + query, {
       method: 'POST',
@@ -1446,7 +1449,7 @@ describe('FM-020 complete multipart validation stages', function () {
         }) as typeof schema.safeParse;
         return schema;
       };
-      const contract: import('../../../src/api-routes/types').ApiRequestDefinition = {
+      const contract: import('../../../src/api-routes/types.js').ApiRequestDefinition = {
         params: count('params', z.object({ oid: z.literal('fm020-record') }).passthrough()),
         query: count('query', z.object({ approval: z.literal('yes') })),
         headers: count('headers', z.object({ 'x-approval': z.literal('yes') }).passthrough()),
@@ -1484,7 +1487,7 @@ describe('FM-020 complete multipart validation stages', function () {
       // Production resolution snapshots file constraints, so getters on the
       // source declaration cannot observe validation of the resolved contract.
       const validation =
-        require('../../../src/api-routes/validation') as typeof import('../../../src/api-routes/validation');
+        require('../../../src/api-routes/validation') as typeof import('../../../src/api-routes/validation.js');
       const validate = validation.validateApiRequest;
       validation.validateApiRequest = (request, declaration, options) => {
         if (declaration?.files && options?.files) events.push('files');

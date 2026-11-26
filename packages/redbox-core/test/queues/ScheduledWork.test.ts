@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { scheduledJobs } from 'node-schedule';
-import { ScheduledWork } from '../../src/queues';
-import { ApplicationRuntime } from '../../src/application';
+import { ScheduledWork } from '../../src/queues/index.js';
+import { ApplicationRuntime } from '../../src/application/index.js';
 
 describe('owned cron activation', () => {
   it('keeps timers absent until activation, schedules once, and drains actual callback work', async () => {

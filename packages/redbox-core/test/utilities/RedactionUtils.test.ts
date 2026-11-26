@@ -1,5 +1,5 @@
 import { expect } from 'chai';
-import { redactObject, redactSecret } from '../../src/utilities/RedactionUtils';
+import { redactObject, redactSecret } from '../../src/utilities/RedactionUtils.js';
 
 describe('RedactionUtils', function () {
   it('redacts sensitive keys recursively without modifying the source object', function () {

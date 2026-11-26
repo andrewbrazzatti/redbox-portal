@@ -1,24 +1,27 @@
+import { createRequire } from 'node:module';
 import { spawnSync } from 'child_process';
 import { isPublicExtensionEntry } from '@researchdatabox/redbox-core/extensions';
 import { Command } from 'commander';
 import * as fs from 'fs';
 import * as path from 'path';
-import { resolvePaths } from './utils/paths';
-import { generateHookArchetype } from './templates/hook-archetype';
+import { resolvePaths } from './utils/paths.js';
+import { generateHookArchetype } from './templates/hook-archetype.js';
 import {
   registerClientFormConfigCommand,
   registerMigrateDataClassificationCommand,
   registerMigrateFigshareConfigCommand,
   registerMigrateFormConfigCommand,
   registerQuestionTreeDiagramCommand,
-} from './commands/form-config';
-import { generateCompletionScript } from './completion';
-import { parseLanguageDefaults, parseNavMappings, parseRoutes } from './cli-parsers';
-import { registerSyncTranslationCommand } from './commands/sync-translation';
-import { findRetiredFrameworkDependencies, findRetiredViewApis, hasRuntimeExtensionExport } from './utils/v6-checks';
+} from './commands/form-config.js';
+import { generateCompletionScript } from './completion/index.js';
+import { parseLanguageDefaults, parseNavMappings, parseRoutes } from './cli-parsers.js';
+import { registerSyncTranslationCommand } from './commands/sync-translation.js';
+import { findRetiredFrameworkDependencies, findRetiredViewApis, hasRuntimeExtensionExport } from './utils/v6-checks.js';
+
+const require = createRequire(import.meta.url);
 
 const program = new Command();
-const packageJson = readPackageJson(path.resolve(__dirname, '..', 'package.json')) as { version?: string };
+const packageJson = readPackageJson(path.resolve(import.meta.dirname, '..', 'package.json')) as { version?: string };
 // List of dependencies that are common in our legacy hooks but should not be in modern hook packages as they are supplied by redbox-core
 const forbiddenHookDeps = ['axios', 'rxjs', 'lodash', 'mocha', 'chai', 'ts-node', 'typescript'];
 const allowedSharedHookDeps: Record<'dependencies' | 'devDependencies' | 'peerDependencies', Set<string>> = {
@@ -126,7 +129,7 @@ program
   .option('--dry-run', 'Print intended changes without writing files', false);
 
 function resolveSkillsDir(): string {
-  return path.resolve(__dirname, '..', 'skills');
+  return path.resolve(import.meta.dirname, '..', 'skills');
 }
 
 program
@@ -275,7 +278,7 @@ generate
       const globalOptions = program.opts();
       const paths = resolvePaths(globalOptions);
 
-      const { ControllerGenerator } = require('./generators/controller');
+      const { ControllerGenerator } = await import('./generators/controller.js');
       const generator = new ControllerGenerator({
         name,
         actions: options.actions,
@@ -310,7 +313,7 @@ generate
       const globalOptions = program.opts();
       const paths = resolvePaths(globalOptions);
 
-      const { ServiceGenerator } = require('./generators/service');
+      const { ServiceGenerator } = await import('./generators/service.js');
       const generator = new ServiceGenerator({
         name,
         methods: options.methods,
@@ -352,7 +355,7 @@ generate
       const globalOptions = program.opts();
       const paths = resolvePaths(globalOptions);
 
-      const { AddMethodGenerator } = require('./generators/add-method');
+      const { AddMethodGenerator } = await import('./generators/add-method.js');
       const generator = new AddMethodGenerator({
         file: options.file,
         method: options.method,
@@ -386,7 +389,7 @@ generate
       const globalOptions = program.opts();
       const paths = resolvePaths(globalOptions);
 
-      const { AngularAppGenerator } = require('./generators/angular-app');
+      const { AngularAppGenerator } = await import('./generators/angular-app.js');
       const generator = new AngularAppGenerator({
         name,
         ejsView: options.ejsView,
@@ -415,7 +418,7 @@ generate
       const globalOptions = program.opts();
       const paths = resolvePaths(globalOptions);
 
-      const { AngularServiceGenerator } = require('./generators/angular-service');
+      const { AngularServiceGenerator } = await import('./generators/angular-service.js');
       const generator = new AngularServiceGenerator({
         name,
         app: options.app,
@@ -444,7 +447,7 @@ generate
       const globalOptions = program.opts();
       const paths = resolvePaths(globalOptions);
 
-      const { FormComponentGenerator } = require('./generators/form-component');
+      const { FormComponentGenerator } = await import('./generators/form-component.js');
       const generator = new FormComponentGenerator({
         name,
         app: options.app,
@@ -471,7 +474,7 @@ generate
       const globalOptions = program.opts();
       const paths = resolvePaths(globalOptions);
 
-      const { MigrationGenerator } = require('./generators/migration');
+      const { MigrationGenerator } = await import('./generators/migration.js');
       const generator = new MigrationGenerator({
         description,
         dryRun: globalOptions.dryRun,
@@ -507,7 +510,7 @@ generate
       const globalOptions = program.opts();
       const paths = resolvePaths(globalOptions);
 
-      const { FormFieldGenerator } = require('./generators/form-field');
+      const { FormFieldGenerator } = await import('./generators/form-field.js');
       const generator = new FormFieldGenerator({
         name,
         type: options.type,

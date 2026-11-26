@@ -1,9 +1,12 @@
+import { createRequire } from 'node:module';
 import sinon from 'sinon';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import type { FastifyRequest as Request } from 'fastify';
-import { RequestChronicleHelper } from '../../src/utilities/RequestChronicle';
+import { RequestChronicleHelper } from '../../src/utilities/RequestChronicle.js';
+const require = createRequire(import.meta.url);
+
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 

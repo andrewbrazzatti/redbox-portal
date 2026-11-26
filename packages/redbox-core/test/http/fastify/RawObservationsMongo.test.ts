@@ -1,9 +1,12 @@
+import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import { request } from 'node:http';
 import { setTimeout as delay } from 'node:timers/promises';
-import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture';
-import { resumableUploadRoutes } from '../../../src/http/uploadRoutes';
+import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture.js';
+import { resumableUploadRoutes } from '../../../src/http/uploadRoutes.js';
+
+const require = createRequire(import.meta.url);
 
 if (!process.env.HTTP_PILOT_TEST_MONGO_URL || !process.env.HTTP_READ_SOLR_PORT)
   throw new Error('Disposable Mongo and Solr required for G5 observations.');

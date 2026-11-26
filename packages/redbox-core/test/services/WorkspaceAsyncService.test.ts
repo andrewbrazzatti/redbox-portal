@@ -1,12 +1,16 @@
+import { stubModule } from '../support/native-module-stubs.js';
+import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import * as sinon from 'sinon';
 import { firstValueFrom, Observable } from 'rxjs';
-import { ApplicationRuntime } from '../../src/application';
-import { createSinonStubLogger } from '../logger.test';
-import { Services } from '../../src/services/WorkspaceAsyncService';
-import * as runtime from '../../src/persistence/runtime';
-import type { ProgressRepositories } from '../../src/persistence/progress/ProgressRepositories';
+import { ApplicationRuntime } from '../../src/application/index.js';
+import { createSinonStubLogger } from '../logger.test.js';
+import { Services } from '../../src/services/WorkspaceAsyncService.js';
+import * as runtime from '../../src/persistence/runtime.js';
+import type { ProgressRepositories } from '../../src/persistence/progress/ProgressRepositories.js';
 
+
+const require = createRequire(import.meta.url);
 
 describe('WorkspaceAsyncService', () => {
   const workspaces = {
@@ -30,7 +34,7 @@ describe('WorkspaceAsyncService', () => {
         removeProgress: sinon.stub(),
       },
     };
-    sinon.stub(require('../../src/persistence/progress/runtime'), 'getProgressRepositories').returns(repositories);
+    stubModule(require('../../src/persistence/progress/runtime'), 'getProgressRepositories').returns(repositories);
     service = new Services.WorkspaceAsyncService({ repository: workspaces, log, resolveOperation: name => { const [owner, method] = name.split('.'); return operations[owner][method]; }, runWork: work => work() });
   });
   afterEach(() => {

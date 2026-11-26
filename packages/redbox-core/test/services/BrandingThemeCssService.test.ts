@@ -1,12 +1,15 @@
-import { sourceDirectory } from '../support/source-paths';
+import { createRequire } from 'node:module';
+import { sourceDirectory } from '../support/source-paths.js';
+const require = createRequire(import.meta.url);
+
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 import fs from 'fs';
 import path from 'path';
-import { createDomainFixture } from './testHelper';
-import type { BrandingTypefaceFace, BrandingTypefaceState } from '../../src/model/BrandingTypeface';
-import { Services as SassCompilerServices } from '../../src/services/SassCompilerService';
-import { Services as BrandingThemeServices } from '../../src/services/BrandingThemeCssService';
+import { createDomainFixture } from './testHelper.js';
+import type { BrandingTypefaceFace, BrandingTypefaceState } from '../../src/model/BrandingTypeface.js';
+import { Services as SassCompilerServices } from '../../src/services/SassCompilerService.js';
+import { Services as BrandingThemeServices } from '../../src/services/BrandingThemeCssService.js';
 
 const FACE_SHA = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
 
@@ -248,7 +251,7 @@ describe('BrandingThemeCssService', function () {
   });
 
   it('wires text roles through the brand variable while keeping icon and code families', function () {
-    const themePath = path.join(sourceDirectory(__dirname), '..', '..', '..', '..', 'assets', 'styles', 'default-theme.scss');
+    const themePath = path.join(sourceDirectory(import.meta.dirname), '..', '..', '..', '..', 'assets', 'styles', 'default-theme.scss');
     const theme = fs.readFileSync(themePath, 'utf8');
     expect(theme).to.contain('font-family: var(--rb-brand-font-family, $body-font-family)');
     expect(theme).to.contain('font-family: var(--rb-brand-font-family, $main-menu-branding-font-family)');
@@ -257,14 +260,14 @@ describe('BrandingThemeCssService', function () {
     expect(theme).to.contain('font-family: "Glyphicons Halflings"');
     expect(theme).to.contain('font-family: monospace,monospace;');
     expect(theme).to.contain(`font-family: Menlo,Monaco,Consolas,"Courier New",monospace`);
-    const iconPath = path.join(sourceDirectory(__dirname), '..', '..', '..', '..', 'assets', 'styles', 'redbox-font.scss');
+    const iconPath = path.join(sourceDirectory(import.meta.dirname), '..', '..', '..', '..', 'assets', 'styles', 'redbox-font.scss');
     const icon = fs.readFileSync(iconPath, 'utf8');
     expect(icon).to.contain(`font-family: 'redboxresearchdata'`);
     expect(icon).to.not.contain('--rb-brand-font-family');
   });
 
   it('routes print output through the brand variable', function () {
-    const printPath = path.join(sourceDirectory(__dirname), '..', '..', '..', '..', 'assets', 'styles', 'print.scss');
+    const printPath = path.join(sourceDirectory(import.meta.dirname), '..', '..', '..', '..', 'assets', 'styles', 'print.scss');
     const print = fs.readFileSync(printPath, 'utf8');
     expect(print).to.contain('--rb-print-font-family: var(--rb-brand-font-family,');
   });

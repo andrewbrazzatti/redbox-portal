@@ -1,4 +1,4 @@
-import get from 'lodash/get';
+import get = require('lodash/get');
 
 export interface BrandConfigurationDependencies {
   readonly defaultBrand: string;

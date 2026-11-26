@@ -3,22 +3,22 @@ import { request } from 'node:http';
 
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { nothingLogger } from '@researchdatabox/sails-ng-common';
-import { ApplicationRuntime } from '../../../src/application';
-import { HttpIdentity } from '../../../src/authentication/HttpIdentity';
+import { ApplicationRuntime } from '../../../src/application/index.js';
+import { HttpIdentity } from '../../../src/authentication/HttpIdentity.js';
 
-import type { FastifyPreparation } from '../../../src/http/fastify/preparation';
-import { FastifyHost } from '../../../src/http/fastify/FastifyHost';
-import { prepareNativeParsers } from '../../../src/http/fastify/parsers';
-import { installSafeHttpErrors, type SafeHttpObservers } from '../../../src/http/fastify/responses';
-import { prepareNativeAuthentication } from '../../../src/http/fastify/authentication';
-import { createNativePolicies, bindNativeRouteSecurity } from '../../../src/http/fastify/policies';
-import { createNativeCsrf } from '../../../src/http/fastify/csrf';
-import { composeRoutes, type RouteRegistration } from '../../../src/http/fastify/routes';
-import { requestContext } from '../../../src/http';
-import { prepareNativeSessions } from '../../../src/http/fastify/session';
-import { prepareSessionIndexes } from '../../../src/persistence/sessions/indexes';
-import { mongoFixture } from '../mongoFixture';
-import { productionActors } from './productionActors';
+import type { FastifyPreparation } from '../../../src/http/fastify/preparation.js';
+import { FastifyHost } from '../../../src/http/fastify/FastifyHost.js';
+import { prepareNativeParsers } from '../../../src/http/fastify/parsers.js';
+import { installSafeHttpErrors, type SafeHttpObservers } from '../../../src/http/fastify/responses.js';
+import { prepareNativeAuthentication } from '../../../src/http/fastify/authentication.js';
+import { createNativePolicies, bindNativeRouteSecurity } from '../../../src/http/fastify/policies.js';
+import { createNativeCsrf } from '../../../src/http/fastify/csrf.js';
+import { composeRoutes, type RouteRegistration } from '../../../src/http/fastify/routes.js';
+import { requestContext } from '../../../src/http/index.js';
+import { prepareNativeSessions } from '../../../src/http/fastify/session.js';
+import { prepareSessionIndexes } from '../../../src/persistence/sessions/indexes.js';
+import { mongoFixture } from '../mongoFixture.js';
+import { productionActors } from './productionActors.js';
 export const canonical = 'https://portal.example.invalid';
 export function rawRequest(
   url: string,
@@ -80,7 +80,7 @@ export function route(path = '/:branding/:portal/api/probe', method: 'get' | 'po
 export interface SecurityOptions {
   /** Simulate a current identity change between explicit and configured policies. */
   brandLookup?(): void;
-  pathRules?: import('../../../src/http/fastify/policies').NativePolicyInput['pathRules'];
+  pathRules?: import('../../../src/http/fastify/policies.js').NativePolicyInput['pathRules'];
   routes?: readonly RouteRegistration[];
   mongo?: boolean;
   productionRules?: boolean;

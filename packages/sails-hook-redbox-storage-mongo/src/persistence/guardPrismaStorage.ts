@@ -1,9 +1,9 @@
 import { PassThrough } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { PersistenceError, persistenceOperation, RBValidationError } from '@researchdatabox/redbox-core/extensions/storage';
-import { RecordSchemaPersistenceError } from './recordSchemaCodec';
-import { storageOperations } from './StoragePersistence';
-import { PrismaStorage } from './StorageProtocol';
+import { RecordSchemaPersistenceError } from './recordSchemaCodec.js';
+import { storageOperations } from './StoragePersistence.js';
+import { PrismaStorage } from './StorageProtocol.js';
 
 import type { PersistenceOwner } from '@researchdatabox/redbox-core/extensions/storage';
 /** Apply the deployed lifecycle and safe-error boundary to the concrete owner. @internal */

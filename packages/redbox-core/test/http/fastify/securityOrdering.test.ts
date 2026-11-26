@@ -1,22 +1,22 @@
-import { assertGoldenNext, goldenControls } from './goldenContracts';
-import { userFromActor } from '../../../src/http/actors';
+import { assertGoldenNext, goldenControls } from './goldenContracts.js';
+import { userFromActor } from '../../../src/http/actors.js';
 import assert from 'node:assert/strict';
 import { of } from 'rxjs';
 import type { FastifyRequest, FastifyReply } from 'fastify';
-import { inventory, inventoryRegistration } from './inventory-fixture';
-import { securityFixture } from './securityFixture';
-import { requestContext } from '../../../src/http';
-import { httpReplySubmitted } from '../../../src/http/fastify/errorBoundary';
-import { validateRouteRequest } from '../../../src/http/fastify/validation';
-import { sendApiData, sendApiErrors } from '../../../src/http/fastify/responses';
+import { inventory, inventoryRegistration } from './inventory-fixture.js';
+import { securityFixture } from './securityFixture.js';
+import { requestContext } from '../../../src/http/index.js';
+import { httpReplySubmitted } from '../../../src/http/fastify/errorBoundary.js';
+import { validateRouteRequest } from '../../../src/http/fastify/validation.js';
+import { sendApiData, sendApiErrors } from '../../../src/http/fastify/responses.js';
 
-import { normalizeSearchQuery } from '../../../src/api-routes/groups/search-query';
-import { hasViewAccess } from '../../../src/records/access';
+import { normalizeSearchQuery } from '../../../src/api-routes/groups/search-query.js';
+import { hasViewAccess } from '../../../src/records/access.js';
 
-import { BrandingModel } from '../../../src/model/storage/BrandingModel';
-import { authorizeProgressRoom } from '../../../src/progress/authorization';
+import { BrandingModel } from '../../../src/model/storage/BrandingModel.js';
+import { authorizeProgressRoom } from '../../../src/progress/authorization.js';
 
-import { RecordAuditViews, AuditReadError } from '../../../src/queries/RecordAuditViews';
+import { RecordAuditViews, AuditReadError } from '../../../src/queries/RecordAuditViews.js';
 class Refusal extends Error {
   constructor(
     readonly status: number,

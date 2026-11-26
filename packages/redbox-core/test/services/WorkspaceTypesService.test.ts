@@ -1,12 +1,15 @@
-import { referenceFixtures } from '../helpers/serviceRepositories';
-import { repositoryFixtures } from '../helpers/repositoryFixtures';
-import {createSinonStubLogger} from "../logger.test";
+import { createRequire } from 'node:module';
+import { referenceFixtures } from '../helpers/serviceRepositories.js';
+import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
+import {createSinonStubLogger} from "../logger.test.js";
+
+const require = createRequire(import.meta.url);
 
 let expect: Chai.ExpectStatic;
 import("chai").then(mod => expect = mod.expect);
 import * as sinon from 'sinon';
 import { of } from 'rxjs';
-import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture, createQueryObject } from './testHelper';
+import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture, createQueryObject } from './testHelper.js';
 
 describe('WorkspaceTypesService', function() {
   let fixture: any;

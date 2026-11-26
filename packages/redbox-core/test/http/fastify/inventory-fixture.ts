@@ -1,13 +1,13 @@
-import { sourceDirectory } from '../../support/source-paths';
+import { sourceDirectory } from '../../support/source-paths.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { portalHttpOwnerDeclarations } from '../../../src/http/ownedRoutes';
-import { brandingUploadRoutes } from '../../../src/http/uploadRoutes';
-import { apiRouteRegistrations, type RouteRegistration } from '../../../dist/http/fastify/routes';
-import type { ApiRouteDefinition } from '../../../dist/api-routes/types';
+import { portalHttpOwnerDeclarations } from '../../../src/http/ownedRoutes.js';
+import { brandingUploadRoutes } from '../../../src/http/uploadRoutes.js';
+import { apiRouteRegistrations, type RouteRegistration } from '../../../dist/http/fastify/routes.js';
+import type { ApiRouteDefinition } from '../../../dist/api-routes/types.js';
 
-const root = path.resolve(sourceDirectory(__dirname), '../../../../..');
+const root = path.resolve(sourceDirectory(import.meta.dirname), '../../../../..');
 export interface InventoryRoute {
   name: string;
   method: RouteRegistration['declaration']['method'];

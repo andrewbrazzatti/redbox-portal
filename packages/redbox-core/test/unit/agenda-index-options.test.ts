@@ -1,7 +1,8 @@
+import { stubModule } from '../support/native-module-stubs.js';
 import assert from 'node:assert/strict';
 import * as sinon from 'sinon';
-import * as runtime from '../../src/persistence/runtime';
-import { inspectAgendaIndexes, prepareAgendaIndexes } from '../../src/queues/indexes';
+import * as runtime from '../../src/persistence/runtime.js';
+import { inspectAgendaIndexes, prepareAgendaIndexes } from '../../src/queues/indexes.js';
 
 describe('Agenda index option inspection', () => {
   const required = {
@@ -28,7 +29,7 @@ describe('Agenda index option inspection', () => {
         const db = database([drift]);
         assert.equal((await inspectAgendaIndexes(db))[0].index, 'conflicting');
         assert.equal((await inspectAgendaIndexes(database([required, drift])))[0].index, 'conflicting');
-        sandbox.stub(runtime, 'mongoDatabase').resolves(db as never);
+        stubModule(runtime, 'mongoDatabase', sandbox).resolves(db as never);
         await assert.rejects(
           prepareAgendaIndexes({ config: {}, log: { warn() {} } }, {}, 'ensure'),
           /Conflicting Agenda indexes/

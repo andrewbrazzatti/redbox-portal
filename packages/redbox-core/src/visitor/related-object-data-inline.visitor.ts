@@ -1,4 +1,4 @@
-import { get as getPath, set as setPath } from 'lodash';
+import lodash from 'lodash';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import type { RecordsService } from '../RecordsService.js';
 import type { FormRecordAccessContext } from '../services/FormsService.js';
@@ -107,13 +107,13 @@ export class RelatedObjectDataInlineFormConfigVisitor extends FormConfigVisitor 
     config.failedOids = [];
     const dataPath = (config.dataPath ?? '').replace(/^metadata\./, '');
     if (!dataPath) return;
-    const raw = getPath(this.metadata, dataPath);
+    const raw = lodash.get(this.metadata, dataPath);
     const values = Array.isArray(raw) ? raw : [];
     const oidProperty = config.oidProperty ?? 'id';
     const oids = [
       ...new Set(
         values
-          .map(value => (typeof value === 'string' ? value : getPath(value, oidProperty)))
+          .map(value => (typeof value === 'string' ? value : lodash.get(value, oidProperty)))
           .filter((oid): oid is string => typeof oid === 'string' && oid.length > 0)
       ),
     ];
@@ -130,10 +130,10 @@ export class RelatedObjectDataInlineFormConfigVisitor extends FormConfigVisitor 
           const metadata = (record.metadata ?? {}) as Record<string, unknown>;
           const fields: Record<string, unknown> = {};
           for (const field of config.relatedFields ?? []) {
-            const value = getPath(metadata, field);
-            if (value !== undefined) setPath(fields, field, value);
+            const value = lodash.get(metadata, field);
+            if (value !== undefined) lodash.set(fields, field, value);
           }
-          const title = getPath(metadata, 'title');
+          const title = lodash.get(metadata, 'title');
           return {
             status: 'resolved' as const,
             value: { oid, ...(typeof title === 'string' ? { title } : {}), fields },

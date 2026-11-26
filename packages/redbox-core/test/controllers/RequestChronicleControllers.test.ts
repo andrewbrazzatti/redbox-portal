@@ -3,9 +3,9 @@ import sinon from 'sinon';
 
 
 import path from 'node:path';
-import { RequestChronicleHelper } from '../../src/utilities/RequestChronicle';
-import { runWithRequestChronicle } from '../../src/utilities/RequestChronicleContext';
-import { createSinonStubLogger } from '../logger.test';
+import { RequestChronicleHelper } from '../../src/utilities/RequestChronicle.js';
+import { runWithRequestChronicle } from '../../src/utilities/RequestChronicleContext.js';
+import { createSinonStubLogger } from '../logger.test.js';
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 

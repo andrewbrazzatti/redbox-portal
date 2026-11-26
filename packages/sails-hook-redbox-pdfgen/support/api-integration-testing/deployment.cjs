@@ -20,7 +20,7 @@ module.exports = {
     pdfgen: { token: '6b088b4d-d54c-470c-8568-2f2695fcdab9' },
     auth: { active: ['local'], local: { default: { token: '6b088b4d-d54c-470c-8568-2f2695fcdab9' } } },
   },
-  recordtype: require('./recordtype.config.js').recordtype,
+  recordtype: require('./recordtype.config.cjs').recordtype,
   bootstrap: { bootstrapDataPath: 'bootstrap-data' },
   vocab: { bootstrapRvaImports: false, bootstrapFigshareImports: false },
   solr: { cores: { default: { options: { host: 'solr', port: 8983, core: 'redbox' } } } },

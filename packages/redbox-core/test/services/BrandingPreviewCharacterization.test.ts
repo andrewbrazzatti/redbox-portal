@@ -1,9 +1,9 @@
-import { brandingInput } from '../helpers/brandingInputs';
+import { brandingInput } from '../helpers/brandingInputs.js';
 import assert from 'node:assert/strict';
 import sinon from 'sinon';
-import { stubCacheEntryRepository } from '../helpers/cacheRepository';
-import { Services } from '../../src/services/BrandingService';
-import { createDomainFixture } from './testHelper';
+import { stubCacheEntryRepository } from '../helpers/cacheRepository.js';
+import { Services } from '../../src/services/BrandingService.js';
+import { createDomainFixture } from './testHelper.js';
 
 describe('Branding preview persistence characterization (P0)', function () {
   let service: Services.Branding;

@@ -1,4 +1,4 @@
-import { sourceDirectory } from '../support/source-paths';
+import { sourceDirectory } from '../support/source-paths.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
@@ -7,27 +7,28 @@ import net from 'node:net';
 import tls from 'node:tls';
 import { MongoClient } from 'mongodb';
 import sinon from 'sinon';
-import { z } from 'zod';
+import zod = require('zod');
+import z = zod.z;
 import { nothingLogger } from '@researchdatabox/sails-ng-common';
-import { ApplicationRuntime } from '../../dist/application';
-import { createDefaultPortalApplication } from '../../dist/application/portal';
+import { ApplicationRuntime } from '../../dist/application/index.js';
+import { createDefaultPortalApplication } from '../../dist/application/portal/index.js';
 import {
   loadInstalledExtensionProvidersV2,
   resolveExtensionsV2,
   type ExtensionProviderV2,
   type ExtensionResolutionV2Options,
   type RedboxExtensionV2,
-} from '../../dist/extensions';
-import { applicationStatusController, bindControllerFactory } from '../../dist/http';
-import { apiRouteRegistrations } from '../../dist/http/fastify/routes';
-import { createControllerHost } from '../../dist/http/fastify/composition';
-import { createNativeCsrf } from '../../dist/http/fastify/csrf';
-import { validateRouteRequest } from '../../dist/http/fastify/validation';
-import type { ApiRouteDefinition } from '../../dist/api-routes/types';
-import type { FastifyHost } from '../../dist/http/fastify/FastifyHost';
+} from '../../dist/extensions/index.js';
+import { applicationStatusController, bindControllerFactory } from '../../dist/http/index.js';
+import { apiRouteRegistrations } from '../../dist/http/fastify/routes.js';
+import { createControllerHost } from '../../dist/http/fastify/composition.js';
+import { createNativeCsrf } from '../../dist/http/fastify/csrf.js';
+import { validateRouteRequest } from '../../dist/http/fastify/validation.js';
+import type { ApiRouteDefinition } from '../../dist/api-routes/types.js';
+import type { FastifyHost } from '../../dist/http/fastify/FastifyHost.js';
 
-const packageRoot = path.resolve(sourceDirectory(__dirname), '../..');
-const fixtures = path.join(sourceDirectory(__dirname), 'fixtures');
+const packageRoot = path.resolve(sourceDirectory(import.meta.dirname), '../..');
+const fixtures = path.join(sourceDirectory(import.meta.dirname), 'fixtures');
 const core: ExtensionProviderV2 = {
   name: 'core',
   root: packageRoot,

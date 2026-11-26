@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { MongoClient } from 'mongodb';
 import type { MongoQueryPlan } from '@prisma/orm-mongo/query-ast';
-import { createCorePrismaClient, type CorePrismaClient } from '../../src/persistence/prisma/client';
-import { prismaVocabularyRepositories } from '../../src/persistence/vocabulary/PrismaVocabularyRepositories';
+import { createCorePrismaClient, type CorePrismaClient } from '../../src/persistence/prisma/client.js';
+import { prismaVocabularyRepositories } from '../../src/persistence/vocabulary/PrismaVocabularyRepositories.js';
 
 // Keep the real query builder: the runtime returns only the database aggregate result.
 function fixture(result: object[]) {

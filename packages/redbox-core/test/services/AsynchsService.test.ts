@@ -1,12 +1,16 @@
+import { stubModule } from '../support/native-module-stubs.js';
+
+const require = createRequire(import.meta.url);
 
 let fixture: any;
+import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import * as sinon from 'sinon';
 import { firstValueFrom } from 'rxjs';
-import { Services } from '../../src/services/AsynchsService';
-import * as runtime from '../../src/persistence/runtime';
-import type { ProgressRepositories } from '../../src/persistence/progress/ProgressRepositories';
-import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture } from './testHelper';
+import { Services } from '../../src/services/AsynchsService.js';
+import * as runtime from '../../src/persistence/runtime.js';
+import type { ProgressRepositories } from '../../src/persistence/progress/ProgressRepositories.js';
+import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture } from './testHelper.js';
 
 describe('AsynchsService', () => {
   const progress = {
@@ -28,7 +32,7 @@ describe('AsynchsService', () => {
         removeWork: sinon.stub(),
       },
     };
-    sinon.stub(require('../../src/persistence/progress/runtime'), 'getProgressRepositories').returns(repositories);
+    stubModule(require('../../src/persistence/progress/runtime'), 'getProgressRepositories').returns(repositories);
     service = new Services.Asynchs(progress);
   });
   afterEach(() => {

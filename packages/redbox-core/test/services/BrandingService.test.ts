@@ -1,15 +1,18 @@
-import { pageLocals } from '../../src/pages/locals';
-import { brandingExportedMethods } from '../../src/branding/Branding';
-import { brandingInput } from '../helpers/brandingInputs';
-import { repositoryFixtures } from '../helpers/repositoryFixtures';
-import {createSinonStubLogger} from "../logger.test";
+import { createRequire } from 'node:module';
+import { pageLocals } from '../../src/pages/locals.js';
+import { brandingExportedMethods } from '../../src/branding/Branding.js';
+import { brandingInput } from '../helpers/brandingInputs.js';
+import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
+import {createSinonStubLogger} from "../logger.test.js";
+
+const require = createRequire(import.meta.url);
 
 let expect: Chai.ExpectStatic;
 import("chai").then(mod => expect = mod.expect);
 import * as sinon from 'sinon';
-import { stubCacheEntryRepository } from '../helpers/cacheRepository';
+import { stubCacheEntryRepository } from '../helpers/cacheRepository.js';
 import { of } from 'rxjs';
-import { createDomainFixture } from './testHelper';
+import { createDomainFixture } from './testHelper.js';
 
 describe('BrandingService', function () {
   let fixture: any;

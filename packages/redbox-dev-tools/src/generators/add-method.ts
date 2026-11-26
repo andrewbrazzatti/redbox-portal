@@ -1,10 +1,10 @@
 import * as path from 'path';
 import * as fs from 'fs';
 import { Project, QuoteKind, SyntaxKind, ClassDeclaration, Scope } from 'ts-morph';
-import { identifier } from '../utils/identifier';
-import { controllerFactory } from '../utils/controller-factory';
-import { Generator, GeneratorOptions } from '../utils/generator';
-import { RedboxPaths } from '../utils/paths';
+import { identifier } from '../utils/identifier.js';
+import { controllerFactory } from '../utils/controller-factory.js';
+import { Generator, GeneratorOptions } from '../utils/generator.js';
+import { RedboxPaths } from '../utils/paths.js';
 import {
   updateRoutes,
   updateAuth,
@@ -13,7 +13,7 @@ import {
   updateLanguageDefaults,
   NavigationMapping,
   LanguageDefaultEntry,
-} from '../utils/config-helper';
+} from '../utils/config-helper.js';
 
 export interface AddMethodGeneratorOptions extends GeneratorOptions {
   file: string;

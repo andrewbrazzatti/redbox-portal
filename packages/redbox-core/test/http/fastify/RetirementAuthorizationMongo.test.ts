@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
-import { withoutSideEffects } from './noSideEffects';
+import { withoutSideEffects } from './noSideEffects.js';
 import sinon from 'sinon';
 import { ObjectId } from 'mongodb';
-import { getSiemRepository } from '../../../src/persistence/siem/runtime';
-import { getReferenceRepositories } from '../../../src/persistence/reference/runtime';
-import { identityLinkRoutes } from '../../../src/http/identityRoutes';
-import { getMetaRoute, getPermissionsRoute } from '../../../src/api-routes/groups/records';
-import { recordQueryReadDeclarations } from '../../../src/http/readRoutes';
-import { resumableUploadRoutes } from '../../../src/http/uploadRoutes';
-import { referenceProductionFixture } from './referenceProductionFixture';
-import { session, wire, type Wire } from './mutationDifferentialSupport';
-import { assertGolden, goldenControls } from './goldenContracts';
+import { getSiemRepository } from '../../../src/persistence/siem/runtime.js';
+import { getReferenceRepositories } from '../../../src/persistence/reference/runtime.js';
+import { identityLinkRoutes } from '../../../src/http/identityRoutes.js';
+import { getMetaRoute, getPermissionsRoute } from '../../../src/api-routes/groups/records.js';
+import { recordQueryReadDeclarations } from '../../../src/http/readRoutes.js';
+import { resumableUploadRoutes } from '../../../src/http/uploadRoutes.js';
+import { referenceProductionFixture } from './referenceProductionFixture.js';
+import { session, wire, type Wire } from './mutationDifferentialSupport.js';
+import { assertGolden, goldenControls } from './goldenContracts.js';
 
 function stableWire(response: Wire) {
   const headers = { ...response.headers };

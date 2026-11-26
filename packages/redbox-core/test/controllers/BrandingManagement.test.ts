@@ -3,8 +3,8 @@ import sinon from 'sinon';
 
 
 
-import { brandingFaceUploadRoute, brandingRestoreRoute, brandingVersionPreviewRoute } from '../../src/api-routes/groups/branding';
-import { validateApiRouteRequest } from '../../src/api-routes/validation';
+import { brandingFaceUploadRoute, brandingRestoreRoute, brandingVersionPreviewRoute } from '../../src/api-routes/groups/branding.js';
+import { validateApiRouteRequest } from '../../src/api-routes/validation.js';
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 

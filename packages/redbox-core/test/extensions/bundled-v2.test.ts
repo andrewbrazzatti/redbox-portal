@@ -1,17 +1,20 @@
-import { sourceDirectory, sourcePath } from '../support/source-paths';
+import { createRequire } from 'node:module';
+import { sourceDirectory, sourcePath } from '../support/source-paths.js';
 import assert from 'node:assert/strict';
 import { cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
 import { nothingLogger } from '@researchdatabox/sails-ng-common';
-import { loadInstalledExtensionProvidersV2 } from '../../src/extensions';
-import { createPortalFastifyApplication } from '../../src/application/portal';
+import { loadInstalledExtensionProvidersV2 } from '../../src/extensions/index.js';
+import { createPortalFastifyApplication } from '../../src/application/portal/index.js';
+
+const require = createRequire(import.meta.url);
 
 describe('FM-038 bundled extension migration', function () {
   this.timeout(60000);
 
   it('reconciles every bundled contribution against FM-037 without changing non-HTTP behavior', () => {
-    const { inventory } = require(sourcePath(__dirname, '../../../../support/specs/fastify-migration/evidence/reconcile-FM-038.cjs'));
+    const { inventory } = require(sourcePath(import.meta.dirname, '../../../../support/specs/fastify-migration/evidence/reconcile-FM-038.cjs'));
     const result = inventory();
     assert.equal(result.packages.filter((item: { extension: boolean }) => item.extension).length, 3);
     assert.equal(result.nonHttpParity, true);
@@ -21,7 +24,7 @@ describe('FM-038 bundled extension migration', function () {
     const directory = await mkdtemp(path.join(tmpdir(), 'fm038-api1-'));
     try {
       await mkdir(path.join(directory, 'node_modules'));
-      await cp(path.join(sourceDirectory(__dirname), 'fixtures/api1-http'), path.join(directory, 'node_modules/fm017-api1-http'), {
+      await cp(path.join(sourceDirectory(import.meta.dirname), 'fixtures/api1-http'), path.join(directory, 'node_modules/fm017-api1-http'), {
         recursive: true,
       });
       await writeFile(

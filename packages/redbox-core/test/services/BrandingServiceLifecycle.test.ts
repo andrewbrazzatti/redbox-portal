@@ -1,20 +1,23 @@
-import { sourceDirectory } from '../support/source-paths';
-import { brandingInput } from '../helpers/brandingInputs';
+import { createRequire } from 'node:module';
+import { sourceDirectory } from '../support/source-paths.js';
+import { brandingInput } from '../helpers/brandingInputs.js';
+const require = createRequire(import.meta.url);
+
 const collaborators: any = {};
-import { repositoryFixtures } from '../helpers/repositoryFixtures';
-import { installIdentityRepositoryMock } from '../helpers/identityMock';
+import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
+import { installIdentityRepositoryMock } from '../helpers/identityMock.js';
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 import sinon from 'sinon';
-import { stubCacheEntryRepository } from '../helpers/cacheRepository';
-import type { JsonValue } from '../../src/persistence/cache/CacheEntryRepository';
+import { stubCacheEntryRepository } from '../helpers/cacheRepository.js';
+import type { JsonValue } from '../../src/persistence/cache/CacheEntryRepository.js';
 import fs from 'node:fs';
 import path from 'node:path';
-import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture } from './testHelper';
+import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture } from './testHelper.js';
 
 function buildWoff2(variant = 64): Buffer {
   const name = variant === 64 ? 'regular' : variant === 65 ? 'bold' : 'italic';
-  return fs.readFileSync(path.resolve(sourceDirectory(__dirname), '../../../../test/resources/fonts/test-font-' + name + '.woff2'));
+  return fs.readFileSync(path.resolve(sourceDirectory(import.meta.dirname), '../../../../test/resources/fonts/test-font-' + name + '.woff2'));
 }
 
 interface FakeRow {

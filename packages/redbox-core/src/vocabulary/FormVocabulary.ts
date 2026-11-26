@@ -31,7 +31,7 @@ import _ from 'lodash';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import type { VocabConfig } from '../config/vocab.config.js';
 import type { Services as Queries } from '../queries/NamedQueries.js';
-import axios from 'axios';
+import axios = require('axios');
 
 export namespace Services {
   type FormVocabularyUserContext = Record<string, unknown>;

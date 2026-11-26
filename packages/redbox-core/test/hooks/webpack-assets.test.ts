@@ -1,15 +1,18 @@
-import { sourcePath } from '../support/source-paths';
+import { createRequire as createModuleRequire } from 'node:module';
+import { sourcePath } from '../support/source-paths.js';
 import assert from 'node:assert/strict';
 import { mkdtemp, writeFile, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createRequire, registerHooks } from 'node:module';
 import type { Compiler } from 'webpack';
-import { webpack as configuration } from '../../../redbox-dev-tools/src/webpack/portal-webpack.config';
-import { webpack as legacyWebpack } from '../../src/config/legacy-webpack';
-const { runWebpack } = require(sourcePath(__dirname, '../../../redbox-dev-tools/bin/wrapper-webpack.js'));
+import { webpack as configuration } from '../../../redbox-dev-tools/src/webpack/portal-webpack.config.js';
+import { webpack as legacyWebpack } from '../../src/config/legacy-webpack.js';
+const require = createModuleRequire(import.meta.url);
+
+const { runWebpack } = require(sourcePath(import.meta.dirname, '../../../redbox-dev-tools/bin/wrapper-webpack.js'));
 const webpack: typeof import('webpack') = createRequire(
-  require.resolve(sourcePath(__dirname, '../../../redbox-dev-tools/bin/wrapper-webpack.js'))
+  require.resolve(sourcePath(import.meta.dirname, '../../../redbox-dev-tools/bin/wrapper-webpack.js'))
 )('webpack');
 
 describe('production asset ownership', () => {

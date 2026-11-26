@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { integrationDeclarations } from '../../../src/http/integrationRoutes';
-import { referenceOrigin, referenceProductionFixture } from './referenceProductionFixture';
-import { integrationProviderFixture } from './integrationProviderFixture';
-import { normalizeIntegrations } from './integrationDifferentialSupport';
-import { session, wire } from './mutationDifferentialSupport';
-import { assertGolden, goldenControls } from './goldenContracts';
+import { integrationDeclarations } from '../../../src/http/integrationRoutes.js';
+import { referenceOrigin, referenceProductionFixture } from './referenceProductionFixture.js';
+import { integrationProviderFixture } from './integrationProviderFixture.js';
+import { normalizeIntegrations } from './integrationDifferentialSupport.js';
+import { session, wire } from './mutationDifferentialSupport.js';
+import { assertGolden, goldenControls } from './goldenContracts.js';
 
 describe('Optional RVA vocabulary version', function () {
   this.timeout(120000);

@@ -1,17 +1,20 @@
-import { sourceDirectory } from '../../support/source-paths';
+import { createRequire } from 'node:module';
+import { sourceDirectory } from '../../support/source-paths.js';
 import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile, rm, readdir } from 'node:fs/promises';
 import { request as httpRequest } from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { io } from 'socket.io-client';
-import { addDataStreamsRoute, getMetaRoute, updateMetaRoute } from '../../../src/api-routes/groups/records';
-import { progressSocketGrantRoute } from '../../../src/http/progressRoutes';
-import { progressOperationRoutes } from '../../../src/http/progressRoutes';
-import { coreRouteName } from '../../../src/http/fastify/routes';
-import { runAcceptedPersistenceWork, persistenceStatus } from '../../../src/persistence/runtime';
-import { productionRawPortal } from './productionRawPortal';
-import { canonical, uploadPath, grantPath, socketPath } from './rawSocketFixture';
+import { addDataStreamsRoute, getMetaRoute, updateMetaRoute } from '../../../src/api-routes/groups/records.js';
+import { progressSocketGrantRoute } from '../../../src/http/progressRoutes.js';
+import { progressOperationRoutes } from '../../../src/http/progressRoutes.js';
+import { coreRouteName } from '../../../src/http/fastify/routes.js';
+import { runAcceptedPersistenceWork, persistenceStatus } from '../../../src/persistence/runtime.js';
+import { productionRawPortal } from './productionRawPortal.js';
+import { canonical, uploadPath, grantPath, socketPath } from './rawSocketFixture.js';
+
+const require = createRequire(import.meta.url);
 
 if (!process.env.HTTP_PILOT_TEST_MONGO_URL || !process.env.HTTP_READ_SOLR_PORT)
   throw new Error('FM-020 replacements require disposable real Mongo and Solr.');
@@ -81,7 +84,7 @@ async function replacementPortal(
     family === 'progress' ? 'ProgressController' : options.metadataOnly ? 'RecordController' : 'DatastreamController';
   const factoryName =
     family === 'progress' ? 'progressController' : options.metadataOnly ? 'recordController' : 'datastreamController';
-  const modulePath = (file: string) => path.resolve(__dirname, '../../../src', file);
+  const modulePath = (file: string) => path.resolve(import.meta.dirname, '../../../src', file);
   const aliasPath = '/:branding/:portal/api/resolved-' + family + (family === 'progress' ? '' : '/:oid');
   const aliasMethod = family === 'metadata' ? 'post' : 'put';
   const routes = [
@@ -133,7 +136,7 @@ async function replacementPortal(
   await writeFile(
     path.join(extensionPath, 'index.cjs'),
     `const assert = require('node:assert/strict');
-const storage = require(${JSON.stringify(path.resolve(sourceDirectory(__dirname), '../../../../sails-hook-redbox-storage-mongo/dist/extension.js'))});
+const storage = require(${JSON.stringify(path.resolve(sourceDirectory(import.meta.dirname), '../../../../sails-hook-redbox-storage-mongo/dist/extension.js'))});
 const { bindControllerFactory } = require(${JSON.stringify(modulePath('http/controllers'))});
 const { z } = require(${JSON.stringify(require.resolve('zod'))});
 const source = require(${JSON.stringify(family === 'progress' ? modulePath('http/progressRoutes') : modulePath('api-routes/groups/records'))})[${JSON.stringify(family === 'upload' ? 'addDataStreamsRoute' : family === 'metadata' ? 'updateMetaRoute' : 'progressSocketGrantRoute')}];

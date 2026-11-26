@@ -8,7 +8,8 @@ export interface WorkspaceInput {
   readonly records: Pick<RecordsService, 'getMeta' | 'appendToRecord' | 'removeFromRecord'>;
   readonly log: ILogger;
 }
-import axios, { AxiosResponse } from 'axios';
+import axios = require('axios');
+import type { AxiosResponse } from 'axios' with { 'resolution-mode': 'require' };
 
 function isActor(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);

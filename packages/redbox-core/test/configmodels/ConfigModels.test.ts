@@ -1,6 +1,6 @@
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
-import { ConfigModelRegistry } from '../../src/configuration/ConfigModelRegistry';
+import { ConfigModelRegistry } from '../../src/configuration/ConfigModelRegistry.js';
 let ConfigModels: ConfigModelRegistry;
 beforeEach(() => {
   ConfigModels = new ConfigModelRegistry();

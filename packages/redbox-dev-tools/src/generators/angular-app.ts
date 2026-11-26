@@ -1,10 +1,10 @@
 import * as path from 'path';
 import * as fs from 'fs';
 import { Project } from 'ts-morph';
-import { Generator, GeneratorOptions } from '../utils/generator';
-import { RedboxPaths } from '../utils/paths';
-import { identifier } from '../utils/identifier';
-import { updateRoutes, updateAuth, updateControllerIndex, updateControllerRegistration } from '../utils/config-helper';
+import { Generator, GeneratorOptions } from '../utils/generator.js';
+import { RedboxPaths } from '../utils/paths.js';
+import { identifier } from '../utils/identifier.js';
+import { updateRoutes, updateAuth, updateControllerIndex, updateControllerRegistration } from '../utils/config-helper.js';
 
 export interface AngularAppGeneratorOptions extends GeneratorOptions {
   name: string;

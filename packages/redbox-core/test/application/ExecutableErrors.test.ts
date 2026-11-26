@@ -1,13 +1,14 @@
-import { sourceDirectory } from '../support/source-paths';
+import { stubModule } from '../support/native-module-stubs.js';
+import { sourceDirectory } from '../support/source-paths.js';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { Writable } from 'node:stream';
 import pino from 'pino';
 import sinon from 'sinon';
-import { runPortalCli } from '../../src/application/portal';
-import * as defaults from '../../src/application/portal/defaults';
-import { ConfigurationError } from '../../src/configuration/resolution';
-import { ExtensionError } from '../../src/extensions/loading';
+import { runPortalCli } from '../../src/application/portal/index.js';
+import * as defaults from '../../src/application/portal/defaults.js';
+import { ConfigurationError } from '../../src/configuration/resolution.js';
+import { ExtensionError } from '../../src/extensions/loading.js';
 
 describe('executable startup diagnostics', () => {
   for (const error of [
@@ -29,10 +30,10 @@ describe('executable startup diagnostics', () => {
         sandbox.stub(process, 'chdir');
         const exit = sandbox.stub(process, 'exit').throws(exited);
         sandbox.stub(pino, 'destination').returns(destination as unknown as ReturnType<typeof pino.destination>);
-        sandbox.stub(defaults, 'createDefaultPortalApplication').rejects(error);
+        stubModule(defaults, 'createDefaultPortalApplication', sandbox).rejects(error);
         await assert.rejects(
           runPortalCli({
-            appPath: path.resolve(sourceDirectory(__dirname), '../../../..'),
+            appPath: path.resolve(sourceDirectory(import.meta.dirname), '../../../..'),
             argv: ['--maintenance=indexes:ensure'],
             env: {},
           }),

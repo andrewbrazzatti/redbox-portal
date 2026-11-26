@@ -1,6 +1,6 @@
 import { expect } from 'chai';
-import { OniPublishing } from '../../../src/configmodels/OniPublishing';
-import type { AnyRecord } from '../../../src/services/oni-v2/types';
+import { OniPublishing } from '../../../src/configmodels/OniPublishing.js';
+import type { AnyRecord } from '../../../src/services/oni-v2/types.js';
 import {
   applyCitationWriteBack,
   applyPublicationError,
@@ -11,7 +11,7 @@ import {
   getLicense,
   getPerson,
   getSelectedAttachments,
-} from '../../../src/services/oni-v2/crate';
+} from '../../../src/services/oni-v2/crate.js';
 
 describe('Oni default creator mapping', () => {
   async function buildCreators(creators: AnyRecord[], publishing = new OniPublishing()) {

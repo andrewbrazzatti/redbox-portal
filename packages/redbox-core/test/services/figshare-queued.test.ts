@@ -1,16 +1,20 @@
+import { stubModule } from '../support/native-module-stubs.js';
+const require = createModuleRequire(import.meta.url);
+
 const collaborators: any = {};
+import { createRequire as createModuleRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { Db, MongoClient as MongoClientType } from 'mongodb';
-import type { FigshareSyncRepository } from '../../src/persistence/figshare/FigshareSyncRepository';
+import type { FigshareSyncRepository } from '../../src/persistence/figshare/FigshareSyncRepository.js';
 import * as sinon from 'sinon';
-import * as persistence from '../../src/persistence/runtime';
-import type { FigshareSyncModel, FigshareSourceIntent } from '../../src/model/storage/FigshareSyncModel';
-import type { FigsharePublishingConfigData } from '../../src/configmodels/FigsharePublishing';
+import * as persistence from '../../src/persistence/runtime.js';
+import type { FigshareSyncModel, FigshareSourceIntent } from '../../src/model/storage/FigshareSyncModel.js';
+import type { FigsharePublishingConfigData } from '../../src/configmodels/FigsharePublishing.js';
 
-const requireTest = createRequire(__filename);
+const requireTest = createRequire(import.meta.filename);
 const { createDomainFixture } = requireTest('./testHelper');
 const { MongoClient } = requireTest('mongodb');
 const { FigshareLeaseLost } = requireTest('../../src/services/figshare-v2/sync-store');
@@ -186,7 +190,7 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
   let connection: MongoClientType;
   let db: Db;
   let store: FigshareSyncRepository;
-  let owner: import('../../src/persistence/owner').PersistenceOwner | undefined;
+  let owner: import('../../src/persistence/owner.js').PersistenceOwner | undefined;
   let repositoryStub: sinon.SinonStub | undefined;
   let server: Server;
   let config: FigsharePublishingConfigData;
@@ -322,8 +326,7 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
       await persistence.initializeFigsharePersistence(owner!);
       store = persistence.getFigshareSyncRepository(owner!);
     }
-    repositoryStub = sinon
-      .stub(require('../../src/persistence/figshare/runtime'), 'getFigshareSyncRepository')
+    repositoryStub = stubModule(require('../../src/persistence/figshare/runtime'), 'getFigshareSyncRepository')
       .returns(store);
     articles = [];
     requests = [];

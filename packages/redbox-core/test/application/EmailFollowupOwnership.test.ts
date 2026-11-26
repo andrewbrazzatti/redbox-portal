@@ -1,9 +1,12 @@
+import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import { of, defer } from 'rxjs';
 import * as Effect from 'effect/Effect';
 import { nothingLogger } from '@researchdatabox/sails-ng-common';
-import { ApplicationRuntime } from '../../src/application';
-import { persistenceOperation, runAcceptedPersistenceWork, persistenceStatus } from '../../src/persistence/runtime';
+import { ApplicationRuntime } from '../../src/application/index.js';
+import { persistenceOperation, runAcceptedPersistenceWork, persistenceStatus } from '../../src/persistence/runtime.js';
+const require = createRequire(import.meta.url);
+
 const { portalProviderPlan } = require('../../src/application/portal/providers');
 
 describe('production email callback ownership', () => {

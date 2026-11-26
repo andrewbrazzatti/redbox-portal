@@ -1,5 +1,5 @@
 import * as crypto from 'crypto';
-import * as Handlebars from 'handlebars';
+import Handlebars = require('handlebars');
 
 /**
  * Independent dashboard settings.

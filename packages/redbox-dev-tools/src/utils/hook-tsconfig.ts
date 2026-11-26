@@ -3,8 +3,8 @@ import path from 'path';
 import { createRequire } from 'module';
 import { createHash } from 'node:crypto';
 import ts from 'typescript';
-import { getResolutionPaths } from '../runtime-resolver';
-import { hookSharedPackages } from './hook-shared-packages';
+import { getResolutionPaths } from '../runtime-resolver.js';
+import { hookSharedPackages } from './hook-shared-packages.js';
 
 type PackageRequire = ReturnType<typeof createRequire>;
 
@@ -38,7 +38,7 @@ function getHookCompilerOptions(projectDir: string, projectTsconfig: string): Ho
     projectTsconfig,
     ...getResolutionPaths().map(directory => path.join(directory, 'package.json')),
   ];
-  const devToolsDirectory = path.resolve(__dirname, '..', '..');
+  const devToolsDirectory = path.resolve(import.meta.dirname, '..', '..');
   const devToolsRequire = createRequire(path.join(devToolsDirectory, 'package.json'));
   const localNodeTypes = path.join(projectDir, 'node_modules', '@types');
   const devToolsNodeTypes = path.join(devToolsDirectory, 'node_modules', '@types');

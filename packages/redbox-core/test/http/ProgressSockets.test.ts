@@ -4,9 +4,9 @@ import { once } from 'node:events';
 import type { AddressInfo } from 'node:net';
 import { io } from 'socket.io-client';
 import { of } from 'rxjs';
-import { ProgressSockets } from '../../src/http/integrations/progressSockets';
-import { initializePersistence, cleanupPersistence } from '../../src/persistence/runtime';
-import type { RecordModel } from '../../src/model/storage/RecordModel';
+import { ProgressSockets } from '../../src/http/integrations/progressSockets.js';
+import { initializePersistence, cleanupPersistence } from '../../src/persistence/runtime.js';
+import type { RecordModel } from '../../src/model/storage/RecordModel.js';
 
 describe('progress socket handshake ownership', () => {
   it('does not deliver an authorized emit after unsubscribe has acknowledged', async () => {

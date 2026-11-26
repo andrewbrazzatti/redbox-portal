@@ -1,4 +1,4 @@
-import type { PdfgenPDFOptions } from '../../config/pdfgen';
+import type { PdfgenPDFOptions } from '../../config/pdfgen.js';
 
 /**
  * Configuration for PDF Generation (pdfgen)

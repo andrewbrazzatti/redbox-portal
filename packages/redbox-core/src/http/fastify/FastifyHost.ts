@@ -1,5 +1,5 @@
 import type { Server, IncomingMessage } from 'node:http';
-import { lookup } from 'node:dns';
+import dns from 'node:dns';
 import type { AddressInfo } from 'node:net';
 import type { FastifyInstance, FastifyServerOptions } from 'fastify';
 import type { Application } from '../../application/index.js';
@@ -205,7 +205,7 @@ export class FastifyHost {
       // Resolve once to one address, preserving Node's resolver order and Fastify's
       // own server configuration. Stop still owns this asynchronous startup work.
       const hostname = await new Promise<string>((resolve, reject) => {
-        lookup(this.options.hostname, (error, address) => (error ? reject(error) : resolve(address)));
+        dns.lookup(this.options.hostname, (error, address) => (error ? reject(error) : resolve(address)));
       });
       this.assertRunning();
       await this.fastify.listen({ port: this.options.port, host: hostname });

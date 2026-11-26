@@ -1,16 +1,19 @@
+const require = createRequire(import.meta.url);
+
 const collaborators: any = {};
 let environment: any;
-import { repositoryFixtures } from '../helpers/repositoryFixtures';
-import {stubVocabularyPersistence} from '../fixtures/vocabulary-stubs';
+import { createRequire } from 'node:module';
+import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
+import {stubVocabularyPersistence} from '../fixtures/vocabulary-stubs.js';
 import assert from 'node:assert/strict';
-import {createSinonStubLogger} from "../logger.test";
+import {createSinonStubLogger} from "../logger.test.js";
 
 let expect: Chai.ExpectStatic;
 import("chai").then(mod => expect = mod.expect);
 import * as sinon from 'sinon';
-import * as lodash from 'lodash';
+import lodash = require('lodash');
 import { ResourcesApi, ServicesApi } from '@researchdatabox/rva-registry-openapi-generated-node';
-import { Services as RvaImportServiceModule } from '../../src/services/RvaImportService';
+import { Services as RvaImportServiceModule } from '../../src/services/RvaImportService.js';
 
 describe('RvaImportService', () => {
   let service: any;

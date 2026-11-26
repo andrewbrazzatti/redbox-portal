@@ -1,15 +1,15 @@
-import { assertGoldenNext, goldenControls } from './goldenContracts';
+import { assertGoldenNext, goldenControls } from './goldenContracts.js';
 import sinon from 'sinon';
-import { productionConfigurationCases } from './productionConfigurationCases';
-import { productionCompositionInputCases } from './productionCompositionInputs';
+import { productionConfigurationCases } from './productionConfigurationCases.js';
+import { productionCompositionInputCases } from './productionCompositionInputs.js';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import type { Document } from 'mongodb';
-import { inventory, inventoryRegistration, productionInventoryOrder } from './inventory-fixture';
-import { composeRoutes, coreRoutePrecedence } from '../../../dist/http/fastify/routes';
-import { persistenceStatus } from '../../../src/persistence/runtime';
-import { initializeIdentityPersistence, getIdentityRepositories } from '../../../src/persistence/identity/runtime';
-import { HttpIdentity } from '../../../src/authentication/HttpIdentity';
+import { inventory, inventoryRegistration, productionInventoryOrder } from './inventory-fixture.js';
+import { composeRoutes, coreRoutePrecedence } from '../../../dist/http/fastify/routes.js';
+import { persistenceStatus } from '../../../src/persistence/runtime.js';
+import { initializeIdentityPersistence, getIdentityRepositories } from '../../../src/persistence/identity/runtime.js';
+import { HttpIdentity } from '../../../src/authentication/HttpIdentity.js';
 import {
   packed,
   preparePilot,
@@ -22,7 +22,7 @@ import {
   rollbackSecret,
   verifyCookies,
   rootSecret,
-} from './pilotMongoFixture';
+} from './pilotMongoFixture.js';
 describe('FM-019 production controller/session/domain installed pilot', function () {
   this.timeout(360000);
   before(async () => {

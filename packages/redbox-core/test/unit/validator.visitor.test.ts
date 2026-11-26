@@ -1,4 +1,4 @@
-import { cloneDeep as _cloneDeep } from 'lodash';
+import lodash from 'lodash';
 import {
   buildLineagePaths,
   FormConfigFrame,
@@ -8,11 +8,11 @@ import {
   jsonataEvaluate,
   consoleLogger,
 } from '@researchdatabox/sails-ng-common';
-import { ConstructFormConfigVisitor, reusableFormDefinitions, ValidatorFormConfigVisitor } from '../../src';
-import { Services } from '../../src/services/DomSanitizerService';
-import * as _ from 'lodash';
-import { formConfigExample1 } from './example-data';
-import { createSinonStubLogger } from '../logger.test';
+import { ConstructFormConfigVisitor, reusableFormDefinitions, ValidatorFormConfigVisitor } from '../../src/index.js';
+import { Services } from '../../src/services/DomSanitizerService.js';
+import _ = require('lodash');
+import { formConfigExample1 } from './example-data.js';
+import { createSinonStubLogger } from '../logger.test.js';
 import * as sinon from 'sinon';
 
 const DomSanitizerService = new Services.DomSanitizer({ get config() { return environment.config; }, log: consoleLogger });
@@ -541,7 +541,7 @@ describe('Validator Visitor', async () => {
     expect(actual).to.eql(expected);
   });
   it(`should run all the validators in example form config with empty existing record`, async function () {
-    const args = _cloneDeep(formConfigExample1);
+    const args = lodash.cloneDeep(formConfigExample1);
     const record = {};
     const expected: FormValidatorSummaryErrors[] = [
       {

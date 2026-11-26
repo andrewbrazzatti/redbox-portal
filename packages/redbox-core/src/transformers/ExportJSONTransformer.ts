@@ -1,6 +1,7 @@
 import { Transform } from 'node:stream';
-import { DateTime } from 'luxon';
-import * as _ from 'lodash';
+import luxon = require('luxon');
+import DateTime = luxon.DateTime;
+import _ = require('lodash');
 
 export class ExportJSONTransformer extends Transform {
   first: boolean = true;

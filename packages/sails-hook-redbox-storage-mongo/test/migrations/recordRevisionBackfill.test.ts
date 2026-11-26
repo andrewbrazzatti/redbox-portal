@@ -1,7 +1,10 @@
+const require = createRequire(import.meta.url);
+
 const { expect } = require('chai');
 const sinon = require('sinon');
+import { createRequire } from 'node:module';
 import { inspect } from 'node:util';
-import { runRecordRevisionBackfill } from '../../src/persistence/recordRevisionBackfill';
+import { runRecordRevisionBackfill } from '../../src/persistence/recordRevisionBackfill.js';
 
 describe('record revision migration policy', function () {
   it('runs bounded active and tombstone batches and reports totals', async () => {

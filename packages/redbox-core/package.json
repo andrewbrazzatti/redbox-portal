@@ -2,6 +2,7 @@
   "name": "@researchdatabox/redbox-core",
   "version": "0.0.1-beta.9022",
   "description": "",
+  "type": "module",
   "main": "dist/index.js",
   "types": "types/index.d.ts",
   "files": [
@@ -83,7 +84,7 @@
     "test:http-bundled:fastify": "node -e \"if (!process.env.HTTP_PILOT_TEST_MONGO_URL || !process.env.HTTP_READ_SOLR_PORT) throw new Error('Disposable Mongo and Solr required')\" && npm run test:compile && mocha --no-config --exit --fail-zero --require chai --require dist-test/redbox-core/test/setup.js --require test/http/fastify/ownedCleanupProbe.cjs --timeout 180000 dist-test/redbox-core/test/http/fastify/BundledHooksMongo.test.js",
     "test:http-retirement-contracts:fastify": "node -e \"if (!process.env.HTTP_PILOT_TEST_MONGO_URL || !process.env.HTTP_READ_SOLR_PORT) throw new Error('Disposable Mongo and Solr are required')\" && npm run test:compile && mocha --no-config --require chai --require dist-test/redbox-core/test/setup.js --timeout 120000 dist-test/redbox-core/test/http/fastify/securityInventoryDifferential.test.js dist-test/redbox-core/test/http/fastify/BrowserSaveWarningsMongo.test.js dist-test/redbox-core/test/http/fastify/RvaVersionMongo.test.js dist-test/redbox-core/test/http/fastify/NotificationOptionsMongo.test.js dist-test/redbox-core/test/http/fastify/RetirementRecordContractsMongo.test.js dist-test/redbox-core/test/http/fastify/RetirementContextMongo.test.js dist-test/redbox-core/test/http/fastify/AuthenticationInputsMongo.test.js dist-test/redbox-core/test/http/fastify/RetirementAuthorizationMongo.test.js dist-test/redbox-core/test/http/fastify/RetirementDenialsMongo.test.js dist-test/redbox-core/test/http/fastify/RetirementProgressAuthorizationMongo.test.js dist-test/redbox-core/test/http/fastify/RetirementActionAuthorizationMongo.test.js dist-test/redbox-core/test/http/fastify/RetirementBoundaryPolicyMongo.test.js dist-test/redbox-core/test/http/fastify/RetirementSessionAdmissionMongo.test.js dist-test/redbox-core/test/http/fastify/RetirementProviderPolicyMongo.test.js dist-test/redbox-core/test/http/fastify/RetirementRecordBoundaryMongo.test.js dist-test/redbox-core/test/http/fastify/RetirementTargetIsolationMongo.test.js dist-test/redbox-core/test/http/fastify/RetirementCredentialsMongo.test.js dist-test/redbox-core/test/http/fastify/RetirementLatePolicyMongo.test.js dist-test/redbox-core/test/http/fastify/RetirementRequestPolicyMongo.test.js",
     "test:express-closure": "node ../../support/tooling/fastify-retirement/express-closure.cjs --tree ../.. --installed --generated",
-    "test:compile": "node ../redbox-dev-tools/bin/build-test-project.cjs test/tsconfig.json && node scripts/copy-test-assets.cjs dist-test && npm --prefix ../.. run docs:compile",
+    "test:compile": "node ../redbox-dev-tools/bin/build-test-project.cjs test/tsconfig.json scripts/prepare-test-module-stubs.cjs && node scripts/copy-test-assets.cjs dist-test && node scripts/prepare-test-module-stubs.cjs && npm --prefix ../.. run docs:compile",
     "build:scripts": "node ../redbox-dev-tools/bin/build-test-project.cjs scripts/tsconfig.json && node scripts/copy-test-assets.cjs dist-scripts",
     "test:api-routes": "npm run test:compile && mocha --no-config --fail-zero --require chai --require dist-test/redbox-core/test/setup.js dist-test/redbox-core/test/unit/api-routes.test.js",
     "test:prisma-persistence": "npm run test:compile && mocha --no-config --fail-zero --require chai --require dist-test/redbox-core/test/setup.js dist-test/redbox-core/test/integration/PrismaPersistence.test.js"
@@ -229,177 +230,435 @@
   "packageManager": "npm@11.20.0",
   "exports": {
     ".": {
-      "types": "./types/index.d.ts",
-      "default": "./dist/index.js"
+      "require": {
+        "types": "./types/index.d.cts",
+        "default": "./dist/index.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/index.d.ts",
+        "default": "./dist/esm-exports/index.js"
+      }
     },
     "./extensions": {
-      "types": "./types/extensions/index.d.ts",
-      "default": "./dist/extensions/index.js"
+      "require": {
+        "types": "./types/extensions/index.d.cts",
+        "default": "./dist/extensions/index.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/extensions/index.d.ts",
+        "default": "./dist/esm-exports/extensions/index.js"
+      }
     },
     "./extensions/storage": {
-      "types": "./types/extensions/storage.d.ts",
-      "default": "./dist/extensions/storage.js"
+      "require": {
+        "types": "./types/extensions/storage.d.cts",
+        "default": "./dist/extensions/storage.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/extensions/storage.d.ts",
+        "default": "./dist/esm-exports/extensions/storage.js"
+      }
     },
     "./extensions/config": {
-      "types": "./types/extensions/config.d.ts",
-      "default": "./dist/extensions/config.js"
+      "require": {
+        "types": "./types/extensions/config.d.cts",
+        "default": "./dist/extensions/config.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/extensions/config.d.ts",
+        "default": "./dist/esm-exports/extensions/config.js"
+      }
     },
     "./application": {
-      "types": "./types/application/index.d.ts",
-      "default": "./dist/application/index.js"
+      "require": {
+        "types": "./types/application/index.d.cts",
+        "default": "./dist/application/index.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/application/index.d.ts",
+        "default": "./dist/esm-exports/application/index.js"
+      }
     },
     "./record-types": {
-      "types": "./types/recordTypes/index.d.ts",
-      "default": "./dist/recordTypes/index.js"
+      "require": {
+        "types": "./types/recordTypes/index.d.cts",
+        "default": "./dist/recordTypes/index.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/recordTypes/index.d.ts",
+        "default": "./dist/esm-exports/recordTypes/index.js"
+      }
     },
     "./http": {
-      "types": "./types/http/index.d.ts",
-      "default": "./dist/http/index.js"
+      "require": {
+        "types": "./types/http/index.d.cts",
+        "default": "./dist/http/index.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/http/index.d.ts",
+        "default": "./dist/esm-exports/http/index.js"
+      }
     },
     "./dist": {
-      "types": "./types/index.d.ts",
-      "default": "./dist/index.js"
+      "require": {
+        "types": "./types/index.d.cts",
+        "default": "./dist/index.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/index.d.ts",
+        "default": "./dist/esm-exports/index.js"
+      }
     },
     "./dist/action-execution": {
-      "types": "./types/action-execution/index.d.ts",
-      "default": "./dist/action-execution/index.js"
+      "require": {
+        "types": "./types/action-execution/index.d.cts",
+        "default": "./dist/action-execution/index.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/action-execution/index.d.ts",
+        "default": "./dist/esm-exports/action-execution/index.js"
+      }
     },
     "./dist/api-routes": {
-      "types": "./types/api-routes/index.d.ts",
-      "default": "./dist/api-routes/index.js"
+      "require": {
+        "types": "./types/api-routes/index.d.cts",
+        "default": "./dist/api-routes/index.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/api-routes/index.d.ts",
+        "default": "./dist/esm-exports/api-routes/index.js"
+      }
     },
     "./dist/application": {
-      "types": "./types/application/index.d.ts",
-      "default": "./dist/application/index.js"
+      "require": {
+        "types": "./types/application/index.d.cts",
+        "default": "./dist/application/index.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/application/index.d.ts",
+        "default": "./dist/esm-exports/application/index.js"
+      }
     },
     "./dist/config": {
-      "types": "./types/config/index.d.ts",
-      "default": "./dist/config/index.js"
+      "require": {
+        "types": "./types/config/index.d.cts",
+        "default": "./dist/config/index.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/config/index.d.ts",
+        "default": "./dist/esm-exports/config/index.js"
+      }
     },
     "./dist/decorator": {
-      "types": "./types/decorator/index.d.ts",
-      "default": "./dist/decorator/index.js"
+      "require": {
+        "types": "./types/decorator/index.d.cts",
+        "default": "./dist/decorator/index.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/decorator/index.d.ts",
+        "default": "./dist/esm-exports/decorator/index.js"
+      }
     },
     "./dist/extensions": {
-      "types": "./types/extensions/index.d.ts",
-      "default": "./dist/extensions/index.js"
+      "require": {
+        "types": "./types/extensions/index.d.cts",
+        "default": "./dist/extensions/index.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/extensions/index.d.ts",
+        "default": "./dist/esm-exports/extensions/index.js"
+      }
     },
     "./dist/form-config": {
-      "types": "./types/form-config/index.d.ts",
-      "default": "./dist/form-config/index.js"
+      "require": {
+        "types": "./types/form-config/index.d.cts",
+        "default": "./dist/form-config/index.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/form-config/index.d.ts",
+        "default": "./dist/esm-exports/form-config/index.js"
+      }
     },
     "./dist/model/api": {
-      "types": "./types/model/api/index.d.ts",
-      "default": "./dist/model/api/index.js"
+      "require": {
+        "types": "./types/model/api/index.d.cts",
+        "default": "./dist/model/api/index.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/model/api/index.d.ts",
+        "default": "./dist/esm-exports/model/api/index.js"
+      }
     },
     "./dist/model/config": {
-      "types": "./types/model/config/index.d.ts",
-      "default": "./dist/model/config/index.js"
+      "require": {
+        "types": "./types/model/config/index.d.cts",
+        "default": "./dist/model/config/index.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/model/config/index.d.ts",
+        "default": "./dist/esm-exports/model/config/index.js"
+      }
     },
     "./dist/model": {
-      "types": "./types/model/index.d.ts",
-      "default": "./dist/model/index.js"
+      "require": {
+        "types": "./types/model/index.d.cts",
+        "default": "./dist/model/index.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/model/index.d.ts",
+        "default": "./dist/esm-exports/model/index.js"
+      }
     },
     "./dist/model/storage": {
-      "types": "./types/model/storage/index.d.ts",
-      "default": "./dist/model/storage/index.js"
+      "require": {
+        "types": "./types/model/storage/index.d.cts",
+        "default": "./dist/model/storage/index.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/model/storage/index.d.ts",
+        "default": "./dist/esm-exports/model/storage/index.js"
+      }
     },
     "./dist/persistence/rows": {
-      "types": "./types/persistence/rows/index.d.ts",
-      "default": "./dist/persistence/rows/index.js"
+      "require": {
+        "types": "./types/persistence/rows/index.d.cts",
+        "default": "./dist/persistence/rows/index.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/persistence/rows/index.d.ts",
+        "default": "./dist/esm-exports/persistence/rows/index.js"
+      }
     },
     "./dist/record-contract": {
-      "types": "./types/record-contract/index.d.ts",
-      "default": "./dist/record-contract/index.js"
+      "require": {
+        "types": "./types/record-contract/index.d.cts",
+        "default": "./dist/record-contract/index.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/record-contract/index.d.ts",
+        "default": "./dist/esm-exports/record-contract/index.js"
+      }
     },
     "./dist/recordTypes": {
-      "types": "./types/recordTypes/index.d.ts",
-      "default": "./dist/recordTypes/index.js"
+      "require": {
+        "types": "./types/recordTypes/index.d.cts",
+        "default": "./dist/recordTypes/index.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/recordTypes/index.d.ts",
+        "default": "./dist/esm-exports/recordTypes/index.js"
+      }
     },
     "./dist/services": {
-      "types": "./types/services/index.d.ts",
-      "default": "./dist/services/index.js"
+      "require": {
+        "types": "./types/services/index.d.cts",
+        "default": "./dist/services/index.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/services/index.d.ts",
+        "default": "./dist/esm-exports/services/index.js"
+      }
     },
     "./maintenance": {
-      "types": "./types/maintenance/indexes.d.ts",
-      "default": "./dist/maintenance/indexes.js"
+      "require": {
+        "types": "./types/maintenance/indexes.d.cts",
+        "default": "./dist/maintenance/indexes.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/maintenance/indexes.d.ts",
+        "default": "./dist/esm-exports/maintenance/indexes.js"
+      }
     },
     "./queues": {
-      "types": "./types/queues/index.d.ts",
-      "default": "./dist/queues/index.js"
+      "require": {
+        "types": "./types/queues/index.d.cts",
+        "default": "./dist/queues/index.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/queues/index.d.ts",
+        "default": "./dist/esm-exports/queues/index.js"
+      }
     },
     "./configuration": {
-      "types": "./types/configuration/index.d.ts",
-      "default": "./dist/configuration/index.js"
+      "require": {
+        "types": "./types/configuration/index.d.cts",
+        "default": "./dist/configuration/index.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/configuration/index.d.ts",
+        "default": "./dist/esm-exports/configuration/index.js"
+      }
     },
     "./forms": {
-      "types": "./types/forms/index.d.ts",
-      "default": "./dist/forms/index.js"
+      "require": {
+        "types": "./types/forms/index.d.cts",
+        "default": "./dist/forms/index.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/forms/index.d.ts",
+        "default": "./dist/esm-exports/forms/index.js"
+      }
     },
     "./translations": {
-      "types": "./types/translations/index.d.ts",
-      "default": "./dist/translations/index.js"
+      "require": {
+        "types": "./types/translations/index.d.cts",
+        "default": "./dist/translations/index.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/translations/index.d.ts",
+        "default": "./dist/esm-exports/translations/index.js"
+      }
     },
     "./dashboards": {
-      "types": "./types/dashboards/index.d.ts",
-      "default": "./dist/dashboards/index.js"
+      "require": {
+        "types": "./types/dashboards/index.d.cts",
+        "default": "./dist/dashboards/index.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/dashboards/index.d.ts",
+        "default": "./dist/esm-exports/dashboards/index.js"
+      }
     },
     "./workflows": {
-      "types": "./types/workflows/index.d.ts",
-      "default": "./dist/workflows/index.js"
+      "require": {
+        "types": "./types/workflows/index.d.cts",
+        "default": "./dist/workflows/index.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/workflows/index.d.ts",
+        "default": "./dist/esm-exports/workflows/index.js"
+      }
     },
     "./workspaces": {
-      "types": "./types/workspaces/index.d.ts",
-      "default": "./dist/workspaces/index.js"
+      "require": {
+        "types": "./types/workspaces/index.d.cts",
+        "default": "./dist/workspaces/index.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/workspaces/index.d.ts",
+        "default": "./dist/esm-exports/workspaces/index.js"
+      }
     },
     "./record-schema": {
-      "types": "./types/recordSchema/index.d.ts",
-      "default": "./dist/recordSchema/index.js"
+      "require": {
+        "types": "./types/recordSchema/index.d.cts",
+        "default": "./dist/recordSchema/index.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/recordSchema/index.d.ts",
+        "default": "./dist/esm-exports/recordSchema/index.js"
+      }
     },
     "./vocabulary": {
-      "types": "./types/vocabulary/index.d.ts",
-      "default": "./dist/vocabulary/index.js"
+      "require": {
+        "types": "./types/vocabulary/index.d.cts",
+        "default": "./dist/vocabulary/index.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/vocabulary/index.d.ts",
+        "default": "./dist/esm-exports/vocabulary/index.js"
+      }
     },
     "./identity": {
-      "types": "./types/identity/index.d.ts",
-      "default": "./dist/identity/index.js"
+      "require": {
+        "types": "./types/identity/index.d.cts",
+        "default": "./dist/identity/index.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/identity/index.d.ts",
+        "default": "./dist/esm-exports/identity/index.js"
+      }
     },
     "./record-triggers": {
-      "types": "./types/records/RecordTriggers.d.ts",
-      "default": "./dist/records/RecordTriggers.js"
+      "require": {
+        "types": "./types/records/RecordTriggers.d.cts",
+        "default": "./dist/records/RecordTriggers.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/records/RecordTriggers.d.ts",
+        "default": "./dist/esm-exports/records/RecordTriggers.js"
+      }
     },
     "./authentication": {
-      "types": "./types/authentication/index.d.ts",
-      "default": "./dist/authentication/index.js"
+      "require": {
+        "types": "./types/authentication/index.d.cts",
+        "default": "./dist/authentication/index.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/authentication/index.d.ts",
+        "default": "./dist/esm-exports/authentication/index.js"
+      }
     },
     "./portal": {
-      "types": "./types/application/portal/index.d.ts",
-      "default": "./dist/application/portal/index.js"
+      "require": {
+        "types": "./types/application/portal/index.d.cts",
+        "default": "./dist/application/portal/index.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/application/portal/index.d.ts",
+        "default": "./dist/esm-exports/application/portal/index.js"
+      }
     },
     "./package.json": "./package.json",
     "./dist/persistence/branding/runtime": {
-      "types": "./types/persistence/branding/runtime.d.ts",
-      "default": "./dist/persistence/branding/runtime.js"
+      "require": {
+        "types": "./types/persistence/branding/runtime.d.cts",
+        "default": "./dist/persistence/branding/runtime.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/persistence/branding/runtime.d.ts",
+        "default": "./dist/esm-exports/persistence/branding/runtime.js"
+      }
     },
     "./dist/persistence/branding/runtime.js": {
-      "types": "./types/persistence/branding/runtime.d.ts",
-      "default": "./dist/persistence/branding/runtime.js"
+      "require": {
+        "types": "./types/persistence/branding/runtime.d.cts",
+        "default": "./dist/persistence/branding/runtime.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/persistence/branding/runtime.d.ts",
+        "default": "./dist/esm-exports/persistence/branding/runtime.js"
+      }
     },
     "./dist/branding/typefaceMigration": {
-      "types": "./types/branding/typefaceMigration.d.ts",
-      "default": "./dist/branding/typefaceMigration.js"
+      "require": {
+        "types": "./types/branding/typefaceMigration.d.cts",
+        "default": "./dist/branding/typefaceMigration.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/branding/typefaceMigration.d.ts",
+        "default": "./dist/esm-exports/branding/typefaceMigration.js"
+      }
     },
     "./dist/branding/typefaceMigration.js": {
-      "types": "./types/branding/typefaceMigration.d.ts",
-      "default": "./dist/branding/typefaceMigration.js"
+      "require": {
+        "types": "./types/branding/typefaceMigration.d.cts",
+        "default": "./dist/branding/typefaceMigration.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/branding/typefaceMigration.d.ts",
+        "default": "./dist/esm-exports/branding/typefaceMigration.js"
+      }
     },
     "./dist/recordTypes/index": {
-      "types": "./types/recordTypes/index.d.ts",
-      "default": "./dist/recordTypes/index.js"
+      "require": {
+        "types": "./types/recordTypes/index.d.cts",
+        "default": "./dist/recordTypes/index.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/recordTypes/index.d.ts",
+        "default": "./dist/esm-exports/recordTypes/index.js"
+      }
     },
     "./dist/recordTypes/index.js": {
-      "types": "./types/recordTypes/index.d.ts",
-      "default": "./dist/recordTypes/index.js"
+      "require": {
+        "types": "./types/recordTypes/index.d.cts",
+        "default": "./dist/recordTypes/index.js"
+      },
+      "import": {
+        "types": "./types/esm-exports/recordTypes/index.d.ts",
+        "default": "./dist/esm-exports/recordTypes/index.js"
+      }
     }
   },
   "peerDependencies": {

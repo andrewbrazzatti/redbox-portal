@@ -1,15 +1,15 @@
-import { sourceDirectory } from '../../support/source-paths';
+import { sourceDirectory } from '../../support/source-paths.js';
 import { expect } from 'chai';
 import { Effect, Layer } from 'effect';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { serialize } from 'node:v8';
 import { runInNewContext } from 'node:vm';
-import { formatRaidDate } from '../../../src/services/raid-v2/formatRaidDate';
-import { makeMappingLayer } from '../../../src/services/raid-v2/mapping';
-import { RaidConfigTag, RaidMappingTag, RaidRunContextTag } from '../../../src/services/raid-v2/tags';
-import type { RaidPublishingConfigData } from '../../../src/configmodels/RaidPublishing';
-import { raid } from '../../../src/config/raid.config';
+import { formatRaidDate } from '../../../src/services/raid-v2/formatRaidDate.js';
+import { makeMappingLayer } from '../../../src/services/raid-v2/mapping.js';
+import { RaidConfigTag, RaidMappingTag, RaidRunContextTag } from '../../../src/services/raid-v2/tags.js';
+import type { RaidPublishingConfigData } from '../../../src/configmodels/RaidPublishing.js';
+import { raid } from '../../../src/config/raid.config.js';
 
 const config: RaidPublishingConfigData = {
   enabled: true,
@@ -47,9 +47,9 @@ function assertRenderedDates(
   const expected = Object.fromEntries(cases.map(([, , output], index) => [`date${index}`, output]));
 
   // Start Node in the timezone so unrelated suites cannot affect the native Date zone.
-  const cwd = resolve(sourceDirectory(__dirname), '../../..');
+  const cwd = resolve(sourceDirectory(import.meta.dirname), '../../..');
   const actual = execFileSync(process.execPath, [
-    resolve(sourceDirectory(__dirname), 'dateMappingFixture.cjs'),
+    resolve(sourceDirectory(import.meta.dirname), 'dateMappingFixture.cjs'),
   ], {
     cwd,
     env: { ...process.env, TZ: timezone },

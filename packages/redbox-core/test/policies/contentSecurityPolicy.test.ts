@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { pageCsp, type CspConfig } from '../../src/pages/csp';
+import { pageCsp, type CspConfig } from '../../src/pages/csp.js';
 
 const base = { pathname: '/test', appUrl: 'https://portal.example.edu', environment: 'development' };
 function csp(configuration?: CspConfig, extra: Partial<Parameters<typeof pageCsp>[0]> = {}) {

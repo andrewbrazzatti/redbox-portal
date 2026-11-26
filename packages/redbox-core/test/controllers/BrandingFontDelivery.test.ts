@@ -1,17 +1,17 @@
-import { sourceDirectory } from '../support/source-paths';
+import { sourceDirectory } from '../support/source-paths.js';
 
 import sinon from 'sinon';
 import fs from 'node:fs';
 
 import path from 'node:path';
-import { repositoryFixtures } from '../helpers/repositoryFixtures';
-import { brandingInput } from '../helpers/brandingInputs';
-import { createSinonStubLogger } from '../logger.test';
-import { Services as Branding } from '../../src/branding/Branding';
+import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
+import { brandingInput } from '../helpers/brandingInputs.js';
+import { createSinonStubLogger } from '../logger.test.js';
+import { Services as Branding } from '../../src/branding/Branding.js';
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 function buildWoff2(size = 0): Buffer {
-  const bytes = fs.readFileSync(path.resolve(sourceDirectory(__dirname), '../../../../test/resources/fonts/test-font-regular.woff2'));
+  const bytes = fs.readFileSync(path.resolve(sourceDirectory(import.meta.dirname), '../../../../test/resources/fonts/test-font-regular.woff2'));
   return size > bytes.length ? Buffer.concat([bytes, Buffer.alloc(size - bytes.length)]) : bytes;
 }
 class FakeDisk {
@@ -48,7 +48,7 @@ const PARTIALS = [
   'views/default/rdmp/dashboard.ejs',
 ];
 function repoPath(...segments: string[]): string {
-  return path.join(sourceDirectory(__dirname), '..', '..', '..', '..', ...segments);
+  return path.join(sourceDirectory(import.meta.dirname), '..', '..', '..', '..', ...segments);
 }
 describe('Branding public font delivery and layouts', function () {
 

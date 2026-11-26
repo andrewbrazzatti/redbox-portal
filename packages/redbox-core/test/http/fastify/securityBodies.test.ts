@@ -1,14 +1,17 @@
-import { ApiNamedQueryReadController } from '../../../src/http/controllers/ReadControllers';
-import { PageController } from '../../../src/http/controllers/PageController';
-import { loadPortalConfiguration } from '../../../src/configuration/portal';
+import { createRequire } from 'node:module';
+import { ApiNamedQueryReadController } from '../../../src/http/controllers/ReadControllers.js';
+import { PageController } from '../../../src/http/controllers/PageController.js';
+import { loadPortalConfiguration } from '../../../src/configuration/portal.js';
 import { nothingLogger } from '@researchdatabox/sails-ng-common';
-import { assertGoldenNext, goldenControls } from './goldenContracts';
+import { assertGoldenNext, goldenControls } from './goldenContracts.js';
 import assert from 'node:assert/strict';
 import iconv from 'iconv-lite';
-import { NativeMongoSessionStore } from '../../../src/http/fastify/session';
-import { nativeClientErrors, safeHttpErrorStatus } from '../../../src/http/fastify/responses';
-import { inventory, inventoryRegistration } from './inventory-fixture';
-import { securityFixture, route, rawRequest } from './securityFixture';
+import { NativeMongoSessionStore } from '../../../src/http/fastify/session.js';
+import { nativeClientErrors, safeHttpErrorStatus } from '../../../src/http/fastify/responses.js';
+import { inventory, inventoryRegistration } from './inventory-fixture.js';
+import { securityFixture, route, rawRequest } from './securityFixture.js';
+
+const require = createRequire(import.meta.url);
 
 const variants = [
   ...['toString', 'valueOf', 'Symbol.toPrimitive'].flatMap(

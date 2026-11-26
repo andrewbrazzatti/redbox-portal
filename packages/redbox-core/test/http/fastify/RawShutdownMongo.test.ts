@@ -4,8 +4,8 @@ import { connect } from 'node:net';
 import { once } from 'node:events';
 import { setTimeout as delay } from 'node:timers/promises';
 import WebSocket from 'ws';
-import { rawSocketFixture, canonical, socketPath } from './rawSocketFixture';
-import { assertOwnedHttpClosed } from './ownedCleanup';
+import { rawSocketFixture, canonical, socketPath } from './rawSocketFixture.js';
+import { assertOwnedHttpClosed } from './ownedCleanup.js';
 
 if (!process.env.HTTP_PILOT_TEST_MONGO_URL || !process.env.HTTP_READ_SOLR_PORT)
   throw new Error('Disposable Mongo and Solr required for G5.');

@@ -1,13 +1,17 @@
+import { stubModule } from '../support/native-module-stubs.js';
+import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
-import * as persistenceRuntime from '../../src/persistence/runtime';
+import * as persistenceRuntime from '../../src/persistence/runtime.js';
+const require = createRequire(import.meta.url);
+
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => expect = mod.expect);
 import * as sinon from 'sinon';
-import { AgendaQueueUnsupportedFeatureError, AgendaQueue } from '../../src/services/AgendaQueueService';
-import { parseAgendaHistoryRetentionHours, parseAgendaQueueBackend } from '../../src/config/agendaQueue.config';
-import { restoreRepositoryFixtures, createDomainFixture } from './testHelper';
+import { AgendaQueueUnsupportedFeatureError, AgendaQueue } from '../../src/services/AgendaQueueService.js';
+import { parseAgendaHistoryRetentionHours, parseAgendaQueueBackend } from '../../src/config/agendaQueue.config.js';
+import { restoreRepositoryFixtures, createDomainFixture } from './testHelper.js';
 import { createServer } from 'node:http';
-import { registerHttpRequestDrain, beginHttpRequest, runHttpRequestContext } from '../../src/middleware/requestLifetime';
+import { registerHttpRequestDrain, beginHttpRequest, runHttpRequestContext } from '../../src/middleware/requestLifetime.js';
 import { EventEmitter } from 'node:events';
 import { toJobId } from 'agenda';
 
@@ -15,7 +19,7 @@ describe('AgendaQueueService', function () {
   let environment: any;
   const collaborators: any = {};
   beforeEach(function () {
-    sinon.stub(persistenceRuntime, 'mongoDatabase').callsFake(async () => ({
+    stubModule(persistenceRuntime, 'mongoDatabase').callsFake(async () => ({
       listCollections: () => ({ next: async () => ({ name: 'agendaJobs' }) }),
       collection: () => ({ listIndexes: () => ({ toArray: async () => [
         { name: 'findAndLockNextJobIndex', key: { name: 1, nextRunAt: 1, priority: -1, lockedAt: 1, disabled: 1 } },

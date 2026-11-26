@@ -127,11 +127,12 @@ import {
   type DeletedRecordModel,
 } from '../model/storage/DeletedRecordModel.js';
 
-import axios from 'axios';
+import axios = require('axios');
 import { escape as luceneEscapeQuery } from 'lucene-escape-query';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
-import { DateTime } from 'luxon';
+import luxon = require('luxon');
+import DateTime = luxon.DateTime;
 
 import { Readable } from 'node:stream';
 import { createHash, randomUUID } from 'node:crypto';

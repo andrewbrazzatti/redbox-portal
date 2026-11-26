@@ -1,12 +1,15 @@
+const require = createRequire(import.meta.url);
+
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
+import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 
 // Explicit browser suite: run separately from datastore/service tests.
 const { chromium } = require('@playwright/test');
 const sass = require('sass');
-const root = path.resolve(__dirname, '../../../..');
+const root = path.resolve(import.meta.dirname, '../../../..');
 
 describe('Branding browser print and native upload controls', function () {
   this.timeout(20000);

@@ -1,6 +1,6 @@
 import { of } from 'rxjs';
 import { nothingLogger } from '@researchdatabox/sails-ng-common';
-import type { StorageCollaborators } from '../../src/collaborators';
+import type { StorageCollaborators } from '../../src/collaborators.js';
 
 export function storageFixture(exportMaxRecords = 10): StorageCollaborators {
   return {

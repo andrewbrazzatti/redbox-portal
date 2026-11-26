@@ -1,5 +1,5 @@
 import _ from 'lodash';
-import axios from 'axios';
+import axios = require('axios');
 import { escape as luceneEscapeQuery } from 'lucene-escape-query';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import type {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { createHash, generateKeyPairSync, randomUUID, sign } from 'node:crypto';
-import type { AuthBrandConfig } from '../../../src/authentication/Accounts';
+import type { AuthBrandConfig } from '../../../src/authentication/Accounts.js';
 
 /** Local protocol fixture, not a stub of openid-client or the account mapper.
  * Checks client authentication, redirect binding, one-use codes and S256 PKCE;

@@ -1,4 +1,5 @@
-import { registerAuthorizationPortal } from './authorizationRequests';
+import { createRequire } from 'node:module';
+import { registerAuthorizationPortal } from './authorizationRequests.js';
 import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -6,23 +7,25 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { MongoClient } from 'mongodb';
 import { nothingLogger } from '@researchdatabox/sails-ng-common';
-import { createPortalFastifyApplication, createPortalFastifyHost } from '../../../src/application/portal';
+import { createPortalFastifyApplication, createPortalFastifyHost } from '../../../src/application/portal/index.js';
 
-import { addDataStreamsRoute, getMetaRoute, updateMetaRoute } from '../../../src/api-routes/groups/records';
-import { prepareSelectedPersistenceIndexes } from '../../../src/persistence/maintenance';
-import { selectedAgendaMongoOptions } from '../../../src/queues/indexes';
-import { initializeBrandingPersistence, getBrandingRepository } from '../../../src/persistence/branding/runtime';
-import { initializeIdentityPersistence, getIdentityRepositories } from '../../../src/persistence/identity/runtime';
-import { initializeReferencePersistence, getReferenceRepositories } from '../../../src/persistence/reference/runtime';
-import { HttpIdentity } from '../../../src/authentication/HttpIdentity';
-import { BrandingModel } from '../../../src/model/storage/BrandingModel';
-import type { AuthBrandConfig } from '../../../src/authentication/Accounts';
-import type { ApiRouteSource } from '../../../src/http/fastify/routes';
+import { addDataStreamsRoute, getMetaRoute, updateMetaRoute } from '../../../src/api-routes/groups/records.js';
+import { prepareSelectedPersistenceIndexes } from '../../../src/persistence/maintenance.js';
+import { selectedAgendaMongoOptions } from '../../../src/queues/indexes.js';
+import { initializeBrandingPersistence, getBrandingRepository } from '../../../src/persistence/branding/runtime.js';
+import { initializeIdentityPersistence, getIdentityRepositories } from '../../../src/persistence/identity/runtime.js';
+import { initializeReferencePersistence, getReferenceRepositories } from '../../../src/persistence/reference/runtime.js';
+import { HttpIdentity } from '../../../src/authentication/HttpIdentity.js';
+import { BrandingModel } from '../../../src/model/storage/BrandingModel.js';
+import type { AuthBrandConfig } from '../../../src/authentication/Accounts.js';
+import type { ApiRouteSource } from '../../../src/http/fastify/routes.js';
+
+const require = createRequire(import.meta.url);
 
 export interface RawPortalOptions {
   readonly port?: number;
-  readonly companion?: Partial<import('../../../src/config/companionDefaults').CompanionConfig>;
-  readonly policyConfiguration?: import('../../../src/config/policies.config').PoliciesConfig;
+  readonly companion?: Partial<import('../../../src/config/companionDefaults.js').CompanionConfig>;
+  readonly policyConfiguration?: import('../../../src/config/policies.config.js').PoliciesConfig;
   readonly declarations?: readonly ApiRouteSource[];
   readonly progress?: boolean;
   beforeActivate?(host: Awaited<ReturnType<typeof createPortalFastifyHost>>['host']): Promise<void>;

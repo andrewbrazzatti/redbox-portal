@@ -1,5 +1,5 @@
-import { sourceDirectory } from '../../support/source-paths';
-import { assertGoldenNext, goldenControls } from './goldenContracts';
+import { sourceDirectory } from '../../support/source-paths.js';
+import { assertGoldenNext, goldenControls } from './goldenContracts.js';
 import assert from 'node:assert/strict';
 import { fork } from 'node:child_process';
 import { once } from 'node:events';
@@ -47,7 +47,7 @@ async function inProcess<T>(
   kind: 'fastify' | 'native' | 'fastify-security' | 'fastify-diagnostics' | 'fastify-default-diagnostics',
   run: (fixture: Fixture) => Promise<T>
 ): Promise<T> {
-  const child = fork(join(sourceDirectory(__dirname), 'fixtures/host-survival.cjs'), [kind], {
+  const child = fork(join(sourceDirectory(import.meta.dirname), 'fixtures/host-survival.cjs'), [kind], {
     execArgv: ['--unhandled-rejections=strict'],
     stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
   });

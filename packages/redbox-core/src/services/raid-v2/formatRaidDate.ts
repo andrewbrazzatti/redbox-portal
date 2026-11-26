@@ -1,5 +1,7 @@
 import { types } from 'node:util';
-import { DateTime, type DateTimeJSOptions } from 'luxon';
+import luxon = require('luxon');
+import DateTime = luxon.DateTime;
+import type { DateTimeJSOptions } from 'luxon' with { 'resolution-mode': 'require' };
 
 const calendarOptions: DateTimeJSOptions = {
   zone: 'utc',

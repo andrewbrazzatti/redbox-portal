@@ -1,8 +1,11 @@
-import { figshareVocabularyInput } from '../helpers/figshareVocabularyInput';
-import { createDomainFixture } from './testHelper';
+import { createRequire } from 'node:module';
+import { figshareVocabularyInput } from '../helpers/figshareVocabularyInput.js';
+import { createDomainFixture } from './testHelper.js';
+const require = createRequire(import.meta.url);
+
 let environment: any;
-import { repositoryFixtures } from '../helpers/repositoryFixtures';
-import {stubVocabularyPersistence} from '../fixtures/vocabulary-stubs';
+import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
+import {stubVocabularyPersistence} from '../fixtures/vocabulary-stubs.js';
 let expect: Chai.ExpectStatic;
 import("chai").then(mod => expect = mod.expect);
 import * as sinon from 'sinon';

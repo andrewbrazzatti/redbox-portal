@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { ObjectId } from 'mongodb';
-import { encodeProgress, decodeProgress } from '../../src/persistence/progress/physical';
-import { initializeProgressPersistence, getProgressRepositories } from '../../src/persistence/progress/runtime';
+import { encodeProgress, decodeProgress } from '../../src/persistence/progress/physical.js';
+import { initializeProgressPersistence, getProgressRepositories } from '../../src/persistence/progress/runtime.js';
 import {
   progressCriteria,
   prismaProgressRepositories,
-} from '../../src/persistence/progress/PrismaProgressRepositories';
-import type { CorePrismaClient } from '../../src/persistence/prisma/client';
-import { cleanupPersistence } from '../../src/persistence/runtime';
+} from '../../src/persistence/progress/PrismaProgressRepositories.js';
+import type { CorePrismaClient } from '../../src/persistence/prisma/client.js';
+import { cleanupPersistence } from '../../src/persistence/runtime.js';
 
 describe('J1 progress boundaries', () => {
   const brand = '012345678901234567890123';

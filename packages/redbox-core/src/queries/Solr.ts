@@ -31,11 +31,12 @@ import type {
 import { RecordModel } from '../model/storage/RecordModel.js';
 import { SolrDocument } from '../model/SolrDocument.js';
 import _ from 'lodash';
-import axios from 'axios';
+import axios = require('axios');
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import { recordServiceChronicle } from '../utilities/serviceChronicle.js';
 import { hasEditAccess } from '../records/access.js';
-import { DateTime } from 'luxon';
+import luxon = require('luxon');
+import DateTime = luxon.DateTime;
 
 type SolrOptions = SolrCoreOptions;
 type SolrCore = SolrCoreConfig;

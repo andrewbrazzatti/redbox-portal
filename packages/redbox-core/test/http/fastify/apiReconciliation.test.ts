@@ -1,7 +1,10 @@
+import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
-import type { ResolvedPortalInstallation } from '../../../src/application/portal/installation';
-import { referenceReadDeclarations } from '../../../src/http/referenceRoutes';
-import { buildCoreApiOpenApiDocument } from '../../../src/api-routes/route-registry';
+import type { ResolvedPortalInstallation } from '../../../src/application/portal/installation.js';
+import { referenceReadDeclarations } from '../../../src/http/referenceRoutes.js';
+import { buildCoreApiOpenApiDocument } from '../../../src/api-routes/route-registry.js';
+
+const require = createRequire(import.meta.url);
 
 const audit = require('../../../../support/specs/fastify-migration/evidence/reconcile-FM-028.cjs') as {
   offlineApplication(declarations?: typeof referenceReadDeclarations): Promise<{

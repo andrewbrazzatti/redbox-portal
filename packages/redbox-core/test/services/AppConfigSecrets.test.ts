@@ -1,10 +1,10 @@
-import { configurationFixtures } from '../helpers/serviceRepositories';
-import { repositoryFixtures } from '../helpers/repositoryFixtures';
+import { configurationFixtures } from '../helpers/serviceRepositories.js';
+import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
 import { expect } from 'chai';
 import * as sinon from 'sinon';
 import { CreateSecretCommand, GetSecretValueCommand, PutSecretValueCommand, SecretsManagerClient } from '@aws-sdk/client-secrets-manager';
-import { AppConfigSecrets } from '../../src/configuration/AppConfigSecrets';
-import { createDomainFixture, createBundleLockCollection } from './testHelper';
+import { AppConfigSecrets } from '../../src/configuration/AppConfigSecrets.js';
+import { createDomainFixture, createBundleLockCollection } from './testHelper.js';
 
 describe('AppConfigSecrets', function () {
   const config = { provider: 'aws-secrets-manager' as const, region: 'ap-southeast-2', namePrefix: 'test/appconfig' };

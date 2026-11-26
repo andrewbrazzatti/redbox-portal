@@ -5,7 +5,7 @@ import {
   generateRecordSchemaRolloutEvidence,
   RecordSchemaRolloutEvidenceError,
   runRecordSchemaRolloutEvidence,
-} from '../../../scripts/verify-record-schema-rollout';
+} from '../../../scripts/verify-record-schema-rollout.js';
 
 function form(name: string, components: readonly unknown[]): FormConfigFrame {
   return {

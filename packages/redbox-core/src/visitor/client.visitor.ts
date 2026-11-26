@@ -1,4 +1,4 @@
-import { cloneDeep as _cloneDeep } from 'lodash';
+import lodash from 'lodash';
 import { FormConfigOutline } from '@researchdatabox/sails-ng-common';
 import {
   SimpleInputFieldComponentDefinitionOutline,
@@ -1324,7 +1324,7 @@ export class ClientFormConfigVisitor extends FormConfigVisitor {
     // NOTE: This depends on the repeatable model being set already.
     const schemaVisitor = new JsonTypeDefSchemaFormConfigVisitor(this.logger);
     const elementTemplateFormConfig = new FormConfig();
-    elementTemplateFormConfig.componentDefinitions = _cloneDeep(elementTemplateCompConfig.componentDefinitions);
+    elementTemplateFormConfig.componentDefinitions = lodash.cloneDeep(elementTemplateCompConfig.componentDefinitions);
     const elementTemplateSchema = await schemaVisitor.start({form: elementTemplateFormConfig});
     this.applyRepeatableComponentSchemaOverrides(elementTemplateSchema, elementTemplateCompConfig.componentDefinitions);
 

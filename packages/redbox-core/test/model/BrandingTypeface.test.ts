@@ -15,8 +15,8 @@ import {
   orderedTypefaceFaces,
   type BrandingTypefaceFace,
   type BrandingTypefaceState,
-} from '../../src/model/BrandingTypeface';
-import { branding, getBrandingPositiveInt } from '../../src/config/branding.config';
+} from '../../src/model/BrandingTypeface.js';
+import { branding, getBrandingPositiveInt } from '../../src/config/branding.config.js';
 
 const VALID_SHA = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
 

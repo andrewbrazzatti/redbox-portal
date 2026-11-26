@@ -3,11 +3,11 @@ import {
   runApplicationMigrations,
   type ApplicationInitialization,
   type ApplicationModule,
-} from '../../src/application';
-import { initializeMigrationPersistence, getMigrationLedgerRepository } from '../../src/persistence/migration/runtime';
-import type { PersistenceOwner } from '../../src/persistence/owner';
-import type { ExtensionFactory, ExtensionWork } from '../../src/extensions/contract';
-import type { ResolvedExtensionData, ResolvedRegistration } from '../../src/extensions/resolution';
+} from '../../src/application/index.js';
+import { initializeMigrationPersistence, getMigrationLedgerRepository } from '../../src/persistence/migration/runtime.js';
+import type { PersistenceOwner } from '../../src/persistence/owner.js';
+import type { ExtensionFactory, ExtensionWork } from '../../src/extensions/contract.js';
+import type { ResolvedExtensionData, ResolvedRegistration } from '../../src/extensions/resolution.js';
 
 /** Domain-only fixture. HTTP composition is exercised through the production bootstrap. */
 export function extensionDataFixture(

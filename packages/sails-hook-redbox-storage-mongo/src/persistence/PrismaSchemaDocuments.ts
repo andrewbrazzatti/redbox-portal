@@ -1,7 +1,7 @@
 import { prismaModelFilter } from '@researchdatabox/redbox-core/extensions/storage';
 import type { StoragePrismaClient } from '@researchdatabox/redbox-core/extensions/storage';
 import type { Document } from 'mongodb';
-import type { SchemaDocumentRepository } from './StorageProtocol';
+import type { SchemaDocumentRepository } from './StorageProtocol.js';
 
 /** Private model IO for the unchanged immutable-artifact/reference protocol. */
 export function prismaSchemaDocuments(

@@ -2,18 +2,19 @@ import assert from 'node:assert/strict';
 import { request as httpRequest, METHODS, Server } from 'node:http';
 import { setImmediate } from 'node:timers/promises';
 import sinon from 'sinon';
-import { z } from 'zod';
-import { ApplicationRuntime } from '../../../dist/application';
-import { defineController, bindControllerFactory, type HttpHookContribution } from '../../../dist/http';
-import { createControllerHost, type ControllerHostOptions } from '../../../dist/http/fastify/composition';
+import zod = require('zod');
+import z = zod.z;
+import { ApplicationRuntime } from '../../../dist/application/index.js';
+import { defineController, bindControllerFactory, type HttpHookContribution } from '../../../dist/http/index.js';
+import { createControllerHost, type ControllerHostOptions } from '../../../dist/http/fastify/composition.js';
 import {
   installNativeAuthenticationRoutes,
   type NativeAuthentication,
   type NativeAuthenticationRoutesInput,
-} from '../../../dist/http/fastify/authentication';
-import { HttpRouteRegistry, coreFallbackReservedPrefixes } from '../../../dist/http/fastify/registry';
-import { coreHttpNamespaces } from '../../../dist/http/fastify/coreNamespaces';
-import type { FastifyHost } from '../../../dist/http/fastify/FastifyHost';
+} from '../../../dist/http/fastify/authentication.js';
+import { HttpRouteRegistry, coreFallbackReservedPrefixes } from '../../../dist/http/fastify/registry.js';
+import { coreHttpNamespaces } from '../../../dist/http/fastify/coreNamespaces.js';
+import type { FastifyHost } from '../../../dist/http/fastify/FastifyHost.js';
 
 function exchange(port: number, path: string, method = 'GET', body?: unknown) {
   return new Promise<{ status: number; text: string }>((resolve, reject) => {

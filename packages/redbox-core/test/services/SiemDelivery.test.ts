@@ -1,24 +1,24 @@
-import { securityCaptureInput, siemForwardingInput } from '../helpers/siemInputs';
+import { securityCaptureInput, siemForwardingInput } from '../helpers/siemInputs.js';
 const collaborators: any = {};
 import { createServer, type Server } from 'node:http';
 import { randomUUID } from 'node:crypto';
 import { MongoClient, type Db } from 'mongodb';
 import { expect } from 'chai';
 import { Effect } from 'effect';
-import { Services } from '../../src/services/SiemForwardingService';
-import { buildSiemPayload, deliverSiemPayload } from '../../src/services/siem/SiemAdapters';
-import * as persistence from '../../src/persistence/runtime';
-import { repositoryFixtures } from '../helpers/repositoryFixtures';
-import { createDomainFixture } from './testHelper';
-let owner: import('../../src/persistence/owner').PersistenceOwner;
-let repository: import('../../src/persistence/siem/SiemRepository').SiemRepository;
-import { installSiemRepositoryStub } from './siemRepositoryStub';
+import { Services } from '../../src/services/SiemForwardingService.js';
+import { buildSiemPayload, deliverSiemPayload } from '../../src/services/siem/SiemAdapters.js';
+import * as persistence from '../../src/persistence/runtime.js';
+import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
+import { createDomainFixture } from './testHelper.js';
+let owner: import('../../src/persistence/owner.js').PersistenceOwner;
+let repository: import('../../src/persistence/siem/SiemRepository.js').SiemRepository;
+import { installSiemRepositoryStub } from './siemRepositoryStub.js';
 import * as sinon from 'sinon';
 const claimDelivery = (event: SecurityEventAttributes, ms: number) => repository.claimDelivery(event, ms);
 const saveDelivery = (...args: Parameters<typeof repository.saveDelivery>) => repository.saveDelivery(...args);
-import { DEFAULT_SIEM_DELIVERY, DEFAULT_SIEM_REDACTION } from '../../src/configmodels/SiemConfiguration';
-import type { SiemDestinationConfig } from '../../src/configmodels/SiemConfiguration';
-import type { SecurityEventAttributes } from '../../src/persistence/rows';
+import { DEFAULT_SIEM_DELIVERY, DEFAULT_SIEM_REDACTION } from '../../src/configmodels/SiemConfiguration.js';
+import type { SiemDestinationConfig } from '../../src/configmodels/SiemConfiguration.js';
+import type { SecurityEventAttributes } from '../../src/persistence/rows/index.js';
 
 const sample = (): SecurityEventAttributes => ({
   id: 'test',

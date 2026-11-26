@@ -26,8 +26,8 @@ import { metTriggerCondition } from '../utilities/metTriggerCondition.js';
 import { recordServiceChronicle } from '../utilities/serviceChronicle.js';
 // removed deprecated rxjs/add/operator imports; use firstValueFrom instead
 import { type TemplateDelegate as HandlebarsTemplateDelegate } from 'handlebars';
-import * as fs from 'graceful-fs';
-import * as nodemailer from 'nodemailer';
+import fs from 'graceful-fs';
+import nodemailer = require('nodemailer');
 import { handlebarsCompile } from '@researchdatabox/sails-ng-common';
 
 export namespace Services {

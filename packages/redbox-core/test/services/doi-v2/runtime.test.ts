@@ -1,8 +1,7 @@
 import * as sinon from 'sinon';
 import { Layer } from 'effect';
-import { runCreateDoiProgram } from '../../../src/integrations/doi/runtime';
-import { DoiClientTag, DoiHttpError } from '../../../src/services/doi-v2/http';
-import * as httpModule from '../../../src/services/doi-v2/http';
+import { runCreateDoiProgram } from '../../../src/integrations/doi/runtime.js';
+import { DoiClientTag, DoiHttpError } from '../../../src/services/doi-v2/http.js';
 
 let expect: Chai.ExpectStatic;
 
@@ -19,18 +18,17 @@ describe('doi-v2 runtime', function () {
     const startAudit = sinon.stub();
     const completeAudit = sinon.stub();
     const failAudit = sinon.stub();
-    const input = { audit: { start: startAudit, complete: completeAudit, fail: failAudit },
-      log: { warn: sinon.stub() }, clientLayer: (...args: Parameters<typeof httpModule.makeClientLayer>) => httpModule.makeClientLayer(...args) };
     startAudit.returns({ traceId: 'trace-child', spanId: 'span-child', redboxOid: 'oid-1' });
 
-    sinon.stub(httpModule, 'makeClientLayer').returns(
+    const clientLayer = () =>
       Layer.succeed(DoiClientTag, {
         createDoi: sinon.stub().resolves({
           statusCode: 201,
           data: { data: { id: '10.1234/5678' } }
         })
-      } as any)
-    );
+      } as any);
+    const input = { audit: { start: startAudit, complete: completeAudit, fail: failAudit },
+      log: { warn: sinon.stub() }, clientLayer };
 
     const config = {
       connection: {
@@ -78,20 +76,19 @@ describe('doi-v2 runtime', function () {
     const startAudit = sinon.stub();
     const completeAudit = sinon.stub();
     const failAudit = sinon.stub();
-    const input = { audit: { start: startAudit, complete: completeAudit, fail: failAudit },
-      log: { warn: sinon.stub() }, clientLayer: (...args: Parameters<typeof httpModule.makeClientLayer>) => httpModule.makeClientLayer(...args) };
     startAudit.returns({ traceId: 'trace-child', spanId: 'span-child', redboxOid: 'oid-1' });
 
     const transportCause = Object.assign(new Error('getaddrinfo ENOTFOUND'), { code: 'ENOTFOUND' });
-    sinon.stub(httpModule, 'makeClientLayer').returns(
+    const clientLayer = () =>
       Layer.succeed(DoiClientTag, {
         createDoi: sinon.stub().rejects(
           new DoiHttpError('DOI HTTP request failed for post /dois', {
             cause: transportCause,
           })
         )
-      } as any)
-    );
+      } as any);
+    const input = { audit: { start: startAudit, complete: completeAudit, fail: failAudit },
+      log: { warn: sinon.stub() }, clientLayer };
 
     const config = {
       connection: {

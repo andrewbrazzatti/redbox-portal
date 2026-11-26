@@ -1,5 +1,5 @@
-import { sessionWire } from './sessionWire';
-import { assertSessionContract } from './sessionContracts';
+import { sessionWire } from './sessionWire.js';
+import { assertSessionContract } from './sessionContracts.js';
 import assert from 'node:assert/strict';
 import { request, Agent, type IncomingHttpHeaders } from 'node:http';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -8,12 +8,12 @@ import sinon from 'sinon';
 import type { Db } from 'mongodb';
 import type { FastifyRequest } from 'fastify';
 
-import { ApplicationRuntime } from '../../../dist/application';
+import { ApplicationRuntime } from '../../../dist/application/index.js';
 
-import { FastifyHost } from '../../../dist/http/fastify/FastifyHost';
-import { prepareNativeSessions, type NativeSessionConfiguration } from '../../../dist/http/fastify/session';
-import { mongoDatabase } from '../../../dist/persistence/runtime';
-import { prepareSessionIndexes } from '../../../dist/persistence/sessions/indexes';
+import { FastifyHost } from '../../../dist/http/fastify/FastifyHost.js';
+import { prepareNativeSessions, type NativeSessionConfiguration } from '../../../dist/http/fastify/session.js';
+import { mongoDatabase } from '../../../dist/persistence/runtime.js';
+import { prepareSessionIndexes } from '../../../dist/persistence/sessions/indexes.js';
 export const url = process.env.FM014_TEST_MONGO_URL;
 if (process.env.FM014_SESSION_FULL === '1' && !url)
   throw new Error('Full session matrix requires FM014_TEST_MONGO_URL and real Mongo 9.0.4+.');

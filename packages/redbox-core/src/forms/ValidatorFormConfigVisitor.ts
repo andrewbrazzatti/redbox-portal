@@ -113,7 +113,7 @@ import {
   JSONataEvaluate,
 } from '@researchdatabox/sails-ng-common';
 import { DataValueFormConfigVisitor } from '../visitor/data-value.visitor.js';
-import { cloneDeep as _cloneDeep } from 'lodash';
+import lodash from 'lodash';
 
 export interface RichHtmlSanitizedTransformation {
   readonly kind: 'rich-html-sanitized';
@@ -209,7 +209,7 @@ export class ValidatorFormConfigVisitor extends FormConfigVisitor {
     const result = await this.startWithResult(options);
     return [
       ...result.summaries,
-      ...result.transformations.map(transformation => _cloneDeep(transformation.advisorySummary)),
+      ...result.transformations.map(transformation => lodash.cloneDeep(transformation.advisorySummary)),
     ];
   }
 
@@ -242,7 +242,7 @@ export class ValidatorFormConfigVisitor extends FormConfigVisitor {
       transformations: this.transformations.map(transformation => ({
         ...transformation,
         dataModelPath: [...transformation.dataModelPath],
-        advisorySummary: _cloneDeep(transformation.advisorySummary),
+        advisorySummary: lodash.cloneDeep(transformation.advisorySummary),
       })),
     };
   }
@@ -316,7 +316,7 @@ export class ValidatorFormConfigVisitor extends FormConfigVisitor {
     if (!Array.isArray(values) || !elementTemplate) return;
     for (const [index, rowValue] of values.entries()) {
       this.checkDeadline();
-      const rowTemplate = _cloneDeep(elementTemplate);
+      const rowTemplate = lodash.cloneDeep(elementTemplate);
       this.hydrateRepeatableRow(rowTemplate, rowValue);
       const templateLineage = this.formPathHelper.lineagePathsForRepeatableFieldComponentDefinition(rowTemplate);
       await this.formPathHelper.acceptFormPath(rowTemplate, {

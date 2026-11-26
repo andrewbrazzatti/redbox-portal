@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { portalHttpPolicies } from '../../../src/application/portal/httpPolicies';
-import { canonical, rawSocketFixture } from './rawSocketFixture';
-import { withoutSideEffects } from './noSideEffects';
+import { portalHttpPolicies } from '../../../src/application/portal/httpPolicies.js';
+import { canonical, rawSocketFixture } from './rawSocketFixture.js';
+import { withoutSideEffects } from './noSideEffects.js';
 
 describe('Selected Companion policy on the production host', function () {
   this.timeout(120000);

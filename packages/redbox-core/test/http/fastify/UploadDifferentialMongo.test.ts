@@ -1,23 +1,26 @@
-import { sourceDirectory } from '../../support/source-paths';
-import { authorizationWitness } from './authorizationRequests';
-import { assertGolden, golden, goldenControls as matrixControls } from './goldenContracts';
+import { createRequire } from 'node:module';
+import { sourceDirectory } from '../../support/source-paths.js';
+import { authorizationWitness } from './authorizationRequests.js';
+import { assertGolden, golden, goldenControls as matrixControls } from './goldenContracts.js';
 import assert from 'node:assert/strict';
-import { assertNoObservedEffects, observeNoSideEffects, withoutSideEffects } from './noSideEffects';
-import { mutationWitnessCases } from './mutationWitnessSelection';
-import { assertNoNewConnections } from './ownedCleanup';
+import { assertNoObservedEffects, observeNoSideEffects, withoutSideEffects } from './noSideEffects.js';
+import { mutationWitnessCases } from './mutationWitnessSelection.js';
+import { assertNoNewConnections } from './ownedCleanup.js';
 import { request, type ClientRequest } from 'node:http';
 import { once } from 'node:events';
 import { readFile, writeFile } from 'node:fs/promises';
 import { setTimeout as pause } from 'node:timers/promises';
 import sinon from 'sinon';
-import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture';
+import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture.js';
 
-import { uploadDeclarations, brandingUploadRoutes } from '../../../src/http/uploadRoutes';
-import { datastreamReadRoutes } from '../../../src/http/datastreamRoutes';
-import { persistenceStatus } from '../../../src/persistence/runtime';
+import { uploadDeclarations, brandingUploadRoutes } from '../../../src/http/uploadRoutes.js';
+import { datastreamReadRoutes } from '../../../src/http/datastreamRoutes.js';
+import { persistenceStatus } from '../../../src/persistence/runtime.js';
 
-import { recordRepresentationConcurrency } from '../../../src/RecordHttpConcurrency';
-import type { PoliciesConfig } from '../../../src/config/policies.config';
+import { recordRepresentationConcurrency } from '../../../src/RecordHttpConcurrency.js';
+import type { PoliciesConfig } from '../../../src/config/policies.config.js';
+const require = createRequire(import.meta.url);
+
 type Fixture = Awaited<ReturnType<typeof referenceProductionFixture>>;
 interface Wire {
   status: number;
@@ -116,7 +119,7 @@ const routePath = (route: (typeof uploadDeclarations)[number]) =>
     .replace(':oid', 'reference-record')
     .replace(':attachId', '11111111111111111111111111111111')
     .replace(':slot', 'regular');
-async function stagingKeys(f: Fixture | import('../../../src/storage/StorageManager').Services.IDisk) {
+async function stagingKeys(f: Fixture | import('../../../src/storage/StorageManager.js').Services.IDisk) {
   const disk = 'data' in f ? f.data.disks.get().stagingDisk() : f;
   const files = await disk.listAll('', { recursive: true });
   return Array.from(files.objects).map(value =>
@@ -716,7 +719,7 @@ describe('FM-034 upload failures, cancellation and lifetime', function () {
       for (const after of [false, true])
         it('real WOFF2 draft concurrency field ' + (after ? 'after' : 'before') + ' file', async () => {
           const font = await readFile(
-            require('node:path').resolve(sourceDirectory(__dirname), '../../../../../test/resources/fonts/test-font-regular.woff2')
+            require('node:path').resolve(sourceDirectory(import.meta.dirname), '../../../../../test/resources/fonts/test-font-regular.woff2')
           );
           const target = '/default/rdmp/api/branding/draft/typeface/faces/regular';
           const initial = await f.data.reference.branding.get().getAdminState('default');
@@ -910,7 +913,7 @@ describe('FM-034 upload failures, cancellation and lifetime', function () {
           id = target.split('/').pop()!,
           url = new URL(f.url);
         const { TusStorageManagerDataStore } =
-          require('../../../src/storage/TusStorageManagerDataStore') as typeof import('../../../src/storage/TusStorageManagerDataStore');
+          require('../../../src/storage/TusStorageManagerDataStore') as typeof import('../../../src/storage/TusStorageManagerDataStore.js');
         const original = TusStorageManagerDataStore.prototype.write,
           entered = Promise.withResolvers<void>(),
           settled = Promise.withResolvers<void>();
@@ -1164,7 +1167,7 @@ describe('FM-034 live upload inputs and raw session publication', function () {
   it('branding validates the live replacement multipart revision after staging', async () => {
     f = await fixture("request.body={expectedDraftRevision:'999'}");
     const font = await readFile(
-      require('node:path').resolve(sourceDirectory(__dirname), '../../../../../test/resources/fonts/test-font-regular.woff2')
+      require('node:path').resolve(sourceDirectory(import.meta.dirname), '../../../../../test/resources/fonts/test-font-regular.woff2')
     );
     const data = multipart('face', font, [{ name: 'expectedDraftRevision', value: '0' }], true, 'real.woff2');
     const out = await uploadWire(
@@ -1199,7 +1202,7 @@ describe('FM-034 live upload inputs and raw session publication', function () {
           entered = Promise.withResolvers<void>(),
           release = Promise.withResolvers<void>();
         const { NativeMongoSessionStore } =
-          require('../../../src/http/fastify/session') as typeof import('../../../src/http/fastify/session');
+          require('../../../src/http/fastify/session') as typeof import('../../../src/http/fastify/session.js');
         const original = NativeMongoSessionStore.prototype.compareAndSet;
         sinon.stub(NativeMongoSessionStore.prototype, 'compareAndSet').callsFake(function (
           this: InstanceType<typeof NativeMongoSessionStore>,

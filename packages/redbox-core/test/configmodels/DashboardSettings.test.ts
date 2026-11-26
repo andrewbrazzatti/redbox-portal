@@ -16,7 +16,7 @@ import {
   setTargetSettings,
   targetKey,
   validateDashboardSettings
-} from '../../src/configmodels/DashboardSettings';
+} from '../../src/configmodels/DashboardSettings.js';
 
 const target: DashboardTarget = { kind: 'workflow', recordType: 'rdmp', stage: 'draft' };
 const ctx = { target, queryFilterKeys: ['rdmp'] };

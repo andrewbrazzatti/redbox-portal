@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { once } from 'node:events';
@@ -8,29 +9,31 @@ import Fastify, { type FastifyInstance, type FastifyRequest, type FastifyReply }
 import { MongoClient } from 'mongodb';
 import { Response as UndiciResponse } from 'undici';
 import sinon from 'sinon';
-import { ApplicationRuntime, type ApplicationModuleFactory } from '../../../dist/application';
+import { ApplicationRuntime, type ApplicationModuleFactory } from '../../../dist/application/index.js';
 // Compile the internal capability controls without executing their declarations.
-import type {} from './fixtures/preparation.types';
-import type { FastifyPreparation } from '../../../dist/http/fastify/preparation';
-import { defineController, bindControllerFactory } from '../../../dist/http';
-import { composeControllers } from '../../../dist/http/fastify/registration';
-import { composeRoutes } from '../../../dist/http/fastify/routes';
-import { createPortalRouter } from '../../../dist/http/fastify/router';
-import { sealPreparation } from '../../../dist/http/fastify/preparation';
-import { requestOwnership } from '../../../dist/http/fastify/requestOwnership';
-import { FastifyHost, type FastifyHostOptions } from '../../../dist/http/fastify/FastifyHost';
+import type {} from './fixtures/preparation.types.js';
+import type { FastifyPreparation } from '../../../dist/http/fastify/preparation.js';
+import { defineController, bindControllerFactory } from '../../../dist/http/index.js';
+import { composeControllers } from '../../../dist/http/fastify/registration.js';
+import { composeRoutes } from '../../../dist/http/fastify/routes.js';
+import { createPortalRouter } from '../../../dist/http/fastify/router.js';
+import { sealPreparation } from '../../../dist/http/fastify/preparation.js';
+import { requestOwnership } from '../../../dist/http/fastify/requestOwnership.js';
+import { FastifyHost, type FastifyHostOptions } from '../../../dist/http/fastify/FastifyHost.js';
 import {
   hasActiveHttpRequest,
   retainHttpRequestFollowup,
   trackHttpRequestWork,
-} from '../../../dist/middleware/requestLifetime';
+} from '../../../dist/middleware/requestLifetime.js';
 import {
   hasActivePersistenceWork,
   mongoResourceDatabase,
   mongoDatabase,
   persistenceOperation,
   persistenceStatus,
-} from '../../../dist/persistence/runtime';
+} from '../../../dist/persistence/runtime.js';
+
+const require = createRequire(import.meta.url);
 
 const turn = () => new Promise<void>(resolve => setImmediate(resolve));
 const privateContext: symbol = require('fastify/lib/symbols').kRouteContext;

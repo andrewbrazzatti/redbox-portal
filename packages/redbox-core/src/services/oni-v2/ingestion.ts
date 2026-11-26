@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios = require('axios');
 import type { OniIngestionConfig } from '../../configmodels/OniPublishing.js';
 
 export type OniIndexType = 'structural' | 'search';

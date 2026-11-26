@@ -1,19 +1,22 @@
-import type { PersistenceOwner } from '../../src/persistence/owner';
+import { createRequire } from 'node:module';
+import type { PersistenceOwner } from '../../src/persistence/owner.js';
 import assert from 'node:assert/strict';
 import { GridFSBucket, MongoClient, ObjectId, type FindCursor } from 'mongodb';
-import * as runtime from '../../src/persistence/runtime';
-import * as storageRuntime from '../../src/persistence/storage/runtime';
+import * as runtime from '../../src/persistence/runtime.js';
+import * as storageRuntime from '../../src/persistence/storage/runtime.js';
+const require = createRequire(import.meta.url);
+
 const persistence = { ...runtime, ...storageRuntime };
-import { ensureCachePersistenceIndex } from '../../src/persistence/cache/preflight';
-import { initializeCachePersistence, getCacheEntryRepository } from '../../src/persistence/cache/runtime';
-import { inspectPersistenceIndex, ensurePersistenceIndex } from '../../src/persistence/indexes';
-import { createSinonStubLogger } from '../logger.test';
+import { ensureCachePersistenceIndex } from '../../src/persistence/cache/preflight.js';
+import { initializeCachePersistence, getCacheEntryRepository } from '../../src/persistence/cache/runtime.js';
+import { inspectPersistenceIndex, ensurePersistenceIndex } from '../../src/persistence/indexes.js';
+import { createSinonStubLogger } from '../logger.test.js';
 import { createServer } from 'node:http';
 import * as sinon from 'sinon';
-import { GridFSDriver } from '../../src/storage/GridFSDriver';
-import { Services as LogoServices } from '../../src/services/BrandingLogoService';
-import { executeNamedQuery } from '../../src/persistence/reference/NamedQueryExecution';
-import { executeStorageQuery } from '../../src/persistence/storage/NamedQueryTargets';
+import { GridFSDriver } from '../../src/storage/GridFSDriver.js';
+import { Services as LogoServices } from '../../src/services/BrandingLogoService.js';
+import { executeNamedQuery } from '../../src/persistence/reference/NamedQueryExecution.js';
+import { executeStorageQuery } from '../../src/persistence/storage/NamedQueryTargets.js';
 
 const url = process.env.PERSISTENCE_TEST_MONGO_URL;
 (url ? describe : describe.skip)('Prisma persistence regression contracts', function () {

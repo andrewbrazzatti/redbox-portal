@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { bindExtensionFactory, bindExtensionWork } from '../../src/extensions/bindings';
+import { bindExtensionFactory, bindExtensionWork } from '../../src/extensions/bindings.js';
 
 // V6 authors return an owned promise. Callback-only providers are bridged by their
 // authored operation, rather than an arity-sniffing framework hook factory.

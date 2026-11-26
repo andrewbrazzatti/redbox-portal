@@ -1,18 +1,18 @@
-import { authorizationWitness } from './authorizationRequests';
-import { goldenControls } from './goldenContracts';
-import { assertProductionContract } from './productionContracts';
+import { authorizationWitness } from './authorizationRequests.js';
+import { goldenControls } from './goldenContracts.js';
+import { assertProductionContract } from './productionContracts.js';
 import assert from 'node:assert/strict';
-import { mutationWitnessCases } from './mutationWitnessSelection';
+import { mutationWitnessCases } from './mutationWitnessSelection.js';
 import { request } from 'node:http';
 import { writeFile } from 'node:fs/promises';
 import sinon from 'sinon';
 import { of, throwError } from 'rxjs';
-import { referenceReadDeclarations } from '../../../src/http/referenceRoutes';
-import { coreRouteName } from '../../../src/http/fastify/routes';
-import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture';
+import { referenceReadDeclarations } from '../../../src/http/referenceRoutes.js';
+import { coreRouteName } from '../../../src/http/fastify/routes.js';
+import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture.js';
 
-import { getConfigurationRepositories } from '../../../src/persistence/configuration/runtime';
-import { Services as Dashboard } from '../../../src/dashboards/DashboardConfig';
+import { getConfigurationRepositories } from '../../../src/persistence/configuration/runtime.js';
+import { Services as Dashboard } from '../../../src/dashboards/DashboardConfig.js';
 type Fixture = Awaited<ReturnType<typeof referenceProductionFixture>>;
 type Route = (typeof referenceReadDeclarations)[number];
 type Wire = {
@@ -409,7 +409,7 @@ describe(referenceSuiteTitle, function () {
           {
             const installation = (
               f.portal as Awaited<
-                ReturnType<typeof import('../../../src/application/portal').createPortalFastifyApplication>
+                ReturnType<typeof import('../../../src/application/portal/index.js').createPortalFastifyApplication>
               >
             ).installation;
             for (const route of referenceReadDeclarations) {

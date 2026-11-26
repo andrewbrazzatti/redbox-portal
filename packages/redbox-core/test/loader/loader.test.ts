@@ -1,12 +1,16 @@
-import { sourcePath } from '../support/source-paths';
+import { createRequire } from 'node:module';
+import { sourcePath } from '../support/source-paths.js';
 import assert from 'node:assert/strict';
 import { promises as fs } from 'node:fs';
 import { createHash } from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
-import { z } from 'zod';
-import { resolveExtensionData, type ExtensionDataProvider } from '../../src/extensions/resolution';
-import { loadInstalledExtensionProvidersV2 } from '../../src/extensions/v2';
+import zod = require('zod');
+import z = zod.z;
+import { resolveExtensionData, type ExtensionDataProvider } from '../../src/extensions/resolution.js';
+import { loadInstalledExtensionProvidersV2 } from '../../src/extensions/v2.js';
+const require = createRequire(import.meta.url);
+
 async function loadData(directory: string) {
   const installed = await loadInstalledExtensionProvidersV2(directory);
   return resolveExtensionData(
@@ -17,10 +21,10 @@ async function loadData(directory: string) {
     installed.hookLoadPriority
   );
 }
-import { type ExtensionData } from '../../src/extensions/contract';
-import { loadStartupConfiguration, resolveStartupConfiguration } from '../../src/configuration';
-import { FormConfigExports } from '../../src/form-config';
-const { reconcile } = require(sourcePath(__dirname, '../../../../support/migrations/retire-v5-shims.cjs'));
+import { type ExtensionData } from '../../src/extensions/contract.js';
+import { loadStartupConfiguration, resolveStartupConfiguration } from '../../src/configuration/index.js';
+import { FormConfigExports } from '../../src/form-config/index.js';
+const { reconcile } = require(sourcePath(import.meta.dirname, '../../../../support/migrations/retire-v5-shims.cjs'));
 
 // This suite follows the retired loader's contracts to their v6 owners: explicit
 // installed declarations, pure configuration and opt-in offline reconciliation.

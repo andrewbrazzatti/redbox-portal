@@ -1,20 +1,21 @@
+import { stubModule } from '../support/native-module-stubs.js';
 import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import sinon from 'sinon';
-import { runIndexMaintenance } from '../../src/maintenance/indexes';
-import * as maintenance from '../../src/persistence/maintenance';
-import { persistenceStatus } from '../../src/persistence/runtime';
-import { deploymentSchema, portalDefaults } from '../../src/configuration';
-import { selectedAgendaMongoOptions } from '../../src/queues/indexes';
+import { runIndexMaintenance } from '../../src/maintenance/indexes.js';
+import * as maintenance from '../../src/persistence/maintenance.js';
+import { persistenceStatus } from '../../src/persistence/runtime.js';
+import { deploymentSchema, portalDefaults } from '../../src/configuration/index.js';
+import { selectedAgendaMongoOptions } from '../../src/queues/indexes.js';
 
 describe('standalone maintenance configuration selection', () => {
   for (const backend of ['mongodb', 'sqs']) {
     it(`keeps workflows offline and retains portal jobs with default backend ${backend}`, async () => {
       const directory = await mkdtemp(join(tmpdir(), 'sr-maintenance-config-'));
       const boundary = new Error('Observed index preparation boundary');
-      const inspect = sinon.stub(maintenance, 'prepareSelectedPersistenceIndexes').rejects(boundary);
+      const inspect = stubModule(maintenance, 'prepareSelectedPersistenceIndexes').rejects(boundary);
       try {
         const name = '@researchdatabox/sails-hook-redbox-storage-mongo';
         const installed = join(directory, 'node_modules', name);

@@ -9,7 +9,8 @@ export interface WorkspaceAsyncInput {
 }
 import type { WorkspaceStatus } from '../persistence/progress/ProgressRepositories.js';
 
-import { DateTime } from 'luxon';
+import luxon = require('luxon');
+import DateTime = luxon.DateTime;
 
 type WorkspaceAsyncStartInput = {
   name: string;

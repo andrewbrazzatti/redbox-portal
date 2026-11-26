@@ -20,7 +20,7 @@ import { ClientFormConfigVisitor } from './client.visitor.js';
 // import {VocabInlineFormConfigVisitor} from './vocab-inline.visitor';
 import { AttachmentFieldsVisitor } from './attachment-fields.visitor.js';
 import { reusableFormDefinitions } from '../config/index.js';
-import { cloneDeep as _cloneDeep } from 'lodash';
+import lodash from 'lodash';
 import { QuestionTreeHelper } from '@researchdatabox/sails-ng-common';
 
 const loadLegacyConfig = createRequire(new URL('visitor/visitor-helpers.js', coreModuleUrl));
@@ -65,7 +65,7 @@ export async function migrateFormConfigVerify(formConfig: FormConfigFrame, logge
   // downstream verification steps operate on the full constructed form.
   const clientVisitor = new ClientFormConfigVisitor(logger);
   await clientVisitor.start({
-    form: _cloneDeep(constructResult),
+    form: lodash.cloneDeep(constructResult),
     formMode: 'edit',
     userRoles: ['Admin', 'Librarians', 'Researcher', 'Guest'],
   });

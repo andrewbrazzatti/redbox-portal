@@ -2,8 +2,8 @@ let expect: Chai.ExpectStatic;
 import('chai').then(mod => expect = mod.expect);
 import type { FormConfigFrame} from '@researchdatabox/sails-ng-common';
 import { consoleLogger as testLogger } from '@researchdatabox/sails-ng-common';
-import { ConstructFormConfigVisitor } from '../../src/visitor/construct.visitor';
-import { ContextVariablesFormConfigVisitor } from '../../src/visitor/context-variables.visitor';
+import { ConstructFormConfigVisitor } from '../../src/visitor/construct.visitor.js';
+import { ContextVariablesFormConfigVisitor } from '../../src/visitor/context-variables.visitor.js';
 
 describe('ContextVariablesFormConfigVisitor', () => {
 

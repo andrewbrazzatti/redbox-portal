@@ -7,7 +7,7 @@ import {
   type ApplicationStatusControllerInput,
   type ControllerRegistration,
 } from '@researchdatabox/redbox-core/http';
-import { composeControllers } from '../../../dist/http/fastify/registration';
+import { composeControllers } from '../../../dist/http/fastify/registration.js';
 
 const target = { controller: 'Example', action: 'read' };
 const registration = (factory: ControllerRegistration, provider = 'core') => ({ provider, declaration: factory });

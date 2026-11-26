@@ -1,10 +1,11 @@
+import { stubModule } from '../support/native-module-stubs.js';
 let expect: Chai.ExpectStatic;
 import * as sinon from 'sinon';
 import { ObjectId } from 'mongodb';
-import * as runtime from '../../src/persistence/runtime';
+import * as runtime from '../../src/persistence/runtime.js';
 import { Readable, Writable } from 'node:stream';
-import { GridFSDriver } from '../../src/storage/GridFSDriver';
-import { restoreRepositoryFixtures, createDomainFixture, installRepositoryFixtures } from './testHelper';
+import { GridFSDriver } from '../../src/storage/GridFSDriver.js';
+import { restoreRepositoryFixtures, createDomainFixture, installRepositoryFixtures } from './testHelper.js';
 
 type StoredFile = {
   _id: ObjectId;
@@ -196,7 +197,7 @@ describe('GridFSDriver', function () {
 
   it('borrows the configured datastore from the application runtime', async function () {
     const shared = { databaseName: 'redbox-gridfs-test' };
-    const acquire = sinon.stub(runtime, 'mongoDatabase').resolves(shared as any);
+    const acquire = stubModule(runtime, 'mongoDatabase').resolves(shared as any);
     const bucketFactory = sinon.stub().returns(new FakeGridFSBucket(files) as any);
     const driver = new GridFSDriver({ datastore: 'mongodb', bucketName: 'fs' }, bucketFactory as any, undefined, fixture);
     await driver.exists('attachments/oid-1/file-1');
@@ -228,7 +229,7 @@ describe('GridFSDriver', function () {
         started();
         await held;
       });
-      sinon.stub(runtime, 'mongoDatabase').resolves({} as any);
+      stubModule(runtime, 'mongoDatabase').resolves({} as any);
       fixture.config.datastores = { mongodb: { url: 'mongodb://localhost:27017/gridfs-drain' } };
       const driver = new GridFSDriver({}, () => bucket, undefined, fixture);
       const operation = driver[method](method === 'delete' ? 'attachments/file' : 'attachments/').then(

@@ -1,6 +1,6 @@
 import { expect } from 'chai';
-import { encodeSiem } from '../../src/persistence/siem/physical';
-import { readProgress } from '../../src/services/siem/SiemDeliveryStore';
+import { encodeSiem } from '../../src/persistence/siem/physical.js';
+import { readProgress } from '../../src/services/siem/SiemDeliveryStore.js';
 
 describe('SIEM persistence plain boundary', () => {
   const input = {

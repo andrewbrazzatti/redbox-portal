@@ -1,16 +1,16 @@
-import { assertGoldenNext, goldenControls } from './goldenContracts';
+import { assertGoldenNext, goldenControls } from './goldenContracts.js';
 import assert from 'node:assert/strict';
 import iconv from 'iconv-lite';
 import { gzipSync, deflateSync, brotliCompressSync } from 'node:zlib';
-import { securityFixture, route, observation, canonical, policyChain } from './securityFixture';
-import { requestContext, resolveLanguage } from '../../../src/http';
-import { createNativeCsrf } from '../../../src/http/fastify/csrf';
-import { composeRoutes } from '../../../src/http/fastify/routes';
-import { safeHttpErrorStatus } from '../../../src/http/fastify/responses';
-import { bindNativeRouteSecurity } from '../../../src/http/fastify/policies';
-import { createNativePolicies } from '../../../src/http/fastify/policies';
+import { securityFixture, route, observation, canonical, policyChain } from './securityFixture.js';
+import { requestContext, resolveLanguage } from '../../../src/http/index.js';
+import { createNativeCsrf } from '../../../src/http/fastify/csrf.js';
+import { composeRoutes } from '../../../src/http/fastify/routes.js';
+import { safeHttpErrorStatus } from '../../../src/http/fastify/responses.js';
+import { bindNativeRouteSecurity } from '../../../src/http/fastify/policies.js';
+import { createNativePolicies } from '../../../src/http/fastify/policies.js';
 import type { FastifyRequest, FastifyReply } from 'fastify';
-import { resolveRequestBrand, resolveRequestActor } from '../../../src/http/context';
+import { resolveRequestBrand, resolveRequestActor } from '../../../src/http/context.js';
 const target = '/default/rdmp/api/probe';
 const get = (url: string, method = 'POST', headers: Record<string, string> = {}, body?: string | Buffer) =>
   fetch(url, { method, headers, body: Buffer.isBuffer(body) ? new Uint8Array(body).buffer : body, redirect: 'manual' });

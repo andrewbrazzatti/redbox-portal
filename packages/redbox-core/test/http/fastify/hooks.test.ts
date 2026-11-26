@@ -1,29 +1,30 @@
-import { assertGoldenNext, goldenControls } from './goldenContracts';
+import { assertGoldenNext, goldenControls } from './goldenContracts.js';
 import assert from 'node:assert/strict';
-import type {} from './fixtures/hooks.types';
+import type {} from './fixtures/hooks.types.js';
 
 import { request as httpRequest, Server } from 'node:http';
 import sinon from 'sinon';
-import { z } from 'zod';
+import zod = require('zod');
+import z = zod.z;
 import type { FastifyRequest, FastifyReply } from 'fastify';
-import { ApplicationRuntime, type ApplicationModuleFactory } from '../../../dist/application';
+import { ApplicationRuntime, type ApplicationModuleFactory } from '../../../dist/application/index.js';
 import {
   defineController,
   bindControllerFactory,
   requestContext,
   type HttpHookContribution,
   type HttpFallbackContribution,
-} from '../../../dist/http';
-import { resolveExtensionsV2, type ExtensionProviderV2 } from '../../../dist/extensions';
+} from '../../../dist/http/index.js';
+import { resolveExtensionsV2, type ExtensionProviderV2 } from '../../../dist/extensions/index.js';
 
-import { createControllerHost, type ControllerHostOptions } from '../../../dist/http/fastify/composition';
-import { createNativePolicies } from '../../../dist/http/fastify/policies';
-import type { FastifyHost } from '../../../dist/http/fastify/FastifyHost';
-import type { RouteRegistration } from '../../../dist/http/fastify/routes';
-import { coreFallbackReservedPrefixes } from '../../../dist/http/fastify/registry';
-import { resolveRequestBrand, resolveRequestActor } from '../../../dist/http/context';
-import { hasActiveHttpRequest, trackHttpRequestWork } from '../../../dist/middleware/requestLifetime';
-import { hasActivePersistenceWork, persistenceOperation } from '../../../dist/persistence/runtime';
+import { createControllerHost, type ControllerHostOptions } from '../../../dist/http/fastify/composition.js';
+import { createNativePolicies } from '../../../dist/http/fastify/policies.js';
+import type { FastifyHost } from '../../../dist/http/fastify/FastifyHost.js';
+import type { RouteRegistration } from '../../../dist/http/fastify/routes.js';
+import { coreFallbackReservedPrefixes } from '../../../dist/http/fastify/registry.js';
+import { resolveRequestBrand, resolveRequestActor } from '../../../dist/http/context.js';
+import { hasActiveHttpRequest, trackHttpRequestWork } from '../../../dist/middleware/requestLifetime.js';
+import { hasActivePersistenceWork, persistenceOperation } from '../../../dist/persistence/runtime.js';
 const noop = async () => undefined;
 const unusedToken = async (): Promise<never> => {
   throw new Error('Unexpected token adapter');

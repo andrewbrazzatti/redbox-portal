@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { oidcFixture } from './oidcFixture';
-import { getMetaRoute } from '../../../src/api-routes/groups/records';
-import { availablePort } from './authenticationFixture';
-import { referenceProductionFixture } from './referenceProductionFixture';
-import { settleMutationWork } from './mutationDifferentialSupport';
-import { assertGolden, goldenControls } from './goldenContracts';
+import { oidcFixture } from './oidcFixture.js';
+import { getMetaRoute } from '../../../src/api-routes/groups/records.js';
+import { availablePort } from './authenticationFixture.js';
+import { referenceProductionFixture } from './referenceProductionFixture.js';
+import { settleMutationWork } from './mutationDifferentialSupport.js';
+import { assertGolden, goldenControls } from './goldenContracts.js';
 
 const family = 'retirementProviderPolicy';
 const offlist = 'https://logout-not-approved.invalid/terminate';

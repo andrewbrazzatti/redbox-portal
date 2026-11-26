@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import sinon from 'sinon';
-import { Services } from '../../src/integrations/SecurityEvents';
+import { Services } from '../../src/integrations/SecurityEvents.js';
 import {
   initializePersistence,
   cleanupPersistence,
   runAcceptedPersistenceWork,
   hasActivePersistenceWork,
   drainAcceptedPersistenceWork,
-} from '../../src/persistence/runtime';
+} from '../../src/persistence/runtime.js';
 
 describe('security event completion during shutdown', () => {
   for (const kind of ['record', 'attachment', 'integration', 'user']) {

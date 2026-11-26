@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { deploymentDefaults, deploymentSchema } from '../../src/configuration/deployment';
-import { resolveStartupConfiguration } from '../../src/configuration/resolution';
+import { deploymentDefaults, deploymentSchema } from '../../src/configuration/deployment.js';
+import { resolveStartupConfiguration } from '../../src/configuration/resolution.js';
 
 describe('storage driver configuration layers', () => {
   for (const name of ['primary', 'staging']) {

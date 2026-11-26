@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import type { PersistenceOwner } from '../../src/persistence/owner';
-import { cleanupPersistence, initializePersistence } from '../../src/persistence/runtime';
+import type { PersistenceOwner } from '../../src/persistence/owner.js';
+import { cleanupPersistence, initializePersistence } from '../../src/persistence/runtime.js';
 
 describe('framework-independent persistence owner', () => {
   it('accepts a structural owner without changing its configuration or process listeners', async () => {

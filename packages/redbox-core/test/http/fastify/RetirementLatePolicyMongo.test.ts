@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
 import sinon from 'sinon';
-import { removeUserEditRoute } from '../../../src/api-routes/groups/records';
-import type { DeletedRecordModel } from '../../../src/model/storage/DeletedRecordModel';
-import { BrandingModel } from '../../../src/model/storage/BrandingModel';
-import { assertGolden, goldenControls } from './goldenContracts';
-import { referenceProductionFixture } from './referenceProductionFixture';
-import { wire, session, seedMutationState, type Fixture, type Wire } from './mutationDifferentialSupport';
-import { recordMutationRoutes } from '../../../src/http/mutationRoutes';
-import { uploadDeclarations } from '../../../src/http/uploadRoutes';
-import { formatRecordEntityTag } from '../../../src/RecordEntityTag';
-import { getReferenceRepositories } from '../../../src/persistence/reference/runtime';
-import { withoutSideEffects } from './noSideEffects';
+import { removeUserEditRoute } from '../../../src/api-routes/groups/records.js';
+import type { DeletedRecordModel } from '../../../src/model/storage/DeletedRecordModel.js';
+import { BrandingModel } from '../../../src/model/storage/BrandingModel.js';
+import { assertGolden, goldenControls } from './goldenContracts.js';
+import { referenceProductionFixture } from './referenceProductionFixture.js';
+import { wire, session, seedMutationState, type Fixture, type Wire } from './mutationDifferentialSupport.js';
+import { recordMutationRoutes } from '../../../src/http/mutationRoutes.js';
+import { uploadDeclarations } from '../../../src/http/uploadRoutes.js';
+import { formatRecordEntityTag } from '../../../src/RecordEntityTag.js';
+import { getReferenceRepositories } from '../../../src/persistence/reference/runtime.js';
+import { withoutSideEffects } from './noSideEffects.js';
 
 const family = 'retirementLatePolicy';
 const visibleTitle = 'visible concurrent winner';

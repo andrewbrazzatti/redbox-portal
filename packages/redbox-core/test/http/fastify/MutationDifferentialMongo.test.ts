@@ -1,10 +1,10 @@
-import { authorizationWitness } from './authorizationRequests';
-import { goldenControls } from './goldenContracts';
-import { assertProductionContract } from './productionContracts';
-import type { ConfiguredAction } from '../../../src/http/actions/configuredActions';
-import { HarvestRunServiceError } from '../../../src/HarvestRunService';
-import { Services as Reports } from '../../../src/queries/Reports';
-import { Services as Dashboard } from '../../../src/dashboards/DashboardConfig';
+import { authorizationWitness } from './authorizationRequests.js';
+import { goldenControls } from './goldenContracts.js';
+import { assertProductionContract } from './productionContracts.js';
+import type { ConfiguredAction } from '../../../src/http/actions/configuredActions.js';
+import { HarvestRunServiceError } from '../../../src/HarvestRunService.js';
+import { Services as Reports } from '../../../src/queries/Reports.js';
+import { Services as Dashboard } from '../../../src/dashboards/DashboardConfig.js';
 
 import {
   wire,
@@ -17,19 +17,19 @@ import {
   normalizeMutation as normalize,
   dashboardMutationPayload,
   mutationCollections as collections,
-} from './mutationDifferentialSupport';
+} from './mutationDifferentialSupport.js';
 import assert from 'node:assert/strict';
-import { mutationWitnessCases } from './mutationWitnessSelection';
-import { assertNoObservedEffects, observeNoSideEffects } from './noSideEffects';
+import { mutationWitnessCases } from './mutationWitnessSelection.js';
+import { assertNoObservedEffects, observeNoSideEffects } from './noSideEffects.js';
 import { writeFile } from 'node:fs/promises';
 import { ObjectId, type Document } from 'mongodb';
 import sinon from 'sinon';
-import { mutationDeclarations, configurationWriteRoutes, queryWriteRoutes } from '../../../src/http/mutationRoutes';
-import { referenceReadDeclarations } from '../../../src/http/referenceRoutes';
-import { recordQueryReadDeclarations } from '../../../src/http/readRoutes';
-import { portalHttpPolicies } from '../../../src/application/portal/httpPolicies';
-import { formatRecordEntityTag } from '../../../src/RecordEntityTag';
-import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture';
+import { mutationDeclarations, configurationWriteRoutes, queryWriteRoutes } from '../../../src/http/mutationRoutes.js';
+import { referenceReadDeclarations } from '../../../src/http/referenceRoutes.js';
+import { recordQueryReadDeclarations } from '../../../src/http/readRoutes.js';
+import { portalHttpPolicies } from '../../../src/application/portal/httpPolicies.js';
+import { formatRecordEntityTag } from '../../../src/RecordEntityTag.js';
+import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture.js';
 
 type Route = (typeof mutationDeclarations)[number];
 const routes = mutationDeclarations.filter(

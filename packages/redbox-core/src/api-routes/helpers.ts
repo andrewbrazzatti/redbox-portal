@@ -1,17 +1,16 @@
 import type { ApiRequestInput } from './types.js';
-import {
-  ZodArray,
-  ZodBoolean,
-  ZodIntersection,
-  ZodNullable,
-  ZodNumber,
-  ZodObject,
-  ZodRawShape,
-  ZodOptional,
-  ZodType,
-  ZodUnion,
-  z,
-} from 'zod';
+import zod = require('zod');
+import ZodArray = zod.ZodArray;
+import ZodBoolean = zod.ZodBoolean;
+import ZodIntersection = zod.ZodIntersection;
+import ZodNullable = zod.ZodNullable;
+import ZodNumber = zod.ZodNumber;
+import ZodObject = zod.ZodObject;
+import ZodRawShape = zod.ZodRawShape;
+import ZodOptional = zod.ZodOptional;
+import ZodType = zod.ZodType;
+import ZodUnion = zod.ZodUnion;
+import z = zod.z;
 import UrlPattern from 'url-pattern';
 
 import { auth as defaultAuthConfig } from '../config/auth.config.js';

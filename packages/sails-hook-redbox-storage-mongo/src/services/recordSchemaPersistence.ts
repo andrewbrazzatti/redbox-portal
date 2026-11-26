@@ -9,5 +9,5 @@ export {
   validateRecordSchemaArtifactInput,
   validateRecordSchemaDigest,
   validateRecordSchemaReferenceInput,
-} from '../persistence/recordSchemaCodec';
-export type { RecordSchemaStorageCode, ValidatedRecordSchemaArtifact } from '../persistence/recordSchemaCodec';
+} from '../persistence/recordSchemaCodec.js';
+export type { RecordSchemaStorageCode, ValidatedRecordSchemaArtifact } from '../persistence/recordSchemaCodec.js';

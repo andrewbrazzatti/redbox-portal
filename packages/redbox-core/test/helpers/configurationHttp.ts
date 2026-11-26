@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import sinon from 'sinon';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { AppConfigs } from '../../src/configuration/AppConfigs';
-import { referenceReadDeclarations } from '../../src/http/referenceRoutes';
-import { identityAdministrationDeclarations } from '../../src/http/identityRoutes';
-import { mutationDeclarations } from '../../src/http/mutationRoutes';
-import { referenceProductionFixture } from '../http/fastify/referenceProductionFixture';
-import { createDefaultPortalHost } from '../../src/application/portal';
+import type { AppConfigs } from '../../src/configuration/AppConfigs.js';
+import { referenceReadDeclarations } from '../../src/http/referenceRoutes.js';
+import { identityAdministrationDeclarations } from '../../src/http/identityRoutes.js';
+import { mutationDeclarations } from '../../src/http/mutationRoutes.js';
+import { referenceProductionFixture } from '../http/fastify/referenceProductionFixture.js';
+import { createDefaultPortalHost } from '../../src/application/portal/index.js';
 
 /** Native production routes with real authentication/CSRF; only the settings
  * domain is supplied by the service test whose persistence boundaries it checks. */

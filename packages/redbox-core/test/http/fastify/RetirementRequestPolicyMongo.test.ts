@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -7,31 +8,31 @@ import { tmpdir } from 'node:os';
 import { gzipSync } from 'node:zlib';
 import path from 'node:path';
 import sinon from 'sinon';
-import { getFormRoute } from '../../../src/api-routes/groups/forms';
-import { brandingDraftRoute } from '../../../src/api-routes/groups/branding';
-import { listFigshareSourcesRoute } from '../../../src/api-routes/groups/figshare-vocabulary';
-import { importVocabularyRoute, listVocabularyRoute } from '../../../src/api-routes/groups/vocabulary';
+import { getFormRoute } from '../../../src/api-routes/groups/forms.js';
+import { brandingDraftRoute } from '../../../src/api-routes/groups/branding.js';
+import { listFigshareSourcesRoute } from '../../../src/api-routes/groups/figshare-vocabulary.js';
+import { importVocabularyRoute, listVocabularyRoute } from '../../../src/api-routes/groups/vocabulary.js';
 import {
   createUserRoute,
   findUserRoute,
   updateUserRoute,
   disableUserRoute,
-} from '../../../src/api-routes/groups/users';
-import { updateMetaRoute, deleteRecordRoute, addUserEditRoute } from '../../../src/api-routes/groups/records';
-import { indexRecordRoute } from '../../../src/api-routes/groups/search';
-import { identityAdministrationRoutes } from '../../../src/http/identityRoutes';
-import { datastreamReadRoutes } from '../../../src/http/datastreamRoutes';
-import { formVocabularyRoutes } from '../../../src/http/integrationRoutes';
-import { recordMutationRoutes } from '../../../src/http/mutationRoutes';
-import { recordReadRoutes } from '../../../src/http/readRoutes';
-import { uploadDeclarations } from '../../../src/http/uploadRoutes';
-import { metadataReadRoutes } from '../../../src/http/referenceRoutes';
-import { bindControllerFactory } from '../../../src/http/controllers';
-import { getIdentityRepositories } from '../../../src/persistence/identity/runtime';
-import { coreRouteName } from '../../../src/http/fastify/routes';
-import { HttpRouteRegistry } from '../../../src/http/fastify/registry';
-import { StaticOwnershipTable } from '../../../src/http/fastify/staticOwnership';
-import { referenceOrigin, referenceProductionFixture } from './referenceProductionFixture';
+} from '../../../src/api-routes/groups/users.js';
+import { updateMetaRoute, deleteRecordRoute, addUserEditRoute } from '../../../src/api-routes/groups/records.js';
+import { indexRecordRoute } from '../../../src/api-routes/groups/search.js';
+import { identityAdministrationRoutes } from '../../../src/http/identityRoutes.js';
+import { datastreamReadRoutes } from '../../../src/http/datastreamRoutes.js';
+import { formVocabularyRoutes } from '../../../src/http/integrationRoutes.js';
+import { recordMutationRoutes } from '../../../src/http/mutationRoutes.js';
+import { recordReadRoutes } from '../../../src/http/readRoutes.js';
+import { uploadDeclarations } from '../../../src/http/uploadRoutes.js';
+import { metadataReadRoutes } from '../../../src/http/referenceRoutes.js';
+import { bindControllerFactory } from '../../../src/http/controllers.js';
+import { getIdentityRepositories } from '../../../src/persistence/identity/runtime.js';
+import { coreRouteName } from '../../../src/http/fastify/routes.js';
+import { HttpRouteRegistry } from '../../../src/http/fastify/registry.js';
+import { StaticOwnershipTable } from '../../../src/http/fastify/staticOwnership.js';
+import { referenceOrigin, referenceProductionFixture } from './referenceProductionFixture.js';
 import {
   seedMutationState,
   session,
@@ -39,10 +40,12 @@ import {
   wire,
   type Fixture,
   type Wire,
-} from './mutationDifferentialSupport';
-import { assertGolden, golden, goldenControls } from './goldenContracts';
-import { observeNoSideEffects, withoutSideEffects } from './noSideEffects';
-import { actorClearsAfterAdmission } from './authorizationActionHook';
+} from './mutationDifferentialSupport.js';
+import { assertGolden, golden, goldenControls } from './goldenContracts.js';
+import { observeNoSideEffects, withoutSideEffects } from './noSideEffects.js';
+import { actorClearsAfterAdmission } from './authorizationActionHook.js';
+
+const require = createRequire(import.meta.url);
 
 const family = 'retirementRequestPolicy';
 const brand = '/default/rdmp';

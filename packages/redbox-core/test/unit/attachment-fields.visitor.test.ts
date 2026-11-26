@@ -1,5 +1,5 @@
 
-import { AttachmentFieldsVisitor } from "../../src/visitor/attachment-fields.visitor";
+import { AttachmentFieldsVisitor } from "../../src/visitor/attachment-fields.visitor.js";
 import {
     FormConfig,
     FileUploadFormComponentDefinition,

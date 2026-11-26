@@ -1,25 +1,28 @@
+const require = createModuleRequire(import.meta.url);
+
 const collaborators: any = {};
 let environment: any;
+import { createRequire as createModuleRequire } from 'node:module';
 import * as sinon from 'sinon';
 import { Readable } from 'node:stream';
 import { createRequire } from 'node:module';
-import type { FigshareFile, FigshareSyncState, RecordModel } from '../../src/services/figshare-v2/types';
-import type { FigshareClient } from '../../src/services/figshare-v2/http';
-import type { FigsharePublishingConfigData } from '../../src/configmodels/FigsharePublishing';
+import type { FigshareFile, FigshareSyncState, RecordModel } from '../../src/services/figshare-v2/types.js';
+import type { FigshareClient } from '../../src/services/figshare-v2/http.js';
+import type { FigsharePublishingConfigData } from '../../src/configmodels/FigsharePublishing.js';
 
-const testRequire = createRequire(__filename);
+const testRequire = createRequire(import.meta.filename);
 const { agendaQueue } = testRequire('../../src/config/agendaQueue.config');
 const { FigsharePublishing, FIGSHARE_PUBLISHING_SCHEMA } = testRequire('../../src/configmodels/FigsharePublishing');
 const { restoreRepositoryFixtures, createDomainFixture, installRepositoryFixtures } = testRequire('./testHelper');
 let resolveFigsharePublishingConfig: any;
 let createRunContext: any;
-const { mapCreateArticleResponse } = testRequire('../../src/services/figshare-v2/http') as typeof import('../../src/services/figshare-v2/http');
+const { mapCreateArticleResponse } = testRequire('../../src/services/figshare-v2/http') as typeof import('../../src/services/figshare-v2/http.js');
 let buildMetadataPayload: any, syncMetadataPhase: any;
 let syncAssetsPhase: any;
 let syncEmbargoPhase: any;
 const { getRecordField, setRecordField } = testRequire('../../src/services/figshare-v2/types');
 const { RBValidationError } = testRequire('../../src/model/RBValidationError');
-const {createSinonStubLogger} = testRequire("../logger.test") as typeof import('../logger.test');
+const {createSinonStubLogger} = testRequire("../logger.test") as typeof import('../logger.test.js');
 
 let expect!: Chai.ExpectStatic;
 

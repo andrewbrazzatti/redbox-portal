@@ -1,21 +1,21 @@
-import { sourceDirectory } from '../../support/source-paths';
+import { sourceDirectory } from '../../support/source-paths.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { referenceReadDeclarations } from '../../../src/http/referenceRoutes';
-import * as controllers from '../../../src/http/controllers/ReferenceControllers';
-import { apiRouteRegistrations, composeRoutes } from '../../../src/http/fastify/routes';
-import { coreRoutePrecedence } from '../../../src/http/fastify/precedence';
-import { portalHttpPolicies } from '../../../src/application/portal/httpPolicies';
-import { nativePolicyNames } from '../../../src/http/fastify/policies';
-import { coreRouteName } from '../../../src/http/fastify/routes';
+import { referenceReadDeclarations } from '../../../src/http/referenceRoutes.js';
+import * as controllers from '../../../src/http/controllers/ReferenceControllers.js';
+import { apiRouteRegistrations, composeRoutes } from '../../../src/http/fastify/routes.js';
+import { coreRoutePrecedence } from '../../../src/http/fastify/precedence.js';
+import { portalHttpPolicies } from '../../../src/application/portal/httpPolicies.js';
+import { nativePolicyNames } from '../../../src/http/fastify/policies.js';
+import { coreRouteName } from '../../../src/http/fastify/routes.js';
 
 describe('FM-023 declaration-derived reference bindings', () => {
   it('binds precisely the 43 FM-002 routes to one named action, preserving policy and implicit HEAD', async () => {
     assert.equal(referenceReadDeclarations.length, 43);
     const inventory = JSON.parse(
       readFileSync(
-        path.resolve(sourceDirectory(__dirname), '../../../../../support/specs/fastify-migration/evidence/FM-002.inventory.json'),
+        path.resolve(sourceDirectory(import.meta.dirname), '../../../../../support/specs/fastify-migration/evidence/FM-002.inventory.json'),
         'utf8'
       )
     );

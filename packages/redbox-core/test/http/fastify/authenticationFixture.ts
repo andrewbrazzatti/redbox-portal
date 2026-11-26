@@ -1,26 +1,26 @@
-import { registerAuthorizationPortal } from './authorizationRequests';
+import { registerAuthorizationPortal } from './authorizationRequests.js';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { createServer } from 'node:net';
 import { nothingLogger } from '@researchdatabox/sails-ng-common';
-import { mongoFixture } from '../mongoFixture';
+import { mongoFixture } from '../mongoFixture.js';
 import {
   AuthenticationAccounts,
   type AuthBrandConfig,
   type AuthenticationAccountsInput,
-} from '../../../src/authentication/Accounts';
-import { BrandingModel } from '../../../src/model/storage/BrandingModel';
-import { RoleModel } from '../../../src/model/storage/RoleModel';
+} from '../../../src/authentication/Accounts.js';
+import { BrandingModel } from '../../../src/model/storage/BrandingModel.js';
+import { RoleModel } from '../../../src/model/storage/RoleModel.js';
 
-import { authenticationFailureEvent } from '../../../src/authentication/events';
-import { FastifyHost } from '../../../src/http/fastify/FastifyHost';
-import { prepareNativeSessions } from '../../../src/http/fastify/session';
+import { authenticationFailureEvent } from '../../../src/authentication/events.js';
+import { FastifyHost } from '../../../src/http/fastify/FastifyHost.js';
+import { prepareNativeSessions } from '../../../src/http/fastify/session.js';
 import {
   prepareNativeAuthentication,
   installNativeAuthenticationRoutes,
-} from '../../../src/http/fastify/authentication';
-import { prepareSessionIndexes } from '../../../src/persistence/sessions/indexes';
-import type { FastifyPreparation } from '../../../src/http/fastify/preparation';
+} from '../../../src/http/fastify/authentication.js';
+import { prepareSessionIndexes } from '../../../src/persistence/sessions/indexes.js';
+import type { FastifyPreparation } from '../../../src/http/fastify/preparation.js';
 import qs from 'qs';
 export const secret = 'fm015-synthetic-aaf-signature-secret';
 export function aafAssertion(payload: object, key = secret, algorithm = 'HS256') {

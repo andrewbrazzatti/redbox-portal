@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import sinon from 'sinon';
 import { ObjectId } from 'mongodb';
-import { assertCacheEntryWrite, assertJsonValue, InvalidCacheEntryError } from '../../src/persistence/cache/validation';
+import { assertCacheEntryWrite, assertJsonValue, InvalidCacheEntryError } from '../../src/persistence/cache/validation.js';
 import {
   initializeCachePersistence,
   cleanupCachePersistence,
   getCacheEntryRepository,
-} from '../../src/persistence/cache/runtime';
+} from '../../src/persistence/cache/runtime.js';
 
 describe('cache repository JSON boundary', function () {
   for (const [label, value] of Object.entries({

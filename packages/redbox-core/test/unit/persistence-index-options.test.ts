@@ -1,9 +1,10 @@
-import type { PersistenceOwner } from '../../src/persistence/owner';
+import { stubModule } from '../support/native-module-stubs.js';
+import type { PersistenceOwner } from '../../src/persistence/owner.js';
 import assert from 'node:assert/strict';
 import * as sinon from 'sinon';
 import { MongoInspectionExecutor, MongoControlAdapterImpl } from '@prisma/orm-mongo/adapter/control';
-import * as runtime from '../../src/persistence/runtime';
-import { inspectPersistenceIndex, ensurePersistenceIndex, type PersistenceIndex } from '../../src/persistence/indexes';
+import * as runtime from '../../src/persistence/runtime.js';
+import { inspectPersistenceIndex, ensurePersistenceIndex, type PersistenceIndex } from '../../src/persistence/indexes.js';
 
 describe('native persistence index options', () => {
   const sandbox = sinon.createSandbox();
@@ -21,12 +22,12 @@ describe('native persistence index options', () => {
   let create: sinon.SinonStub;
   beforeEach(() => {
     existing = [{ name: descriptor.name, key: descriptor.keys, expireAfterSeconds: 60, hidden: true, sparse: true }];
-    sandbox.stub(runtime, 'persistenceOperation').callsFake(async (_app, run) => run());
+    stubModule(runtime, 'persistenceOperation', sandbox).callsFake(async (_app, run) => run());
     create = sandbox.stub().callsFake(async (keys, options) => {
       existing = [{ key: keys, ...options }];
       return options.name;
     });
-    sandbox.stub(runtime, 'mongoDatabase').resolves({ collection: () => ({ createIndex: create }) } as never);
+    stubModule(runtime, 'mongoDatabase', sandbox).resolves({ collection: () => ({ createIndex: create }) } as never);
     sandbox
       .stub(MongoInspectionExecutor.prototype, 'listCollections')
       .resolves([{ name: descriptor.collection }] as never);

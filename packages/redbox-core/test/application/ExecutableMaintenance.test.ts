@@ -1,17 +1,18 @@
-import { sourceDirectory } from '../support/source-paths';
+import { stubModule } from '../support/native-module-stubs.js';
+import { sourceDirectory } from '../support/source-paths.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import pino from 'pino';
 import sinon from 'sinon';
-import { runPortalCli } from '../../src/application/portal';
-import * as defaults from '../../src/application/portal/defaults';
-import type { AgendaQueueConfig } from '../../src/config/agendaQueue.config';
-import * as maintenance from '../../src/persistence/maintenance';
-import * as persistence from '../../src/persistence/runtime';
-import { pinoLoggerDestinations } from '../../src/utilities/PinoLoggerUtils';
+import { runPortalCli } from '../../src/application/portal/index.js';
+import * as defaults from '../../src/application/portal/defaults.js';
+import type { AgendaQueueConfig } from '../../src/config/agendaQueue.config.js';
+import * as maintenance from '../../src/persistence/maintenance.js';
+import * as persistence from '../../src/persistence/runtime.js';
+import { pinoLoggerDestinations } from '../../src/utilities/PinoLoggerUtils.js';
 
-const appPath = path.resolve(sourceDirectory(__dirname), '../../../..');
+const appPath = path.resolve(sourceDirectory(import.meta.dirname), '../../../..');
 
 describe('portal CLI modes', () => {
   for (const argv of [
@@ -37,12 +38,12 @@ describe('portal CLI modes', () => {
       sandbox.stub(process, 'chdir');
       const initialize = sandbox.stub().resolves();
       const stop = sandbox.stub().resolves();
-      const createApplication = sandbox.stub(defaults, 'createDefaultPortalApplication').resolves({
+      const createApplication = stubModule(defaults, 'createDefaultPortalApplication', sandbox).resolves({
         application: { initialize, stop },
         config: { logging: { level: 'info' } },
       } as never);
-      const createHost = sandbox.stub(defaults, 'createDefaultPortalHost');
-      const indexMaintenance = sandbox.stub(maintenance, 'prepareSelectedPersistenceIndexes');
+      const createHost = stubModule(defaults, 'createDefaultPortalHost', sandbox);
+      const indexMaintenance = stubModule(maintenance, 'prepareSelectedPersistenceIndexes', sandbox);
       await runPortalCli({
         appPath,
         argv: ['--initialize-only', '--config', 'fixture.cjs'],
@@ -94,15 +95,15 @@ describe('executable maintenance backend selection', () => {
           sandbox.stub(process, 'chdir');
           const stdout = sandbox.stub(process.stdout, 'write').returns(true);
           const destination = sandbox.spy(pino, 'destination');
-          const createApplication = sandbox.stub(defaults, 'createDefaultPortalApplication').resolves({
+          const createApplication = stubModule(defaults, 'createDefaultPortalApplication', sandbox).resolves({
             config: { logging: { level: 'info' }, agendaQueue, redboxSession: session },
             owner,
             preflight,
           } as never);
-          const createHost = sandbox.stub(defaults, 'createDefaultPortalHost');
-          const prepare = sandbox.stub(maintenance, 'prepareSelectedPersistenceIndexes').resolves(report as never);
-          const cleanup = sandbox.stub(persistence, 'cleanupPersistence').resolves();
-          sandbox.stub(persistence, 'persistenceStatus').returns(status as never);
+          const createHost = stubModule(defaults, 'createDefaultPortalHost', sandbox);
+          const prepare = stubModule(maintenance, 'prepareSelectedPersistenceIndexes', sandbox).resolves(report as never);
+          const cleanup = stubModule(persistence, 'cleanupPersistence', sandbox).resolves();
+          stubModule(persistence, 'persistenceStatus', sandbox).returns(status as never);
 
           await runPortalCli({
             appPath,

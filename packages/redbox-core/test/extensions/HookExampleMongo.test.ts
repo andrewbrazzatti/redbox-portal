@@ -1,18 +1,21 @@
-import { sourcePath } from '../support/source-paths';
+import { createRequire } from 'node:module';
+import { sourcePath } from '../support/source-paths.js';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { ApplicationModule } from '../../src/application';
-import type { RedboxExtensionV2 } from '../../src/extensions';
-import type { BoundControllerFactory } from '../../src/http';
-import { referenceReadDeclarations } from '../../src/http/referenceRoutes';
-import { referenceProductionFixture } from '../http/fastify/referenceProductionFixture';
+import type { ApplicationModule } from '../../src/application/index.js';
+import type { RedboxExtensionV2 } from '../../src/extensions/index.js';
+import type { BoundControllerFactory } from '../../src/http/index.js';
+import { referenceReadDeclarations } from '../../src/http/referenceRoutes.js';
+import { referenceProductionFixture } from '../http/fastify/referenceProductionFixture.js';
 
 // The published source lives outside this package's compiler root. Its own
 // documentation audit typechecks it; this regression exercises it at runtime.
+const require = createRequire(import.meta.url);
+
 type Example = ApplicationModule & { health(): boolean };
-const entry = require.resolve(sourcePath(__dirname, '../../../../.tmp/documentation/examples/hook-override.js'));
+const entry = require.resolve(sourcePath(import.meta.dirname, '../../../../.tmp/documentation/examples/hook-override.js'));
 const published: {
   registerRedboxExtension(): RedboxExtensionV2;
   bindHealthController(example: Pick<Example, 'health'>): BoundControllerFactory;

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { bindExtensionFactory } from '../../src/extensions';
-import { extensionDataFixture } from '../helpers/extensionDataFixture';
-import { resolveExtensionData, type ExtensionDataProvider } from '../../src/extensions/resolution';
+import { bindExtensionFactory } from '../../src/extensions/index.js';
+import { extensionDataFixture } from '../helpers/extensionDataFixture.js';
+import { resolveExtensionData, type ExtensionDataProvider } from '../../src/extensions/resolution.js';
 
 describe('owned extension composition', () => {
   it('never constructs the discarded factory and isolates winner instances across applications', async () => {

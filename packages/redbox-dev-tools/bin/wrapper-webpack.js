@@ -1,7 +1,9 @@
 #!/usr/bin/env node
-'use strict';
+import { createRequire } from 'node:module';
 
-async function runWebpack(webpack, options, env = process.env, log = console) {
+const require = createRequire(import.meta.url);
+
+export async function runWebpack(webpack, options, env = process.env, log = console) {
   if (env.WEBPACK_SKIP === 'true') return;
   if (!options || !Array.isArray(options.config) || options.config.length === 0)
     throw new Error('Webpack requires an explicit nonempty config array');
@@ -21,8 +23,11 @@ async function runWebpack(webpack, options, env = process.env, log = console) {
     await new Promise((resolve, reject) => compiler.close(error => error ? reject(error) : resolve()));
   }
 }
-module.exports = { runWebpack };
-if (require.main === module && process.env.WEBPACK_SKIP !== 'true') {
+const api = { runWebpack };
+export default api;
+export { api as 'module.exports' };
+
+if (import.meta.main && process.env.WEBPACK_SKIP !== 'true') {
   runWebpack(require('webpack'), require('../dist/webpack/portal-webpack.config.js').webpack)
     .catch(error => { console.error(error); process.exitCode = 1; });
 }

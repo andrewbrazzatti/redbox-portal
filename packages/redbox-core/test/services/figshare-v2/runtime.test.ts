@@ -1,13 +1,12 @@
 import * as sinon from 'sinon';
 import { Layer } from 'effect';
-import { FigsharePublishing } from '../../../src/configmodels/FigsharePublishing';
+import { FigsharePublishing } from '../../../src/configmodels/FigsharePublishing.js';
 import type { AxiosError } from 'axios';
-import { describeFigshareHttpFailure, FigshareClientTag, FigshareHttpError } from '../../../src/services/figshare-v2/http';
-import * as httpModule from '../../../src/services/figshare-v2/http';
-import { createFigshareRuntime } from '../../../src/integrations/figshare/runtime';
+import { describeFigshareHttpFailure, FigshareClientTag, FigshareHttpError } from '../../../src/services/figshare-v2/http.js';
+import { createFigshareRuntime } from '../../../src/integrations/figshare/runtime.js';
 
-import { createFigshareMetadata } from '../../../src/integrations/figshare/metadata';
-import { createFigshareBindings } from '../../../src/integrations/figshare/bindings';
+import { createFigshareMetadata } from '../../../src/integrations/figshare/metadata.js';
+import { createFigshareBindings } from '../../../src/integrations/figshare/bindings.js';
 
 let expect: Chai.ExpectStatic;
 
@@ -49,11 +48,10 @@ describe('figshare-v2 runtime', function () {
         code: 'BadRequest',
       },
     });
-    sinon.stub(httpModule, 'makeClientLayer').returns(
+    const clientLayer = () =>
       Layer.succeed(FigshareClientTag, {
         listLicenses: sinon.stub().rejects(httpError),
-      } as any)
-    );
+      } as any);
 
     const defaults = new FigsharePublishing();
     const config = {
@@ -82,7 +80,7 @@ describe('figshare-v2 runtime', function () {
 
     const log = { warn() {} };
     const { runBuildMetadataPayload } = createFigshareRuntime({
-      brandName: () => 'default', clientLayer: httpModule.makeClientLayer,
+      brandName: () => 'default', clientLayer,
       metadata: createFigshareMetadata({ bindings: createFigshareBindings({ crosswalk: {}, log }),
         bindingContext: record => ({ brandId: 'default', record }), licenseCache: new Map(), log }),
     });

@@ -1,5 +1,6 @@
-import { goldenControls } from './goldenContracts';
-import { assertWireContract } from './wireContracts';
+import { createRequire } from 'node:module';
+import { goldenControls } from './goldenContracts.js';
+import { assertWireContract } from './wireContracts.js';
 import assert from 'node:assert/strict';
 import { request } from 'node:http';
 import { once } from 'node:events';
@@ -10,10 +11,12 @@ import { createHash } from 'node:crypto';
 import sinon from 'sinon';
 import { io, type Socket } from 'socket.io-client';
 import WebSocket from 'ws';
-import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture';
-import { withoutSideEffects } from './noSideEffects';
+import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture.js';
+import { withoutSideEffects } from './noSideEffects.js';
 
-import { progressOperationRoutes, progressSocketGrantRoute } from '../../../src/http/progressRoutes';
+import { progressOperationRoutes, progressSocketGrantRoute } from '../../../src/http/progressRoutes.js';
+
+const require = createRequire(import.meta.url);
 
 const declarations = [...progressOperationRoutes, progressSocketGrantRoute].map(route => ({ ...route, responses: {} }));
 const credentials = { Authorization: 'Bearer pilot-api-token', Origin: referenceOrigin };

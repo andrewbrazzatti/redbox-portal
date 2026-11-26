@@ -1,2 +1,2 @@
-import { assertGolden } from './goldenContracts';
+import { assertGolden } from './goldenContracts.js';
 export const assertWireContract = assertGolden;

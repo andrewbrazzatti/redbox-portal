@@ -1,18 +1,21 @@
-import { sourceDirectory } from '../../support/source-paths';
+import { createRequire } from 'node:module';
+import { sourceDirectory } from '../../support/source-paths.js';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { ObjectId, type Document } from 'mongodb';
-import { HttpIdentity } from '../../../src/authentication/HttpIdentity';
-import { getIdentityRepositories } from '../../../src/persistence/identity/runtime';
-import { BrandingModel } from '../../../src/model/storage/BrandingModel';
+import { HttpIdentity } from '../../../src/authentication/HttpIdentity.js';
+import { getIdentityRepositories } from '../../../src/persistence/identity/runtime.js';
+import { BrandingModel } from '../../../src/model/storage/BrandingModel.js';
 import {
   mutationCollections,
   normalizeMutation,
   settleMutationWork,
   type Fixture,
   type Wire,
-} from './mutationDifferentialSupport';
+} from './mutationDifferentialSupport.js';
+const require = createRequire(import.meta.url);
+
 export const integrationCollections = [
   'vocabulary',
   'vocabularyentry',
@@ -112,7 +115,7 @@ export async function seedIntegrations(f: Fixture) {
   await brand.uploadTypefaceFace({
     branding: 'default',
     slot: 'regular',
-    bytes: await readFile(path.resolve(sourceDirectory(__dirname), '../../../../../test/bruno/test-font-regular.woff2')),
+    bytes: await readFile(path.resolve(sourceDirectory(import.meta.dirname), '../../../../../test/bruno/test-font-regular.woff2')),
     originalFilename: 'regular.woff2',
     expectedDraftRevision: (await brand.getAdminState('default')).draft.revision,
     actor: admin,

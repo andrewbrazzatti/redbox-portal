@@ -1,6 +1,7 @@
-import { repositoryFixtures } from './repositoryFixtures';
+import { stubModule } from '../support/native-module-stubs.js';
+import { repositoryFixtures } from './repositoryFixtures.js';
 import * as sinon from 'sinon';
-import * as runtime from '../../src/persistence/storage/runtime';
+import * as runtime from '../../src/persistence/storage/runtime.js';
 /** Existing service model spies sit behind the new plain read contract. */
 export function installStorageRecordMock() {
   const translate = (value: any): any =>
@@ -24,7 +25,6 @@ export function installStorageRecordMock() {
       return result ?? [];
     },
   };
-  sinon
-    .stub(runtime, 'getStorageRepositories')
+  stubModule(runtime, 'getStorageRepositories')
     .returns({ records } as unknown as ReturnType<typeof runtime.getStorageRepositories>);
 }

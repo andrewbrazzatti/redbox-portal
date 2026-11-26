@@ -1,18 +1,22 @@
+import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import { request } from 'node:http';
-import { ApplicationRuntime } from '../../../src/application';
-import { bindControllerFactory, defineController, requestContext } from '../../../src/http';
-import { FastifyHost } from '../../../src/http/fastify/FastifyHost';
-import { createControllerHost } from '../../../src/http/fastify/composition';
-import { nativeBodyParserPlugin, prepareNativeParsers } from '../../../src/http/fastify/parsers';
-import { installSafeHttpErrors } from '../../../src/http/fastify/responses';
-import { createNativeCsrf } from '../../../src/http/fastify/csrf';
-import { createNativePolicies } from '../../../src/http/fastify/policies';
-import { validateRouteRequest } from '../../../src/http/fastify/validation';
-import { z } from 'zod';
-import { securityFixture, route, canonical, rawRequest } from './securityFixture';
-import { hasActiveHttpRequest } from '../../../src/middleware/requestLifetime';
-import { hasActivePersistenceWork } from '../../../src/persistence/runtime';
+import { ApplicationRuntime } from '../../../src/application/index.js';
+import { bindControllerFactory, defineController, requestContext } from '../../../src/http/index.js';
+import { FastifyHost } from '../../../src/http/fastify/FastifyHost.js';
+import { createControllerHost } from '../../../src/http/fastify/composition.js';
+import { nativeBodyParserPlugin, prepareNativeParsers } from '../../../src/http/fastify/parsers.js';
+import { installSafeHttpErrors } from '../../../src/http/fastify/responses.js';
+import { createNativeCsrf } from '../../../src/http/fastify/csrf.js';
+import { createNativePolicies } from '../../../src/http/fastify/policies.js';
+import { validateRouteRequest } from '../../../src/http/fastify/validation.js';
+import zod = require('zod');
+import z = zod.z;
+import { securityFixture, route, canonical, rawRequest } from './securityFixture.js';
+import { hasActiveHttpRequest } from '../../../src/middleware/requestLifetime.js';
+import { hasActivePersistenceWork } from '../../../src/persistence/runtime.js';
+
+const require = createRequire(import.meta.url);
 
 const owner = () => ({ config: {}, log: { warn() {} } });
 const turn = () => new Promise<void>(resolve => setImmediate(resolve));

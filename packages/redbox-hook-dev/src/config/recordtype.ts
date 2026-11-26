@@ -1,4 +1,4 @@
-import { manualRecordTypes } from '../form-config/pw-remaining-manual';
+import { manualRecordTypes } from '../form-config/pw-remaining-manual.js';
 import type { RecordTypeConfig } from '@researchdatabox/redbox-core';
 
 /**

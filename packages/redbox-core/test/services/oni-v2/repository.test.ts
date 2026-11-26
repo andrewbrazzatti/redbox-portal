@@ -2,16 +2,16 @@ let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 import { Readable } from 'node:stream';
 import * as sinon from 'sinon';
-import type { OniPublishingSiteConfig } from '../../../src/configmodels/OniPublishing';
-import type { DatastreamService } from '../../../src/DatastreamService';
-import type { Services as StorageManagerServices } from '../../../src/services/StorageManagerService';
-import { createOniRepository } from '../../../src/integrations/oni/repository';
+import type { OniPublishingSiteConfig } from '../../../src/configmodels/OniPublishing.js';
+import type { DatastreamService } from '../../../src/DatastreamService.js';
+import type { Services as StorageManagerServices } from '../../../src/services/StorageManagerService.js';
+import { createOniRepository } from '../../../src/integrations/oni/repository.js';
 import type {
   OcflModuleAdapter,
   OniCrateBuildResult,
   OniPublishInput,
   ResolvedOniPublishingConfigData,
-} from '../../../src/services/oni-v2/types';
+} from '../../../src/services/oni-v2/types.js';
 
 describe('Oni v2 OCFL repository', () => {
   const config = {

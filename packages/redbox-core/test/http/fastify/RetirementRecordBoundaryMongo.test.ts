@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import sinon from 'sinon';
-import { createRecordRoute } from '../../../src/api-routes/groups/records';
-import { BrandingModel } from '../../../src/model/storage/BrandingModel';
-import { uploadDeclarations } from '../../../src/http/uploadRoutes';
-import { getReferenceRepositories } from '../../../src/persistence/reference/runtime';
-import { formatRecordEntityTag } from '../../../src/RecordEntityTag';
-import { referenceProductionFixture } from './referenceProductionFixture';
+import { createRecordRoute } from '../../../src/api-routes/groups/records.js';
+import { BrandingModel } from '../../../src/model/storage/BrandingModel.js';
+import { uploadDeclarations } from '../../../src/http/uploadRoutes.js';
+import { getReferenceRepositories } from '../../../src/persistence/reference/runtime.js';
+import { formatRecordEntityTag } from '../../../src/RecordEntityTag.js';
+import { referenceProductionFixture } from './referenceProductionFixture.js';
 import {
   wire,
   session,
@@ -13,9 +13,9 @@ import {
   settleMutationWork,
   normalizeMutation,
   type Wire,
-} from './mutationDifferentialSupport';
-import { assertGolden, goldenControls } from './goldenContracts';
-import { withoutSideEffects } from './noSideEffects';
+} from './mutationDifferentialSupport.js';
+import { assertGolden, goldenControls } from './goldenContracts.js';
+import { withoutSideEffects } from './noSideEffects.js';
 
 const family = 'retirementRecordBoundary';
 const auth = { Authorization: 'Bearer pilot-api-token' };

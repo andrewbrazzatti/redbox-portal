@@ -1,6 +1,6 @@
 import type { FormConfigFrame, RepeatableFormComponentDefinitionFrame } from '@researchdatabox/sails-ng-common';
-import { scenarioForm, textField } from '../fields';
-import type { ScenarioNames } from '../types';
+import { scenarioForm, textField } from '../fields.js';
+import type { ScenarioNames } from '../types.js';
 
 export function structureForm(names: ScenarioNames, id: string): FormConfigFrame {
   const fields: FormConfigFrame['componentDefinitions'] = [textField('title', 'Title', 'Structured record')];

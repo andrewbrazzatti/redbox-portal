@@ -1,6 +1,6 @@
 import type { FormConfigFrame, FormValidatorConfig, SimpleInputFormComponentDefinitionFrame, TabFormComponentDefinitionFrame, AccordionFormComponentDefinitionFrame } from '@researchdatabox/sails-ng-common';
-import { scenarioForm, textField } from '../fields';
-import type { ScenarioNames } from '../types';
+import { scenarioForm, textField } from '../fields.js';
+import type { ScenarioNames } from '../types.js';
 
 function validated(name: string, label: string, validators: FormValidatorConfig[], value?: string): SimpleInputFormComponentDefinitionFrame {
   const field = textField(name, label, value);

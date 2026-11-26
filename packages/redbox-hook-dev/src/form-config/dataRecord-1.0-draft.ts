@@ -1,4 +1,4 @@
-import { playwrightDemoTileLayers } from '../playwright/environment';
+import { playwrightDemoTileLayers } from '../playwright/environment.js';
 import { FormConfigFrame } from '@researchdatabox/sails-ng-common';
 
 const formConfig: FormConfigFrame = {

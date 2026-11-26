@@ -1,4 +1,5 @@
-import axios, { AxiosError } from 'axios';
+import axios = require('axios');
+import type { AxiosError } from 'axios' with { 'resolution-mode': 'require' };
 import * as Context from 'effect/Context';
 import * as Layer from 'effect/Layer';
 import type { DoiPublishing, DoiHttpResult, DoiRunContext } from './types.js';

@@ -1,13 +1,13 @@
 import type { ApplicationModule } from '@researchdatabox/redbox-core/application';
 import type { RedboxExtensionV2 } from '@researchdatabox/redbox-core/extensions';
 import type { PersistenceOwner } from '@researchdatabox/redbox-core/extensions/storage';
-import { PrismaStorage } from './persistence/StorageProtocol';
-import { guardPrismaStorage } from './persistence/guardPrismaStorage';
-import type { StorageCollaborators } from './collaborators';
-import { storage } from './config/storage';
-import { record } from './config/record';
-import { recordRevisionMaintenance } from './persistence/RecordRevisionMaintenance';
-import { RECORD_REVISION_BACKFILL_MIGRATION_NAME } from './persistence/recordRevisionBackfill';
+import { PrismaStorage } from './persistence/StorageProtocol.js';
+import { guardPrismaStorage } from './persistence/guardPrismaStorage.js';
+import type { StorageCollaborators } from './collaborators.js';
+import { storage } from './config/storage.js';
+import { record } from './config/record.js';
+import { recordRevisionMaintenance } from './persistence/RecordRevisionMaintenance.js';
+import { RECORD_REVISION_BACKFILL_MIGRATION_NAME } from './persistence/recordRevisionBackfill.js';
 
 export interface MongoStorageInputs {
   readonly owner: PersistenceOwner;
@@ -44,6 +44,6 @@ export function registerRedboxExtension(): RedboxExtensionV2 {
   };
 }
 
-export { inspectPrismaStagedStorage, ensurePrismaStagedStorageIndexes } from './persistence/preflight';
+export { inspectPrismaStagedStorage, ensurePrismaStagedStorageIndexes } from './persistence/preflight.js';
 
-export { recordRevisionMaintenance, type RecordRevisionMaintenance } from './persistence/RecordRevisionMaintenance';
+export { recordRevisionMaintenance, type RecordRevisionMaintenance } from './persistence/RecordRevisionMaintenance.js';

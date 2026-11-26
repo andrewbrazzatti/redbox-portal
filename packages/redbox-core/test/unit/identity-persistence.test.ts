@@ -3,8 +3,8 @@ import * as sinon from 'sinon';
 import { MongoClient } from 'mongodb';
 import { AggregateCommand, MongoAndExpr, MongoFieldFilter } from '@prisma/orm-mongo/query-ast';
 import type { MongoQueryPlan } from '@prisma/orm-mongo/query-ast';
-import { createCorePrismaClient } from '../../src/persistence/prisma/client';
-import { prismaIdentityRepositories } from '../../src/persistence/identity/PrismaIdentityRepositories';
+import { createCorePrismaClient } from '../../src/persistence/prisma/client.js';
+import { prismaIdentityRepositories } from '../../src/persistence/identity/PrismaIdentityRepositories.js';
 
 describe('identity timestamp predicates', () => {
   afterEach(() => sinon.restore());

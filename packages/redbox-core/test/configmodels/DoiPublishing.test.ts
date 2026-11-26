@@ -4,7 +4,7 @@ import {
   DoiPublishing,
   fromDoiPublishingFormModel,
   toDoiPublishingFormModel
-} from '../../src/configmodels/DoiPublishing';
+} from '../../src/configmodels/DoiPublishing.js';
 
 let expect!: Chai.ExpectStatic;
 

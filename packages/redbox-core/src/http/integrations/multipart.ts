@@ -1,4 +1,4 @@
-import Busboy from '@fastify/busboy';
+import { Busboy } from '@fastify/busboy';
 import { randomUUID } from 'node:crypto';
 import type { IncomingMessage } from 'node:http';
 import { Transform, Readable } from 'node:stream';

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { prepareReferenceRequest, inheritRequestPreparation } from '../../../src/http/actions/requestPreparation';
-import type { ReferenceRequest } from '../../../src/http/actions/reference';
+import { prepareReferenceRequest, inheritRequestPreparation } from '../../../src/http/actions/requestPreparation.js';
+import type { ReferenceRequest } from '../../../src/http/actions/reference.js';
 
 function facts(body: unknown, params = {}, query = {}): ReferenceRequest {
   return { body, params, query, context: { brand: { id: 'brand', name: 'default' }, portal: 'rdmp' } };

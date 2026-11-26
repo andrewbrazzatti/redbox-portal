@@ -1,4 +1,4 @@
-import { cloneDeep as _cloneDeep, get as _get } from 'lodash';
+import lodash from 'lodash';
 import {
   FormConfig,
   guessType,
@@ -690,7 +690,7 @@ export class MigrationV4ToV5FormConfigVisitor extends FormConfigVisitor {
   }
 
   async start(options: { data: unknown }): Promise<FormConfigOutline> {
-    this.v4FormConfig = _cloneDeep(this.normaliseV4FormConfig(options.data));
+    this.v4FormConfig = lodash.cloneDeep(this.normaliseV4FormConfig(options.data));
     this.v5FormConfig = new FormConfig();
     this.v5FormConfig.debugValue = true;
     this.v4FormPath = [];
@@ -2915,7 +2915,7 @@ export class MigrationV4ToV5FormConfigVisitor extends FormConfigVisitor {
     const result =
       !path || path.length < 1
         ? data
-        : _get(
+        : lodash.get(
             data,
             path.map(i => i.toString())
           );

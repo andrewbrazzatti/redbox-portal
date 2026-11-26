@@ -1,14 +1,14 @@
 import type { FormConfigFrame } from '@researchdatabox/sails-ng-common';
 import type { RecordTypeConfig, WorkflowConfig } from '@researchdatabox/redbox-core';
-import type { PlaywrightScenario, ScenarioNames, ScenarioRegistration } from './types';
-import { expressionForm } from './scenarios/expressions';
-import { initialisationForm } from './scenarios/initialisation';
-import { behaviourForm } from './scenarios/behaviours';
-import { validationForm } from './scenarios/validation';
-import { structureForm } from './scenarios/structure';
-import { primitiveForm } from './scenarios/primitives';
-import { integrationComponentForm } from './scenarios/components';
-import { lifecycleForm } from './scenarios/lifecycle';
+import type { PlaywrightScenario, ScenarioNames, ScenarioRegistration } from './types.js';
+import { expressionForm } from './scenarios/expressions.js';
+import { initialisationForm } from './scenarios/initialisation.js';
+import { behaviourForm } from './scenarios/behaviours.js';
+import { validationForm } from './scenarios/validation.js';
+import { structureForm } from './scenarios/structure.js';
+import { primitiveForm } from './scenarios/primitives.js';
+import { integrationComponentForm } from './scenarios/components.js';
+import { lifecycleForm } from './scenarios/lifecycle.js';
 
 const scenarioPrefix = 'e2e-';
 

@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import { createServer, request, type Server } from 'node:http';
 import { once } from 'node:events';
@@ -6,18 +7,20 @@ import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { io, type Socket } from 'socket.io-client';
 import WebSocket from 'ws';
-import { installedPilot } from './installedPilot';
-import { aafAssertion, availablePort } from './authenticationFixture';
-import { oidcFixture } from './oidcFixture';
-import { portalHttpPolicies } from '../../../src/application/portal/httpPolicies';
-import { assertResolvedPilotPins } from './pilotPins';
+import { installedPilot } from './installedPilot.js';
+import { aafAssertion, availablePort } from './authenticationFixture.js';
+import { oidcFixture } from './oidcFixture.js';
+import { portalHttpPolicies } from '../../../src/application/portal/httpPolicies.js';
+import { assertResolvedPilotPins } from './pilotPins.js';
+
+const require = createRequire(import.meta.url);
 
 if (!process.env.HTTP_PILOT_TEST_MONGO_URL || !process.env.HTTP_READ_SOLR_PORT)
   throw new Error('FM-022 requires disposable Mongo /sr_p4_http and Solr; Q12 cannot be skipped.');
 
 // This retained ownership assertion inspects the packed core's private adapter seam.
-function companion(raw: import('../../../src/application/portal/rawHttp').PortalRawHttp) {
-  const module = require(path.join(packedDirectory, 'node_modules/@researchdatabox/redbox-core/dist/application/portal/rawHttp')) as typeof import('../../../src/application/portal/rawHttp');
+function companion(raw: import('../../../src/application/portal/rawHttp.js').PortalRawHttp) {
+  const module = require(path.join(packedDirectory, 'node_modules/@researchdatabox/redbox-core/dist/application/portal/rawHttp')) as typeof import('../../../src/application/portal/rawHttp.js');
   return module.portalCompanion(raw);
 }
 let packedDirectory: string;
@@ -589,7 +592,7 @@ describe('FM-022 production identity disconnect ownership', function () {
       providerConfiguration: provider.config(port),
       session: { mongoOptions: { appName: 'fm022-identity-session' } },
     });
-    const runtime: typeof import('../../../src/persistence/runtime') = require(
+    const runtime: typeof import('../../../src/persistence/runtime.js') = require(
       path.join(packed.directory, 'node_modules/@researchdatabox/redbox-core/dist/persistence/runtime')
     );
     const status = () => runtime.persistenceStatus(f.owner);

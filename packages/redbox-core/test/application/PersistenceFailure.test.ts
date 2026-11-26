@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import * as sinon from 'sinon';
 import { MongoClient } from 'mongodb';
-import { ApplicationRuntime } from '../../src/application/Application';
-import { definePersistenceGroup } from '../../src/persistence/groupRuntime';
-import { mongoDatabase, persistenceStatus } from '../../src/persistence/runtime';
+import { ApplicationRuntime } from '../../src/application/Application.js';
+import { definePersistenceGroup } from '../../src/persistence/groupRuntime.js';
+import { mongoDatabase, persistenceStatus } from '../../src/persistence/runtime.js';
 
 describe('persistence startup failure cleanup', () => {
   afterEach(() => sinon.restore());

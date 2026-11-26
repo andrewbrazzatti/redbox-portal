@@ -2,7 +2,7 @@ import path from 'path';
 
 import sinon from 'sinon';
 
-import { generateOpenApiArtifacts } from '../../scripts/generate-openapi';
+import { generateOpenApiArtifacts } from '../../scripts/generate-openapi.js';
 
 let expect: Chai.ExpectStatic;
 
@@ -58,7 +58,7 @@ describe('generate-openapi script', function () {
       await generateOpenApiArtifacts(
         { outDir },
         {
-          configuration: configuration as import('../../src/api-routes').ApiRouteConfiguration,
+          configuration: configuration as import('../../src/api-routes/index.js').ApiRouteConfiguration,
           fsImpl: {
             ensureDir: async () => undefined,
             writeFile: async (filePath, data) => {
@@ -193,7 +193,7 @@ describe('generate-openapi script', function () {
           portal: 'rdmp',
         },
         {
-          configuration: configuration as import('../../src/api-routes').ApiRouteConfiguration,
+          configuration: configuration as import('../../src/api-routes/index.js').ApiRouteConfiguration,
           fsImpl: {
             ensureDir,
             writeFile,

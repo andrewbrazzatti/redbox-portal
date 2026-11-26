@@ -1,7 +1,7 @@
-import { goldenControls } from './goldenContracts';
+import { goldenControls } from './goldenContracts.js';
 import assert from 'node:assert/strict';
-import { script, url, targetForms, type Settings } from './sessionDifferential';
-import { pairwise, assertPairwise } from './sessionMatrix';
+import { script, url, targetForms, type Settings } from './sessionDifferential.js';
+import { pairwise, assertPairwise } from './sessionMatrix.js';
 (url ? describe : describe.skip)(
   'Native session contracts on real Mongo (full/pairwise transport matrix)',
   function () {

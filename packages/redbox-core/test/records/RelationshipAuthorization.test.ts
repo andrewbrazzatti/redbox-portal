@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import * as sinon from 'sinon';
-import { filterRelationshipGraph } from '../../src/records/relationships';
-import { hasViewAccess } from '../../src/records/access';
-import { BrandingModel } from '../../src/model/storage/BrandingModel';
+import { filterRelationshipGraph } from '../../src/records/relationships.js';
+import { hasViewAccess } from '../../src/records/access.js';
+import { BrandingModel } from '../../src/model/storage/BrandingModel.js';
 
 describe('Record relationship authorization', () => {
   const brand = Object.assign(new BrandingModel(), { id: 'brand-1', name: 'default' });

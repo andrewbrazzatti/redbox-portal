@@ -3,9 +3,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import ts from 'typescript';
-import { ControllerGenerator } from '../../src/generators/controller';
-import { parseRoutes } from '../../src/cli-parsers';
-import { resolvePaths } from '../../src/utils/paths';
+import { ControllerGenerator } from '../../src/generators/controller.js';
+import { parseRoutes } from '../../src/cli-parsers.js';
+import { resolvePaths } from '../../src/utils/paths.js';
 
 describe('ControllerGenerator API2', () => {
   let root: string;
@@ -62,7 +62,7 @@ describe('ControllerGenerator API2', () => {
           webservice,
         }).generate();
       await new ControllerGenerator({ root, paths, name: 'Other', actions: ['read'] }).generate();
-      fs.symlinkSync(path.resolve(__dirname, '../../../../../node_modules'), path.join(root, 'node_modules'), 'dir');
+      fs.symlinkSync(path.resolve(import.meta.dirname, '../../../../../node_modules'), path.join(root, 'node_modules'), 'dir');
       const config = ts.parseJsonConfigFileContent(
         {
           compilerOptions: {

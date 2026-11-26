@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import type { Server } from 'node:http';
 import { appendFileSync } from 'node:fs';
-import { persistenceStatus } from '../../../src/persistence/runtime';
-import type { PersistenceOwner } from '../../../src/persistence/owner';
+import { persistenceStatus } from '../../../src/persistence/runtime.js';
+import type { PersistenceOwner } from '../../../src/persistence/owner.js';
 import { connect } from 'node:net';
 
 /** Use a fresh TCP connection; an HTTP agent could reuse an accepted socket. */

@@ -1,18 +1,18 @@
 import _ from 'lodash';
-import { repositoryFixtures } from '../helpers/repositoryFixtures';
+import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
 import { expect } from 'chai';
 import * as sinon from 'sinon';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { CreateSecretCommand, GetSecretValueCommand, PutSecretValueCommand, SecretsManagerClient } from '@aws-sdk/client-secrets-manager';
-import { APP_CONFIG_SECRET_CLEAR, APP_CONFIG_SECRET_MASK, AppConfigs } from '../../src/services/AppConfigService';
-import { ConfigModelRegistry } from '../../src/configuration/ConfigModelRegistry';
-import { configurationFixtures } from '../helpers/serviceRepositories';
-import { AppConfigSecrets } from '../../src/configuration/AppConfigSecrets';
-import { createDomainFixture, createBundleLockCollection } from './testHelper';
+import { APP_CONFIG_SECRET_CLEAR, APP_CONFIG_SECRET_MASK, AppConfigs } from '../../src/services/AppConfigService.js';
+import { ConfigModelRegistry } from '../../src/configuration/ConfigModelRegistry.js';
+import { configurationFixtures } from '../helpers/serviceRepositories.js';
+import { AppConfigSecrets } from '../../src/configuration/AppConfigSecrets.js';
+import { createDomainFixture, createBundleLockCollection } from './testHelper.js';
 
 describe('AppConfig per-brand JSON bundles', function () {
-  const brand = { id: 'brand1', name: 'default' } as import('../../src/model/storage/BrandingModel').BrandingModel;
+  const brand = { id: 'brand1', name: 'default' } as import('../../src/model/storage/BrandingModel.js').BrandingModel;
   type Row = { branding: string; configKey: string; configData: Record<string, unknown> };
   let fixture: any;
   let models: ConfigModelRegistry;

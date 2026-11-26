@@ -1,9 +1,13 @@
+import { stubModule } from '../support/native-module-stubs.js';
+const require = createRequire(import.meta.url);
+
 const collaborators: any = {};
 const hooks = new Map<string, (...args: any[]) => unknown>();
 hooks.set('test.beforeValidation', (_oid, record) => ({ ...record, metadata: { ...record.metadata, harvestRunBeforeValidatorCount: (record.metadata.harvestRunBeforeValidatorCount ?? 0) + 1 } }));
 hooks.set('test.changeOwner', (_oid, record) => ({ ...record, authorization: { ...record.authorization, edit: ['replacement-owner'] } }));
-import { harvestFixtures } from '../helpers/serviceRepositories';
-import { repositoryFixtures } from '../helpers/repositoryFixtures';
+import { createRequire } from 'node:module';
+import { harvestFixtures } from '../helpers/serviceRepositories.js';
+import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 import { createHash } from 'node:crypto';
@@ -12,16 +16,16 @@ import { ObjectId } from 'mongodb';
 import { of } from 'rxjs';
 import * as sinon from 'sinon';
 
-import { createRecordSaveContext, isRecordSaveContext, type RecordSaveContext } from '../../src/RecordSaveResponse';
-import { RECORD_STORAGE_CONCURRENCY_CAPABILITY_VERSION } from '../../src/RecordStorageConcurrency';
-import { serializeRedboxCanonicalJsonV1 } from '../../src/record-contract/canonical-json';
+import { createRecordSaveContext, isRecordSaveContext, type RecordSaveContext } from '../../src/RecordSaveResponse.js';
+import { RECORD_STORAGE_CONCURRENCY_CAPABILITY_VERSION } from '../../src/RecordStorageConcurrency.js';
+import { serializeRedboxCanonicalJsonV1 } from '../../src/record-contract/canonical-json.js';
 import type {
   PersistRecordSchemaSaveUsageRequest,
   PersistRecordSchemaSaveUsageResult,
-} from '../../src/services/RecordSchemaService';
-import type { RecordValidationRequest, RecordValidationResult } from '../../src/services/RecordValidationService';
-import { buildResolvedRecordValidationResult } from '../fixtures/record-validation.fixtures';
-import { restoreRepositoryFixtures, createDomainFixture, installRepositoryFixtures } from './testHelper';
+} from '../../src/services/RecordSchemaService.js';
+import type { RecordValidationRequest, RecordValidationResult } from '../../src/services/RecordValidationService.js';
+import { buildResolvedRecordValidationResult } from '../fixtures/record-validation.fixtures.js';
+import { restoreRepositoryFixtures, createDomainFixture, installRepositoryFixtures } from './testHelper.js';
 
 type QueryLike = {
   sort: sinon.SinonStub;
@@ -93,8 +97,8 @@ function recordValidationResult(
   });
 }
 
-import * as persistence from '../../src/persistence/runtime';
-import { initializeHarvestPersistence, cleanupPersistence } from '../../src/persistence/runtime';
+import * as persistence from '../../src/persistence/runtime.js';
+import { initializeHarvestPersistence, cleanupPersistence } from '../../src/persistence/runtime.js';
 
 describe('HarvestRunService', function () {
   let HarvestRunServiceClass: any;
@@ -170,7 +174,7 @@ describe('HarvestRunService', function () {
       get: sinon.stub(),
     };
 
-    sinon.stub(require('../../src/persistence/harvest/runtime'), 'getHarvestRepositories').callsFake(harvestFixtures);
+    stubModule(require('../../src/persistence/harvest/runtime'), 'getHarvestRepositories').callsFake(harvestFixtures);
     fixture.config.storage = { serviceName: 'harveststorage' };
     fixture.collaborators.harveststorage = {
       findHarvestRecords: async (harvestIds: string[], recordType: string, brandId?: string) =>

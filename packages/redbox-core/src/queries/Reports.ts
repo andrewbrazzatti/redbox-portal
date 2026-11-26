@@ -46,7 +46,7 @@ import { SearchService } from '../SearchService.js';
 
 import { BrandingModel } from '../model/storage/BrandingModel.js';
 import { handlebarsCompile, ReportDto, TemplateCompileInput } from '@researchdatabox/sails-ng-common';
-import { stringify } from 'csv-stringify/sync';
+import csv = require('csv-stringify/sync');
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 
@@ -601,7 +601,7 @@ export namespace Services {
       const optTemplateData = this.buildOptTemplateData(req);
       const dataRows: string[][] = this.getDataRows(report, result.records, optTemplateData);
       dataRows.unshift(headerRow);
-      const csvString = stringify(dataRows);
+      const csvString = csv.stringify(dataRows);
       return csvString;
     }
 

@@ -1,8 +1,8 @@
 import { expect } from 'chai';
-import axios from 'axios';
+import axios = require('axios');
 import { createServer, type Server, type IncomingHttpHeaders } from 'node:http';
 import * as sinon from 'sinon';
-import { Services } from '../../src/services/RvaImportService';
+import { Services } from '../../src/services/RvaImportService.js';
 
 describe('RvaImportService generated transport', () => {
   let server: Server;

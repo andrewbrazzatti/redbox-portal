@@ -2,8 +2,8 @@
 let fixture: any;
 let expect: Chai.ExpectStatic;
 import("chai").then(mod => expect = mod.expect);
-import { Services } from '../../src/services/ContrastService';
-import { installRepositoryFixtures, restoreRepositoryFixtures } from './testHelper';
+import { Services } from '../../src/services/ContrastService.js';
+import { installRepositoryFixtures, restoreRepositoryFixtures } from './testHelper.js';
 
 describe('ContrastService', function() {
   let service: Services.Contrast;

@@ -1,5 +1,5 @@
 import type { BrandingModel, DatastreamService, StorageDisks } from '@researchdatabox/redbox-core/extensions/storage';
-import type { IntegrationAuditServiceShape } from './api/services/audit';
+import type { IntegrationAuditServiceShape } from './api/services/audit.js';
 export interface PDFDependencies {
   readonly config: { readonly appUrl: string; readonly loginPath?: string };
   readonly log: {

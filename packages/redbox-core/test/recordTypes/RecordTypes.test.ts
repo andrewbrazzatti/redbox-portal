@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { RecordTypeModel } from '../../src/model/storage/RecordTypeModel';
+import { RecordTypeModel } from '../../src/model/storage/RecordTypeModel.js';
 import { firstValueFrom } from 'rxjs';
-import { RecordTypes, type RecordTypesDependencies } from '../../src/recordTypes';
+import { RecordTypes, type RecordTypesDependencies } from '../../src/recordTypes/index.js';
 
 describe('explicit RecordTypes composition', () => {
   it('does no constructor work, joins initialization and caches the created definitions', async () => {

@@ -2,7 +2,8 @@
 // Supports: moment(input).format(fmt), where fmt uses Moment tokens; input can be Date | number(ms) | ISO string.
 // Note: Luxon tokens differ from Moment; we map common tokens here.
 
-import { DateTime } from 'luxon';
+import luxon = require('luxon');
+import DateTime = luxon.DateTime;
 
 export function mapMomentToLuxonFormat(fmt: string): string {
     if (!fmt) return fmt;

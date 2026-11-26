@@ -1,15 +1,18 @@
 import { of } from 'rxjs';
 
 import { launch, type Browser, type HTTPRequest, type Page, type PDFOptions as PuppeteerPDFOptions } from 'puppeteer';
-import { DateTime } from 'luxon';
+import luxon = require('luxon');
 import * as fs from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'path';
 import { Datastream, DatastreamService } from '@researchdatabox/redbox-core/extensions/storage';
 import type { BrandingModel } from '@researchdatabox/redbox-core/extensions/storage';
-import { Duration, Effect, Fiber } from 'effect';
-import type { PdfgenConfig, PdfgenPDFOptions } from '../../config/pdfgen';
+import effect = require('effect');
+import Duration = effect.Duration;
+import Effect = effect.Effect;
+import Fiber = effect.Fiber;
+import type { PdfgenConfig, PdfgenPDFOptions } from '../../config/pdfgen.js';
 import {
   BrowserError,
   DatastreamSaveError,
@@ -18,8 +21,8 @@ import {
   MissingTokenError,
   PDFError,
   PDFRenderError,
-} from './PDFErrors';
-import { IntegrationAuditContext, PdfIntegrationAuditAction, PdfIntegrationAuditName, createPdfAudit } from './audit';
+} from './PDFErrors.js';
+import { IntegrationAuditContext, PdfIntegrationAuditAction, PdfIntegrationAuditName, createPdfAudit } from './audit.js';
 
 type PDFGenerationResult =
   | {
@@ -46,7 +49,7 @@ type PdfgenRuntimePDFOptions = PdfgenPDFOptions & {
   path?: string;
 };
 
-import type { PDFDependencies } from '../../dependencies';
+import type { PDFDependencies } from '../../dependencies.js';
 
 function getAuditBrandId(record: PdfRecord): string | undefined {
   const brandId = record.metaMetadata?.brandId;
@@ -473,7 +476,7 @@ export namespace Services {
             this.dependencies.log.verbose(`PDFService::Record ready: ${oid}, generating PDF...`)
           );
 
-          const date = DateTime.now().toMillis();
+          const date = luxon.DateTime.now().toMillis();
           const fileId = `${pdfPrefix ? `${pdfPrefix}-` : ''}${oid}-${date}.pdf`;
 
           const rawPdfOptions = this.getOption<PdfgenRuntimePDFOptions>(brand, options, 'PDFOptions') || {};

@@ -1,11 +1,14 @@
-import {createSinonStubLogger} from "../logger.test";
+import { createRequire } from 'node:module';
+import {createSinonStubLogger} from "../logger.test.js";
+
+const require = createRequire(import.meta.url);
 
 let expect: Chai.ExpectStatic;
 import("chai").then(mod => expect = mod.expect);
 import * as sinon from 'sinon';
-import { createDomainFixture } from './testHelper';
+import { createDomainFixture } from './testHelper.js';
 import { of } from 'rxjs';
-import { dataRecordProjectedMetadata, dataRecordProjectionForm } from '../fixtures/metadata-projection.fixtures';
+import { dataRecordProjectedMetadata, dataRecordProjectionForm } from '../fixtures/metadata-projection.fixtures.js';
 
 describe('FormRecordConsistencyService', function () {
   let environment: any;

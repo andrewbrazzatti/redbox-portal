@@ -94,6 +94,7 @@ for (const name of Object.keys(manifest.dependencies)) {
       if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier)
         literal = node.moduleSpecifier;
       if (ts.isImportTypeNode(node)) literal = node.argument.literal;
+      if (ts.isExternalModuleReference(node)) literal = node.expression;
       if (
         ts.isCallExpression(node) &&
         (node.expression.getText(source) === 'require' || node.expression.kind === ts.SyntaxKind.ImportKeyword)

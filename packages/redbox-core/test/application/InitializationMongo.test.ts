@@ -1,14 +1,17 @@
+import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import { MongoClient, ObjectId } from 'mongodb';
-import { ApplicationRuntime } from '../../src/application';
-import { bindExtensionFactory, bindExtensionWork } from '../../src/extensions';
-import { extensionDataFixture } from '../helpers/extensionDataFixture';
-import { resolveExtensionData } from '../../src/extensions/resolution';
-import { initializePersistence, persistenceStatus } from '../../src/persistence/runtime';
-import { ensureMigrationPersistenceIndex } from '../../src/persistence/migration/preflight';
-import { getMigrationLedgerRepository } from '../../src/persistence/migration/runtime';
-import { ensureReferencePersistenceIndexes } from '../../src/persistence/reference/preflight';
-import { initializeReferencePersistence, getReferenceRepositories } from '../../src/persistence/reference/runtime';
+import { ApplicationRuntime } from '../../src/application/index.js';
+import { bindExtensionFactory, bindExtensionWork } from '../../src/extensions/index.js';
+import { extensionDataFixture } from '../helpers/extensionDataFixture.js';
+import { resolveExtensionData } from '../../src/extensions/resolution.js';
+import { initializePersistence, persistenceStatus } from '../../src/persistence/runtime.js';
+import { ensureMigrationPersistenceIndex } from '../../src/persistence/migration/preflight.js';
+import { getMigrationLedgerRepository } from '../../src/persistence/migration/runtime.js';
+import { ensureReferencePersistenceIndexes } from '../../src/persistence/reference/preflight.js';
+import { initializeReferencePersistence, getReferenceRepositories } from '../../src/persistence/reference/runtime.js';
+
+const require = createRequire(import.meta.url);
 
 const quiet = { warn() {} };
 const signalNames: NodeJS.Signals[] = ['SIGINT', 'SIGTERM', 'SIGUSR2'];

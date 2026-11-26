@@ -1,14 +1,14 @@
-import { dashboardtype } from './config/dashboardtype';
-import { dashboardview } from './config/dashboardview';
-import { workspacetype } from './config/workspacetype';
-import { brandingConfigurationDefaults } from './config/brandingConfigurationDefaults';
-import { auth } from './config/auth';
-import { record } from './config/record';
-import { routes } from './config/routes';
-import { views } from './config/views';
-import { jsonld } from './config/jsonld';
+import { dashboardtype } from './config/dashboardtype.js';
+import { dashboardview } from './config/dashboardview.js';
+import { workspacetype } from './config/workspacetype.js';
+import { brandingConfigurationDefaults } from './config/brandingConfigurationDefaults.js';
+import { auth } from './config/auth.js';
+import { record } from './config/record.js';
+import { routes } from './config/routes.js';
+import { views } from './config/views.js';
+import { jsonld } from './config/jsonld.js';
 import type { FormConfigFrame } from '@researchdatabox/sails-ng-common';
-import { getPlaywrightRegistration } from './playwright/registration';
+import { getPlaywrightRegistration } from './playwright/registration.js';
 
 /** The host consumes these demo/scenario declarations; neither path writes data. */
 export function getDevelopmentRegistration(env: NodeJS.ProcessEnv = process.env) {

@@ -3,7 +3,7 @@ let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 import { FormConfigFrame } from '@researchdatabox/sails-ng-common';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import { ConstructFormConfigVisitor } from '../../src/visitor/construct.visitor';
+import { ConstructFormConfigVisitor } from '../../src/visitor/construct.visitor.js';
 
 describe('ConstructFormConfigVisitor default value translation', () => {
   const logger: ILogger = nothingLogger;

@@ -1,4 +1,4 @@
-import { getSiemRepository } from '../../src/persistence/siem/runtime';
+import { getSiemRepository } from '../../src/persistence/siem/runtime.js';
 
 /** Bind the authored SIEM fixture collaborators without process globals. */
 export function securityCaptureInput(collaborators: any) {

@@ -1,4 +1,4 @@
-import { createSinonStubLogger } from '../logger.test';
+import { createSinonStubLogger } from '../logger.test.js';
 
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
@@ -7,7 +7,7 @@ import {
   ContextVariables,
   type ContextVariablesConfigMap,
   type ContextVariableRequest,
-} from '../../src/forms/ContextVariables';
+} from '../../src/forms/ContextVariables.js';
 
 describe('ContextVariableUtils', () => {
   let config: ContextVariablesConfigMap;

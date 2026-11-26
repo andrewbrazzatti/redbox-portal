@@ -391,10 +391,13 @@ async function main() {
   }));
   fs.writeFileSync(path.join(hook, 'test/esm.test.ts'), `
     import assert from 'node:assert/strict';
+    import { createRequire } from 'node:module';
     import { registerRedboxExtension } from '../dist/index.js';
     import { migration } from '../dist/migrations/${migration}.js';
     it('runs compiled ESM hook tests with the generated migration', () => {
       assert.match(import.meta.url, /dist-test/);
+      const legacy = createRequire(import.meta.url)('../dist/index.js');
+      assert.equal(legacy.registerRedboxExtension, registerRedboxExtension);
       assert.equal(registerRedboxExtension().apiVersion, 2);
       assert.equal(migration.name, '${migration}');
     });
@@ -405,11 +408,53 @@ async function main() {
   ], hook);
   const generated = pack(hook);
   fs.cpSync(hook, path.join(output, 'generated-hook'), { recursive: true });
-  writeManifest(consumer, { ...dependencies, [generated[0]]: generated[1] });
+  const legacy = path.join(author, 'legacy-hook');
+  fs.mkdirSync(legacy);
+  fs.writeFileSync(path.join(legacy, 'package.json'), JSON.stringify({
+    name: 'redbox-hook-fm039-legacy',
+    version: '1.0.0',
+    type: 'commonjs',
+    main: './dist/legacy.cjs',
+    exports: {
+      '.': { types: './dist/legacy.d.cts', default: './dist/legacy.cjs' },
+      './package.json': './package.json',
+    },
+    files: ['dist'],
+    redbox: { extension: '.' },
+    dependencies: {
+      '@researchdatabox/redbox-core': require(path.join(repo, 'packages/redbox-core/package.json')).version,
+    },
+  }));
+  const legacySource = path.join(legacy, 'legacy.cts');
+  fs.copyFileSync(path.join(__dirname, 'packed-legacy-hook.cts'), legacySource);
+  compile(legacy, [
+    path.join(author, 'node_modules/typescript/bin/tsc'),
+    '--module', 'node16', '--target', 'ES2024', '--strict', '--esModuleInterop',
+    '--declaration', '--outDir', 'dist', '--types', 'node', '--listFiles', legacySource,
+  ]);
+  const legacyArtifact = pack(legacy);
+  fs.cpSync(legacy, path.join(output, 'legacy-hook'), { recursive: true });
+  // The two installs exercise independent consumers. Keep only one installed
+  // tree on disk after the author has produced both hook tarballs.
+  fs.rmSync(author, { recursive: true, force: true });
+  writeManifest(consumer, {
+    ...dependencies, [generated[0]]: generated[1], [legacyArtifact[0]]: legacyArtifact[1],
+  });
   install(consumer);
   fs.copyFileSync(path.join(__dirname, 'packed-package-audit.cjs'), path.join(consumer, 'audit.cjs'));
   const installedAudit = JSON.parse(run(process.execPath, ['audit.cjs'], consumer).trim());
-  fs.copyFileSync(path.join(__dirname, 'packed-fastify-consumer.ts'), path.join(consumer, 'verify.ts'));
+  fs.copyFileSync(path.join(__dirname, 'packed-native-state.mjs'), path.join(consumer, 'native-state.mjs'));
+  run(process.execPath, ['--test', 'native-state.mjs'], consumer);
+  fs.copyFileSync(path.join(__dirname, 'packed-public-exports.mjs'), path.join(consumer, 'public-exports.mjs'));
+  run(process.execPath, ['public-exports.mjs'], consumer);
+  for (const mode of ['node16', 'nodenext'])
+    compile(consumer, [
+      'node_modules/typescript/bin/tsc',
+      '--module', mode, '--target', 'ES2024', '--strict', '--esModuleInterop', '--noEmit', '--types', 'node',
+      '--listFiles', ...['public-exports.cts', 'public-exports.mts'].map(file => path.join(consumer, file)),
+    ]);
+  fs.copyFileSync(path.join(consumer, 'public-exports.json'), path.join(output, 'public-exports.json'));
+  fs.copyFileSync(path.join(__dirname, 'packed-fastify-consumer.ts'), path.join(consumer, 'verify.mts'));
   fs.writeFileSync(
     path.join(consumer, 'tsconfig.json'),
     JSON.stringify({
@@ -424,7 +469,7 @@ async function main() {
         outDir: 'compiled',
       },
       files: [
-        'verify.ts',
+        'verify.mts',
         ...installedAudit.packages.flatMap(item =>
           item.declarations.map(file => path.join('node_modules', item.name, file))
         ),
@@ -474,7 +519,7 @@ async function main() {
   }
   const result = run(
     process.execPath,
-    ['--test', '--test-reporter=tap', '--test-force-exit', 'compiled/verify.js'],
+    ['--test', '--test-reporter=tap', '--test-force-exit', 'compiled/verify.mjs'],
     consumer,
     360,
     {
@@ -500,6 +545,8 @@ async function main() {
         audit,
         strictInstalledDeclarations: true,
         freshGeneratedHook: true,
+        legacyCommonJsHook: true,
+        nativeModuleIdentity: true,
         productionFastify: true,
         restart: true,
         retryableDrain: true,

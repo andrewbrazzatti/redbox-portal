@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { Readable } from 'node:stream';
 import { createRequire } from 'node:module';
-import type { FigshareSyncModel } from '../../src/model/storage/FigshareSyncModel';
-import type { FigshareFile } from '../../src/services/figshare-v2/types';
-const requireTest = createRequire(__filename);
+import type { FigshareSyncModel } from '../../src/model/storage/FigshareSyncModel.js';
+import type { FigshareFile } from '../../src/services/figshare-v2/types.js';
+const requireTest = createRequire(import.meta.filename);
 const { createDomainFixture } = requireTest('./testHelper');
 const { FigsharePublishing } = requireTest('../../src/configmodels/FigsharePublishing');
 let mirrorManagedAssets: any, cleanupProjection: any;

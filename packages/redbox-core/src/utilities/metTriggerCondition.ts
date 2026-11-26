@@ -1,4 +1,4 @@
-import * as _ from 'lodash';
+import _ = require('lodash');
 
 /** Shared legacy trigger expression behavior, independent of a host/service base. */
 export function metTriggerCondition(

@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { inspect } from 'node:util';
 import { MongoServerError } from 'mongodb';
-import { PrismaCacheEntryRepository } from '../../src/persistence/cache/PrismaCacheEntryRepository';
-import { CachePersistenceError, DuplicateCacheEntryError } from '../../src/persistence/cache/errors';
-import { InvalidCacheEntryError } from '../../src/persistence/cache/validation';
-import type { CorePrismaClient } from '../../src/persistence/prisma/client';
-import type { CacheEntryRepository } from '../../src/persistence/cache/CacheEntryRepository';
-import { mapBrandingError } from '../../src/branding/HttpErrors';
+import { PrismaCacheEntryRepository } from '../../src/persistence/cache/PrismaCacheEntryRepository.js';
+import { CachePersistenceError, DuplicateCacheEntryError } from '../../src/persistence/cache/errors.js';
+import { InvalidCacheEntryError } from '../../src/persistence/cache/validation.js';
+import type { CorePrismaClient } from '../../src/persistence/prisma/client.js';
+import type { CacheEntryRepository } from '../../src/persistence/cache/CacheEntryRepository.js';
+import { mapBrandingError } from '../../src/branding/HttpErrors.js';
 
 describe('cache Prisma errors at the preview API boundary', function () {
   const marker = 'private-payload-and-database-details';

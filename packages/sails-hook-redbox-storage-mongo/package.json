@@ -2,6 +2,7 @@
   "name": "@researchdatabox/sails-hook-redbox-storage-mongo",
   "version": "1.5.3",
   "description": "A MongoDB storage plugin for ReDBox.",
+  "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "files": [
@@ -13,10 +14,11 @@
     "url": "https://github.com/redbox-mint/sails-hook-redbox-storage-mongo.git"
   },
   "scripts": {
+    "build:entries": "node ../../support/build/write-native-module-entries.cjs",
     "compile": "npm run build",
-    "build": "node ../../support/build/clean-backend-build.cjs && tsc -b",
+    "build": "node ../../support/build/clean-backend-build.cjs && tsc -b && npm run build:entries",
     "test": "npm run test:compile && mocha --no-config --fail-zero --require chai --require dist-test/test/setup.js --extension js --recursive dist-test/test",
-    "test:coverage": "npm run test:compile && nyc --no-clean --report-dir ./coverage/storage-mongo --reporter=lcov --reporter=text --exclude-after-remap=false mocha --no-config --fail-zero --require chai --require dist-test/test/setup.js --extension js --recursive dist-test/test",
+    "test:coverage": "npm run test:compile && c8 --all --src dist-test/src --include 'dist-test/src/**/*.js' --report-dir ./coverage/storage-mongo --reporter=lcov --reporter=text --exclude-after-remap=false --temp-directory ./coverage/.v8-storage-mongo mocha --no-config --fail-zero --require chai --require dist-test/test/setup.js --extension js --recursive dist-test/test",
     "test:compile": "node ../redbox-dev-tools/bin/build-test-project.cjs test/tsconfig.json",
     "lint": "cd ../.. && oxlint packages/sails-hook-redbox-storage-mongo/src packages/sails-hook-redbox-storage-mongo/test",
     "lint:fix": "cd ../.. && oxlint packages/sails-hook-redbox-storage-mongo/src packages/sails-hook-redbox-storage-mongo/test --fix",
@@ -79,12 +81,24 @@
   },
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.js"
+      },
+      "import": {
+        "types": "./dist/esm-exports/index.d.ts",
+        "default": "./dist/esm-exports/index.js"
+      }
     },
     "./extension": {
-      "types": "./dist/extension.d.ts",
-      "default": "./dist/extension.js"
+      "require": {
+        "types": "./dist/extension.d.cts",
+        "default": "./dist/extension.js"
+      },
+      "import": {
+        "types": "./dist/esm-exports/extension.d.ts",
+        "default": "./dist/esm-exports/extension.js"
+      }
     },
     "./package.json": "./package.json"
   }

@@ -4,7 +4,7 @@ import { request, Server } from 'node:http';
 import { connect } from 'node:net';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import sinon from 'sinon';
-import { ApplicationRuntime, type ApplicationModuleFactory } from '../../../dist/application';
+import { ApplicationRuntime, type ApplicationModuleFactory } from '../../../dist/application/index.js';
 import {
   ApplicationStatusController,
   applicationStatusController,
@@ -12,12 +12,12 @@ import {
   defineController,
   type ApplicationStatusControllerInput,
   type ControllerRegistration,
-} from '../../../dist/http';
-import { createControllerHost, type ControllerHostOptions } from '../../../dist/http/fastify/composition';
-import type { FastifyHost } from '../../../dist/http/fastify/FastifyHost';
-import type { RouteRegistration } from '../../../dist/http/fastify/routes';
-import { hasActiveHttpRequest, trackHttpRequestWork } from '../../../dist/middleware/requestLifetime';
-import { hasActivePersistenceWork, persistenceOperation } from '../../../dist/persistence/runtime';
+} from '../../../dist/http/index.js';
+import { createControllerHost, type ControllerHostOptions } from '../../../dist/http/fastify/composition.js';
+import type { FastifyHost } from '../../../dist/http/fastify/FastifyHost.js';
+import type { RouteRegistration } from '../../../dist/http/fastify/routes.js';
+import { hasActiveHttpRequest, trackHttpRequestWork } from '../../../dist/middleware/requestLifetime.js';
+import { hasActivePersistenceWork, persistenceOperation } from '../../../dist/persistence/runtime.js';
 
 const registration = { provider: 'core', declaration: applicationStatusController };
 const route: RouteRegistration = {

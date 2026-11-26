@@ -1,5 +1,6 @@
 import _ from 'lodash';
-import { DateTime } from 'luxon';
+import luxon = require('luxon');
+import DateTime = luxon.DateTime;
 import type {
   DoiAffiliationMapping,
   DoiArraySourceMapping,

@@ -3,10 +3,10 @@ import { request as httpRequest, Server } from 'node:http';
 import { setImmediate } from 'node:timers/promises';
 import type { FastifyRequest, FastifyReply } from 'fastify';
 import sinon from 'sinon';
-import { ApplicationRuntime } from '../../../dist/application';
-import { defineController, bindControllerFactory, type HttpHookContribution } from '../../../dist/http';
-import { createControllerHost, type ControllerHostOptions } from '../../../dist/http/fastify/composition';
-import type { FastifyHost } from '../../../dist/http/fastify/FastifyHost';
+import { ApplicationRuntime } from '../../../dist/application/index.js';
+import { defineController, bindControllerFactory, type HttpHookContribution } from '../../../dist/http/index.js';
+import { createControllerHost, type ControllerHostOptions } from '../../../dist/http/fastify/composition.js';
+import type { FastifyHost } from '../../../dist/http/fastify/FastifyHost.js';
 
 const reg = <T>(declaration: T) => ({ provider: 'core', declaration });
 const route = (name: string, method: 'get' | 'head' | 'options', path: string) =>

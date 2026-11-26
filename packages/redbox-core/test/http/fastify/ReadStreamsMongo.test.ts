@@ -1,18 +1,19 @@
-import { assertGolden, goldenControls } from './goldenContracts';
+import { stubModule } from '../../support/native-module-stubs.js';
+import { assertGolden, goldenControls } from './goldenContracts.js';
 import sinon from 'sinon';
-import * as sessions from '../../../src/http/fastify/session';
+import * as sessions from '../../../src/http/fastify/session.js';
 const { NativeMongoSessionStore } = sessions;
-import { rawRequest } from './securityFixture';
-import { referenceOrigin } from './referenceProductionFixture';
+import { rawRequest } from './securityFixture.js';
+import { referenceOrigin } from './referenceProductionFixture.js';
 import assert from 'node:assert/strict';
 import { Agent, request } from 'node:http';
 import { writeFile } from 'node:fs/promises';
 import { Readable } from 'node:stream';
 import { setTimeout as pause } from 'node:timers/promises';
-import { referenceProductionFixture } from './referenceProductionFixture';
-import { recordQueryReadDeclarations } from '../../../src/http/readRoutes';
-import { addDataStreamsRoute } from '../../../src/api-routes/groups/records';
-import { persistenceStatus } from '../../../src/persistence/runtime';
+import { referenceProductionFixture } from './referenceProductionFixture.js';
+import { recordQueryReadDeclarations } from '../../../src/http/readRoutes.js';
+import { addDataStreamsRoute } from '../../../src/api-routes/groups/records.js';
+import { persistenceStatus } from '../../../src/persistence/runtime.js';
 
 import { nothingLogger } from '@researchdatabox/sails-ng-common';
 type StreamObservation = {
@@ -303,7 +304,7 @@ describe('FM-024 export ownership through the production bootstrap', function ()
               true,
               undefined,
               () => {
-                const stub = sinon.stub(sessions, 'prepareNativeSessions').callsFake(async (...args) => {
+                const stub = stubModule(sessions, 'prepareNativeSessions').callsFake(async (...args) => {
                   const result = await prepareSessions(...args);
                   const [app] = args;
                   if (failure === 'session-save')

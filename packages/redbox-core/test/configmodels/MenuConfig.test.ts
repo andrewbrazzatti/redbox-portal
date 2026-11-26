@@ -1,6 +1,6 @@
 let expect: Chai.ExpectStatic;
 import("chai").then(mod => expect = mod.expect);
-import { MenuConfig, DEFAULT_MENU_CONFIG, MENU_CONFIG_SCHEMA } from '../../src/configmodels/MenuConfig';
+import { MenuConfig, DEFAULT_MENU_CONFIG, MENU_CONFIG_SCHEMA } from '../../src/configmodels/MenuConfig.js';
 
 describe('MenuConfig', function() {
   it('should have default showSearch=true', function() {

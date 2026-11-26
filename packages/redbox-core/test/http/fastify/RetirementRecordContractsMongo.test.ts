@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import sinon from 'sinon';
-import { formatRecordEntityTag } from '../../../src/RecordEntityTag';
-import { mutationDeclarations } from '../../../src/http/mutationRoutes';
-import { recordQueryReadDeclarations } from '../../../src/http/readRoutes';
-import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture';
-import { normalizeMutation, session, settleMutationWork, wire } from './mutationDifferentialSupport';
-import { assertGolden, goldenControls } from './goldenContracts';
+import { formatRecordEntityTag } from '../../../src/RecordEntityTag.js';
+import { mutationDeclarations } from '../../../src/http/mutationRoutes.js';
+import { recordQueryReadDeclarations } from '../../../src/http/readRoutes.js';
+import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture.js';
+import { normalizeMutation, session, settleMutationWork, wire } from './mutationDifferentialSupport.js';
+import { assertGolden, goldenControls } from './goldenContracts.js';
 
 const bearer = { Authorization: 'Bearer pilot-api-token', 'Content-Type': 'application/json' };
 describe('Restored R14 browser and API record contracts', function () {

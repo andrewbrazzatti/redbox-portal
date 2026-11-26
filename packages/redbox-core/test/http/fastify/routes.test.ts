@@ -1,4 +1,5 @@
-import { sourceDirectory } from '../../support/source-paths';
+import { createRequire as createModuleRequire } from 'node:module';
+import { sourceDirectory } from '../../support/source-paths.js';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -17,13 +18,15 @@ import {
   type RouteBinding,
   type RouteGuards,
   type RoutePrecedence,
-} from '../../../dist/http/fastify/routes';
-import { registerCoreApiRoutes } from '../../../dist/api-routes/route-registry';
-import { composeControllers } from '../../../dist/http/fastify/registration';
+} from '../../../dist/http/fastify/routes.js';
+import { registerCoreApiRoutes } from '../../../dist/api-routes/route-registry.js';
+import { composeControllers } from '../../../dist/http/fastify/registration.js';
 import { defineController, bindControllerFactory } from '@researchdatabox/redbox-core/http';
-import { inventoryRegistration, type InventoryRoute } from './inventory-fixture';
+import { inventoryRegistration, type InventoryRoute } from './inventory-fixture.js';
 
-const packageRoot = path.resolve(sourceDirectory(__dirname), '../../..');
+const require = createModuleRequire(import.meta.url);
+
+const packageRoot = path.resolve(sourceDirectory(import.meta.dirname), '../../..');
 const repositoryRoot = path.resolve(packageRoot, '../..');
 const evidenceRoot = path.join(repositoryRoot, 'support/specs/fastify-migration/evidence');
 interface InventoryRow extends InventoryRoute {

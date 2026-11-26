@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { firstValueFrom } from 'rxjs';
-import type { RecordTypes, RecordTypesConfiguration } from '../../src/recordTypes';
+import type { RecordTypes, RecordTypesConfiguration } from '../../src/recordTypes/index.js';
 
 export const pilotConfiguration = (): RecordTypesConfiguration => ({
   appmode: { bootstrapAlways: false },

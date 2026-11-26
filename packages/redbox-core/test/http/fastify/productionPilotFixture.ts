@@ -1,30 +1,30 @@
 import assert from 'node:assert/strict';
-import { drainHttpRequests } from '../../../src/middleware/requestLifetime';
-import { drainAcceptedPersistenceWork } from '../../../src/persistence/runtime';
+import { drainHttpRequests } from '../../../src/middleware/requestLifetime.js';
+import { drainAcceptedPersistenceWork } from '../../../src/persistence/runtime.js';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { MongoClient } from 'mongodb';
 import { nothingLogger } from '@researchdatabox/sails-ng-common';
-import { createPortalFastifyApplication, createPortalFastifyHost } from '../../../src/application/portal';
-import { getMetaRoute, updateMetaRoute, addDataStreamsRoute } from '../../../src/api-routes/groups/records';
-import { prepareSelectedPersistenceIndexes } from '../../../src/persistence/maintenance';
-import { selectedAgendaMongoOptions } from '../../../src/queues/indexes';
-import { initializeBrandingPersistence, getBrandingRepository } from '../../../src/persistence/branding/runtime';
-import { initializeIdentityPersistence, getIdentityRepositories } from '../../../src/persistence/identity/runtime';
-import { initializeReferencePersistence, getReferenceRepositories } from '../../../src/persistence/reference/runtime';
-import { HttpIdentity } from '../../../src/authentication/HttpIdentity';
-import { BrandingModel } from '../../../src/model/storage/BrandingModel';
-import type { AuthBrandConfig } from '../../../src/authentication/Accounts';
-import type { PoliciesConfig } from '../../../src/config/policies.config';
+import { createPortalFastifyApplication, createPortalFastifyHost } from '../../../src/application/portal/index.js';
+import { getMetaRoute, updateMetaRoute, addDataStreamsRoute } from '../../../src/api-routes/groups/records.js';
+import { prepareSelectedPersistenceIndexes } from '../../../src/persistence/maintenance.js';
+import { selectedAgendaMongoOptions } from '../../../src/queues/indexes.js';
+import { initializeBrandingPersistence, getBrandingRepository } from '../../../src/persistence/branding/runtime.js';
+import { initializeIdentityPersistence, getIdentityRepositories } from '../../../src/persistence/identity/runtime.js';
+import { initializeReferencePersistence, getReferenceRepositories } from '../../../src/persistence/reference/runtime.js';
+import { HttpIdentity } from '../../../src/authentication/HttpIdentity.js';
+import { BrandingModel } from '../../../src/model/storage/BrandingModel.js';
+import type { AuthBrandConfig } from '../../../src/authentication/Accounts.js';
+import type { PoliciesConfig } from '../../../src/config/policies.config.js';
 import type {
   RecordControllerInput,
   DatastreamControllerInput,
   BoundControllerFactory,
   RoutePrecedence,
-} from '../../../src/http';
-import type { ApplicationModule } from '../../../src/application';
+} from '../../../src/http/index.js';
+import type { ApplicationModule } from '../../../src/application/index.js';
 
 type Config = Awaited<ReturnType<typeof createPortalFastifyApplication>>['config'];
 export interface ProductionPilotOptions {

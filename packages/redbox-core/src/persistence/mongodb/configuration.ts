@@ -1,6 +1,6 @@
 import type { PersistenceOwner } from '../owner.js';
 import { createHash } from 'node:crypto';
-import ConnectionString from 'mongodb-connection-string-url';
+import connectionString = require('mongodb-connection-string-url');
 import { MongoClient } from 'mongodb';
 import type { MongoClientOptions } from 'mongodb';
 import { PersistenceError } from '../errors.js';
@@ -51,7 +51,7 @@ export function resolveDatastore(config: Record<string, unknown>): ResolvedDatas
     if (typeof resolvedUrl !== 'string' || !resolvedUrl) throw new Error('url');
     if (resolvedUrl.startsWith('://')) resolvedUrl = `mongodb${resolvedUrl}`;
     else if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(resolvedUrl)) resolvedUrl = `mongodb://${resolvedUrl}`;
-    const connection = new ConnectionString(String(resolvedUrl));
+    const connection = new connectionString.default(String(resolvedUrl));
     const complex = String(resolvedUrl).includes(',');
     // Legacy URL credentials pass through url.parse and the driver (two decodes).
     // Split credentials pass only through the driver (one decode). Complex URLs

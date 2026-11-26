@@ -24,8 +24,8 @@ import {
   RecordSaveResponse,
   RecordSaveTracker,
   resolveStorageMutationState,
-} from '../../src/RecordSaveResponse';
-import { StorageMutationResponse, StorageServiceResponse } from '../../src/StorageServiceResponse';
+} from '../../src/RecordSaveResponse.js';
+import { StorageMutationResponse, StorageServiceResponse } from '../../src/StorageServiceResponse.js';
 
 const requestId = '11111111-1111-4111-8111-111111111111';
 

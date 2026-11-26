@@ -1,5 +1,8 @@
+import { createRequire } from 'node:module';
 import type { RecordModel } from '@researchdatabox/redbox-core';
-import * as _ from 'lodash';
+import _ = require('lodash');
+const require = createRequire(import.meta.url);
+
 const { expect } = require('chai');
 const sinon = require('sinon');
 const { of, firstValueFrom } = require('rxjs');
@@ -227,7 +230,7 @@ describe('MongoStorageService', function () {
   });
 
   it('allows institution services to override an owned operation with an arrow method', async () => {
-    const { PrismaStorage }: typeof import('../../src/persistence/PrismaStorage') = require('../../src/persistence/PrismaStorage');
+    const { PrismaStorage }: typeof import('../../src/persistence/PrismaStorage.js') = require('../../src/persistence/PrismaStorage');
     class InstitutionStorageService extends PrismaStorage {
       getMeta = async (oid: string) => institutionRecord(oid, true);
     }
@@ -236,7 +239,7 @@ describe('MongoStorageService', function () {
   });
 
   it('allows institution services to override an owned operation with an ordinary method', async () => {
-    const { PrismaStorage }: typeof import('../../src/persistence/PrismaStorage') = require('../../src/persistence/PrismaStorage');
+    const { PrismaStorage }: typeof import('../../src/persistence/PrismaStorage.js') = require('../../src/persistence/PrismaStorage');
     class InstitutionStorageService extends PrismaStorage {
       async getMeta(oid: string) {
         return institutionRecord(oid, 'method');

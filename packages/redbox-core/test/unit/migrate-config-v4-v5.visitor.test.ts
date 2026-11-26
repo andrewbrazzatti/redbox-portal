@@ -1,4 +1,4 @@
-import { sourceDirectory } from '../support/source-paths';
+import { sourceDirectory } from '../support/source-paths.js';
 import path from 'path';
 import jsonata from 'jsonata';
 import {
@@ -7,14 +7,14 @@ import {
   migrateFormConfigFile,
   migrateFormConfigVerify,
   reusableFormDefinitions,
-} from '../../src';
+} from '../../src/index.js';
 import { consoleLogger as testingLogger } from '@researchdatabox/sails-ng-common';
 
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 
 describe('Migrate v4 to v5 Visitor', async () => {
-  const relPath = path.relative(path.join(sourceDirectory(__dirname), 'packages/sails-ng-common'), sourceDirectory(__dirname));
+  const relPath = path.relative(path.join(sourceDirectory(import.meta.dirname), 'packages/sails-ng-common'), sourceDirectory(import.meta.dirname));
 
   describe('full migration', async () => {
     // Full form config migration tests

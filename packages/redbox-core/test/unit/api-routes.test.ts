@@ -2,7 +2,8 @@ import SwaggerParser from '@apidevtools/swagger-parser';
 import { promises as fs } from 'fs';
 import os from 'os';
 import path from 'path';
-import { z } from 'zod';
+import zod = require('zod');
+import z = zod.z;
 import {
   ApiRouteDefinition,
   ApiRequestInput,
@@ -23,8 +24,8 @@ import {
   toRouteMap,
   validateApiRequest,
   validateApiRouteRequest,
-} from '../../src/api-routes';
-import { apiRoute } from '../../src/api-routes/route-factory';
+} from '../../src/api-routes/index.js';
+import { apiRoute } from '../../src/api-routes/route-factory.js';
 import {
   anyField,
   apiActionResponseSchema,
@@ -49,20 +50,20 @@ import {
   storageServiceResponseSchema,
   userApiTokenApiResponseSchema,
   validationOperationDiscoverySchema,
-} from '../../src/api-routes/schemas/common';
-import { getFormRoute, listFormsRoute } from '../../src/api-routes/groups/forms';
-import { sendNotificationRoute } from '../../src/api-routes/groups/notifications';
-import { executeNamedQueryRoute } from '../../src/api-routes/groups/reports';
-import { downloadRecsRoute } from '../../src/api-routes/groups/export';
-import { getRecordTypeRoute, listRecordTypesRoute } from '../../src/api-routes/groups/recordtypes';
+} from '../../src/api-routes/schemas/common.js';
+import { getFormRoute, listFormsRoute } from '../../src/api-routes/groups/forms.js';
+import { sendNotificationRoute } from '../../src/api-routes/groups/notifications.js';
+import { executeNamedQueryRoute } from '../../src/api-routes/groups/reports.js';
+import { downloadRecsRoute } from '../../src/api-routes/groups/export.js';
+import { getRecordTypeRoute, listRecordTypesRoute } from '../../src/api-routes/groups/recordtypes.js';
 import {
   getAppConfigByKeyRoute,
   listAppConfigsRoute,
   refreshCachedResourcesRoute,
   setAppConfigRoute,
-} from '../../src/api-routes/groups/admin';
-import { getAppConfigByIdRoute, saveAppConfigByIdRoute } from '../../src/api-routes/groups/appconfig';
-import { brandingApiRoutes } from '../../src/api-routes/groups/branding';
+} from '../../src/api-routes/groups/admin.js';
+import { getAppConfigByIdRoute, saveAppConfigByIdRoute } from '../../src/api-routes/groups/appconfig.js';
+import { brandingApiRoutes } from '../../src/api-routes/groups/branding.js';
 import {
   createRecordRoute,
   addUserEditRoute,
@@ -76,21 +77,21 @@ import {
   transitionWorkflowRoute,
   updateMetaRoute,
   updateObjectMetaRoute,
-} from '../../src/api-routes/groups/records';
+} from '../../src/api-routes/groups/records.js';
 import {
   getImmutableRecordSchemaRoute,
   recordSchemaApiRoutes,
   resolveCreateRecordSchemaRoute,
   resolveUpdateRecordSchemaRoute,
-} from '../../src/api-routes/groups/record-schemas';
-import { objectField, stringField } from '../../src/api-routes/schemas/common';
+} from '../../src/api-routes/groups/record-schemas.js';
+import { objectField, stringField } from '../../src/api-routes/schemas/common.js';
 import {
   buildContractApiPolicies,
   mergeContractApiPolicies,
   policies,
   type PoliciesConfig,
-} from '../../src/config/policies.config';
-import { formatRecordEntityTag } from '../../src/RecordEntityTag';
+} from '../../src/config/policies.config.js';
+import { formatRecordEntityTag } from '../../src/RecordEntityTag.js';
 
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));

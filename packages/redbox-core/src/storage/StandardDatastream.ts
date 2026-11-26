@@ -5,7 +5,7 @@ import { DatastreamServiceResponse } from '../DatastreamServiceResponse.js';
 import { Datastream } from '../Datastream.js';
 import { Observable, of } from 'rxjs';
 import { mergeMap } from 'rxjs/operators';
-import * as _ from 'lodash';
+import _ = require('lodash');
 import { Readable } from 'node:stream';
 import type { Services as StorageManagerServices } from './StorageManager.js';
 import type { AttachmentMetadataAttributes } from '../persistence/rows/index.js';

@@ -1,7 +1,11 @@
-import { brandingFixtures, configurationFixtures, referenceFixtures } from '../helpers/serviceRepositories';
+import { stubModule } from '../support/native-module-stubs.js';
+import { createRequire } from 'node:module';
+import { brandingFixtures, configurationFixtures, referenceFixtures } from '../helpers/serviceRepositories.js';
 import * as sinon from 'sinon';
 import { from } from 'rxjs';
-import { createSinonStubLogger } from '../logger.test';
+import { createSinonStubLogger } from '../logger.test.js';
+const require = createRequire(import.meta.url);
+
 let brandingStub: sinon.SinonStub | undefined;
 let configurationStub: sinon.SinonStub | undefined;
 let referenceStub: sinon.SinonStub | undefined;
@@ -111,16 +115,13 @@ export function configureModelMethod(stub: sinon.SinonStub, result: any, error: 
 /** Installs authored repository operation fixtures for focused domain tests. */
 export function installRepositoryFixtures(): void {
   brandingStub?.restore();
-  brandingStub = sinon
-    .stub(require('../../src/persistence/branding/runtime'), 'getBrandingRepository')
+  brandingStub = stubModule(require('../../src/persistence/branding/runtime'), 'getBrandingRepository')
     .callsFake(brandingFixtures);
   configurationStub?.restore();
-  configurationStub = sinon
-    .stub(require('../../src/persistence/configuration/runtime'), 'getConfigurationRepositories')
+  configurationStub = stubModule(require('../../src/persistence/configuration/runtime'), 'getConfigurationRepositories')
     .callsFake(configurationFixtures);
   referenceStub?.restore();
-  referenceStub = sinon
-    .stub(require('../../src/persistence/reference/runtime'), 'getReferenceRepositories')
+  referenceStub = stubModule(require('../../src/persistence/reference/runtime'), 'getReferenceRepositories')
     .callsFake(referenceFixtures);
 }
 export function restoreRepositoryFixtures(): void {

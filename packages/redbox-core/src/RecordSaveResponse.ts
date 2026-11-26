@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { cloneDeep as _cloneDeep } from 'lodash';
+import lodash from 'lodash';
 import {
   emptyRecordSaveCompletion,
   isRecordConcurrencyResolution,
@@ -385,7 +385,7 @@ export class RecordSaveResponse extends StorageServiceResponse implements Record
   }
 
   public setAttachmentItems(items: readonly RecordAttachmentCompletionItem[]): void {
-    const copiedItems = _cloneDeep(items) as RecordAttachmentCompletionItem[];
+    const copiedItems = lodash.cloneDeep(items) as RecordAttachmentCompletionItem[];
     this.completion = {
       attachments: {
         status: reduceAttachmentStatus(copiedItems),
@@ -398,7 +398,7 @@ export class RecordSaveResponse extends StorageServiceResponse implements Record
   }
 
   public setProjectedMetadata(metadata: Record<string, unknown> | null): void {
-    this.metadata = _cloneDeep(metadata);
+    this.metadata = lodash.cloneDeep(metadata);
   }
 
   /** Retain only bounded server-owned concurrency diagnostics. */
@@ -416,10 +416,10 @@ export class RecordSaveResponse extends StorageServiceResponse implements Record
     this.oid = oid ?? '';
     if (source) {
       this.message = typeof source.message === 'string' ? source.message : '';
-      this.data = _cloneDeep(source.data);
-      this.metadata = _cloneDeep(source.metadata ?? null);
+      this.data = lodash.cloneDeep(source.data);
+      this.metadata = lodash.cloneDeep(source.metadata ?? null);
       this.totalItems = source.totalItems;
-      this.items = Array.isArray(source.items) ? _cloneDeep(source.items) : [];
+      this.items = Array.isArray(source.items) ? lodash.cloneDeep(source.items) : [];
     }
     this.outcome = this.problems.some(problem => problem.source !== 'advisory')
       ? 'saved-with-warnings'
@@ -447,7 +447,7 @@ export class RecordSaveResponse extends StorageServiceResponse implements Record
     if (!source || typeof source !== 'object') return;
     const fields = source as Record<string, unknown>;
     if (typeof fields.workspaceOid === 'string' && fields.workspaceOid.trim()) this.workspaceOid = fields.workspaceOid;
-    if (Object.hasOwn(fields, 'workspaceData')) this.workspaceData = _cloneDeep(fields.workspaceData);
+    if (Object.hasOwn(fields, 'workspaceData')) this.workspaceData = lodash.cloneDeep(fields.workspaceData);
   }
 
   public toResponse(): RecordSaveResponse {
@@ -455,17 +455,17 @@ export class RecordSaveResponse extends StorageServiceResponse implements Record
     copy.success = this.success;
     copy.oid = this.oid;
     copy.message = this.message;
-    copy.data = _cloneDeep(this.data);
-    copy.metadata = _cloneDeep(this.metadata);
-    copy.details = _cloneDeep(this.details);
+    copy.data = lodash.cloneDeep(this.data);
+    copy.metadata = lodash.cloneDeep(this.metadata);
+    copy.details = lodash.cloneDeep(this.details);
     copy.totalItems = this.totalItems;
-    copy.items = _cloneDeep(this.items);
+    copy.items = lodash.cloneDeep(this.items);
     copy.outcome = this.outcome;
     copy.problems = this.problems.map(cloneProblem);
-    copy.completion = _cloneDeep(this.completion);
+    copy.completion = lodash.cloneDeep(this.completion);
     copy.setConcurrencyMetadata(this.concurrency);
     copy.workspaceOid = this.workspaceOid;
-    copy.workspaceData = _cloneDeep(this.workspaceData);
+    copy.workspaceData = lodash.cloneDeep(this.workspaceData);
     if (this.schemaOutcome) copy.setSchemaOutcome(this.schemaOutcome);
     return copy;
   }
@@ -523,10 +523,10 @@ export class RecordSaveTracker {
       // Preserve only compatibility-safe action fields.  Adapter diagnostics
       // stay in logs rather than crossing the save-result boundary.
       this.response.message = typeof source.message === 'string' ? source.message : '';
-      this.response.data = _cloneDeep(source.data);
-      this.response.metadata = _cloneDeep(source.metadata ?? null);
+      this.response.data = lodash.cloneDeep(source.data);
+      this.response.metadata = lodash.cloneDeep(source.metadata ?? null);
       this.response.totalItems = source.totalItems;
-      this.response.items = Array.isArray(source.items) ? _cloneDeep(source.items) : [];
+      this.response.items = Array.isArray(source.items) ? lodash.cloneDeep(source.items) : [];
     }
     this.response.outcome = this.response.problems.some(problem => problem.source !== 'advisory')
       ? 'saved-with-warnings'
@@ -577,7 +577,7 @@ export class RecordSaveTracker {
       this.response.workspaceOid = hookFields.workspaceOid;
     }
     if (Object.hasOwn(hookFields, 'workspaceData')) {
-      this.response.workspaceData = _cloneDeep(hookFields.workspaceData);
+      this.response.workspaceData = lodash.cloneDeep(hookFields.workspaceData);
     }
   }
 
@@ -587,22 +587,22 @@ export class RecordSaveTracker {
     copy.success = this.response.success;
     copy.oid = this.response.oid;
     copy.message = this.response.message;
-    copy.data = _cloneDeep(this.response.data);
-    copy.metadata = _cloneDeep(this.response.metadata);
-    copy.details = _cloneDeep(this.response.details);
+    copy.data = lodash.cloneDeep(this.response.data);
+    copy.metadata = lodash.cloneDeep(this.response.metadata);
+    copy.details = lodash.cloneDeep(this.response.details);
     copy.totalItems = this.response.totalItems;
-    copy.items = _cloneDeep(this.response.items);
+    copy.items = lodash.cloneDeep(this.response.items);
     copy.outcome = this.response.outcome;
     copy.problems = this.response.problems.map(cloneProblem);
     copy.completion = {
       attachments: {
         status: this.response.completion.attachments.status,
-        items: _cloneDeep(this.response.completion.attachments.items),
+        items: lodash.cloneDeep(this.response.completion.attachments.items),
       },
     };
     copy.setConcurrencyMetadata(this.response.concurrency);
     copy.workspaceOid = this.response.workspaceOid;
-    copy.workspaceData = _cloneDeep(this.response.workspaceData);
+    copy.workspaceData = lodash.cloneDeep(this.response.workspaceData);
     if (this.response.schemaOutcome) {
       copy.setSchemaOutcome(this.response.schemaOutcome);
     }

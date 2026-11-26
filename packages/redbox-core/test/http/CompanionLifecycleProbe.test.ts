@@ -1,4 +1,4 @@
-import { sourceDirectory } from '../support/source-paths';
+import { sourceDirectory } from '../support/source-paths.js';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
@@ -8,7 +8,7 @@ describe('Companion 7.1.1 supported public API process ownership', function () {
   this.timeout(15000);
   it('constructs during initialize, attaches once, refuses a second app and detaches its event bridge', () => {
     const result = spawnSync(process.execPath, ['test/http/fixtures/companion-process.cjs'], {
-      cwd: resolve(sourceDirectory(__dirname), '../..'),
+      cwd: resolve(sourceDirectory(import.meta.dirname), '../..'),
       env: { ...process.env, NODE_ENV: 'production' },
       encoding: 'utf8',
       timeout: 10000,
@@ -18,7 +18,7 @@ describe('Companion 7.1.1 supported public API process ownership', function () {
   });
   it('refuses a provider imported before the owned logging boundary', () => {
     const result = spawnSync(process.execPath, ['test/http/fixtures/companion-preloaded.cjs'], {
-      cwd: resolve(sourceDirectory(__dirname), '../..'),
+      cwd: resolve(sourceDirectory(import.meta.dirname), '../..'),
       env: { ...process.env, NODE_ENV: 'production' },
       encoding: 'utf8',
       timeout: 10000,

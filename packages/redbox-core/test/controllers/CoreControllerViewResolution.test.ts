@@ -1,4 +1,4 @@
-import { sourceDirectory } from '../support/source-paths';
+import { sourceDirectory } from '../support/source-paths.js';
 import assert from 'node:assert/strict';
 import sinon from 'sinon';
 import fs from 'node:fs';
@@ -11,7 +11,7 @@ import('chai').then(mod => (expect = mod.expect));
 describe('Declared extension view resolution', function () {
 
 it('guards optional branding locals in the core layout head extension point', function () {
-    const viewsRoot = path.resolve(sourceDirectory(__dirname), '../../../../views');
+    const viewsRoot = path.resolve(sourceDirectory(import.meta.dirname), '../../../../views');
     const layout = fs.readFileSync(path.join(viewsRoot, 'default/default/layout.ejs'), 'utf8');
     const functions = fs.readFileSync(path.join(viewsRoot, 'functions.ejs'), 'utf8');
     assert.ok(layout.includes("typeof branding !== 'undefined' && branding != null ? branding : page.brand.name"));

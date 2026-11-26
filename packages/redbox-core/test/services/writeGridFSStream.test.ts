@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { Readable, Writable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
-import { writeGridFSStream } from '../../src/storage/writeGridFSStream';
+import { writeGridFSStream } from '../../src/storage/writeGridFSStream.js';
 
 const deferred = () => {
   let resolve!: () => void;

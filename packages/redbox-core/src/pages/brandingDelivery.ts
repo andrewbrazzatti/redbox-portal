@@ -11,7 +11,7 @@ import * as crypto from 'node:crypto';
 import { buildMergedApiBlueprint, buildMergedApiOpenApiDocument } from '../api-routes/index.js';
 import { BrandingDeliveryCache } from '../http/brandingDeliveryCache.js';
 import CleanCSS from 'clean-css';
-import { dump } from 'js-yaml';
+import yaml = require('js-yaml');
 
 const parameter = (req: FastifyRequest, name: string): string | undefined => {
   const value =
@@ -326,7 +326,7 @@ export class BrandingDelivery {
     return sendAssetBytes(
       req,
       res,
-      dump(
+      yaml.dump(
         buildMergedApiOpenApiDocument(
           {
             branding: parameter(req, 'branding') as string | undefined,

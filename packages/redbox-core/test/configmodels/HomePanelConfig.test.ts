@@ -1,6 +1,6 @@
 let expect: Chai.ExpectStatic;
 import("chai").then(mod => expect = mod.expect);
-import { HomePanelConfig, DEFAULT_HOME_PANEL_CONFIG, HOME_PANEL_CONFIG_SCHEMA } from '../../src/configmodels/HomePanelConfig';
+import { HomePanelConfig, DEFAULT_HOME_PANEL_CONFIG, HOME_PANEL_CONFIG_SCHEMA } from '../../src/configmodels/HomePanelConfig.js';
 
 describe('HomePanelConfig', function() {
   it('should have default empty panels', function() {

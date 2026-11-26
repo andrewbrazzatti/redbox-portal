@@ -18,7 +18,7 @@
 // 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
 import { defer, Observable, of } from 'rxjs';
-import * as _ from 'lodash';
+import _ = require('lodash');
 import type { CacheEntryRepository } from '../persistence/cache/CacheEntryRepository.js';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import { assertCacheEntryWrite } from '../persistence/cache/validation.js';
@@ -26,7 +26,8 @@ import { cacheOperationFailureForLog } from '../persistence/cache/errors.js';
 import { mergeMap as flatMap } from 'rxjs/operators';
 import { Services as services } from '../CoreService.js';
 import { default as NodeCache } from 'node-cache';
-import { DateTime } from 'luxon';
+import luxon = require('luxon');
+import DateTime = luxon.DateTime;
 import { readdir, access } from 'node:fs/promises';
 
 export namespace Services {

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { MongoClient } from 'mongodb';
-import { prismaStorage } from '../helpers/prismaStorage';
-import type { PrismaStorage } from '../../src/persistence/PrismaStorage';
+import { prismaStorage } from '../helpers/prismaStorage.js';
+import type { PrismaStorage } from '../../src/persistence/PrismaStorage.js';
 import { RecordWriteConflict, type RecordWriteOptions } from '@researchdatabox/redbox-core';
 
 if (process.env.CI === 'true' && !process.env.MONGO_TEST_URL) {

@@ -6,10 +6,10 @@ import { escapeHtmlText } from '@researchdatabox/sails-ng-common';
 import {
   buildCompanionSendTokenConfig,
   buildCompanionSendTokenHtml,
-} from '../../src/http/integrations/companion/companionSendToken';
-import { isImmutableAssetPath, applyPageHeaders } from '../../src/pages/headers';
-import { PageArtifacts } from '../../src/pages/Artifacts';
-import { serveStaticAsset } from '../../src/http/fastify/assets';
+} from '../../src/http/integrations/companion/companionSendToken.js';
+import { isImmutableAssetPath, applyPageHeaders } from '../../src/pages/headers.js';
+import { PageArtifacts } from '../../src/pages/Artifacts.js';
+import { serveStaticAsset } from '../../src/http/fastify/assets.js';
 import fastify from 'fastify';
 
 let expect!: Chai.ExpectStatic;

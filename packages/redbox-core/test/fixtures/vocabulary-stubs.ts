@@ -1,9 +1,13 @@
-import { repositoryFixtures } from '../helpers/repositoryFixtures';
+import { stubModule } from '../support/native-module-stubs.js';
+import { createRequire } from 'node:module';
+import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
 import * as sinon from 'sinon';
-import * as runtime from '../../src/persistence/runtime';
-import { repositoryFixtures as fixtures } from '../helpers/repositoryFixtures';
-import { fixtureResult } from '../helpers/serviceRepositories';
+import * as runtime from '../../src/persistence/runtime.js';
+import { repositoryFixtures as fixtures } from '../helpers/repositoryFixtures.js';
+import { fixtureResult } from '../helpers/serviceRepositories.js';
 /** Entity spies stay local to service tests; production persistence is never replaced by a model emulator. */
+const require = createRequire(import.meta.url);
+
 export function stubVocabularyPersistence(): void {
   const repository: Record<string, (...args: any[]) => Promise<any>> = {};
   const entities = { Vocabulary: 'Vocabulary', Entry: 'VocabularyEntry', Source: 'FigshareVocabularySource', Category: 'FigshareVocabularyCategory', Crosswalk: 'FigshareVocabularyCrosswalk', Mapping: 'FigshareVocabularyCrosswalkMapping', Run: 'FigshareVocabularySyncRun' };
@@ -32,5 +36,5 @@ export function stubVocabularyPersistence(): void {
   repository.removeMappings = async (filter: object) => fixtureResult(fixtures.FigshareVocabularyCrosswalkMapping.destroy(filter));
   repository.changeRunState = async (id: string, state: string, values: object) => fixtureResult(fixtures.FigshareVocabularySyncRun.updateOne({ id, state }).set(values));
   repository.expirePreviews = async (branding: string, expiresAt: string) => fixtureResult(fixtures.FigshareVocabularySyncRun.update({ branding, state: 'previewed', expiresAt: { '<': expiresAt } }).set({ state: 'expired' }));
-  sinon.stub(require('../../src/persistence/vocabulary/runtime'), 'getVocabularyRepositories').returns(repository as any);
+  stubModule(require('../../src/persistence/vocabulary/runtime'), 'getVocabularyRepositories').returns(repository as any);
 }

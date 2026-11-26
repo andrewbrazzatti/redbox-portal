@@ -1,7 +1,7 @@
 import type { FormConfigFrame } from '@researchdatabox/sails-ng-common';
 import type { RecordTypeDefinition } from '@researchdatabox/redbox-core';
-import { scenarioForm, textField } from '../fields';
-import type { ScenarioNames } from '../types';
+import { scenarioForm, textField } from '../fields.js';
+import type { ScenarioNames } from '../types.js';
 
 export function lifecycleForm(names: ScenarioNames, id: string): FormConfigFrame {
   const form = scenarioForm(names, [

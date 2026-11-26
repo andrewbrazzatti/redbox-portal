@@ -36,7 +36,8 @@ import type { PortalApplicationContext } from './application.js';
 import { portalHttpPlan, portalHttpSettings } from './httpPlan.js';
 import { portalReferenceControllers } from './referenceHttpPlan.js';
 import { coreFallbackReservedPrefixes } from '../../http/fastify/registry.js';
-import { z } from 'zod';
+import zod = require('zod');
+import z = zod.z;
 import { portalHttpOwnerDeclarations } from '../../http/ownedRoutes.js';
 import { progressSocketHttpOwners } from '../../http/integrations/progressSockets.js';
 import type {

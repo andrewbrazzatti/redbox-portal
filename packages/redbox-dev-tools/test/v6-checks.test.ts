@@ -1,6 +1,9 @@
+const require = createRequire(import.meta.url);
+
 const assert = require('node:assert/strict');
+import { createRequire } from 'node:module';
 import { resolveExtensionExport } from '@researchdatabox/redbox-core/extensions';
-import { hasRuntimeExtensionExport } from '../src/utils/v6-checks';
+import { hasRuntimeExtensionExport } from '../src/utils/v6-checks.js';
 const runExportMatrix = require('../../test/support/export-matrix.cjs');
 
 describe('extension export declaration resolution', function () {

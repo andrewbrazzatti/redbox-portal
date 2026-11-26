@@ -3,10 +3,10 @@ import sinon from 'sinon';
 
 
 import path from 'node:path';
-import { executeNamedQueryRoute } from '../../src/api-routes/groups/reports';
-import { sendNotificationRoute } from '../../src/api-routes/groups/notifications';
-import { validateApiRouteRequest } from '../../src/api-routes/validation';
-import { buildOpenApiDocument } from '../../src/api-routes/openapi';
+import { executeNamedQueryRoute } from '../../src/api-routes/groups/reports.js';
+import { sendNotificationRoute } from '../../src/api-routes/groups/notifications.js';
+import { validateApiRouteRequest } from '../../src/api-routes/validation.js';
+import { buildOpenApiDocument } from '../../src/api-routes/openapi.js';
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 

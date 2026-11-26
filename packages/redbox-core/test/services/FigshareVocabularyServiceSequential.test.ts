@@ -1,11 +1,11 @@
-import { figshareVocabularyInput } from '../helpers/figshareVocabularyInput';
-import { createDomainFixture } from './testHelper';
+import { figshareVocabularyInput } from '../helpers/figshareVocabularyInput.js';
+import { createDomainFixture } from './testHelper.js';
 let environment: any;
-import { repositoryFixtures } from '../helpers/repositoryFixtures';
-import { stubVocabularyPersistence } from '../fixtures/vocabulary-stubs';
+import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
+import { stubVocabularyPersistence } from '../fixtures/vocabulary-stubs.js';
 import assert from 'node:assert/strict';
 import * as sinon from 'sinon';
-import { Services } from '../../src/services/FigshareVocabularyService';
+import { Services } from '../../src/services/FigshareVocabularyService.js';
 
 describe('Figshare vocabulary sequential writes', () => {
   const ctx = { brandId: 'brand', userId: 'user' };

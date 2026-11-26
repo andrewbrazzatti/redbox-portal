@@ -6,7 +6,7 @@ import {
   flattenRecordJsonSchema,
   isKnownFieldPath,
   labelForFieldPath
-} from '../../src/configmodels/DashboardFieldCatalogue';
+} from '../../src/configmodels/DashboardFieldCatalogue.js';
 
 const schema = {
   $schema: 'https://json-schema.org/draft/2020-12/schema',

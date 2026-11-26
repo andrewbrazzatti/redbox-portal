@@ -1,4 +1,4 @@
-import { repositoryFixtures } from '../helpers/repositoryFixtures';
+import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 import * as sinon from 'sinon';
@@ -6,22 +6,22 @@ import { CreateSecretCommand, GetSecretValueCommand, SecretsManagerClient } from
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { configurationFixtures } from '../helpers/serviceRepositories';
-import { resolveExtensionData } from '../../src/extensions/resolution';
-import { ApplicationRuntime } from '../../src/application';
-import { configurationHttp } from '../helpers/configurationHttp';
+import { configurationFixtures } from '../helpers/serviceRepositories.js';
+import { resolveExtensionData } from '../../src/extensions/resolution.js';
+import { ApplicationRuntime } from '../../src/application/index.js';
+import { configurationHttp } from '../helpers/configurationHttp.js';
 import _ from 'lodash';
-import { APP_CONFIG_SECRET_CLEAR } from '../../src/services/AppConfigService';
-import { APP_CONFIG_SECRET_MASK, AppConfigs } from '../../src/services/AppConfigService';
-import { ConfigModelRegistry } from '../../src/configuration/ConfigModelRegistry';
+import { APP_CONFIG_SECRET_CLEAR } from '../../src/services/AppConfigService.js';
+import { APP_CONFIG_SECRET_MASK, AppConfigs } from '../../src/services/AppConfigService.js';
+import { ConfigModelRegistry } from '../../src/configuration/ConfigModelRegistry.js';
 import {
   DoiPublishing,
   fromDoiPublishingFormModel,
   toDoiPublishingFormModel,
-} from '../../src/configmodels/DoiPublishing';
-import { normalizeSiemConfiguration, SiemConfigurationError } from '../../src/configmodels/SiemConfiguration';
-import { PDFGEN_CONFIG_MODEL } from '../../../sails-hook-redbox-pdfgen/src/api/configmodels/PDFGenConfig';
-import { createDomainFixture } from './testHelper';
+} from '../../src/configmodels/DoiPublishing.js';
+import { normalizeSiemConfiguration, SiemConfigurationError } from '../../src/configmodels/SiemConfiguration.js';
+import { PDFGEN_CONFIG_MODEL } from '../../../sails-hook-redbox-pdfgen/src/api/configmodels/PDFGenConfig.js';
+import { createDomainFixture } from './testHelper.js';
 
 function makeConfig(fixture: any, models: ConfigModelRegistry, branding: any) {
   return new AppConfigs({
@@ -776,7 +776,7 @@ describe('AppConfigService', function () {
       const branding = {
         id: 'brand1',
         name: 'default',
-      } as import('../../src/model/storage/BrandingModel').BrandingModel;
+      } as import('../../src/model/storage/BrandingModel.js').BrandingModel;
       const defaults = { systemMessage: { enabled: false } };
       const refresh = sinon.stub(service, 'loadAppConfigurationModel').resolves(defaults as unknown as Awaited<ReturnType<typeof service.loadAppConfigurationModel>>);
       const read = sinon.stub(service, 'getAppConfigByBrandAndKey').resolves({ enabled: false });

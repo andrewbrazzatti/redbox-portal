@@ -25,7 +25,8 @@ export interface OrcidInput {
   readonly method: string;
 }
 // import * as request from "request-promise";
-import axios, { type AxiosResponse } from 'axios';
+import axios = require('axios');
+import type { AxiosResponse } from 'axios' with { 'resolution-mode': 'require' };
 
 export namespace Services {
   /**

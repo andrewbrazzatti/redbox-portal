@@ -1,10 +1,13 @@
+const require = createRequire(import.meta.url);
+
 const { expect } = require('chai');
 
+import { createRequire } from 'node:module';
 import { randomUUID } from 'node:crypto';
 import { MongoClient } from 'mongodb';
-import { runRecordRevisionBackfill } from '../../src/persistence/recordRevisionBackfill';
+import { runRecordRevisionBackfill } from '../../src/persistence/recordRevisionBackfill.js';
 import { prismaRecordRevisionBatches, prismaDatabase, cleanupPersistence } from '@researchdatabox/redbox-core';
-import { prismaStorage } from '../helpers/prismaStorage';
+import { prismaStorage } from '../helpers/prismaStorage.js';
 
 const mongoUrl = process.env.MONGO_CONCURRENCY_TEST_URL;
 const describeMongo = mongoUrl ? describe : describe.skip;

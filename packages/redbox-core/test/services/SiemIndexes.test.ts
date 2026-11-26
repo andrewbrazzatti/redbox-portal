@@ -1,6 +1,6 @@
 import { expect } from 'chai';
-import { Services } from '../../src/integrations/SecurityEvents';
-import { createSinonStubLogger } from '../logger.test';
+import { Services } from '../../src/integrations/SecurityEvents.js';
+import { createSinonStubLogger } from '../logger.test.js';
 import * as sinon from 'sinon';
 
 describe('SIEM capture replay', () => {

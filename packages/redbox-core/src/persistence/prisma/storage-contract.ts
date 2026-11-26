@@ -29,7 +29,7 @@ export const recordFields = {
 };
 
 // Native schema Dates and model/audit ISO strings retain their physical representations.
-export const contract = defineContract({
+export const contract: ReturnType<typeof defineContract> = defineContract({
   models: {
     Record: model('Record', {
       collection: 'record',

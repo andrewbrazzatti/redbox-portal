@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { ApplicationRuntime } from '../../src/application';
-import { portalDomain } from '../../src/application/portal/domain';
+import { ApplicationRuntime } from '../../src/application/index.js';
+import { portalDomain } from '../../src/application/portal/domain.js';
 
 describe('production domain composition', () => {
   it('preserves class lifecycle methods and receivers when composing a selected factory', async () => {

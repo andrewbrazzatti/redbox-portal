@@ -1,17 +1,17 @@
 import assert from 'node:assert/strict';
 import sinon from 'sinon';
-import { formVocabularyRoutes } from '../../../src/http/integrationRoutes';
+import { formVocabularyRoutes } from '../../../src/http/integrationRoutes.js';
 import {
   addDataStreamsRoute,
   getMetaRoute,
   getPermissionsRoute,
   updateMetaRoute,
-} from '../../../src/api-routes/groups/records';
-import { resumableUploadRoutes } from '../../../src/http/uploadRoutes';
-import { referenceOrigin, referenceProductionFixture } from './referenceProductionFixture';
-import { wire, type Wire } from './mutationDifferentialSupport';
-import { assertGolden, goldenControls } from './goldenContracts';
-import { withoutSideEffects } from './noSideEffects';
+} from '../../../src/api-routes/groups/records.js';
+import { resumableUploadRoutes } from '../../../src/http/uploadRoutes.js';
+import { referenceOrigin, referenceProductionFixture } from './referenceProductionFixture.js';
+import { wire, type Wire } from './mutationDifferentialSupport.js';
+import { assertGolden, goldenControls } from './goldenContracts.js';
+import { withoutSideEffects } from './noSideEffects.js';
 
 const family = 'retirementActionAuthorization';
 const base = '/default/rdmp';

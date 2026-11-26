@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -6,12 +7,14 @@ import type { ApplicationModule } from '@researchdatabox/redbox-core/application
 import type { RedboxExtensionV2 } from '@researchdatabox/redbox-core/extensions';
 import { loadPortalConfiguration } from '@researchdatabox/redbox-core/configuration';
 
+const require = createRequire(import.meta.url);
+
 const { generateHookArchetype } = require('../../../dist/templates/hook-archetype');
 
 describe('v6 hook archetype', () => {
   it('compiles generated public declarations and owns a native file through activation and drain', async function () {
     this.timeout(30000);
-    const parent = path.resolve(__dirname, '../.tmp');
+    const parent = path.resolve(import.meta.dirname, '../.tmp');
     fs.mkdirSync(parent, { recursive: true });
     const output = fs.mkdtempSync(path.join(parent, 'v6-archetype-'));
     try {

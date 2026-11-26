@@ -1,7 +1,7 @@
 let expect: Chai.ExpectStatic;
 import("chai").then(mod => expect = mod.expect);
-import { AdminSidebarConfig, DEFAULT_ADMIN_SIDEBAR_CONFIG, ADMIN_SIDEBAR_CONFIG_SCHEMA } from '../../src/configmodels/AdminSidebarConfig';
-import { brandingConfigurationDefaults } from '../../src/config/brandingConfigurationDefaults.config';
+import { AdminSidebarConfig, DEFAULT_ADMIN_SIDEBAR_CONFIG, ADMIN_SIDEBAR_CONFIG_SCHEMA } from '../../src/configmodels/AdminSidebarConfig.js';
+import { brandingConfigurationDefaults } from '../../src/config/brandingConfigurationDefaults.config.js';
 
 describe('AdminSidebarConfig', function() {
   it('should have default empty sections', function() {

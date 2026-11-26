@@ -8,12 +8,12 @@ import {
   RecordContractContributorRegistry,
   RecordContractContributorRegistrationError,
   RECORD_CONTRACT_REGISTRATION_CODES,
-} from '../../src/record-contract';
+} from '../../src/record-contract/index.js';
 import type {
   RecordContractComponentContributor,
   RecordContractContributorRegistration,
-} from '../../src/record-contract';
-import { loadInstalledExtensionProvidersV2 } from '../../src/extensions/v2';
+} from '../../src/record-contract/index.js';
+import { loadInstalledExtensionProvidersV2 } from '../../src/extensions/v2.js';
 
 const contributor = (key: string, componentType: string): RecordContractComponentContributor => ({
   kind: 'component',

@@ -1,4 +1,4 @@
-import { cloneDeep as _cloneDeep, get as _get, mergeWith as _mergeWith, set as _set } from 'lodash';
+import lodash from 'lodash';
 import { FormConfig, isLikelyNaturalLanguage, ValidatorsSupport } from '@researchdatabox/sails-ng-common';
 
 import { FormConfigVisitor } from '@researchdatabox/sails-ng-common';
@@ -450,7 +450,7 @@ export class ConstructFormConfigVisitor extends FormConfigVisitor {
     preserveDefaultValues?: boolean;
     translate?: (key: string) => string;
   }): Promise<FormConfigOutline> {
-    this.data = _cloneDeep(options.data);
+    this.data = lodash.cloneDeep(options.data);
     this.reusableFormDefs = options.reusableFormDefs ?? {};
     this.formMode = options.formMode ?? 'view';
     this.translate = options.translate;
@@ -2471,7 +2471,7 @@ this.mostRecentRepeatableElementTemplatePath !== null ||
    */
   protected currentDefaultValue(itemDefaultValue?: unknown) {
     const dataModelPath = this.formPathHelper.formPath.dataModel;
-    const value = _cloneDeep(_get(this.extractedDefaultValues, dataModelPath, itemDefaultValue));
+    const value = lodash.cloneDeep(lodash.get(this.extractedDefaultValues, dataModelPath, itemDefaultValue));
     return this.translateConfigDefault(value);
   }
 
@@ -2513,7 +2513,7 @@ this.mostRecentRepeatableElementTemplatePath !== null ||
    */
   protected currentRecordValue() {
     const dataModelPath = this.formPathHelper.formPath.dataModel;
-    return _cloneDeep(_get(this.recordValues, dataModelPath, undefined));
+    return lodash.cloneDeep(lodash.get(this.recordValues, dataModelPath, undefined));
   }
 
   /**
@@ -2585,13 +2585,13 @@ this.mostRecentRepeatableElementTemplatePath !== null ||
       // Set the default value at the current data model path.
       // This makes it easier to merge defaults.
       const dataModelPath = this.formPathHelper.formPath.dataModel;
-      const dataModelWithDefaultValue = _set({}, dataModelPath, itemDefaultValue);
+      const dataModelWithDefaultValue = lodash.set({}, dataModelPath, itemDefaultValue);
       // Merging is only needed if there is a default value.
       if (dataModelWithDefaultValue !== undefined) {
         // Use lodash mergeWith because it will recurse into nested objects and arrays.
         // Object.assign and the spread operator do not recurse.
         // The lodash mergeWith also allows specifying how to handle arrays, which we need to handle in a special way.
-        _mergeWith(this.extractedDefaultValues, dataModelWithDefaultValue, (objValue, srcValue) => {
+        lodash.mergeWith(this.extractedDefaultValues, dataModelWithDefaultValue, (objValue, srcValue) => {
           // merge approach for arrays is to choose the source array,
           // or the one that is an array if the other isn't
           if (Array.isArray(objValue) && Array.isArray(srcValue)) {
@@ -2645,7 +2645,7 @@ this.mostRecentRepeatableElementTemplatePath !== null ||
       return formConfigData;
     }
 
-    return _get(
+    return lodash.get(
       formConfigData,
       formConfigPath.map(i => i.toString())
     );

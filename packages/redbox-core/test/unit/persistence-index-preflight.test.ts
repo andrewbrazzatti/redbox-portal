@@ -1,22 +1,23 @@
-import type { PersistenceOwner } from '../../src/persistence/owner';
+import { stubModule } from '../support/native-module-stubs.js';
+import type { PersistenceOwner } from '../../src/persistence/owner.js';
 import { strict as assert } from 'node:assert';
 import * as sinon from 'sinon';
-import * as runtime from '../../src/persistence/runtime';
-import * as indexes from '../../src/persistence/indexes';
-import { persistenceIndexPreflight } from '../../src/persistence/indexPreflight';
+import * as runtime from '../../src/persistence/runtime.js';
+import * as indexes from '../../src/persistence/indexes.js';
+import { persistenceIndexPreflight } from '../../src/persistence/indexPreflight.js';
 
 /** A late failure must leave earlier, otherwise safe indexes untouched. */
 describe('shared persistence index barrier', () => {
   const sandbox = sinon.createSandbox();
   afterEach(() => sandbox.restore());
   it('refuses all DDL when the last inspected index conflicts or its audit finds duplicates', async () => {
-    sandbox.stub(runtime, 'persistenceOperation').callsFake(async (_app, run) => run());
-    sandbox.stub(runtime, 'mongoDatabase').resolves({
+    stubModule(runtime, 'persistenceOperation', sandbox).callsFake(async (_app, run) => run());
+    stubModule(runtime, 'mongoDatabase', sandbox).resolves({
       command: async () => ({ version: '9.0.4' }),
       listCollections: () => ({ toArray: async () => [] }),
     } as never);
-    const inspect = sandbox.stub(indexes, 'inspectPersistenceIndex');
-    const ensure = sandbox.stub(indexes, 'ensurePersistenceIndex');
+    const inspect = stubModule(indexes, 'inspectPersistenceIndex', sandbox);
+    const ensure = stubModule(indexes, 'ensurePersistenceIndex', sandbox);
     const descriptors: indexes.PersistenceIndex[] = ['first', 'last'].map(name => ({
       datastore: 'mongodb',
       collection: name,

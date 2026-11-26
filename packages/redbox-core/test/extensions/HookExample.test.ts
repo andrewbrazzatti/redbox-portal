@@ -1,15 +1,18 @@
-import { sourcePath } from '../support/source-paths';
+import { createRequire } from 'node:module';
+import { sourcePath } from '../support/source-paths.js';
 import assert from 'node:assert/strict';
-import { resolveExtensionsV2 } from '../../src/extensions/v2';
-import type { RedboxExtensionV2 } from '../../src/extensions';
-import type { BoundControllerFactory } from '../../src/http';
+import { resolveExtensionsV2 } from '../../src/extensions/v2.js';
+import type { RedboxExtensionV2 } from '../../src/extensions/index.js';
+import type { BoundControllerFactory } from '../../src/http/index.js';
 
 // Public-import compilation belongs to docs:audit; real HTTP qualification is
 // HookExampleMongo.test.ts through production composition with disposable services.
+const require = createRequire(import.meta.url);
+
 const published: {
   registerRedboxExtension(): RedboxExtensionV2;
   bindHealthController(example: { health(): boolean }): BoundControllerFactory;
-} = require(sourcePath(__dirname, '../../../../.tmp/documentation/examples/hook-override.js'));
+} = require(sourcePath(import.meta.dirname, '../../../../.tmp/documentation/examples/hook-override.js'));
 
 describe('published hook override example', () => {
   it('resolves the example and owns its module lifecycle', async () => {

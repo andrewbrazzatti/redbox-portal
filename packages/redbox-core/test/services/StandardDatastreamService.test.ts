@@ -1,11 +1,14 @@
+const require = createRequire(import.meta.url);
+
 const collaborators: any = {};
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
+import { createRequire } from 'node:module';
 import * as sinon from 'sinon';
 import { of } from 'rxjs';
 import { Readable } from 'node:stream';
-import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture } from './testHelper';
-import { Datastream } from '../../src/Datastream';
+import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture } from './testHelper.js';
+import { Datastream } from '../../src/Datastream.js';
 
 async function waitFor(predicate: () => boolean): Promise<void> {
   for (let attempt = 0; attempt < 50; attempt += 1) {

@@ -1,20 +1,23 @@
-import { referenceFixtures } from '../helpers/serviceRepositories';
+import { createRequire } from 'node:module';
+import { referenceFixtures } from '../helpers/serviceRepositories.js';
+const require = createRequire(import.meta.url);
+
 const collaborators: any = {};
-import { repositoryFixtures } from '../helpers/repositoryFixtures';
-import { createSinonStubLogger } from '../logger.test';
+import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
+import { createSinonStubLogger } from '../logger.test.js';
 
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 import * as sinon from 'sinon';
-import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture, createQueryObject } from './testHelper';
+import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture, createQueryObject } from './testHelper.js';
 import { of } from 'rxjs';
 import { FormConfigFrame, FormModesConfig } from '@researchdatabox/sails-ng-common';
-import { assertJsonValue } from '../../src/persistence/cache/validation';
+import { assertJsonValue } from '../../src/persistence/cache/validation.js';
 import assert from 'node:assert/strict';
 import type { AvailableFormComponentDefinitionOutlines } from '@researchdatabox/sails-ng-common';
-import { formConfigExample1 } from '../unit/example-data';
-import { reusableFormDefinitions, TemplateFormConfigVisitor } from '../../src';
-import type { RecordContractContext } from '../../src/record-contract/record-contract-context';
+import { formConfigExample1 } from '../unit/example-data.js';
+import { reusableFormDefinitions, TemplateFormConfigVisitor } from '../../src/index.js';
+import type { RecordContractContext } from '../../src/record-contract/record-contract-context.js';
 
 function findComponentDefinitionByName(componentDefinitions: unknown[] | undefined, targetName: string): any {
   for (const componentDefinition of componentDefinitions ?? []) {

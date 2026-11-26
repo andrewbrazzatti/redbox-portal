@@ -1,19 +1,19 @@
-import { sourceDirectory } from '../../support/source-paths';
+import { sourceDirectory } from '../../support/source-paths.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { identityAdministrationDeclarations } from '../../../src/http/identityRoutes';
-import * as controllers from '../../../src/http/controllers/IdentityAdministrationControllers';
-import { apiRouteRegistrations, composeRoutes, coreRouteName } from '../../../src/http/fastify/routes';
-import { coreRoutePrecedence } from '../../../src/http/fastify/precedence';
-import { portalHttpPolicies } from '../../../src/application/portal/httpPolicies';
-import { nativePolicyNames } from '../../../src/http/fastify/policies';
+import { identityAdministrationDeclarations } from '../../../src/http/identityRoutes.js';
+import * as controllers from '../../../src/http/controllers/IdentityAdministrationControllers.js';
+import { apiRouteRegistrations, composeRoutes, coreRouteName } from '../../../src/http/fastify/routes.js';
+import { coreRoutePrecedence } from '../../../src/http/fastify/precedence.js';
+import { portalHttpPolicies } from '../../../src/application/portal/httpPolicies.js';
+import { nativePolicyNames } from '../../../src/http/fastify/policies.js';
 
 describe('FM-025 production identity/administration scope and bindings', () => {
   it('binds the 37 inventory declarations once, excludes other tasks, and preserves request metadata', async () => {
     const inventory = JSON.parse(
       readFileSync(
-        path.resolve(sourceDirectory(__dirname), '../../../../../support/specs/fastify-migration/evidence/FM-002.inventory.json'),
+        path.resolve(sourceDirectory(import.meta.dirname), '../../../../../support/specs/fastify-migration/evidence/FM-002.inventory.json'),
         'utf8'
       )
     );

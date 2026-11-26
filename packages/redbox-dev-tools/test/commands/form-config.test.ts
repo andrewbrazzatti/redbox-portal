@@ -1,12 +1,15 @@
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+
 const { expect } = require('chai');
 const fs = require('fs');
 const path = require('path');
 const commander = require('commander');
 const { execFileSync } = require('node:child_process');
 const formConfigCommands = require('../../src/commands/form-config');
-const packageRoot = fs.existsSync(path.resolve(__dirname, '..', '..', 'package.json'))
-  ? path.resolve(__dirname, '..', '..')
-  : path.resolve(__dirname, '..', '..', '..');
+const packageRoot = fs.existsSync(path.resolve(import.meta.dirname, '..', '..', 'package.json'))
+  ? path.resolve(import.meta.dirname, '..', '..')
+  : path.resolve(import.meta.dirname, '..', '..', '..');
 const testRoot = path.join(packageRoot, 'test');
 
 describe('form-config commands', () => {
@@ -18,6 +21,7 @@ describe('form-config commands', () => {
     tempRoot = path.join(testRoot, '.tmp', 'migrate-form-config');
     fs.rmSync(tempRoot, { recursive: true, force: true });
     fs.mkdirSync(tempRoot, { recursive: true });
+    fs.writeFileSync(path.join(tempRoot, 'package.json'), JSON.stringify({ type: 'commonjs' }));
     inputLegacyFormPath = path.join(testRoot, 'resources', 'migrate-form-config', 'legacy-form.js');
     inputLegacyDataClassifyDefFormPath = path.join(testRoot, 'resources', 'migrate-form-config', 'legacy-data-classification-definition.js');
   });

@@ -1,9 +1,12 @@
-import { sourceDirectory } from '../../support/source-paths';
+import { createRequire } from 'node:module';
+import { sourceDirectory } from '../../support/source-paths.js';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-const root = path.resolve(sourceDirectory(__dirname), '../../../../..');
+const require = createRequire(import.meta.url);
+
+const root = path.resolve(sourceDirectory(import.meta.dirname), '../../../../..');
 const { assertStartedHost } = require(path.join(root, 'support/integration-testing/playwright-host.cjs'));
 describe('tested-image Fastify executable', () => {
   it('launches the production CLI through the public package entry point', () => {

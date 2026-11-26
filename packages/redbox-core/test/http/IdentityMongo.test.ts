@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
-import { mongoFixture } from './mongoFixture';
+import { mongoFixture } from './mongoFixture.js';
 
 describe('standalone pilot identity on real MongoDB', function () {
   this.timeout(30_000);

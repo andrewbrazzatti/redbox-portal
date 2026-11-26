@@ -1,6 +1,6 @@
 import { FormConfigVisitor } from '@researchdatabox/sails-ng-common';
 import { FormConfigOutline } from '@researchdatabox/sails-ng-common';
-import { set as _set } from 'lodash';
+import lodash from 'lodash';
 import {
   SimpleInputFieldComponentDefinitionOutline,
   SimpleInputFieldModelDefinitionOutline,
@@ -682,7 +682,7 @@ export class DataValueFormConfigVisitor extends FormConfigVisitor {
   protected setFromModelDefinition(item: FieldModelDefinitionFrame<unknown>) {
     const dataModelPath = this.formPathHelper.formPath.dataModel;
     if (item?.config?.value !== undefined) {
-      _set(this.dataValues, dataModelPath, item?.config?.value);
+      lodash.set(this.dataValues, dataModelPath, item?.config?.value);
     }
   }
 

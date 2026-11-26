@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
-import { availablePort } from './authenticationFixture';
-import { createPortalFastifyHost } from '../../../src/application/portal/host';
-import { referenceProductionFixture } from './referenceProductionFixture';
-import { referenceReadDeclarations } from '../../../src/http/referenceRoutes';
-import { settleMutationWork } from './mutationDifferentialSupport';
-import { oidcFixture } from './oidcFixture';
-import { assertGolden, goldenControls } from './goldenContracts';
-import { withoutSideEffects } from './noSideEffects';
+import { availablePort } from './authenticationFixture.js';
+import { createPortalFastifyHost } from '../../../src/application/portal/host.js';
+import { referenceProductionFixture } from './referenceProductionFixture.js';
+import { referenceReadDeclarations } from '../../../src/http/referenceRoutes.js';
+import { settleMutationWork } from './mutationDifferentialSupport.js';
+import { oidcFixture } from './oidcFixture.js';
+import { assertGolden, goldenControls } from './goldenContracts.js';
+import { withoutSideEffects } from './noSideEffects.js';
 
 const family = 'authenticationInputs';
 const cookie = (response: Response) => response.headers.getSetCookie()[0]?.split(';')[0] ?? '';

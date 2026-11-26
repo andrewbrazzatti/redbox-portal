@@ -1,4 +1,4 @@
-import { sourceDirectory } from '../../support/source-paths';
+import { sourceDirectory } from '../../support/source-paths.js';
 import assert from 'node:assert/strict';
 import { fork } from 'node:child_process';
 import { once } from 'node:events';
@@ -9,17 +9,17 @@ import {
   drainHttpLogger,
   httpLogStats,
   httpLogFallbackIntervalMs,
-} from '../../../src/http/fastify/logging';
+} from '../../../src/http/fastify/logging.js';
 import { PassThrough, Writable } from 'node:stream';
 import pino from 'pino';
 import sinon from 'sinon';
 import fs from 'node:fs';
-import { ApplicationRuntime } from '../../../src/application';
-import { FastifyHost } from '../../../src/http/fastify/FastifyHost';
-import { hasActiveHttpRequest } from '../../../src/middleware/requestLifetime';
-import { persistenceOperation } from '../../../src/persistence/runtime';
-import { pinoLoggerDestinations } from '../../../src/utilities/PinoLoggerUtils';
-import { log } from '../../../src/config/log.config';
+import { ApplicationRuntime } from '../../../src/application/index.js';
+import { FastifyHost } from '../../../src/http/fastify/FastifyHost.js';
+import { hasActiveHttpRequest } from '../../../src/middleware/requestLifetime.js';
+import { persistenceOperation } from '../../../src/persistence/runtime.js';
+import { pinoLoggerDestinations } from '../../../src/utilities/PinoLoggerUtils.js';
+import { log } from '../../../src/config/log.config.js';
 
 const streamFailures = ['sync', 'async', 'epipe'] as const;
 const workerFailures = ['worker-stream', 'worker-error-event', 'worker-exit', 'worker-exit-zero'] as const;
@@ -43,7 +43,7 @@ function get(port: number, target: string, headers: Record<string, string> = {})
 }
 
 async function fixture(failure: string, shape = 'direct') {
-  const child = fork(join(sourceDirectory(__dirname), 'fixtures/logging-survival.cjs'), [failure, shape], {
+  const child = fork(join(sourceDirectory(import.meta.dirname), 'fixtures/logging-survival.cjs'), [failure, shape], {
     execArgv: ['--unhandled-rejections=strict'],
     stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
   });
@@ -175,7 +175,7 @@ describe('FM-016 shared logger destination registration', () => {
   for (const shape of ['plain', 'null-prototype', 'default'])
     it(`preserves 00511d68b shared logger output and runtime/namespace levels: ${shape}`, async () => {
       const run = async (revision: string) => {
-        const child = fork(join(sourceDirectory(__dirname), 'fixtures/logger-compatibility.cjs'), [revision, shape], {
+        const child = fork(join(sourceDirectory(import.meta.dirname), 'fixtures/logger-compatibility.cjs'), [revision, shape], {
           execArgv: ['--unhandled-rejections=strict'],
           stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
         });
@@ -465,7 +465,7 @@ describe('FM-016 async logger shutdown ownership', () => {
 
 async function realDestination(mode: string, fault: string, full = false) {
   const fd = full ? fs.openSync('/dev/full', 'w') : undefined;
-  const child = fork(join(sourceDirectory(__dirname), 'fixtures/logger-destinations.cjs'), [mode, fault], {
+  const child = fork(join(sourceDirectory(import.meta.dirname), 'fixtures/logger-destinations.cjs'), [mode, fault], {
     execArgv: ['--unhandled-rejections=strict'],
     stdio: ['ignore', fd ?? 'pipe', 'pipe', 'ipc'],
   });

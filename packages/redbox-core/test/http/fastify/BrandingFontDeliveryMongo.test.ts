@@ -1,16 +1,16 @@
-import { sourceDirectory } from '../../support/source-paths';
+import { sourceDirectory } from '../../support/source-paths.js';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import sinon from 'sinon';
-import { session } from './mutationDifferentialSupport';
-import { referenceOrigin, referenceProductionFixture } from './referenceProductionFixture';
-import { getBrandingRepository } from '../../../src/persistence/branding/runtime';
-import { isImmutableAssetPath } from '../../../src/pages/headers';
-import { brandingOperationRoutes } from '../../../src/http/integrationRoutes';
-import { getCacheEntryRepository } from '../../../src/persistence/cache/runtime';
-import { csp } from '../../../src/config/csp.config';
+import { session } from './mutationDifferentialSupport.js';
+import { referenceOrigin, referenceProductionFixture } from './referenceProductionFixture.js';
+import { getBrandingRepository } from '../../../src/persistence/branding/runtime.js';
+import { isImmutableAssetPath } from '../../../src/pages/headers.js';
+import { brandingOperationRoutes } from '../../../src/http/integrationRoutes.js';
+import { getCacheEntryRepository } from '../../../src/persistence/cache/runtime.js';
+import { csp } from '../../../src/config/csp.config.js';
 
 /** Preserve the production assertions formerly mixed into the legacy font
  * adapter unit suite. Requests now traverse the installed native composition. */
@@ -19,7 +19,7 @@ describe('Branding public font delivery and layouts (native production)', functi
   let f: Awaited<ReturnType<typeof referenceProductionFixture>>;
   let faceSha: string;
   const fontBytes = () =>
-    readFileSync(path.resolve(sourceDirectory(__dirname), '../../../../../test/resources/fonts/test-font-regular.woff2'));
+    readFileSync(path.resolve(sourceDirectory(import.meta.dirname), '../../../../../test/resources/fonts/test-font-regular.woff2'));
   const target = (sha = faceSha, branding = 'default') => `${f.url}/fonts/branding/${branding}/${sha}.woff2`;
   const get = (url: string, init: RequestInit = {}) =>
     fetch(url, {

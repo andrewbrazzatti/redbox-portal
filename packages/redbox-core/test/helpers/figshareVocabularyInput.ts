@@ -1,5 +1,5 @@
-import { getVocabularyRepositories } from '../../src/persistence/vocabulary/runtime';
-import { createDomainFixture } from '../services/testHelper';
+import { getVocabularyRepositories } from '../../src/persistence/vocabulary/runtime.js';
+import { createDomainFixture } from '../services/testHelper.js';
 
 /** Local explicit inputs for vocabulary repository behavior scenarios. */
 export function figshareVocabularyInput(environment = createDomainFixture()) {

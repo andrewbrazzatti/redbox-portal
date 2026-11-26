@@ -2,7 +2,7 @@ import { MongoAndExpr, MongoOrExpr, MongoExistsExpr, MongoFieldFilter } from '@p
 import type { MongoFilterExpr } from '@prisma/orm-mongo/query-ast';
 import { MongoParamRef } from '@prisma/orm-mongo/value';
 import { MONGO_OBJECTID_CODEC_ID } from '@prisma/orm-mongo/target/codec-ids';
-import { compare, genSalt, hash } from 'bcryptjs';
+import bcrypt = require('bcryptjs');
 import type { CorePrismaClient } from '../prisma/client.js';
 import { normalizePersistenceField, coercePersistenceQueryScalar } from '../scalars.js';
 import { persistenceStringTimestamps } from '../timestamps.js';
@@ -239,7 +239,8 @@ export function prismaIdentityRepositories(
     create: (entity, values) =>
       identityOperation(async () => {
         const data = prepare(entity, entity === 'useraudit' ? (safeIdentityValue(values) as Values) : values);
-        if (entity === 'user' && data.password) data.password = await hash(String(data.password), await genSalt(10));
+        if (entity === 'user' && data.password)
+          data.password = await bcrypt.hash(String(data.password), await bcrypt.genSalt(10));
         const row = decode(await creates[entity](data), entity);
         if (entity === 'user' && Array.isArray(values.roles)) await replace('user', String(row.id), values.roles);
         if (entity === 'role' && Array.isArray(values.users)) await replace('role', String(row.id), values.users);
@@ -291,7 +292,7 @@ export function prismaIdentityRepositories(
           .limit(1)
           .all()
           .toArray();
-        return typeof rows[0]?.password === 'string' && compare(password, rows[0].password);
+        return typeof rows[0]?.password === 'string' && bcrypt.compare(password, rows[0].password);
       }),
     findByApiTokenHash: (token, options) => identityOperation(() => one('user', { token }, options)),
   };

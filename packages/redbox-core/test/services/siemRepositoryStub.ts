@@ -1,11 +1,11 @@
-import { repositoryFixtures } from '../helpers/repositoryFixtures';
-import * as sinon from 'sinon';
-import * as persistence from '../../src/persistence/runtime';
-import { repositoryFixtures as fixtures } from '../helpers/repositoryFixtures';
-import type { SiemRepository } from '../../src/persistence/siem/SiemRepository';
+import { stubModule } from '../support/native-module-stubs.js';
+import * as siemRuntime from '../../src/persistence/siem/runtime.js';
+import { repositoryFixtures as fixtures } from '../helpers/repositoryFixtures.js';
+import type { SiemRepository } from '../../src/persistence/siem/SiemRepository.js';
+
 /** Service behavior uses a plain repository fake; live tests inject the real Prisma owner. */
 export function installSiemRepositoryStub(): void {
-  sinon.stub(require('../../src/persistence/siem/runtime'), 'getSiemRepository').callsFake(() => fixtures.siem ?? {
+  stubModule(siemRuntime, 'getSiemRepository').callsFake(() => fixtures.siem ?? {
     capture: async (row: unknown) => fixtures.SecurityEvent.create(row),
     findEvent: async (eventId: string, brandId: string) => fixtures.SecurityEvent.findOne({ eventId, brandId }),
     listEvents: async (where: object, skip: number, limit: number) => fixtures.SecurityEvent.find(where).sort('occurredAt DESC').skip(skip).limit(limit),

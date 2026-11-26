@@ -17,8 +17,8 @@ import {
   type ActionExecutionReport,
   type ActionExecutionResult,
   validateActionExecutionPolicy,
-} from '../../src/action-execution/index';
-import { RecordHookCoordinator } from '../../src/services/record-hooks/coordinator';
+} from '../../src/action-execution/index.js';
+import { RecordHookCoordinator } from '../../src/services/record-hooks/coordinator.js';
 
 const timestamp = '2026-01-01T00:00:00.000Z';
 

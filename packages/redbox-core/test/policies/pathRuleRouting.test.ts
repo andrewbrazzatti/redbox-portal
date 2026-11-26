@@ -3,8 +3,8 @@ import sinon from 'sinon';
 
 
 import path from 'node:path';
-import { PathRules } from '../../src/authorization/PathRules';
-import { BrandingModel } from '../../src/model/storage/BrandingModel';
+import { PathRules } from '../../src/authorization/PathRules.js';
+import { BrandingModel } from '../../src/model/storage/BrandingModel.js';
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 

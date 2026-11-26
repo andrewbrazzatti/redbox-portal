@@ -1,18 +1,19 @@
+import { stubModule } from '../support/native-module-stubs.js';
 import {
   hasActiveHttpRequest,
   drainHttpRequests,
   retainHttpRequestFollowup,
-} from '../../src/middleware/requestLifetime';
-import { repositoryFixtures } from '../helpers/repositoryFixtures';
+} from '../../src/middleware/requestLifetime.js';
+import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
 import assert from 'node:assert/strict';
 import * as sinon from 'sinon';
-import { AgendaQueue } from '../../src/queues/AgendaQueue';
-import { Services as Records } from '../../src/services/RecordsService';
-import { Services as Capture } from '../../src/services/SecurityEventService';
-import { Services as Prisma } from '../../src/persistence/storage/PrismaAttachmentRepository';
-import { StorageServiceResponse } from '../../src/StorageServiceResponse';
-import * as runtime from '../../src/persistence/runtime';
-import { createDomainFixture } from './testHelper';
+import { AgendaQueue } from '../../src/queues/AgendaQueue.js';
+import { Services as Records } from '../../src/services/RecordsService.js';
+import { Services as Capture } from '../../src/services/SecurityEventService.js';
+import { Services as Prisma } from '../../src/persistence/storage/PrismaAttachmentRepository.js';
+import { StorageServiceResponse } from '../../src/StorageServiceResponse.js';
+import * as runtime from '../../src/persistence/runtime.js';
+import { createDomainFixture } from './testHelper.js';
 import { createServer, get } from 'node:http';
 
 describe('Audit security follow-ups during drain', () => {
@@ -53,7 +54,7 @@ describe('Audit security follow-ups during drain', () => {
     return runtime.cleanupPersistence(owner);
   }
   function inspectIndexes() {
-    sinon.stub(runtime, 'mongoDatabase').resolves({
+    stubModule(runtime, 'mongoDatabase').resolves({
       listCollections: () => ({ next: async () => ({ name: 'agendaJobs' }) }),
       collection: () => ({
         listIndexes: () => ({
@@ -126,7 +127,7 @@ describe('Audit security follow-ups during drain', () => {
               },
             },
           },
-        } as unknown as import('../../src/persistence/prisma/client').CorePrismaClient;
+        } as unknown as import('../../src/persistence/prisma/client.js').CorePrismaClient;
         const attachments = new Prisma.PrismaAttachmentRepository(client, {
           log: app.log,
           emitAccessEvent: entry => capture.emitFromAttachmentAudit({ ...entry }),

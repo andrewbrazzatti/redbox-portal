@@ -52,7 +52,7 @@ function normalizePackageName(value: string): string {
 }
 
 function getPackageRoot(): string {
-  return path.resolve(__dirname, '..', '..');
+  return path.resolve(import.meta.dirname, '..', '..');
 }
 
 function getTemplateRoot(templateName: string): string {

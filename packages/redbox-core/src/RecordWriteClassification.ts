@@ -1,4 +1,4 @@
-import { isEqual } from 'lodash';
+import lodash from 'lodash';
 
 type AnyRecord = Record<string, unknown>;
 
@@ -68,11 +68,11 @@ export function classifyRecordWrite(
   before: Readonly<AnyRecord>,
   after: Readonly<AnyRecord>
 ): RecordWriteClassification {
-  if (!isEqual(before.metadata, after.metadata)) return 'record-metadata';
-  if (!isEqual(formContext(before), formContext(after))) return 'form-relevant-object-metadata';
+  if (!lodash.isEqual(before.metadata, after.metadata)) return 'record-metadata';
+  if (!lodash.isEqual(formContext(before), formContext(after))) return 'form-relevant-object-metadata';
 
-  const authorizationChanged = !isEqual(authorizationContext(before), authorizationContext(after));
-  const systemMetadataChanged = !isEqual(nonFormObjectMetadata(before), nonFormObjectMetadata(after));
+  const authorizationChanged = !lodash.isEqual(authorizationContext(before), authorizationContext(after));
+  const systemMetadataChanged = !lodash.isEqual(nonFormObjectMetadata(before), nonFormObjectMetadata(after));
   if (systemMetadataChanged) return 'non-form-system-metadata';
   if (authorizationChanged) return 'authorization-only';
   return 'no-change';

@@ -1,12 +1,15 @@
-import { sourceDirectory } from '../support/source-paths';
-import { brandingInput } from '../helpers/brandingInputs';
-import { repositoryFixtures } from '../helpers/repositoryFixtures';
+import { createRequire } from 'node:module';
+import { sourceDirectory } from '../support/source-paths.js';
+import { brandingInput } from '../helpers/brandingInputs.js';
+import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
+const require = createRequire(import.meta.url);
+
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 import zlib from 'zlib';
-import { createDomainFixture } from './testHelper';
-import { BrandingTypefaceError } from '../../src/services/BrandingTypefaceService';
-import type { BrandingTypefaceFace } from '../../src/model/BrandingTypeface';
+import { createDomainFixture } from './testHelper.js';
+import { BrandingTypefaceError } from '../../src/services/BrandingTypefaceService.js';
+import type { BrandingTypefaceFace } from '../../src/model/BrandingTypeface.js';
 
 function buildWoff2(
   tables: Array<{ tagIndex: number; origLength?: number }>,
@@ -20,7 +23,7 @@ function buildWoff2(
         ? 'italic'
         : 'regular';
   let font = require('node:fs').readFileSync(
-    require('node:path').resolve(sourceDirectory(__dirname), '../../../../test/resources/fonts/test-font-' + name + '.woff2')
+    require('node:path').resolve(sourceDirectory(import.meta.dirname), '../../../../test/resources/fonts/test-font-' + name + '.woff2')
   ) as Buffer;
   if (opts.metaXml) {
     const metadata = zlib.brotliCompressSync(Buffer.from(opts.metaXml));

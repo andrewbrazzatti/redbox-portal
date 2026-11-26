@@ -1,18 +1,21 @@
+import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import { MongoClient, ObjectId } from 'mongodb';
-import { ApplicationRuntime } from '../../src/application';
-import { AgendaQueue, prepareAgendaIndexes } from '../../src/queues';
-import { migrateQueuedRecordHooks, convertQueuedRecordHookData } from '../../src/queues/migrateRecordHooks';
-import { RecordTriggers, type RecordTriggersInput } from '../../src/records/RecordTriggers';
+import { ApplicationRuntime } from '../../src/application/index.js';
+import { AgendaQueue, prepareAgendaIndexes } from '../../src/queues/index.js';
+import { migrateQueuedRecordHooks, convertQueuedRecordHookData } from '../../src/queues/migrateRecordHooks.js';
+import { RecordTriggers, type RecordTriggersInput } from '../../src/records/RecordTriggers.js';
 import { nothingLogger } from '@researchdatabox/sails-ng-common';
-import { initializePersistence, persistenceStatus } from '../../src/persistence/runtime';
-import { initializeReferencePersistence, getReferenceRepositories } from '../../src/persistence/reference/runtime';
-import { ensureReferencePersistenceIndexes } from '../../src/persistence/reference/preflight';
-import { GridFSDriver } from '../../src/storage/GridFSDriver';
-import { FastifyHost } from '../../src/http/fastify/FastifyHost';
-import { trackHttpRequestWork } from '../../src/middleware/requestLifetime';
-import { persistenceOperation } from '../../src/persistence/runtime';
-import type { AgendaQueueConfig } from '../../src/config/agendaQueue.config';
+import { initializePersistence, persistenceStatus } from '../../src/persistence/runtime.js';
+import { initializeReferencePersistence, getReferenceRepositories } from '../../src/persistence/reference/runtime.js';
+import { ensureReferencePersistenceIndexes } from '../../src/persistence/reference/preflight.js';
+import { GridFSDriver } from '../../src/storage/GridFSDriver.js';
+import { FastifyHost } from '../../src/http/fastify/FastifyHost.js';
+import { trackHttpRequestWork } from '../../src/middleware/requestLifetime.js';
+import { persistenceOperation } from '../../src/persistence/runtime.js';
+import type { AgendaQueueConfig } from '../../src/config/agendaQueue.config.js';
+
+const require = createRequire(import.meta.url);
 
 const log = { warn() {}, verbose() {}, error() {}, info() {} };
 async function until(check: () => boolean | Promise<boolean>) {

@@ -1,28 +1,31 @@
+const require = createRequire(import.meta.url);
+
 const collaborators: any = {};
 const hooks = new Map<string, (...args: any[]) => unknown>();
-import { repositoryFixtures } from '../helpers/repositoryFixtures';
-import { createQueryObject } from './testHelper';
-import { installIdentityRepositoryMock } from '../helpers/identityMock';
+import { createRequire } from 'node:module';
+import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
+import { createQueryObject } from './testHelper.js';
+import { installIdentityRepositoryMock } from '../helpers/identityMock.js';
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
 import { inspect } from 'node:util';
 import * as sinon from 'sinon';
 import { defer, firstValueFrom, from, map, of } from 'rxjs';
-import { portalDataPlan } from '../../src/application/portal/data';
-import { portalDefaults, type PortalConfiguration } from '../../src/configuration/portal';
-import { ConfigModelRegistry } from '../../src/configuration/ConfigModelRegistry';
-import { recordServiceChronicle } from '../../src/utilities/serviceChronicle';
-import { AuthenticationAccounts, AuthenticationRejected } from '../../src/authentication/Accounts';
-import { getIdentityRepositories } from '../../src/persistence/identity/runtime';
+import { portalDataPlan } from '../../src/application/portal/data.js';
+import { portalDefaults, type PortalConfiguration } from '../../src/configuration/portal.js';
+import { ConfigModelRegistry } from '../../src/configuration/ConfigModelRegistry.js';
+import { recordServiceChronicle } from '../../src/utilities/serviceChronicle.js';
+import { AuthenticationAccounts, AuthenticationRejected } from '../../src/authentication/Accounts.js';
+import { getIdentityRepositories } from '../../src/persistence/identity/runtime.js';
 import type { FastifyRequest as Request } from 'fastify';
-import { RBValidationError } from '../../src/model/RBValidationError';
-import { Services as EmailServices } from '../../src/services/EmailService';
-import { Services as TriggerServices } from '../../src/services/TriggerService';
-import { Services as RecordsServices } from '../../src/services/RecordsService';
-import { Services as SolrServices } from '../../src/services/SolrSearchService';
-import { RequestChronicleHelper, RequestChronicleOptions } from '../../src/utilities/RequestChronicle';
-import { currentRequestChronicle, runWithRequestChronicle } from '../../src/utilities/RequestChronicleContext';
-import { createSinonStubLogger } from '../logger.test';
+import { RBValidationError } from '../../src/model/RBValidationError.js';
+import { Services as EmailServices } from '../../src/services/EmailService.js';
+import { Services as TriggerServices } from '../../src/services/TriggerService.js';
+import { Services as RecordsServices } from '../../src/services/RecordsService.js';
+import { Services as SolrServices } from '../../src/services/SolrSearchService.js';
+import { RequestChronicleHelper, RequestChronicleOptions } from '../../src/utilities/RequestChronicle.js';
+import { currentRequestChronicle, runWithRequestChronicle } from '../../src/utilities/RequestChronicleContext.js';
+import { createSinonStubLogger } from '../logger.test.js';
 
 class TestService {
   constructor(private readonly log: ReturnType<typeof createSinonStubLogger>) {}
@@ -263,17 +266,12 @@ describe('Request chronicles in services', () => {
     });
   }
 
-  it('shares context with a separately loaded module copy', () => {
-    const modulePath = require.resolve('../../src/utilities/RequestChronicleContext');
-    const originalModule = require.cache[modulePath];
-    delete require.cache[modulePath];
-    try {
-      const copy: typeof import('../../src/utilities/RequestChronicleContext') = require(modulePath);
-      const item = helper('module-copy');
-      runWithRequestChronicle(item, () => assert.equal(copy.currentRequestChronicle(), item));
-    } finally {
-      require.cache[modulePath] = originalModule;
-    }
+  it('shares context with a separately loaded module copy', async () => {
+    const url = new URL('../../src/utilities/RequestChronicleContext.js?copy', import.meta.url);
+    const copy: typeof import('../../src/utilities/RequestChronicleContext.js') = await import(url.href);
+    assert.notEqual(copy.runWithRequestChronicle, runWithRequestChronicle);
+    const item = helper('module-copy');
+    runWithRequestChronicle(item, () => assert.equal(copy.currentRequestChronicle(), item));
   });
 
   it('captures email rendering failures without logging template data or changing the result', async () => {

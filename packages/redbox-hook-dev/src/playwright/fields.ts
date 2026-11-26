@@ -4,7 +4,7 @@ import type {
   SimpleInputFormComponentDefinitionFrame,
   SaveButtonFormComponentDefinitionFrame,
 } from '@researchdatabox/sails-ng-common';
-import type { ScenarioNames } from './types';
+import type { ScenarioNames } from './types.js';
 
 export function textField(
   name: string,

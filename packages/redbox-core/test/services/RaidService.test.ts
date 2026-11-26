@@ -1,15 +1,18 @@
+import { createRequire } from 'node:module';
 import _ from 'lodash';
+const require = createRequire(import.meta.url);
+
 const collaborators: any = {};
-import { createSinonStubLogger } from '../logger.test';
+import { createSinonStubLogger } from '../logger.test.js';
 
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 import * as sinon from 'sinon';
 import { Effect, Layer } from 'effect';
-import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture } from './testHelper';
+import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture } from './testHelper.js';
 import { RaidApi } from '@researchdatabox/raido-openapi-generated-node';
-import { RaidRecordRepositoryTag } from '../../src/services/raid-v2/tags';
-import type { RaidRecordRepository } from '../../src/services/raid-v2/types';
+import { RaidRecordRepositoryTag } from '../../src/services/raid-v2/tags.js';
+import type { RaidRecordRepository } from '../../src/services/raid-v2/types.js';
 
 describe('RaidService', function () {
   let fixture: any;

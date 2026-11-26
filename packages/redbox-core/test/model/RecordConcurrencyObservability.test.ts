@@ -5,7 +5,7 @@ import {
   emitRecordConcurrencyEvent,
   recordConcurrencyMetricLabels,
   type RecordConcurrencyEvent,
-} from '../../src/RecordConcurrencyObservability';
+} from '../../src/RecordConcurrencyObservability.js';
 
 describe('RecordConcurrencyObservability', () => {
   const event = (overrides: Partial<RecordConcurrencyEvent> = {}): RecordConcurrencyEvent => ({

@@ -1,6 +1,6 @@
 import type { PersistenceOwner } from '@researchdatabox/redbox-core/extensions/storage';
 import assert from 'node:assert/strict';
-import { storageIndexes } from '../../src/persistence/preflight';
+import { storageIndexes } from '../../src/persistence/preflight.js';
 
 describe('configured storage index descriptors', () => {
   for (const field of ['indices', 'deletedRecordIndices', 'recordIdentityIndices']) {

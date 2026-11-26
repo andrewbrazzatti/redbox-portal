@@ -1,10 +1,10 @@
-import { Services } from '../../src/persistence/storage/PrismaAttachmentRepository';
-import { repositoryFixtures } from './repositoryFixtures';
-import { PersistenceError } from '../../src/persistence/errors';
-import { fixtureResult } from './serviceRepositories';
+import { Services } from '../../src/persistence/storage/PrismaAttachmentRepository.js';
+import { repositoryFixtures } from './repositoryFixtures.js';
+import { PersistenceError } from '../../src/persistence/errors.js';
+import { fixtureResult } from './serviceRepositories.js';
 /** Inject plain physical operations into the real Prisma journal protocol.
  * Physical codecs and client behavior have separate live-database coverage. */
-export function attachmentFixture(audit: import('../../src/persistence/storage/PrismaAttachments').AttachmentAuditInput = { log: console }) {
+export function attachmentFixture(audit: import('../../src/persistence/storage/PrismaAttachments.js').AttachmentAuditInput = { log: console }) {
   const repository: any = new Services.PrismaAttachmentRepository({
     orm: {
       attachmentmetadata: {

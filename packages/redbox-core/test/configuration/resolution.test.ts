@@ -1,11 +1,12 @@
-import { sourceDirectory } from '../support/source-paths';
+import { sourceDirectory } from '../support/source-paths.js';
 import assert from 'node:assert/strict';
-import { z } from 'zod';
-import { portalSchema, portalDefaults } from '../../src/configuration/portal';
+import zod = require('zod');
+import z = zod.z;
+import { portalSchema, portalDefaults } from '../../src/configuration/portal.js';
 import { execFileSync } from 'node:child_process';
-import { loadStartupConfiguration } from '../../src/configuration/loading';
-import { ConfigurationError, resolveStartupConfiguration } from '../../src/configuration';
-import { resolveExtensionData, type ExtensionDataProvider } from '../../src/extensions/resolution';
+import { loadStartupConfiguration } from '../../src/configuration/loading.js';
+import { ConfigurationError, resolveStartupConfiguration } from '../../src/configuration/index.js';
+import { resolveExtensionData, type ExtensionDataProvider } from '../../src/extensions/resolution.js';
 
 const schema = z
   .object({
@@ -261,7 +262,7 @@ describe('offline awaited configuration loading', () => {
       assert(!Object.keys(require.cache).some(p => /\/redbox-core\/(?:dist\/)?(?:compat\/|CoreBase\.js$|dist\/index\.js$)/.test(p)));
     `,
       ],
-      { cwd: sourceDirectory(__dirname) + '/../..', stdio: 'pipe' }
+      { cwd: sourceDirectory(import.meta.dirname) + '/../..', stdio: 'pipe' }
     );
   });
   it('awaits native ESM top-level work and CommonJS files without acquiring resources', async () => {

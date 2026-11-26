@@ -1,14 +1,17 @@
+import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import { MongoClient, ObjectId } from 'mongodb';
 import { firstValueFrom, isObservable } from 'rxjs';
 import * as sinon from 'sinon';
-import { createSinonStubLogger } from '../logger.test';
-import { pilotConfiguration, capturePilotResult } from './pilotFixture';
-const { RecordTypes }: typeof import('../../src/recordTypes') = require('../../dist/recordTypes');
-const { ApplicationRuntime }: typeof import('../../src/application') = require('../../dist/application');
-const { FastifyHost }: typeof import('../../src/http/fastify/FastifyHost') = require('../../dist/http/fastify/FastifyHost');
-const { initializeReferencePersistence, getReferenceRepositories }: typeof import('../../src/persistence/reference/runtime') = require('../../dist/persistence/reference/runtime');
-const { referenceIndexes }: typeof import('../../src/persistence/reference/preflight') = require('../../dist/persistence/reference/preflight');
+import { createSinonStubLogger } from '../logger.test.js';
+import { pilotConfiguration, capturePilotResult } from './pilotFixture.js';
+const require = createRequire(import.meta.url);
+
+const { RecordTypes }: typeof import('../../src/recordTypes/index.js') = require('../../dist/recordTypes');
+const { ApplicationRuntime }: typeof import('../../src/application/index.js') = require('../../dist/application');
+const { FastifyHost }: typeof import('../../src/http/fastify/FastifyHost.js') = require('../../dist/http/fastify/FastifyHost');
+const { initializeReferencePersistence, getReferenceRepositories }: typeof import('../../src/persistence/reference/runtime.js') = require('../../dist/persistence/reference/runtime');
+const { referenceIndexes }: typeof import('../../src/persistence/reference/preflight.js') = require('../../dist/persistence/reference/preflight');
 
 describe('compiled owned record types on real MongoDB', function () {
   this.timeout(30000);

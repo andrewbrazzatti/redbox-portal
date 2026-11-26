@@ -1,5 +1,5 @@
-import { scenarioForm, textField } from '../fields';
-import type { ScenarioNames } from '../types';
+import { scenarioForm, textField } from '../fields.js';
+import type { ScenarioNames } from '../types.js';
 
 export function initialisationForm(names: ScenarioNames) {
   return scenarioForm(names, [

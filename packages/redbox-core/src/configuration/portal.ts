@@ -1,7 +1,9 @@
-import { z } from 'zod';
-import Ajv from 'ajv';
-import { DateTime } from 'luxon';
-import domainSchema from './portal-domains.schema.json';
+import zod = require('zod');
+import z = zod.z;
+import ajv = require('ajv');
+import luxon = require('luxon');
+import DateTime = luxon.DateTime;
+import domainSchema from './portal-domains.schema.json' with { type: 'json' };
 import type { PortalDomainConfiguration } from './PortalDomainConfiguration.js';
 import { appmode } from '../config/appmode.config.js';
 import { api } from '../config/api.config.js';
@@ -409,7 +411,7 @@ export const portalSchema = deploymentSchema
   .strict();
 const completePortalSchema = portalSchema.extend({ redboxSession: sessionSchema });
 export type PortalConfiguration = z.infer<typeof completePortalSchema> & PortalDomainConfiguration;
-const validateDomains = new Ajv({
+const validateDomains = new ajv.default({
   strict: false,
   allErrors: false,
   formats: {

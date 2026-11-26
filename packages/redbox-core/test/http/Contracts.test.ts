@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { z } from 'zod';
-import { getMergedApiRoutes } from '../../src/api-routes/route-registry';
-import { getRecordTypeRoute } from '../../src/api-routes/groups/recordtypes';
-import { validateApiRouteRequest } from '../../src/api-routes/validation';
+import zod = require('zod');
+import z = zod.z;
+import { getMergedApiRoutes } from '../../src/api-routes/route-registry.js';
+import { getRecordTypeRoute } from '../../src/api-routes/groups/recordtypes.js';
+import { validateApiRouteRequest } from '../../src/api-routes/validation.js';
 
 describe('standalone HTTP contracts', () => {
   it('validates minimal inputs, missing and repeated names, and declared fallback precedence', () => {

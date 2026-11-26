@@ -1,6 +1,6 @@
 let expect: Chai.ExpectStatic;
 
-import { normalizeSource, normalizeCategory, normalizeCrosswalk, normalizeMapping, normalizeSyncRun, isAllowedSyncRunTransition } from '../../src/persistence/vocabulary/normalization';
+import { normalizeSource, normalizeCategory, normalizeCrosswalk, normalizeMapping, normalizeSyncRun, isAllowedSyncRunTransition } from '../../src/persistence/vocabulary/normalization.js';
 const normalize = { figsharevocabularysource: normalizeSource, figsharevocabularycategory: normalizeCategory, figsharevocabularycrosswalk: normalizeCrosswalk, figsharevocabularycrosswalkmapping: normalizeMapping, figsharevocabularysyncrun: normalizeSyncRun };
 function runHook(collection: keyof typeof normalize, hook: string, record: Record<string, unknown>) {
   try { normalize[collection](record, hook === 'beforeCreate'); return { record, error: undefined }; }

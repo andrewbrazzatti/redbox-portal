@@ -3,9 +3,9 @@ const collaborators: any = {};
 let fixture: any;
 import * as sinon from 'sinon';
 import { of, throwError, firstValueFrom } from 'rxjs';
-import { Services, EmailChannel, IntegrationNotificationPayload } from '../../src/services/IntegrationNotificationService';
-import { restoreRepositoryFixtures, createDomainFixture, installRepositoryFixtures } from './testHelper';
-import {createSinonStubLogger} from "../logger.test";
+import { Services, EmailChannel, IntegrationNotificationPayload } from '../../src/services/IntegrationNotificationService.js';
+import { restoreRepositoryFixtures, createDomainFixture, installRepositoryFixtures } from './testHelper.js';
+import {createSinonStubLogger} from "../logger.test.js";
 
 let expect!: Chai.ExpectStatic;
 

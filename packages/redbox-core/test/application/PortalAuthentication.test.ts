@@ -1,29 +1,30 @@
+import { spyModule, stubModule } from '../support/native-module-stubs.js';
 import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import sinon from 'sinon';
-import { sign } from 'jsonwebtoken';
+import jwt from 'jsonwebtoken';
 import { nothingLogger } from '@researchdatabox/sails-ng-common';
-import { BrandingModel } from '../../src/model/storage/BrandingModel';
-import { AuthenticationAccounts } from '../../src/authentication/Accounts';
-import type { AuthBrandConfig } from '../../src/authentication/Accounts';
-import { loadPortalConfiguration } from '../../src/configuration/portal';
-import * as identityPersistence from '../../src/persistence/identity/runtime';
+import { BrandingModel } from '../../src/model/storage/BrandingModel.js';
+import { AuthenticationAccounts } from '../../src/authentication/Accounts.js';
+import type { AuthBrandConfig } from '../../src/authentication/Accounts.js';
+import { loadPortalConfiguration } from '../../src/configuration/portal.js';
+import * as identityPersistence from '../../src/persistence/identity/runtime.js';
 
 import fastify from 'fastify';
-import { createDefaultPortalApplication, createDefaultPortalHost } from '../../src/application/portal';
-import { nativeBindingFixture } from './nativeBindingFixture';
-import * as sessions from '../../src/http/fastify/session';
-import * as nativeAuth from '../../src/http/fastify/authentication';
-import * as controllerComposition from '../../src/http/fastify/composition';
-import { referenceProductionFixture } from '../http/fastify/referenceProductionFixture';
-import { withoutSideEffects } from '../http/fastify/noSideEffects';
-import { referenceReadDeclarations } from '../../src/http/referenceRoutes';
-import { bootstrapDefaultAdministrator } from '../../src/identity/bootstrap';
+import { createDefaultPortalApplication, createDefaultPortalHost } from '../../src/application/portal/index.js';
+import { nativeBindingFixture } from './nativeBindingFixture.js';
+import * as sessions from '../../src/http/fastify/session.js';
+import * as nativeAuth from '../../src/http/fastify/authentication.js';
+import * as controllerComposition from '../../src/http/fastify/composition.js';
+import { referenceProductionFixture } from '../http/fastify/referenceProductionFixture.js';
+import { withoutSideEffects } from '../http/fastify/noSideEffects.js';
+import { referenceReadDeclarations } from '../../src/http/referenceRoutes.js';
+import { bootstrapDefaultAdministrator } from '../../src/identity/bootstrap.js';
 import { createHash } from 'node:crypto';
 import { firstValueFrom } from 'rxjs';
-import { persistenceStatus } from '../../src/persistence/runtime';
+import { persistenceStatus } from '../../src/persistence/runtime.js';
 
 const local = { usernameField: 'username', passwordField: 'password', postLoginRedir: 'researcher/home' };
 const startup = { active: [], local };
@@ -66,13 +67,13 @@ async function binding(
       getBrand: (name: string) => brands[name] } as never);
     sandbox.stub(ref.appConfigs, 'get').returns({ getAppConfigurationForBrand: (name: string) => ({ auth: settings[name] }) } as never);
     sandbox.stub(f.portal.data.accounts, 'get').returns(accounts);
-    sandbox.stub(identityPersistence, 'getIdentityRepositories').returns({} as never);
+    stubModule(identityPersistence, 'getIdentityRepositories', sandbox).returns({} as never);
     // This is an offline binding check. Actual persistence/session behavior is
     // exercised by the real production hosts in the callback tests below.
-    sandbox.stub(sessions, 'prepareNativeSessions').resolves({} as never);
-    const composition = sandbox.spy(controllerComposition, 'createControllerHost');
-    const authentication = sandbox.spy(nativeAuth, 'prepareNativeAuthentication');
-    const actions = sandbox.spy(nativeAuth, 'createNativeAuthenticationActions');
+    stubModule(sessions, 'prepareNativeSessions', sandbox).resolves({} as never);
+    const composition = spyModule(controllerComposition, 'createControllerHost', sandbox);
+    const authentication = spyModule(nativeAuth, 'prepareNativeAuthentication', sandbox);
+    const actions = spyModule(nativeAuth, 'createNativeAuthenticationActions', sandbox);
     host = await createDefaultPortalHost(f.portal);
     assert.equal(host.host.constructor.name, 'FastifyHost');
     const options = composition.firstCall.args[1];
@@ -205,7 +206,7 @@ async function callbackFixture(denied: boolean) {
   let restoreConfig = () => {};
   const f = await referenceProductionFixture(true, undefined, () => {
     const prepare = sessions.prepareNativeSessions;
-    sandbox.stub(sessions, 'prepareNativeSessions').callsFake(async (...args) => {
+    stubModule(sessions, 'prepareNativeSessions', sandbox).callsFake(async (...args) => {
       const store = await prepare(...args);
       const configs = portal.data.reference.appConfigs.get();
       const get = configs.getAppConfigurationForBrand.bind(configs);
@@ -266,7 +267,7 @@ describe('validated AAF callback context in production composition', function ()
       const f = await callbackFixture(false);
       try {
         const headers = await callbackHeaders(f, source, 'rdmp');
-        const assertion = sign({ sub: 'aaf-subject', 'https://aaf.edu.au/attributes': {
+        const assertion = jwt.sign({ sub: 'aaf-subject', 'https://aaf.edu.au/attributes': {
           mail: 'person@example.invalid', cn: 'AAF Person' } }, hydrated.aaf.opts.secretOrKey,
           { issuer: 'https://rapid.aaf.edu.au', expiresIn: '5m' });
         const send = () => fetch(f.url + '/user/login_aaf' + (source === 'query' ? '?branding=other&portal=rdmp' : ''), {
@@ -305,7 +306,7 @@ describe('rejected AAF callback context in production composition', function () 
         const f = await callbackFixture(true);
         try {
           const headers = await callbackHeaders(f, source, 'catalog');
-          const assertion = reason === 'assertion' ? 'invalid' : sign({ sub: 'subject',
+          const assertion = reason === 'assertion' ? 'invalid' : jwt.sign({ sub: 'subject',
             'https://aaf.edu.au/attributes': { mail: 'person@denied.invalid', cn: 'Denied Person' } },
             hydrated.aaf.opts.secretOrKey, { issuer: 'https://rapid.aaf.edu.au', expiresIn: '5m' });
           const collection = f.client.db().collection('referenceSessions');

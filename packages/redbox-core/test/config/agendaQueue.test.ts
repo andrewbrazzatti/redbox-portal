@@ -1,7 +1,10 @@
-import { sourceDirectory } from '../support/source-paths';
+import { createRequire } from 'node:module';
+import { sourceDirectory } from '../support/source-paths.js';
+const require = createRequire(import.meta.url);
+
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
-import { agendaQueue, BRANDING_TYPEFACE_RECONCILE_JOB_NAME } from '../../src/config/agendaQueue.config';
+import { agendaQueue, BRANDING_TYPEFACE_RECONCILE_JOB_NAME } from '../../src/config/agendaQueue.config.js';
 
 describe('Agenda queue branding typeface reconciliation', function () {
   it('registers the daily orphan reconciliation job exactly once', function () {
@@ -27,7 +30,7 @@ describe('Agenda queue branding typeface reconciliation', function () {
 
   it('has no in-process timeout cleanup in the service', async function () {
     const source = require('fs').readFileSync(
-      require('path').join(sourceDirectory(__dirname), '..', '..', 'src', 'branding', 'BrandingTypeface.ts'),
+      require('path').join(sourceDirectory(import.meta.dirname), '..', '..', 'src', 'branding', 'BrandingTypeface.ts'),
       'utf8'
     );
     expect(source).to.not.contain('setTimeout');

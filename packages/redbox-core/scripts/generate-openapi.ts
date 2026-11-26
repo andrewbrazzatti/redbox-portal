@@ -1,8 +1,11 @@
-import type { ApiRouteConfiguration } from '../src/api-routes';
+import { createRequire } from 'node:module';
+import type { ApiRouteConfiguration } from '../src/api-routes/index.js';
 import SwaggerParser from '@apidevtools/swagger-parser';
 import fs from 'fs-extra';
 import path from 'path';
 import yaml from 'yaml';
+
+const require = createRequire(import.meta.url);
 
 export interface GenerateOpenApiOptions {
   outDir: string;
@@ -62,14 +65,14 @@ function resolveOutputDirectory(): string {
     return path.resolve(process.cwd(), configuredOutDir);
   }
 
-  return path.resolve(__dirname, '../../../../..', 'support', 'docs', 'generated', 'api');
+  return path.resolve(import.meta.dirname, '../../../../..', 'support', 'docs', 'generated', 'api');
 }
 
 async function loadApiDocBuilders(): Promise<{
   buildMergedApiOpenApiDocumentImpl: BuildMergedApiOpenApiDocumentImpl;
   buildMergedApiBlueprintImpl: BuildMergedApiBlueprintImpl;
 }> {
-  const apiRoutesModule = require('../src/api-routes') as typeof import('../src/api-routes');
+  const apiRoutesModule = require('../src/api-routes') as typeof import('../src/api-routes/index.js');
   return {
     buildMergedApiOpenApiDocumentImpl: apiRoutesModule.buildMergedApiOpenApiDocument,
     buildMergedApiBlueprintImpl: apiRoutesModule.buildMergedApiBlueprint,
@@ -148,7 +151,7 @@ async function main() {
   });
 }
 
-if (require.main === module) {
+if (import.meta.main) {
   main().catch(err => {
     // eslint-disable-next-line no-console
     console.error(err);

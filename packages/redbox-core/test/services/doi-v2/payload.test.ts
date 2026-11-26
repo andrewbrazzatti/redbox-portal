@@ -1,5 +1,5 @@
-import { buildDoiPayload } from '../../../src/services/doi-v2/payload';
-import { createDefaultBinding, type DoiProfile } from '../../../src/configmodels/DoiPublishing';
+import { buildDoiPayload } from '../../../src/services/doi-v2/payload.js';
+import { createDefaultBinding, type DoiProfile } from '../../../src/configmodels/DoiPublishing.js';
 
 let expect!: Chai.ExpectStatic;
 

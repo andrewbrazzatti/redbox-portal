@@ -1,18 +1,18 @@
-import { sourceDirectory } from '../../support/source-paths';
+import { sourceDirectory } from '../../support/source-paths.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { integrationDeclarations } from '../../../src/http/integrationRoutes';
-import * as controllers from '../../../src/http/controllers/IntegrationControllers';
-import { apiRouteRegistrations, composeRoutes } from '../../../src/http/fastify/routes';
-import { coreRoutePrecedence } from '../../../src/http/fastify/precedence';
-import { portalHttpPolicies } from '../../../src/application/portal/httpPolicies';
-import { nativePolicyNames } from '../../../src/http/fastify/policies';
+import { integrationDeclarations } from '../../../src/http/integrationRoutes.js';
+import * as controllers from '../../../src/http/controllers/IntegrationControllers.js';
+import { apiRouteRegistrations, composeRoutes } from '../../../src/http/fastify/routes.js';
+import { coreRoutePrecedence } from '../../../src/http/fastify/precedence.js';
+import { portalHttpPolicies } from '../../../src/application/portal/httpPolicies.js';
+import { nativePolicyNames } from '../../../src/http/fastify/policies.js';
 describe('FM-027 declaration-derived production integration bindings', () => {
   it('binds all 70 assigned declarations once and retains complete API inventory closure after FM-034', async () => {
     const inventory = JSON.parse(
       readFileSync(
-        path.resolve(sourceDirectory(__dirname), '../../../../../support/specs/fastify-migration/evidence/FM-002.inventory.json'),
+        path.resolve(sourceDirectory(import.meta.dirname), '../../../../../support/specs/fastify-migration/evidence/FM-002.inventory.json'),
         'utf8'
       )
     );

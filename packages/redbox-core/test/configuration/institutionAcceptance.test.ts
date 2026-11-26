@@ -5,11 +5,11 @@ import {
   resolveStartupConfiguration,
   deploymentSchema,
   deploymentDefaults,
-} from '../../src/configuration';
-import { loadPortalConfiguration } from '../../src/configuration/portal';
-import { Services } from '../../src/storage/StorageManager';
-import { FigsharePublishing } from '../../src/configmodels/FigsharePublishing';
-import { resolveFigsharePublishingConfigData } from '../../src/queries/FigshareStatus';
+} from '../../src/configuration/index.js';
+import { loadPortalConfiguration } from '../../src/configuration/portal.js';
+import { Services } from '../../src/storage/StorageManager.js';
+import { FigsharePublishing } from '../../src/configmodels/FigsharePublishing.js';
+import { resolveFigsharePublishingConfigData } from '../../src/queries/FigshareStatus.js';
 
 const env = { REDBOX_SESSION_SECRET: 'institution-acceptance-disposable-session-secret' };
 const load = (config: Record<string, unknown>) =>

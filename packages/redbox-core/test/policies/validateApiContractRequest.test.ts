@@ -3,7 +3,7 @@ import sinon from 'sinon';
 
 
 import path from 'node:path';
-import { registerCoreApiRoutes, validateApiRouteRequest, type ApiRequestInput } from '../../src/api-routes';
+import { registerCoreApiRoutes, validateApiRouteRequest, type ApiRequestInput } from '../../src/api-routes/index.js';
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 const routes = registerCoreApiRoutes();

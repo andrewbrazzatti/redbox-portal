@@ -1,6 +1,4 @@
-"use strict";
-
-module.exports = {
+const config = {
     require: "chai",
     recursive: true,
     slow: 2000,
@@ -12,10 +10,13 @@ module.exports = {
 if (process.env.CI === "true") {
     console.log("Mocha running in CI.");
     // (For CI) Run mocha and write results to a junit format file:
-    module.exports["reporter"] = "mocha-junit-reporter";
-    module.exports["reporter-option"] = "mochaFile=/opt/redbox-portal/node_modules/@researchdatabox/sails-hook-redbox-storage-mongo/support/junit/unit-mocha.xml";
+    config["reporter"] = "mocha-junit-reporter";
+    config["reporter-option"] = "mochaFile=/opt/redbox-portal/node_modules/@researchdatabox/sails-hook-redbox-storage-mongo/support/junit/unit-mocha.xml";
 } else {
     console.log("Mocha running in local dev.");
     // (For development) Run mocha and show the results on stdout:
-    module.exports["reporter"] = "spec";
+    config["reporter"] = "spec";
 }
+
+export default config;
+export { config as "module.exports" };

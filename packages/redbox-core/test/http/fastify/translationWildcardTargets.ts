@@ -1,15 +1,18 @@
-import { sourcePath } from '../../support/source-paths';
-import { assertGolden, goldenControls } from './goldenContracts';
+import { createRequire } from 'node:module';
+import { sourcePath } from '../../support/source-paths.js';
+import { assertGolden, goldenControls } from './goldenContracts.js';
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { BrandingModel } from '../../../src/model/storage/BrandingModel';
-import { portalHttpPolicies } from '../../../src/application/portal/httpPolicies';
-import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture';
+import { BrandingModel } from '../../../src/model/storage/BrandingModel.js';
+import { portalHttpPolicies } from '../../../src/application/portal/httpPolicies.js';
+import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture.js';
 
-import { session } from './mutationDifferentialSupport';
-import { wildcardRequestTargets } from './wildcardRequestTargets';
-import type { Wire } from './AssetDifferentialMongo.test';
+import { session } from './mutationDifferentialSupport.js';
+import { wildcardRequestTargets } from './wildcardRequestTargets.js';
+import type { Wire } from './AssetDifferentialMongo.test.js';
+const require = createRequire(import.meta.url);
+
 const audit = require('../../../../support/specs/fastify-migration/evidence/reconcile-FM-028.cjs');
 type Exchange = (
   url: string,
@@ -139,7 +142,7 @@ export function declareTranslationWildcardTargets(wire: Exchange, normalize: (va
               const actual = results[0][index];
               assertGolden('translation-targets', profile + ':' + index, actual);
               assert(actual, 'Every target was exercised');
-              const expected = require(sourcePath(__dirname, 'fixtures/translation-responses.json'))[profile][index];
+              const expected = require(sourcePath(import.meta.dirname, 'fixtures/translation-responses.json'))[profile][index];
               assert.deepEqual(c, expected.input, 'Frozen translation request identity');
               assert.deepEqual(actual, expected.output, 'Frozen translation wire and persisted-state contract');
               assert.equal(

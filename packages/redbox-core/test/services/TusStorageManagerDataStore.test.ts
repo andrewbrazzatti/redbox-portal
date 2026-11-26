@@ -3,11 +3,11 @@ import { createRequire } from 'node:module';
 import * as sinon from 'sinon';
 import { Upload, ERRORS } from '@tus/server';
 
-const testRequire = createRequire(__filename);
+const testRequire = createRequire(import.meta.filename);
 const { TusStorageManagerDataStore } = testRequire(
   '../../src/storage/TusStorageManagerDataStore'
-) as typeof import('../../src/storage/TusStorageManagerDataStore');
-const { createSinonStubLogger } = testRequire('../logger.test') as typeof import('../logger.test');
+) as typeof import('../../src/storage/TusStorageManagerDataStore.js');
+const { createSinonStubLogger } = testRequire('../logger.test') as typeof import('../logger.test.js');
 
 let expect: Chai.ExpectStatic;
 

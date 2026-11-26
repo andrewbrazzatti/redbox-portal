@@ -1,8 +1,11 @@
+import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
-import { uploadDeclarations } from '../../../src/http/uploadRoutes';
-import { coreRouteName } from '../../../src/http/fastify/routes';
-import { StaticOwnershipTable } from '../../../src/http/fastify/staticOwnership';
-import type { ResolvedPortalInstallation } from '../../../src/application/portal/installation';
+import { uploadDeclarations } from '../../../src/http/uploadRoutes.js';
+import { coreRouteName } from '../../../src/http/fastify/routes.js';
+import { StaticOwnershipTable } from '../../../src/http/fastify/staticOwnership.js';
+import type { ResolvedPortalInstallation } from '../../../src/application/portal/installation.js';
+const require = createRequire(import.meta.url);
+
 const audit: {
   offlineApplication(): Promise<{ portal: { installation: ResolvedPortalInstallation }; close(): Promise<void> }>;
 } = require('../../../../support/specs/fastify-migration/evidence/reconcile-FM-031.cjs');

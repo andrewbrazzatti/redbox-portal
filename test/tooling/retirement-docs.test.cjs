@@ -23,7 +23,7 @@ function temporary(work) {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 }
-function compileAndRun(code) {
+function compileAndRun(code, moduleMode = 'Node16') {
   return temporary(dir => {
     fs.symlinkSync(path.join(root, 'node_modules'), path.join(dir, 'node_modules'), 'dir');
     fs.writeFileSync(path.join(dir, 'sample.ts'), code);
@@ -32,8 +32,8 @@ function compileAndRun(code) {
       JSON.stringify({
         compilerOptions: {
           target: 'ES2024',
-          module: 'Node16',
-          moduleResolution: 'Node16',
+          module: moduleMode,
+          moduleResolution: moduleMode,
           strict: true,
           skipLibCheck: true,
           types: ['node'],
@@ -217,10 +217,11 @@ test('Figshare technical guide uses the concrete crosswalk binding input', async
   const guide = wiki('Figshare-Service-Technical-Guide');
   assert.doesNotMatch(guide, /through the sails|_exportedMethods/);
   assert.match(guide, /Internal core binding excerpt; local resolver and binding-factory imports are omitted/);
-  const implementation = path.join(root, 'packages/redbox-core/dist/integrations/figshare/bindings');
+  const implementation = path.join(root, 'packages/redbox-core/dist/integrations/figshare/bindings.js');
   const imports = `import { createFigshareBindings, type CrosswalkResolver } from ${JSON.stringify(implementation)};\n`;
   const { resolveExampleCrosswalk } = compileAndRun(
-    imports + sample(guide, 'export async function resolveExampleCrosswalk')
+    imports + sample(guide, 'export async function resolveExampleCrosswalk'),
+    'NodeNext'
   );
   const result = await resolveExampleCrosswalk({
     resolveCrosswalkValues: async () => ({

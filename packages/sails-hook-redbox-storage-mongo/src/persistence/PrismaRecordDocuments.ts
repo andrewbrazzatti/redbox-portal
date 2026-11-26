@@ -6,7 +6,7 @@ import {
 } from '@researchdatabox/redbox-core/extensions/storage';
 import type { StoragePrismaClient } from '@researchdatabox/redbox-core/extensions/storage';
 import type { Document } from 'mongodb';
-import type { RecordDocuments } from './RecordDocuments';
+import type { RecordDocuments } from './RecordDocuments.js';
 
 /** Record CRUD uses model APIs, including atomic returning updates.
  * The atomic removed snapshot uses a typed plan to preserve field presence.

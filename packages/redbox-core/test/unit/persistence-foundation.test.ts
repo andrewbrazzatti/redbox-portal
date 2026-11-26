@@ -1,18 +1,21 @@
-import type { PersistenceOwner } from '../../src/persistence/owner';
+import { createRequire } from 'node:module';
+import type { PersistenceOwner } from '../../src/persistence/owner.js';
 import assert from 'node:assert/strict';
 import { createSecureContext } from 'node:tls';
-import { definePersistenceGroup } from '../../src/persistence/groupRuntime';
+import { definePersistenceGroup } from '../../src/persistence/groupRuntime.js';
 import * as sinon from 'sinon';
-import { resolveDatastore } from '../../src/persistence/mongodb/configuration';
-import { assertPersistenceConfiguration } from '../../src/persistence/selection';
+import { resolveDatastore } from '../../src/persistence/mongodb/configuration.js';
+import { assertPersistenceConfiguration } from '../../src/persistence/selection.js';
 import {
   initializePersistence,
   cleanupPersistence,
   registerPersistenceResource,
   persistenceOperation,
   mongoDatabase,
-} from '../../src/persistence/runtime';
+} from '../../src/persistence/runtime.js';
 import { MongoClient } from 'mongodb';
+
+const require = createRequire(import.meta.url);
 
 function app(config: PersistenceOwner['config'] = {}): PersistenceOwner {
   return { config, log: { warn() {} } };
@@ -137,21 +140,16 @@ describe('driver persistence foundation', function () {
     assert.deepEqual(order, ['drain', 'close']);
     assert.throws(() => registerPersistenceResource(application, 'late', { close: async () => {} }), /shutdown/);
     await initializePersistence(application);
-    const modulePath = require.resolve('../../src/persistence/runtime');
-    const saved = require.cache[modulePath];
-    try {
-      delete require.cache[modulePath];
-      const loaded: typeof import('../../src/persistence/runtime') = require(modulePath);
-      registerPersistenceResource(application, 'reload', {
-        close: async () => {
-          order.push('reload');
-        },
-      });
-      await loaded.cleanupPersistence(application);
-      assert.equal(order.at(-1), 'reload');
-    } finally {
-      require.cache[modulePath] = saved;
-    }
+    const url = new URL('../../src/persistence/runtime.js?copy', import.meta.url);
+    const loaded: typeof import('../../src/persistence/runtime.js') = await import(url.href);
+    assert.notEqual(loaded.cleanupPersistence, cleanupPersistence);
+    registerPersistenceResource(application, 'reload', {
+      close: async () => {
+        order.push('reload');
+      },
+    });
+    await loaded.cleanupPersistence(application);
+    assert.equal(order.at(-1), 'reload');
   });
   it('retains failed resources for retry and preserves the original drain cause', async () => {
     const original = new Error('prior');
@@ -269,7 +267,7 @@ describe('app-scoped non-model resource ownership', function () {
   });
   it('disposes only the captured application GridFS clients and survives module reload', async () => {
     const { GridFSDriver } =
-      require('../../src/storage/GridFSDriver') as typeof import('../../src/storage/GridFSDriver');
+      require('../../src/storage/GridFSDriver') as typeof import('../../src/storage/GridFSDriver.js');
     const a = app({ datastores: { mongodb: { url: 'mongodb://fixture/a' } } });
     const b = app({ datastores: { mongodb: { url: 'mongodb://fixture/a' } } });
     await initializePersistence(a);
@@ -283,16 +281,11 @@ describe('app-scoped non-model resource ownership', function () {
       delete: async () => {},
     });
     await new GridFSDriver({}, bucket, undefined, a).exists('missing');
-    const modulePath = require.resolve('../../src/storage/GridFSDriver');
-    const module = require.cache[modulePath];
-    try {
-      delete require.cache[modulePath];
-      const loaded: typeof import('../../src/storage/GridFSDriver') = require(modulePath);
-      await new loaded.GridFSDriver({}, bucket, undefined, a).exists('missing');
-      assert.equal(connect.callCount, 1);
-    } finally {
-      require.cache[modulePath] = module;
-    }
+    const url = new URL('../../src/storage/GridFSDriver.js?copy', import.meta.url);
+    const loaded: typeof import('../../src/storage/GridFSDriver.js') = await import(url.href);
+    assert.notEqual(loaded.GridFSDriver, GridFSDriver);
+    await new loaded.GridFSDriver({}, bucket, undefined, a).exists('missing');
+    assert.equal(connect.callCount, 1);
     await new GridFSDriver({}, bucket, undefined, b).exists('missing');
     assert.equal(connect.callCount, 2);
     await cleanupPersistence(a);
@@ -304,7 +297,7 @@ describe('app-scoped non-model resource ownership', function () {
   });
   it('finishes an accepted first GridFS read during shutdown and rejects new work', async () => {
     const { GridFSDriver } =
-      require('../../src/storage/GridFSDriver') as typeof import('../../src/storage/GridFSDriver');
+      require('../../src/storage/GridFSDriver') as typeof import('../../src/storage/GridFSDriver.js');
     const application = app({ datastores: { mongodb: { url: 'mongodb://fixture/accepted' } } });
     await initializePersistence(application);
     sinon.stub(MongoClient.prototype, 'connect').resolvesThis();
@@ -351,7 +344,7 @@ describe('app-scoped non-model resource ownership', function () {
   });
 
   it('retains an errored GridFS client and a failed close for app cleanup retry', async () => {
-    const { GridFSDriver }: typeof import('../../src/storage/GridFSDriver') = require('../../src/storage/GridFSDriver');
+    const { GridFSDriver }: typeof import('../../src/storage/GridFSDriver.js') = require('../../src/storage/GridFSDriver');
     const application = app({ datastores: { mongodb: { url: 'mongodb://fixture/error' } } });
     await initializePersistence(application);
     const close = sinon.stub(MongoClient.prototype, 'close');

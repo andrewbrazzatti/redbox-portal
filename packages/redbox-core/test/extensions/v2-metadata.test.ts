@@ -1,8 +1,8 @@
-import { sourceDirectory } from '../support/source-paths';
+import { sourceDirectory } from '../support/source-paths.js';
 import assert from 'node:assert/strict';
-import { defineController, bindControllerFactory } from '../../dist/http/controllers';
-import type { HttpRouteDeclaration, PortalHttpMethod } from '../../dist/http/contracts';
-import { resolveExtensionsV2, type ExtensionProviderV2 } from '../../dist/extensions';
+import { defineController, bindControllerFactory } from '../../dist/http/controllers.js';
+import type { HttpRouteDeclaration, PortalHttpMethod } from '../../dist/http/contracts.js';
+import { resolveExtensionsV2, type ExtensionProviderV2 } from '../../dist/extensions/index.js';
 import {
   composeRoutes,
   apiRouteRegistrations,
@@ -11,8 +11,8 @@ import {
   createPortalRouter,
   type RouteComposition,
   type RouteRegistration,
-} from '../../dist/http/fastify/routes';
-import { inventory, inventoryRegistration } from '../http/fastify/inventory-fixture';
+} from '../../dist/http/fastify/routes.js';
+import { inventory, inventoryRegistration } from '../http/fastify/inventory-fixture.js';
 
 // Only the legacy controller namespace is adapted to FM-009's bounded names.
 // Route names, executable contracts, policies and mount CSRF come from the real
@@ -49,7 +49,7 @@ const controllers = [...new Set(registrations.map(r => r.declaration.controller)
     },
   });
 });
-const core: ExtensionProviderV2 = { name: 'core', root: sourceDirectory(__dirname), declaration: { apiVersion: 2, controllers } };
+const core: ExtensionProviderV2 = { name: 'core', root: sourceDirectory(import.meta.dirname), declaration: { apiVersion: 2, controllers } };
 const bindings = controllers.map(controller => bindControllerFactory(controller, undefined));
 const policyNames = [
   ...new Set(registrations.flatMap(r => r.effectivePolicies ?? []).filter((p): p is string => p !== false)),
@@ -87,7 +87,7 @@ async function resolve(
 ) {
   const extension: ExtensionProviderV2 = {
     name: 'replacement',
-    root: sourceDirectory(__dirname),
+    root: sourceDirectory(import.meta.dirname),
     declaration: { apiVersion: 2, routes },
   };
   return resolveExtensionsV2([core, extension], {
@@ -223,7 +223,7 @@ describe('FM-017 inventory-derived API2 replacement metadata', function () {
     const route = { ...replacement(source), name: 'extension-admin-reader', replaces: undefined };
     const extension: ExtensionProviderV2 = {
       name: 'extension',
-      root: sourceDirectory(__dirname),
+      root: sourceDirectory(import.meta.dirname),
       declaration: { apiVersion: 2, routes: [route] },
     };
     const result = await resolveExtensionsV2([core, extension], {
@@ -305,7 +305,7 @@ describe('FM-017 inventory-derived API2 replacement metadata', function () {
     const { api: _api, ...withoutApi } = route;
     const provider = (name: string, routes: readonly HttpRouteDeclaration[]): ExtensionProviderV2 => ({
       name,
-      root: sourceDirectory(__dirname),
+      root: sourceDirectory(import.meta.dirname),
       declaration: { apiVersion: 2, routes },
     });
     const result = await resolveExtensionsV2([core, provider('first', [route]), provider('second', [withoutApi])], {
@@ -346,7 +346,7 @@ describe('FM-017 inventory-derived API2 replacement metadata', function () {
       const { [missing]: _missing, ...incomplete } = route;
       const provider = (name: string, route: HttpRouteDeclaration): ExtensionProviderV2 => ({
         name,
-        root: sourceDirectory(__dirname),
+        root: sourceDirectory(import.meta.dirname),
         declaration: { apiVersion: 2, routes: [route] },
       });
       await assert.rejects(

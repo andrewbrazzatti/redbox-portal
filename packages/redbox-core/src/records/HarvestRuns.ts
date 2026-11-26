@@ -1,6 +1,6 @@
 import { HarvestHistory } from '../queries/HarvestHistory.js';
 import { toRunModel, toChunkModel } from '../queries/harvestModels.js';
-import * as _ from 'lodash';
+import _ = require('lodash');
 import { createHash } from 'node:crypto';
 import { firstValueFrom, Observable } from 'rxjs';
 

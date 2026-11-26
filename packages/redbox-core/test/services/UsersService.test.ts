@@ -1,16 +1,19 @@
+import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { compareSync } from 'bcryptjs';
-import { bootstrapDefaultAdministrator } from '../../src/identity/bootstrap';
-import { AuthenticationAccounts } from '../../src/authentication/Accounts';
-import { getIdentityRepositories } from '../../src/persistence/identity/runtime';
-import { getStorageRepositories } from '../../src/persistence/storage/runtime';
-import { recordServiceChronicle } from '../../src/utilities/serviceChronicle';
+import { bootstrapDefaultAdministrator } from '../../src/identity/bootstrap.js';
+import { AuthenticationAccounts } from '../../src/authentication/Accounts.js';
+import { getIdentityRepositories } from '../../src/persistence/identity/runtime.js';
+import { getStorageRepositories } from '../../src/persistence/storage/runtime.js';
+import { recordServiceChronicle } from '../../src/utilities/serviceChronicle.js';
+const require = createRequire(import.meta.url);
+
 const collaborators: any = {};
 const hooks = new Map<string, (...args: unknown[]) => unknown>();
-import { repositoryFixtures } from '../helpers/repositoryFixtures';
-import { installStorageRecordMock } from '../helpers/storageRecordMock';
-import { installIdentityRepositoryMock } from '../helpers/identityMock';
+import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
+import { installStorageRecordMock } from '../helpers/storageRecordMock.js';
+import { installIdentityRepositoryMock } from '../helpers/identityMock.js';
 import * as sinon from 'sinon';
 import { of, throwError } from 'rxjs';
 import {
@@ -19,8 +22,8 @@ import {
   createDomainFixture,
   createQueryObject,
   configureModelMethod,
-} from './testHelper';
-import { createSinonStubLogger } from '../logger.test';
+} from './testHelper.js';
+import { createSinonStubLogger } from '../logger.test.js';
 
 let expect: Chai.ExpectStatic;
 
@@ -1068,6 +1071,10 @@ describe('UsersService', function () {
 
     it('propagates a missing bcryptjs fallback without updating the user', async function () {
       configureModelMethod(mockUser.findOne, { id: 'user-1', username: 'testuser', roles: [] });
+      const fallbackPath = require.resolve('bcryptjs');
+      const cachedFallback = require.cache[fallbackPath];
+      // Force resolution through the hook even after a successful load in another test.
+      delete require.cache[fallbackPath];
       const missing = Object.assign(new Error('Missing bcryptjs fallback'), { code: 'MODULE_NOT_FOUND' });
       const loader = registerHooks({
         resolve(specifier, context, nextResolve) {
@@ -1083,6 +1090,7 @@ describe('UsersService', function () {
         assert.equal(mockUser.update.callCount, 0);
       } finally {
         loader.deregister();
+        if (cachedFallback) require.cache[fallbackPath] = cachedFallback;
       }
     });
   });

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
-import { resolveExtensionData, type ExtensionDataProvider } from '../../src/extensions/resolution';
-import { type ExtensionData } from '../../src/extensions/contract';
+import { resolveExtensionData, type ExtensionDataProvider } from '../../src/extensions/resolution.js';
+import { type ExtensionData } from '../../src/extensions/contract.js';
 
 const makeModule = (name: string, requires?: string[]) => ({
   name,
