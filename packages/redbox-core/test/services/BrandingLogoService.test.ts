@@ -1,19 +1,19 @@
 import { brandingFixtures } from '../helpers/serviceRepositories.js';
 import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
 let expect: Chai.ExpectStatic;
-import("chai").then(mod => expect = mod.expect);
+import('chai').then(mod => (expect = mod.expect));
 import crypto from 'crypto';
 import * as sinon from 'sinon';
 import { Services } from '../../src/services/BrandingLogoService.js';
 import { createDomainFixture } from './testHelper.js';
 
-describe('BrandingLogoService', function() {
+describe('BrandingLogoService', function () {
   let service: Services.BrandingLogo;
   let fixture: any;
   let mockPrimaryDisk: any;
   let sanitizer: any;
 
-  beforeEach(function() {
+  beforeEach(function () {
     fixture = createDomainFixture();
 
     mockPrimaryDisk = {
@@ -22,46 +22,52 @@ describe('BrandingLogoService', function() {
       delete: sinon.stub().resolves(),
     };
 
-
     repositoryFixtures.BrandingConfig = {
       findOne: sinon.stub(),
-      update: sinon.stub()
+      update: sinon.stub(),
     };
 
     sanitizer = {
-      sanitize: sinon.stub()
+      sanitize: sinon.stub(),
     };
 
-    service = new Services.BrandingLogo({ repository: brandingFixtures(), disk: () => mockPrimaryDisk,
-      legacyDatabase: async () => null, sanitize: (...args) => sanitizer.sanitize(...args),
-      get config() { return fixture.config.branding ?? {}; }, log: fixture.log });
+    service = new Services.BrandingLogo({
+      repository: brandingFixtures(),
+      disk: () => mockPrimaryDisk,
+      legacyDatabase: async () => null,
+      sanitize: (...args) => sanitizer.sanitize(...args),
+      get config() {
+        return fixture.config.branding ?? {};
+      },
+      log: fixture.log,
+    });
   });
 
-  afterEach(function() {
+  afterEach(function () {
     delete repositoryFixtures.BrandingConfig;
     sinon.restore();
   });
 
-  describe('sanitizeAndValidate', function() {
-    it('should error on empty buffer', async function() {
+  describe('sanitizeAndValidate', function () {
+    it('should error on empty buffer', async function () {
       const result = await service.sanitizeAndValidate(Buffer.from(''), 'image/png');
       expect(result.ok).to.be.false;
       expect(result.errors).to.include('empty');
     });
 
-    it('should error on unsupported type', async function() {
+    it('should error on unsupported type', async function () {
       const result = await service.sanitizeAndValidate(Buffer.from('data'), 'application/pdf');
       expect(result.ok).to.be.false;
       expect(result.errors).to.include('unsupported-type');
     });
 
-    it('should validate valid png', async function() {
+    it('should validate valid png', async function () {
       const result = await service.sanitizeAndValidate(Buffer.from('fake-image-data'), 'image/png');
       expect(result.ok).to.be.true;
       expect(result.finalContentType).to.equal('image/png');
     });
 
-    it('should sanitize svg', async function() {
+    it('should sanitize svg', async function () {
       sanitizer.sanitize.resolves({ safe: true, sanitized: '<svg>safe</svg>', warnings: [] });
       const result = await service.sanitizeAndValidate(Buffer.from('<svg>bad</svg>'), 'image/svg+xml');
       expect(result.ok).to.be.true;
@@ -69,23 +75,33 @@ describe('BrandingLogoService', function() {
     });
   });
 
-  describe('putLogo', function() {
-    it('should throw if brand not found', async function() {
+  describe('putLogo', function () {
+    it('should throw if brand not found', async function () {
       repositoryFixtures.BrandingConfig.findOne.resolves(null);
       try {
-        await service.putLogo({ branding: 'brand', portal: 'portal', fileBuffer: Buffer.from('data'), contentType: 'image/png' });
+        await service.putLogo({
+          branding: 'brand',
+          portal: 'portal',
+          fileBuffer: Buffer.from('data'),
+          contentType: 'image/png',
+        });
         expect.fail('Should have thrown');
       } catch (e: unknown) {
         expect(e instanceof Error ? e.message : String(e)).to.equal('branding-not-found');
       }
     });
 
-    it('should store logo and update config', async function() {
+    it('should store logo and update config', async function () {
       const brand = { id: 'brand1' };
       repositoryFixtures.BrandingConfig.findOne.resolves(brand);
       repositoryFixtures.BrandingConfig.update.resolves([]);
 
-      const result = await service.putLogo({ branding: 'brand', portal: 'portal', fileBuffer: Buffer.from('data'), contentType: 'image/png' });
+      const result = await service.putLogo({
+        branding: 'brand',
+        portal: 'portal',
+        fileBuffer: Buffer.from('data'),
+        contentType: 'image/png',
+      });
 
       expect(result.contentType).to.equal('image/png');
       expect(result.storageKey).to.equal('brand/portal/images/logo.png');
@@ -104,7 +120,7 @@ describe('BrandingLogoService', function() {
       expect(cached).to.not.be.null;
     });
 
-    it('should read logo bytes from the primary disk and cache them', async function() {
+    it('should read logo bytes from the primary disk and cache them', async function () {
       const firstRead = await service.getBinaryAsync('brand/portal/images/logo.png');
       const secondRead = await service.getBinaryAsync('brand/portal/images/logo.png');
 
@@ -113,7 +129,7 @@ describe('BrandingLogoService', function() {
       expect(mockPrimaryDisk.getBytes.calledOnce).to.be.true;
     });
 
-    it('should reload a cached binary when the expected hash changes', async function() {
+    it('should reload a cached binary when the expected hash changes', async function () {
       const oldBinary = Buffer.from('old-binary');
       const newBinary = Buffer.from('new-binary');
       const oldHash = crypto.createHash('sha256').update(oldBinary).digest('hex');
@@ -129,19 +145,21 @@ describe('BrandingLogoService', function() {
       expect(mockPrimaryDisk.getBytes.calledTwice).to.be.true;
     });
 
-    it('should not serve storage bytes that do not match the expected hash', async function() {
+    it('should not serve storage bytes that do not match the expected hash', async function () {
       const expectedHash = crypto.createHash('sha256').update('new-binary').digest('hex');
       mockPrimaryDisk.getBytes.resolves(Buffer.from('old-binary'));
 
       const result = await service.getBinaryAsync('brand/portal/images/favicon.png', expectedHash);
 
       expect(result).to.be.null;
-      expect(fixture.log.warn.calledWith(
-        'BrandingLogoService.getBinaryAsync hash mismatch for brand/portal/images/favicon.png'
-      )).to.be.true;
+      expect(
+        fixture.log.warn.calledWith(
+          'BrandingLogoService.getBinaryAsync hash mismatch for brand/portal/images/favicon.png'
+        )
+      ).to.be.true;
     });
 
-    it('should retry current favicon metadata when a superseded object disappears', async function() {
+    it('should retry current favicon metadata when a superseded object disappears', async function () {
       const oldBuffer = Buffer.from('old-binary');
       const currentBuffer = Buffer.from('current-binary');
       const oldHash = crypto.createHash('sha256').update(oldBuffer).digest('hex');
@@ -163,23 +181,33 @@ describe('BrandingLogoService', function() {
     });
   });
 
-  describe('putFavicon', function() {
-    it('should throw if brand not found', async function() {
+  describe('putFavicon', function () {
+    it('should throw if brand not found', async function () {
       repositoryFixtures.BrandingConfig.findOne.resolves(null);
       try {
-        await service.putFavicon({ branding: 'brand', portal: 'portal', fileBuffer: Buffer.from('data'), contentType: 'image/png' });
+        await service.putFavicon({
+          branding: 'brand',
+          portal: 'portal',
+          fileBuffer: Buffer.from('data'),
+          contentType: 'image/png',
+        });
         expect.fail('Should have thrown');
       } catch (e: unknown) {
         expect(e instanceof Error ? e.message : String(e)).to.equal('branding-not-found');
       }
     });
 
-    it('should store a PNG favicon and update config', async function() {
+    it('should store a PNG favicon and update config', async function () {
       const brand = { id: 'brand1' };
       repositoryFixtures.BrandingConfig.findOne.resolves(brand);
       repositoryFixtures.BrandingConfig.update.resolves([]);
 
-      const result = await service.putFavicon({ branding: 'brand', portal: 'portal', fileBuffer: Buffer.from('data'), contentType: 'image/png' });
+      const result = await service.putFavicon({
+        branding: 'brand',
+        portal: 'portal',
+        fileBuffer: Buffer.from('data'),
+        contentType: 'image/png',
+      });
       const expectedHash = crypto.createHash('sha256').update('data').digest('hex');
 
       expect(result.contentType).to.equal('image/png');
@@ -193,7 +221,7 @@ describe('BrandingLogoService', function() {
       });
     });
 
-    it('should use distinct storage keys when identical favicon bytes are uploaded again', async function() {
+    it('should use distinct storage keys when identical favicon bytes are uploaded again', async function () {
       repositoryFixtures.BrandingConfig.findOne.resolves({ id: 'brand1' });
       repositoryFixtures.BrandingConfig.update.resolves([]);
 
@@ -214,7 +242,7 @@ describe('BrandingLogoService', function() {
       expect(first.storageKey).to.not.equal(second.storageKey);
     });
 
-    it('should clean up a superseded favicon after the reader cache TTL', async function() {
+    it('should clean up a superseded favicon after the reader cache TTL', async function () {
       const clock = sinon.useFakeTimers();
       const previousStorageKey = 'brand/portal/images/favicon-previous.png';
       repositoryFixtures.BrandingConfig.findOne.onFirstCall().resolves({
@@ -242,7 +270,7 @@ describe('BrandingLogoService', function() {
       expect(service.getBinary(previousStorageKey)?.toString()).to.equal('stored-binary');
     });
 
-    it('should not delete a superseded favicon that becomes active again before cleanup', async function() {
+    it('should not delete a superseded favicon that becomes active again before cleanup', async function () {
       const clock = sinon.useFakeTimers();
       const previousStorageKey = 'brand/portal/images/favicon-previous.png';
       repositoryFixtures.BrandingConfig.findOne.resolves({
@@ -263,7 +291,7 @@ describe('BrandingLogoService', function() {
       expect(mockPrimaryDisk.delete.called).to.be.false;
     });
 
-    it('should log deferred cleanup failures without failing the completed upload', async function() {
+    it('should log deferred cleanup failures without failing the completed upload', async function () {
       const clock = sinon.useFakeTimers();
       const previousStorageKey = 'brand/portal/images/favicon-previous.png';
       repositoryFixtures.BrandingConfig.findOne.onFirstCall().resolves({
@@ -281,17 +309,22 @@ describe('BrandingLogoService', function() {
       });
       await clock.tickAsync(24 * 60 * 60 * 1000);
 
-      expect(fixture.log.warn.calledWith(
-        `BrandingLogoService failed to remove superseded favicon ${previousStorageKey}:`
-      )).to.be.true;
+      expect(
+        fixture.log.warn.calledWith(`BrandingLogoService failed to remove superseded favicon ${previousStorageKey}:`)
+      ).to.be.true;
     });
 
-    it('should accept an ICO favicon', async function() {
+    it('should accept an ICO favicon', async function () {
       const brand = { id: 'brand1' };
       repositoryFixtures.BrandingConfig.findOne.resolves(brand);
       repositoryFixtures.BrandingConfig.update.resolves([]);
 
-      const result = await service.putFavicon({ branding: 'brand', portal: 'portal', fileBuffer: Buffer.from('icodata'), contentType: 'image/x-icon' });
+      const result = await service.putFavicon({
+        branding: 'brand',
+        portal: 'portal',
+        fileBuffer: Buffer.from('icodata'),
+        contentType: 'image/x-icon',
+      });
       const expectedHash = crypto.createHash('sha256').update('icodata').digest('hex');
 
       expect(result.contentType).to.equal('image/x-icon');
@@ -300,11 +333,11 @@ describe('BrandingLogoService', function() {
       );
     });
 
-    it('should remove the unreferenced object when its metadata update fails', async function() {
+    it('should remove the unreferenced object when its metadata update fails', async function () {
       const previousStorageKey = 'brand/portal/images/favicon-previous.png';
       repositoryFixtures.BrandingConfig.findOne.resolves({
         id: 'brand1',
-        favicon: { storageKey: previousStorageKey, sha256: 'previous' }
+        favicon: { storageKey: previousStorageKey, sha256: 'previous' },
       });
       repositoryFixtures.BrandingConfig.update.rejects(new Error('database unavailable'));
 
@@ -313,7 +346,7 @@ describe('BrandingLogoService', function() {
           branding: 'brand',
           portal: 'portal',
           fileBuffer: Buffer.from('replacement'),
-          contentType: 'image/png'
+          contentType: 'image/png',
         });
         expect.fail('Should have thrown');
       } catch (error: unknown) {
@@ -325,7 +358,7 @@ describe('BrandingLogoService', function() {
       expect(mockPrimaryDisk.delete.calledOnceWithExactly(mockPrimaryDisk.put.firstCall.args[0])).to.be.true;
     });
 
-    it('should preserve the metadata error when unreferenced object cleanup also fails', async function() {
+    it('should preserve the metadata error when unreferenced object cleanup also fails', async function () {
       repositoryFixtures.BrandingConfig.findOne.resolves({ id: 'brand1' });
       repositoryFixtures.BrandingConfig.update.rejects(new Error('database unavailable'));
       mockPrimaryDisk.delete.rejects(new Error('storage unavailable'));
@@ -342,28 +375,37 @@ describe('BrandingLogoService', function() {
         expect(error instanceof Error ? error.message : String(error)).to.equal('database unavailable');
       }
 
-      expect(fixture.log.warn.calledWith(
-        sinon.match('BrandingLogoService failed to remove unreferenced favicon')
-      )).to.be.true;
+      expect(fixture.log.warn.calledWith(sinon.match('BrandingLogoService failed to remove unreferenced favicon'))).to
+        .be.true;
     });
 
-    it('should reject an unsupported favicon content type', async function() {
+    it('should reject an unsupported favicon content type', async function () {
       const brand = { id: 'brand1' };
       repositoryFixtures.BrandingConfig.findOne.resolves(brand);
       try {
-        await service.putFavicon({ branding: 'brand', portal: 'portal', fileBuffer: Buffer.from('data'), contentType: 'image/jpeg' });
+        await service.putFavicon({
+          branding: 'brand',
+          portal: 'portal',
+          fileBuffer: Buffer.from('data'),
+          contentType: 'image/jpeg',
+        });
         expect.fail('Should have thrown');
       } catch (e: unknown) {
         expect(e instanceof Error ? e.message : String(e)).to.match(/favicon-invalid: .*unsupported-type/);
       }
     });
 
-    it('should reject an oversized favicon', async function() {
+    it('should reject an oversized favicon', async function () {
       const brand = { id: 'brand1' };
       repositoryFixtures.BrandingConfig.findOne.resolves(brand);
       fixture.config.branding = { faviconMaxBytes: 10 };
       try {
-        await service.putFavicon({ branding: 'brand', portal: 'portal', fileBuffer: Buffer.alloc(20, 0), contentType: 'image/png' });
+        await service.putFavicon({
+          branding: 'brand',
+          portal: 'portal',
+          fileBuffer: Buffer.alloc(20, 0),
+          contentType: 'image/png',
+        });
         expect.fail('Should have thrown');
       } catch (e: unknown) {
         expect(e instanceof Error ? e.message : String(e)).to.match(/favicon-invalid: .*too-large/);

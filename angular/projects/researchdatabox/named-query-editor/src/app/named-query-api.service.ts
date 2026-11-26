@@ -56,13 +56,18 @@ export class NamedQueryApiService extends HttpClientService {
   private getJsonRequestOptions(): JsonRequestOptions {
     return {
       ...(this.reqOptsJsonBodyOnly as { responseType: 'json'; observe: 'body' }),
-      context: this.httpContext
+      context: this.httpContext,
     };
   }
 
   private unwrap<T>(response: ApiResponse<T> | T): T {
     const maybeWrapped = response as ApiResponse<T>;
-    if (maybeWrapped && typeof maybeWrapped === 'object' && 'data' in maybeWrapped && typeof maybeWrapped.data !== 'undefined') {
+    if (
+      maybeWrapped &&
+      typeof maybeWrapped === 'object' &&
+      'data' in maybeWrapped &&
+      typeof maybeWrapped.data !== 'undefined'
+    ) {
       return maybeWrapped.data;
     }
     return response as T;
@@ -73,33 +78,55 @@ export class NamedQueryApiService extends HttpClientService {
   }
 
   async list(): Promise<NamedQueryDefinition[]> {
-    const response = await firstValueFrom(this.http.get<ApiResponse<NamedQueryDefinition[]>>(this.apiUrl(''), this.getJsonRequestOptions()));
+    const response = await firstValueFrom(
+      this.http.get<ApiResponse<NamedQueryDefinition[]>>(this.apiUrl(''), this.getJsonRequestOptions())
+    );
     return this.unwrap(response);
   }
 
   async getCollections(): Promise<string[]> {
-    const response = await firstValueFrom(this.http.get<ApiResponse<string[]>>(this.apiUrl('/collections'), this.getJsonRequestOptions()));
+    const response = await firstValueFrom(
+      this.http.get<ApiResponse<string[]>>(this.apiUrl('/collections'), this.getJsonRequestOptions())
+    );
     const collections = this.unwrap(response);
     return Array.isArray(collections) ? collections : [];
   }
 
   async get(name: string): Promise<NamedQueryDefinition> {
-    const response = await firstValueFrom(this.http.get<ApiResponse<NamedQueryDefinition>>(this.apiUrl(`/${encodeURIComponent(name)}`), this.getJsonRequestOptions()));
+    const response = await firstValueFrom(
+      this.http.get<ApiResponse<NamedQueryDefinition>>(
+        this.apiUrl(`/${encodeURIComponent(name)}`),
+        this.getJsonRequestOptions()
+      )
+    );
     return this.unwrap(response);
   }
 
   async create(data: NamedQueryDefinition): Promise<{ name: string }> {
-    const response = await firstValueFrom(this.http.post<ApiResponse<{ name: string }>>(this.apiUrl(''), data, this.getJsonRequestOptions()));
+    const response = await firstValueFrom(
+      this.http.post<ApiResponse<{ name: string }>>(this.apiUrl(''), data, this.getJsonRequestOptions())
+    );
     return this.unwrap(response);
   }
 
   async update(name: string, data: NamedQueryDefinition): Promise<{ name: string }> {
-    const response = await firstValueFrom(this.http.put<ApiResponse<{ name: string }>>(this.apiUrl(`/${encodeURIComponent(name)}`), data, this.getJsonRequestOptions()));
+    const response = await firstValueFrom(
+      this.http.put<ApiResponse<{ name: string }>>(
+        this.apiUrl(`/${encodeURIComponent(name)}`),
+        data,
+        this.getJsonRequestOptions()
+      )
+    );
     return this.unwrap(response);
   }
 
   async delete(name: string): Promise<{ name: string }> {
-    const response = await firstValueFrom(this.http.delete<ApiResponse<{ name: string }>>(this.apiUrl(`/${encodeURIComponent(name)}`), this.getJsonRequestOptions()));
+    const response = await firstValueFrom(
+      this.http.delete<ApiResponse<{ name: string }>>(
+        this.apiUrl(`/${encodeURIComponent(name)}`),
+        this.getJsonRequestOptions()
+      )
+    );
     return this.unwrap(response);
   }
 }

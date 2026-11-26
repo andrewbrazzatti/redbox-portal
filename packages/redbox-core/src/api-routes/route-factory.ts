@@ -12,12 +12,13 @@ export function apiRoute(
   authRules?: readonly AuthRuleLike[]
 ) {
   const redboxRoleExtension = getRedboxRoleExtension(path, authRules);
-  const extensions = redboxRoleExtension || metadata.extensions
-    ? {
-      ...(metadata.extensions ?? {}),
-      ...(redboxRoleExtension ?? {}),
-    }
-    : undefined;
+  const extensions =
+    redboxRoleExtension || metadata.extensions
+      ? {
+          ...(metadata.extensions ?? {}),
+          ...(redboxRoleExtension ?? {}),
+        }
+      : undefined;
 
   return defineApiRoute({
     method,

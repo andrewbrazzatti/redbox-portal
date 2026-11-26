@@ -6,13 +6,7 @@ import { execFileSync } from 'node:child_process';
 describe('API2 reference contracts', function () {
   this.timeout(180_000);
   it('checks generated exports, declared REST routes and local site links', function () {
-    execFileSync(
-      process.execPath,
-      [
-        '.tmp/documentation/src/check.js',
-      ],
-      { stdio: 'pipe', timeout: 150_000 }
-    );
+    execFileSync(process.execPath, ['.tmp/documentation/src/check.js'], { stdio: 'pipe', timeout: 150_000 });
   });
   it('keeps the migration example identical to the public-import compile fixture', function () {
     const fixture = fs.readFileSync('support/documentation/examples/hook-override.ts', 'utf8').trim();
@@ -55,14 +49,7 @@ describe('API2 reference contracts', function () {
         } finally { fs.rmSync(dir, {recursive:true, force:true}); }
       })().catch(e => { console.error(e); process.exitCode = 1; });
     `;
-    execFileSync(
-      process.execPath,
-      [
-        '-e',
-        control,
-      ],
-      { stdio: 'pipe', timeout: 150_000 }
-    );
+    execFileSync(process.execPath, ['-e', control], { stdio: 'pipe', timeout: 150_000 });
   });
   it('keeps the API1 refusal linked to the real migration guide', function () {
     const source = fs.readFileSync('packages/redbox-core/src/extensions/v2.ts', 'utf8');

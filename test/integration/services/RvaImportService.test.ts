@@ -1,10 +1,9 @@
-const { portalFixture: fixture } = require("../../helpers/portalFixture.cjs");
+const { portalFixture: fixture } = require('../../helpers/portalFixture.cjs');
 import { fixtureCount } from '../../helpers/persistenceFixtures';
 import { expect } from 'chai';
 import { RvaImportService as RvaImportServiceModuleModule } from '@researchdatabox/redbox-core';
 const { Services: RvaImportServiceModule } = RvaImportServiceModuleModule;
 import axios from 'axios';
-
 
 describe('RvaImportService integration', function () {
   it('imports production RVA vocabulary 316', async function () {
@@ -36,7 +35,7 @@ describe('RvaImportService integration', function () {
     expect(imported.sourceVersionId).to.be.a('string');
     expect(String(imported.sourceVersionId)).to.not.equal('');
 
-    const entryCount = await fixtureCount("VocabularyEntry", { vocabulary: imported.id });
+    const entryCount = await fixtureCount('VocabularyEntry', { vocabulary: imported.id });
     expect(entryCount).to.be.greaterThan(0);
   });
 });

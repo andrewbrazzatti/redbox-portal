@@ -94,13 +94,7 @@ export interface RecordMutationConcurrencyOptions {
 }
 
 export type RecordActionConcurrencyOutcome =
-  | 'none'
-  | 'stale'
-  | 'precondition-required'
-  | 'form-changed'
-  | 'deleted'
-  | 'authorization-lost'
-  | 'unknown';
+  'none' | 'stale' | 'precondition-required' | 'form-changed' | 'deleted' | 'authorization-lost' | 'unknown';
 
 const recordSaveLifecyclePhases: ReadonlySet<RecordSaveLifecyclePhase> = new Set([
   'pre-save',
@@ -795,7 +789,11 @@ export class RecordService extends HttpClientService {
   public async getDashboardSettings(kind: 'workflow' | 'view', owner: string): Promise<DashboardRuntimeSettings> {
     const url = `${this.brandingAndPortalUrl}/dashboard/settings/${kind}/${encodeURIComponent(owner)}`;
     const requestOptions = this.getHttpOptions();
-    const result$ = this.http.get<Record<string, unknown>>(url, { context: requestOptions?.context, observe: 'body', responseType: 'json' });
+    const result$ = this.http.get<Record<string, unknown>>(url, {
+      context: requestOptions?.context,
+      observe: 'body',
+      responseType: 'json',
+    });
     const result = await firstValueFrom(result$);
     return (_get(result, 'data') ?? result) as DashboardRuntimeSettings;
   }
@@ -1110,13 +1108,14 @@ export class RecordActionResult implements RecordSaveResult {
         const attachmentStatus = attachments?.['status'];
         const items = attachments?.['items'];
         result.completion = {
-          attachments: (
-            (attachmentStatus === 'not-required' || attachmentStatus === 'completed' ||
-              attachmentStatus === 'incomplete' || attachmentStatus === 'unknown') &&
+          attachments:
+            (attachmentStatus === 'not-required' ||
+              attachmentStatus === 'completed' ||
+              attachmentStatus === 'incomplete' ||
+              attachmentStatus === 'unknown') &&
             Array.isArray(items)
-          )
-            ? { status: attachmentStatus, items: items as RecordSaveResult['completion']['attachments']['items'] }
-            : { status: 'unknown', items: [] },
+              ? { status: attachmentStatus, items: items as RecordSaveResult['completion']['attachments']['items'] }
+              : { status: 'unknown', items: [] },
         };
       }
       return result;

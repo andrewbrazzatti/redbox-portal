@@ -2,7 +2,11 @@ import type { FastifyRequest, FastifyReply } from 'fastify';
 import { defineController } from '../controllers.js';
 import { readAction } from '../fastify/readActions.js';
 import { resolvedRequestContract } from '../fastify/validation.js';
-import { ApiSearchReadController, apiSearchReadController, type ApiSearchReadControllerInput } from './ReadControllers.js';
+import {
+  ApiSearchReadController,
+  apiSearchReadController,
+  type ApiSearchReadControllerInput,
+} from './ReadControllers.js';
 import {
   UserIdentityController,
   userIdentityController,

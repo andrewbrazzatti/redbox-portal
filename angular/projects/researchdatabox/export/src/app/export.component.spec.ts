@@ -1,13 +1,24 @@
 import { TestBed } from '@angular/core/testing';
-import { APP_BASE_HREF } from '@angular/common'; 
-import { ConfigService, I18NextPipe, LoggerService, RecordService, TranslationService, UtilityService } from '@researchdatabox/portal-ng-common';
-import { getStubConfigService, getStubTranslationService, getStubRecordService } from '@researchdatabox/portal-ng-common';
+import { APP_BASE_HREF } from '@angular/common';
+import {
+  ConfigService,
+  I18NextPipe,
+  LoggerService,
+  RecordService,
+  TranslationService,
+  UtilityService,
+} from '@researchdatabox/portal-ng-common';
+import {
+  getStubConfigService,
+  getStubTranslationService,
+  getStubRecordService,
+} from '@researchdatabox/portal-ng-common';
 import { ExportComponent } from './export.component';
 import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
-import { FormsModule } from "@angular/forms";
+import { FormsModule } from '@angular/forms';
 import { DateTime } from 'luxon';
 
-let configService:any;
+let configService: any;
 let recordService: any;
 let translationService: any;
 let recordData: any;
@@ -32,38 +43,32 @@ describe('ExportComponent', () => {
     recordTypes = ['rdmp', 'dataRecord', 'dataPublication'];
     recordData = { types: [] };
     for (let recType of recordTypes) {
-      recordData.types.push({name: recType});
+      recordData.types.push({ name: recType });
     }
     recordService = getStubRecordService(recordData);
     const testModule = TestBed.configureTestingModule({
-      declarations: [
-        ExportComponent
-      ],
-      imports: [
-        FormsModule,
-        I18NextPipe,
-        BsDatepickerModule
-      ],
+      declarations: [ExportComponent],
+      imports: [FormsModule, I18NextPipe, BsDatepickerModule],
       providers: [
         {
           provide: APP_BASE_HREF,
-          useValue: 'base'
+          useValue: 'base',
         },
         LoggerService,
         UtilityService,
         {
           provide: TranslationService,
-          useValue: translationService
+          useValue: translationService,
         },
         {
           provide: ConfigService,
-          useValue: configService
+          useValue: configService,
         },
         {
           provide: RecordService,
-          useValue: recordService
-        }
-      ]
+          useValue: recordService,
+        },
+      ],
     });
     await testModule.compileComponents();
   });
@@ -81,14 +86,22 @@ describe('ExportComponent', () => {
     expect(typeNames).toEqual(recordTypes);
     // check export formats
     const formats = app.getExportFormatNames();
-    expect(formats).toEqual([{name: 'CSV', id: 'csv', checked: 'true'},{name: 'JSON', id: 'json', checked: null}]);
-    let url:string = '';
-    let windowName:string = '';
-    const event = { preventDefault: function() {}};
-    app.window = { open: function(openUrl:string, openWindowName:string) { url = openUrl; windowName = openWindowName; } };
+    expect(formats).toEqual([
+      { name: 'CSV', id: 'csv', checked: 'true' },
+      { name: 'JSON', id: 'json', checked: null },
+    ]);
+    let url: string = '';
+    let windowName: string = '';
+    const event = { preventDefault: function () {} };
+    app.window = {
+      open: function (openUrl: string, openWindowName: string) {
+        url = openUrl;
+        windowName = openWindowName;
+      },
+    };
     // test default download
     app.download();
-    let generatedUrl:string = `${recordService.brandingAndPortalUrl}/export/record/download/csv?before=&after=&recType=rdmp`;
+    let generatedUrl: string = `${recordService.brandingAndPortalUrl}/export/record/download/csv?before=&after=&recType=rdmp`;
     expect(url).toEqual(generatedUrl);
     // test with modified after set
     let dateNow = DateTime.local();

@@ -16,7 +16,10 @@ describe('lazy persistence module resolution', function () {
     const load = createRequire(manifest);
     const { dependencies } = JSON.parse(await readFile(manifest, 'utf8'));
     for (const name of Object.keys(dependencies)) {
-      const installed = load.resolve.paths(name)?.map(root => join(root, name)).find(existsSync);
+      const installed = load.resolve
+        .paths(name)
+        ?.map(root => join(root, name))
+        .find(existsSync);
       if (!installed) continue;
       const target = join(directory, 'node_modules', name);
       await mkdir(dirname(target), { recursive: true });

@@ -175,10 +175,14 @@ describe('FM-016 shared logger destination registration', () => {
   for (const shape of ['plain', 'null-prototype', 'default'])
     it(`preserves 00511d68b shared logger output and runtime/namespace levels: ${shape}`, async () => {
       const run = async (revision: string) => {
-        const child = fork(join(sourceDirectory(import.meta.dirname), 'fixtures/logger-compatibility.cjs'), [revision, shape], {
-          execArgv: ['--unhandled-rejections=strict'],
-          stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
-        });
+        const child = fork(
+          join(sourceDirectory(import.meta.dirname), 'fixtures/logger-compatibility.cjs'),
+          [revision, shape],
+          {
+            execArgv: ['--unhandled-rejections=strict'],
+            stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
+          }
+        );
         let output = '',
           stderr = '';
         child.stdout!.on('data', data => (output += data));

@@ -5,9 +5,9 @@ const require = createRequire(import.meta.url);
 
 let environment: any;
 import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
-import {stubVocabularyPersistence} from '../fixtures/vocabulary-stubs.js';
+import { stubVocabularyPersistence } from '../fixtures/vocabulary-stubs.js';
 let expect: Chai.ExpectStatic;
-import("chai").then(mod => expect = mod.expect);
+import('chai').then(mod => (expect = mod.expect));
 import * as sinon from 'sinon';
 
 const MODEL_GLOBALS = [
@@ -15,7 +15,7 @@ const MODEL_GLOBALS = [
   'FigshareVocabularySource',
   'FigshareVocabularyCrosswalkMapping',
   'FigshareVocabularyCategory',
-  'VocabularyEntry'
+  'VocabularyEntry',
 ] as const;
 
 /**
@@ -41,21 +41,28 @@ describe('FigshareVocabularyService mapping picker reads', function () {
 
   /** Two live categories plus one retired upstream. */
   const CATEGORIES = [
-    { id: 'cat-2', categoryId: 23818, sourceId: '300101', entry: 'mirror-entry-2', historical: false, selectable: true },
+    {
+      id: 'cat-2',
+      categoryId: 23818,
+      sourceId: '300101',
+      entry: 'mirror-entry-2',
+      historical: false,
+      selectable: true,
+    },
     { id: 'cat-1', categoryId: 23815, sourceId: '3001', entry: 'mirror-entry-1', historical: false, selectable: true },
-    { id: 'cat-3', categoryId: 999, sourceId: '300199', entry: 'mirror-entry-3', historical: true, selectable: true }
+    { id: 'cat-3', categoryId: 999, sourceId: '300199', entry: 'mirror-entry-3', historical: true, selectable: true },
   ];
 
   const MIRROR_ENTRIES = [
     { id: 'mirror-entry-1', label: 'Agricultural biotechnology' },
     { id: 'mirror-entry-2', label: 'Agricultural biotechnology diagnostics' },
-    { id: 'mirror-entry-3', label: 'Retired term' }
+    { id: 'mirror-entry-3', label: 'Retired term' },
   ];
 
   const LOCAL_ENTRIES = [
     { id: 'entry-1', vocabulary: LOCAL_VOCAB, value: '3001', label: 'Agricultural biotechnology', historical: false },
     { id: 'entry-2', vocabulary: LOCAL_VOCAB, value: '300101', label: 'Agricultural diagnostics', historical: false },
-    { id: 'entry-3', vocabulary: LOCAL_VOCAB, value: '300102', label: 'Marine biotechnology', historical: false }
+    { id: 'entry-3', vocabulary: LOCAL_VOCAB, value: '300102', label: 'Marine biotechnology', historical: false },
   ];
 
   beforeEach(function () {
@@ -71,7 +78,7 @@ describe('FigshareVocabularyService mapping picker reads', function () {
       workingRevision: 2,
       approvedRevision: 1,
       localVocabulary: LOCAL_VOCAB,
-      figshareSource: 'source-1'
+      figshareSource: 'source-1',
     });
     sourceFindOne = sinon.stub().resolves({ id: 'source-1', branding: BRAND, archived: false });
     entryFind = sinon.stub().callsFake(async (criteria: Record<string, unknown>) => {
@@ -79,14 +86,17 @@ describe('FigshareVocabularyService mapping picker reads', function () {
         return LOCAL_ENTRIES;
       }
       const ids = (criteria.id as string[]) ?? [];
-      return MIRROR_ENTRIES.filter((entry) => ids.includes(entry.id));
+      return MIRROR_ENTRIES.filter(entry => ids.includes(entry.id));
     });
     mappingFind = sinon.stub().resolves([
       { localEntry: 'entry-1', figshareCategory: 'cat-1', revision: 2 },
-      { localEntry: 'entry-1', figshareCategory: 'cat-2', revision: 2 }
+      { localEntry: 'entry-1', figshareCategory: 'cat-2', revision: 2 },
     ]);
-    categoryFind = sinon.stub().callsFake(async (criteria: Record<string, unknown>) =>
-      CATEGORIES.filter((category) => criteria.historical === false ? category.historical === false : true));
+    categoryFind = sinon
+      .stub()
+      .callsFake(async (criteria: Record<string, unknown>) =>
+        CATEGORIES.filter(category => (criteria.historical === false ? category.historical === false : true))
+      );
 
     repositoryFixtures.FigshareVocabularyCrosswalk = { findOne: crosswalkFindOne };
     repositoryFixtures.FigshareVocabularySource = { findOne: sourceFindOne };

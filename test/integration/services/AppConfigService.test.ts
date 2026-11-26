@@ -1,7 +1,10 @@
 import { fixtureBuild } from '../../helpers/fixtureBuild';
-const { portalFixture: fixture } = require("../../helpers/portalFixture.cjs");
+const { portalFixture: fixture } = require('../../helpers/portalFixture.cjs');
 import { fixtureRows, fixtureRemove } from '../../helpers/persistenceFixtures';
-const { APP_CONFIG_SECRET_MASK } = (fixtureBuild('redbox-core', 'services/AppConfigService') as typeof import('../../../packages/redbox-core/dist/services/AppConfigService'));
+const { APP_CONFIG_SECRET_MASK } = fixtureBuild(
+  'redbox-core',
+  'services/AppConfigService'
+) as typeof import('../../../packages/redbox-core/dist/services/AppConfigService');
 
 describe('appConfigService', function () {
   let appConfigService;
@@ -26,29 +29,43 @@ describe('appConfigService', function () {
   it('round-trips AWS references through Mongo insert and update while backend values and admin masks stay consistent', async () => {
     const { createRequire } = require('node:module');
     const coreRequire = createRequire(require.resolve('@researchdatabox/redbox-core'));
-    const { SecretsManagerClient, CreateSecretCommand, GetSecretValueCommand } = coreRequire('@aws-sdk/client-secrets-manager');
+    const { SecretsManagerClient, CreateSecretCommand, GetSecretValueCommand } = coreRequire(
+      '@aws-sdk/client-secrets-manager'
+    );
     const sinon = require('sinon');
     const arn = 'arn:aws:secretsmanager:ap-southeast-2:123456789012:secret:integration';
     const reference = { $appConfigSecret: { provider: 'aws-secrets-manager', arn } };
     const originalSecretsConfig = fixture.config.appConfigSecrets;
     const brand = fixture.services.BrandingService.getBrand('default');
     const key = `appConfigSecretRegression${testStartTime}`;
-    appConfigService.registerConfigModel({ key, modelName: key, class: class {}, schema: {}, secretFields: ['sites.*.ingestion.adminToken'] });
-    fixture.config.appConfigSecrets = { provider: 'aws-secrets-manager', region: 'ap-southeast-2', namePrefix: 'integration/appconfig' };
+    appConfigService.registerConfigModel({
+      key,
+      modelName: key,
+      class: class {},
+      schema: {},
+      secretFields: ['sites.*.ingestion.adminToken'],
+    });
+    fixture.config.appConfigSecrets = {
+      provider: 'aws-secrets-manager',
+      region: 'ap-southeast-2',
+      namePrefix: 'integration/appconfig',
+    };
     const send = sinon.stub(SecretsManagerClient.prototype, 'send').callsFake(async command => {
       if (command instanceof CreateSecretCommand) return { ARN: arn };
       if (command instanceof GetSecretValueCommand) return { SecretString: 'integration-token' };
       throw new Error('Unexpected command');
     });
     try {
-      const data = { sites: { 'site.one[2]': { ingestion: { adminToken: 'integration-token', endpoint: 'unchanged' } } } };
+      const data = {
+        sites: { 'site.one[2]': { ingestion: { adminToken: 'integration-token', endpoint: 'unchanged' } } },
+      };
       const created = await appConfigService.createConfig('default', key, data);
       expect(created.sites['site.one[2]'].ingestion.adminToken).to.equal(APP_CONFIG_SECRET_MASK);
-      let rows = await fixtureRows("AppConfig", { branding: brand.id, configKey: key });
+      let rows = await fixtureRows('AppConfig', { branding: brand.id, configKey: key });
       expect(rows[0].configData.sites['site.one[2]'].ingestion.adminToken).to.deep.equal(reference);
       send.resetHistory();
       await appConfigService.createOrUpdateConfig(brand, key, data);
-      rows = await fixtureRows("AppConfig", { branding: brand.id, configKey: key });
+      rows = await fixtureRows('AppConfig', { branding: brand.id, configKey: key });
       expect(rows).to.have.length(1);
       expect(rows[0].configData.sites['site.one[2]'].ingestion.adminToken).to.deep.equal(reference);
       expect(send.getCalls().every(call => call.args[0] instanceof GetSecretValueCommand)).to.equal(true);
@@ -56,12 +73,13 @@ describe('appConfigService', function () {
       expect(loaded[key].sites['site.one[2]'].ingestion.adminToken).to.equal('integration-token');
       const masked = await appConfigService.getAppConfigByBrandAndKey(brand.id, key);
       await appConfigService.createOrUpdateConfig(brand, key, masked);
-      expect(appConfigService.getAppConfigurationForBrand('default')[key].sites['site.one[2]'].ingestion)
-        .to.deep.equal({ adminToken: 'integration-token', endpoint: 'unchanged' });
+      expect(appConfigService.getAppConfigurationForBrand('default')[key].sites['site.one[2]'].ingestion).to.deep.equal(
+        { adminToken: 'integration-token', endpoint: 'unchanged' }
+      );
     } finally {
       send.restore();
       fixture.config.appConfigSecrets = originalSecretsConfig;
-      await fixtureRemove("AppConfig", { branding: brand.id, configKey: key });
+      await fixtureRemove('AppConfig', { branding: brand.id, configKey: key });
     }
   });
 
@@ -190,7 +208,9 @@ describe('appConfigService', function () {
   it('rejects registrations that use tsGlob', () => {
     for (const tsGlob of ['src/model.ts', ['src/model.ts']]) {
       const configInfo = { key: 'legacy', modelName: 'LegacyModel', class: class {}, tsGlob };
-      expect(() => appConfigService.registerConfigModel(configInfo)).to.throw(/"legacy".*tsGlob.*register it as schema/);
+      expect(() => appConfigService.registerConfigModel(configInfo)).to.throw(
+        /"legacy".*tsGlob.*register it as schema/
+      );
     }
   });
 
@@ -343,8 +363,8 @@ describe('appConfigService', function () {
         token: 'top-secret',
         timeoutMs: 1000,
         operationTimeouts: { metadataMs: 1000, uploadInitMs: 1000, uploadPartMs: 1000, publishMs: 1000 },
-        retry: { maxAttempts: 1, baseDelayMs: 1, maxDelayMs: 1, retryOnStatusCodes: [] }
-      }
+        retry: { maxAttempts: 1, baseDelayMs: 1, maxDelayMs: 1, retryOnStatusCodes: [] },
+      },
     });
 
     const updated = await appConfigService.createOrUpdateConfig(branding, configKey, {
@@ -355,8 +375,8 @@ describe('appConfigService', function () {
         token: APP_CONFIG_SECRET_MASK,
         timeoutMs: 1000,
         operationTimeouts: { metadataMs: 1000, uploadInitMs: 1000, uploadPartMs: 1000, publishMs: 1000 },
-        retry: { maxAttempts: 1, baseDelayMs: 1, maxDelayMs: 1, retryOnStatusCodes: [] }
-      }
+        retry: { maxAttempts: 1, baseDelayMs: 1, maxDelayMs: 1, retryOnStatusCodes: [] },
+      },
     });
 
     expect(updated.connection.token).to.equal(APP_CONFIG_SECRET_MASK);
@@ -368,8 +388,8 @@ describe('appConfigService', function () {
         token: APP_CONFIG_SECRET_MASK,
         timeoutMs: 1000,
         operationTimeouts: { metadataMs: 1000, uploadInitMs: 1000, uploadPartMs: 1000, publishMs: 1000 },
-        retry: { maxAttempts: 1, baseDelayMs: 1, maxDelayMs: 1, retryOnStatusCodes: [] }
-      }
+        retry: { maxAttempts: 1, baseDelayMs: 1, maxDelayMs: 1, retryOnStatusCodes: [] },
+      },
     });
 
     expect(maskedUpdatedAgain.connection.token).to.equal(APP_CONFIG_SECRET_MASK);
@@ -390,8 +410,8 @@ describe('appConfigService', function () {
         token: '',
         timeoutMs: 1000,
         operationTimeouts: { metadataMs: 1000, uploadInitMs: 1000, uploadPartMs: 1000, publishMs: 1000 },
-        retry: { maxAttempts: 1, baseDelayMs: 1, maxDelayMs: 1, retryOnStatusCodes: [] }
-      }
+        retry: { maxAttempts: 1, baseDelayMs: 1, maxDelayMs: 1, retryOnStatusCodes: [] },
+      },
     });
 
     expect(updated.connection.token).to.equal('');

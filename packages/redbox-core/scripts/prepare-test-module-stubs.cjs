@@ -27,7 +27,14 @@ const targets = {
   'persistence/migration/runtime.js': ['getMigrationLedgerRepository', 'initializeMigrationPersistence'],
   'persistence/progress/runtime.js': ['getProgressRepositories', 'initializeProgressPersistence'],
   'persistence/reference/runtime.js': ['getReferenceRepositories', 'initializeReferencePersistence'],
-  'persistence/runtime.js': ['cleanupPersistence', 'mongoDatabase', 'mongoSessionDatabase', 'persistenceOperation', 'persistenceStatus', 'prismaDatabase'],
+  'persistence/runtime.js': [
+    'cleanupPersistence',
+    'mongoDatabase',
+    'mongoSessionDatabase',
+    'persistenceOperation',
+    'persistenceStatus',
+    'prismaDatabase',
+  ],
   'persistence/siem/runtime.js': ['getSiemRepository', 'initializeSiemPersistence'],
   'persistence/storage/runtime.js': ['getStorageRepositories'],
   'persistence/vocabulary/runtime.js': ['getVocabularyRepositories'],
@@ -62,9 +69,13 @@ for (const [file, members] of Object.entries(targets)) {
     const binding = `redboxTestExport_${name}`;
     edits.push(
       { start, end, text: ' '.repeat(end - start) },
-      { start: statement.end, end: statement.end, text:
-        ` let ${binding} = ${name}; export { ${binding} as ${name} };` +
-        ` redboxBindTestMethod(${name}, next => { ${binding} = next; });` }
+      {
+        start: statement.end,
+        end: statement.end,
+        text:
+          ` let ${binding} = ${name}; export { ${binding} as ${name} };` +
+          ` redboxBindTestMethod(${name}, next => { ${binding} = next; });`,
+      }
     );
   }
   if (pending.size) throw new Error(`${file}: missing stub boundaries ${[...pending].join(', ')}`);

@@ -97,7 +97,10 @@ export async function installedPilot(options: { integrated?: boolean } = {}) {
       })
     );
     run('npm', ['install', '--ignore-scripts', '--prefer-offline', '--no-audit', '--no-fund', '--package-lock=false']);
-    const source = await readFile(path.join(sourceDirectory(import.meta.dirname), 'fixtures/api2-pilot/index.ts'), 'utf8');
+    const source = await readFile(
+      path.join(sourceDirectory(import.meta.dirname), 'fixtures/api2-pilot/index.ts'),
+      'utf8'
+    );
     checkConsumerSource(source);
     const author = path.join(directory, 'author');
     await mkdir(author);
@@ -208,7 +211,10 @@ export async function installedPilot(options: { integrated?: boolean } = {}) {
       'node',
       'consumer.ts',
     ]);
-    const contracts = await readFile(path.join(sourceDirectory(import.meta.dirname), 'fixtures/pilot-contracts.types.ts'), 'utf8');
+    const contracts = await readFile(
+      path.join(sourceDirectory(import.meta.dirname), 'fixtures/pilot-contracts.types.ts'),
+      'utf8'
+    );
     checkConsumerSource(contracts);
     await writeFile(path.join(directory, 'pilot-contracts.ts'), contracts);
     run(compiler, [

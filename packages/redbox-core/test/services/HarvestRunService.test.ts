@@ -3,8 +3,17 @@ const require = createRequire(import.meta.url);
 
 const collaborators: any = {};
 const hooks = new Map<string, (...args: any[]) => unknown>();
-hooks.set('test.beforeValidation', (_oid, record) => ({ ...record, metadata: { ...record.metadata, harvestRunBeforeValidatorCount: (record.metadata.harvestRunBeforeValidatorCount ?? 0) + 1 } }));
-hooks.set('test.changeOwner', (_oid, record) => ({ ...record, authorization: { ...record.authorization, edit: ['replacement-owner'] } }));
+hooks.set('test.beforeValidation', (_oid, record) => ({
+  ...record,
+  metadata: {
+    ...record.metadata,
+    harvestRunBeforeValidatorCount: (record.metadata.harvestRunBeforeValidatorCount ?? 0) + 1,
+  },
+}));
+hooks.set('test.changeOwner', (_oid, record) => ({
+  ...record,
+  authorization: { ...record.authorization, edit: ['replacement-owner'] },
+}));
 import { createRequire } from 'node:module';
 import { harvestFixtures } from '../helpers/serviceRepositories.js';
 import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
@@ -187,9 +196,22 @@ describe('HarvestRunService', function () {
 
     const module = require('../../src/services/HarvestRunService');
     HarvestRunServiceClass = module.Services.HarvestRunService;
-    service = new HarvestRunServiceClass({ get records() { return collaborators.RecordsService; },
-      get storage() { return fixture.collaborators.harveststorage; }, get workflows() { return collaborators.WorkflowStepsService; },
-      repository: harvestFixtures(), get config() { return fixture.config; }, log: fixture.log });
+    service = new HarvestRunServiceClass({
+      get records() {
+        return collaborators.RecordsService;
+      },
+      get storage() {
+        return fixture.collaborators.harveststorage;
+      },
+      get workflows() {
+        return collaborators.WorkflowStepsService;
+      },
+      repository: harvestFixtures(),
+      get config() {
+        return fixture.config;
+      },
+      log: fixture.log,
+    });
   });
 
   afterEach(async function () {
@@ -306,13 +328,42 @@ describe('HarvestRunService', function () {
     collaborators.SolrSearchService = { index: sinon.stub() };
 
     const recordsModule = require('../../src/services/RecordsService');
-    const realRecordsService = new recordsModule.Services.Records({ get config() { return fixture.config; }, log: fixture.log, repository: {},
-      storageService, datastreamService: {}, searchService: {}, queueService: {},
-      get branding() { return collaborators.BrandingService; }, get recordTypes() { return collaborators.RecordTypesService; },
-      get workflows() { return collaborators.WorkflowStepsService; }, get forms() { return collaborators.FormsService; },
-      get users() { return collaborators.UsersService; }, get roles() { return collaborators.RolesService; },
-      schema: schemaResolver, validation: recordValidationService, translation: collaborators.TranslationService,
-      resolveHook: (name: string) => hooks.get(name), stagingDisk: () => undefined, prepareSourceIntent: () => undefined, wakeFigshareRecord: async () => undefined });
+    const realRecordsService = new recordsModule.Services.Records({
+      get config() {
+        return fixture.config;
+      },
+      log: fixture.log,
+      repository: {},
+      storageService,
+      datastreamService: {},
+      searchService: {},
+      queueService: {},
+      get branding() {
+        return collaborators.BrandingService;
+      },
+      get recordTypes() {
+        return collaborators.RecordTypesService;
+      },
+      get workflows() {
+        return collaborators.WorkflowStepsService;
+      },
+      get forms() {
+        return collaborators.FormsService;
+      },
+      get users() {
+        return collaborators.UsersService;
+      },
+      get roles() {
+        return collaborators.RolesService;
+      },
+      schema: schemaResolver,
+      validation: recordValidationService,
+      translation: collaborators.TranslationService,
+      resolveHook: (name: string) => hooks.get(name),
+      stagingDisk: () => undefined,
+      prepareSourceIntent: () => undefined,
+      wakeFigshareRecord: async () => undefined,
+    });
     realRecordsService.storageService = storageService;
     realRecordsService.searchService = { index: sinon.stub() };
     realRecordsService.queueService = { now: sinon.stub() };
@@ -604,7 +655,19 @@ describe('HarvestRunService', function () {
     await new Promise<void>(ok => setImmediate(ok));
     let closed = false;
     const { ApplicationRuntime } = require('../../src/application');
-    const runtime = new ApplicationRuntime({ config: {}, log: fixture.log }, [{ name: 'harvest', create: () => ({ initialize: async () => {}, quiesce: () => service.quiesce(), close: async () => { await service.drain(); closed = true; } }) }]);
+    const runtime = new ApplicationRuntime({ config: {}, log: fixture.log }, [
+      {
+        name: 'harvest',
+        create: () => ({
+          initialize: async () => {},
+          quiesce: () => service.quiesce(),
+          close: async () => {
+            await service.drain();
+            closed = true;
+          },
+        }),
+      },
+    ]);
     await runtime.initialize();
     await runtime.activate();
     const shutdown = runtime.stop();
@@ -1650,8 +1713,7 @@ describe('HarvestRunService', function () {
         onUpdate: {
           pre: [
             {
-              function:
-                'test.beforeValidation',
+              function: 'test.beforeValidation',
             },
           ],
         },
@@ -1976,8 +2038,7 @@ describe('HarvestRunService', function () {
           onUpdate: {
             pre: [
               {
-                function:
-                  'test.changeOwner',
+                function: 'test.changeOwner',
               },
             ],
           },

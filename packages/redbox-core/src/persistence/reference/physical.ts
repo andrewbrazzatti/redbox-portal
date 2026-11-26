@@ -8,14 +8,7 @@ import { assertJsonValue } from '../cache/validation.js';
 import { PersistenceError } from '../errors.js';
 import type { DefinitionValues, Definition } from './ReferenceRepositories.js';
 export type ReferenceCollection =
-  | 'themeconfig'
-  | 'form'
-  | 'recordtype'
-  | 'workflowstep'
-  | 'dashboardtype'
-  | 'report'
-  | 'namedquery'
-  | 'workspacetype';
+  'themeconfig' | 'form' | 'recordtype' | 'workflowstep' | 'dashboardtype' | 'report' | 'namedquery' | 'workspacetype';
 interface Field {
   type: 'string' | 'boolean' | 'json' | 'id';
   required?: boolean;

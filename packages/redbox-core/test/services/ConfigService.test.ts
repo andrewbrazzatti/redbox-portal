@@ -1,47 +1,55 @@
 import { createRequire } from 'node:module';
-import {createSinonStubLogger} from "../logger.test.js";
+import { createSinonStubLogger } from '../logger.test.js';
 
 const require = createRequire(import.meta.url);
 
 let expect: Chai.ExpectStatic;
-import("chai").then(mod => expect = mod.expect);
+import('chai').then(mod => (expect = mod.expect));
 import * as sinon from 'sinon';
 import { createDomainFixture } from './testHelper.js';
 import { resolveBrandConfiguration } from '../../src/configuration/brand.js';
 const createFixture = createDomainFixture;
-function configuration(config: any) { return { getBrand: (brand: string, block: string) => resolveBrandConfiguration(brand, block, { defaultBrand: config.auth.defaultBrand, readBrand: name => config.brandingAware(name), defaults: config.brandingConfigurationDefaults, legacy: config }) }; }
+function configuration(config: any) {
+  return {
+    getBrand: (brand: string, block: string) =>
+      resolveBrandConfiguration(brand, block, {
+        defaultBrand: config.auth.defaultBrand,
+        readBrand: name => config.brandingAware(name),
+        defaults: config.brandingConfigurationDefaults,
+        legacy: config,
+      }),
+  };
+}
 
-describe('ConfigService', function() {
+describe('ConfigService', function () {
   let domainFixture: any;
 
-  beforeEach(function() {
+  beforeEach(function () {
     domainFixture = createFixture({
       config: {
         appPath: '/app',
         auth: {
-          defaultBrand: 'default'
+          defaultBrand: 'default',
         },
         brandingConfigurationDefaults: {
           feature: {
-            enabled: true
-          }
+            enabled: true,
+          },
         },
-        brandingAware: sinon.stub()
+        brandingAware: sinon.stub(),
       },
       log: createSinonStubLogger(sinon),
     });
-
-
   });
 
-  afterEach(function() {
+  afterEach(function () {
     sinon.restore();
   });
 
-  describe('getBrand', function() {
-    it('should return config from brandingAware function when available', function() {
+  describe('getBrand', function () {
+    it('should return config from brandingAware function when available', function () {
       domainFixture.config.brandingAware = sinon.stub().returns({
-        feature: { customValue: true }
+        feature: { customValue: true },
       });
 
       const configService = configuration(domainFixture.config);
@@ -52,7 +60,7 @@ describe('ConfigService', function() {
       expect(domainFixture.config.brandingAware.calledWith('mybrand')).to.be.true;
     });
 
-    it('should fallback to default brand when specific brand config not found', function() {
+    it('should fallback to default brand when specific brand config not found', function () {
       domainFixture.config.brandingAware = sinon.stub().callsFake((brandName: string) => {
         if (brandName === 'default') {
           return { feature: { defaultValue: true } };
@@ -67,7 +75,7 @@ describe('ConfigService', function() {
       expect(result).to.deep.equal({ defaultValue: true });
     });
 
-    it('should fallback to brandingConfigurationDefaults when no brand-specific config', function() {
+    it('should fallback to brandingConfigurationDefaults when no brand-specific config', function () {
       domainFixture.config.brandingAware = sinon.stub().returns({});
 
       const configService = configuration(domainFixture.config);
@@ -77,7 +85,7 @@ describe('ConfigService', function() {
       expect(result).to.deep.equal({ enabled: true });
     });
 
-    it('should return undefined when no config found anywhere', function() {
+    it('should return undefined when no config found anywhere', function () {
       domainFixture.config.brandingAware = sinon.stub().returns({});
       domainFixture.config.brandingConfigurationDefaults = {};
 
@@ -88,12 +96,12 @@ describe('ConfigService', function() {
       expect(result).to.be.undefined;
     });
 
-    it('should handle legacy config structure', function() {
+    it('should handle legacy config structure', function () {
       domainFixture.config.brandingAware = sinon.stub().returns({});
       domainFixture.config.brandingConfigurationDefaults = {};
       domainFixture.config.feature = {
         mybrand: { legacyValue: true },
-        default: { defaultLegacy: true }
+        default: { defaultLegacy: true },
       };
 
       const configService = configuration(domainFixture.config);
@@ -103,11 +111,11 @@ describe('ConfigService', function() {
       expect(result).to.deep.equal({ legacyValue: true });
     });
 
-    it('should fallback to default brand in legacy config', function() {
+    it('should fallback to default brand in legacy config', function () {
       domainFixture.config.brandingAware = sinon.stub().returns({});
       domainFixture.config.brandingConfigurationDefaults = {};
       domainFixture.config.feature = {
-        default: { defaultLegacy: true }
+        default: { defaultLegacy: true },
       };
 
       const configService = configuration(domainFixture.config);
@@ -118,8 +126,8 @@ describe('ConfigService', function() {
     });
   });
 
-  describe('public configuration boundary', function() {
-    it('exports the pure resolver and omits the retired imperative hook merger', function() {
+  describe('public configuration boundary', function () {
+    it('exports the pure resolver and omits the retired imperative hook merger', function () {
       expect(resolveBrandConfiguration).to.be.a('function');
       const publicApi = require('../../src/configuration');
       expect(publicApi).not.to.have.property('mergeHookConfig');

@@ -23,7 +23,7 @@ describe('FormFieldGenerator', () => {
     const generator = new formFieldGeneratorModule.FormFieldGenerator({
       name: 'test-1.0-draft',
       type: 'test',
-      root: tempRoot
+      root: tempRoot,
     });
 
     await generator.generate();
@@ -36,7 +36,7 @@ describe('FormFieldGenerator', () => {
     expect(content).to.contain("type: 'test'");
     expect(content).to.contain("class: 'TextField'");
     expect(content).to.contain("class: 'TextArea'");
-    expect(content).to.contain("class: \"ButtonBarContainer\"");
+    expect(content).to.contain('class: "ButtonBarContainer"');
   });
 
   it('should respect dry-run option', async () => {
@@ -44,7 +44,7 @@ describe('FormFieldGenerator', () => {
       name: 'dryrun-1.0-draft',
       type: 'test',
       dryRun: true,
-      root: tempRoot
+      root: tempRoot,
     });
 
     await generator.generate();

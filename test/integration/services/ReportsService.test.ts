@@ -1,4 +1,4 @@
-const { portalFixture: fixture } = require("../../helpers/portalFixture.cjs");
+const { portalFixture: fixture } = require('../../helpers/portalFixture.cjs');
 import { fixtureRemove, fixtureRow, fixtureCreate } from '../../helpers/persistenceFixtures';
 describe('ReportsService report configuration integration', function () {
   const mutableReportName = 'report-config-integration';
@@ -10,7 +10,7 @@ describe('ReportsService report configuration integration', function () {
     if (!brand) {
       return;
     }
-    await fixtureRemove("RBReport", {
+    await fixtureRemove('RBReport', {
       branding: brand.id,
       name: [mutableReportName, solrReportName],
     });
@@ -69,7 +69,7 @@ describe('ReportsService report configuration integration', function () {
       canPreview: true,
     });
 
-    const persisted = await fixtureRow("RBReport", { key: `${brand.id}_${mutableReportName}` });
+    const persisted = await fixtureRow('RBReport', { key: `${brand.id}_${mutableReportName}` });
     expect(persisted).to.exist;
     expect(persisted).to.include({
       name: mutableReportName,
@@ -80,7 +80,14 @@ describe('ReportsService report configuration integration', function () {
     expect(persisted.databaseQuery).to.deep.equal({ queryName: 'listRDMPRecords' });
     expect(persisted.columns).to.deep.equal([
       { label: 'Title', property: 'title', hide: false, exportTemplate: '', template: '', multivalue: false },
-      { label: 'Date Modified', property: 'dateModified', hide: false, exportTemplate: '', template: '', multivalue: false },
+      {
+        label: 'Date Modified',
+        property: 'dateModified',
+        hide: false,
+        exportTemplate: '',
+        template: '',
+        multivalue: false,
+      },
     ]);
 
     const fetched = await fixture.services.ReportsService.getConfig(brand, mutableReportName);
@@ -89,16 +96,20 @@ describe('ReportsService report configuration integration', function () {
     const listed = await fixture.services.ReportsService.listConfigs(brand);
     expect(listed.map((report: any) => report.name)).to.include(mutableReportName);
 
-    const updated = await fixture.services.ReportsService.updateConfig(brand, mutableReportName, createConfig({
-      title: 'Updated integration report config',
-      columns: [{ label: 'Record OID', property: 'oid' }],
-    }));
+    const updated = await fixture.services.ReportsService.updateConfig(
+      brand,
+      mutableReportName,
+      createConfig({
+        title: 'Updated integration report config',
+        columns: [{ label: 'Record OID', property: 'oid' }],
+      })
+    );
     expect(updated).to.include({ name: mutableReportName, title: 'Updated integration report config' });
     expect(updated.columns).to.deep.equal([
       { label: 'Record OID', property: 'oid', hide: false, exportTemplate: '', template: '', multivalue: false },
     ]);
 
-    const persistedUpdate = await fixtureRow("RBReport", { key: `${brand.id}_${mutableReportName}` });
+    const persistedUpdate = await fixtureRow('RBReport', { key: `${brand.id}_${mutableReportName}` });
     expect(persistedUpdate.title).to.equal('Updated integration report config');
     expect(persistedUpdate.columns).to.deep.equal([
       { label: 'Record OID', property: 'oid', hide: false, exportTemplate: '', template: '', multivalue: false },
@@ -106,7 +117,7 @@ describe('ReportsService report configuration integration', function () {
 
     const deleted = await fixture.services.ReportsService.deleteConfig(brand, mutableReportName);
     expect(deleted).to.deep.equal({ deleted: true });
-    expect(await fixtureRow("RBReport", { key: `${brand.id}_${mutableReportName}` })).to.not.exist;
+    expect(await fixtureRow('RBReport', { key: `${brand.id}_${mutableReportName}` })).to.not.exist;
   });
 
   it('previews a draft database report through the named-query execution path', async function () {
@@ -137,18 +148,21 @@ describe('ReportsService report configuration integration', function () {
     }
 
     try {
-      await fixture.services.ReportsService.createConfig(brand, createConfig({ databaseQuery: { queryName: 'does-not-exist' } }));
+      await fixture.services.ReportsService.createConfig(
+        brand,
+        createConfig({ databaseQuery: { queryName: 'does-not-exist' } })
+      );
       expect.fail('Expected missing named query to throw');
     } catch (error: any) {
       expect(error.status).to.equal(400);
       expect(error.message).to.include("Named query 'does-not-exist' not found");
     }
 
-    expect(await fixtureRow("RBReport", { key: `${brand.id}_${mutableReportName}` })).to.not.exist;
+    expect(await fixtureRow('RBReport', { key: `${brand.id}_${mutableReportName}` })).to.not.exist;
   });
 
   it('keeps solr report configs read-only for mutation APIs', async function () {
-    await fixtureCreate("RBReport", {
+    await fixtureCreate('RBReport', {
       name: solrReportName,
       key: `${brand.id}_${solrReportName}`,
       branding: brand.id,
@@ -183,6 +197,6 @@ describe('ReportsService report configuration integration', function () {
       expect(error.status).to.equal(403);
     }
 
-    expect(await fixtureRow("RBReport", { key: `${brand.id}_${solrReportName}` })).to.exist;
+    expect(await fixtureRow('RBReport', { key: `${brand.id}_${solrReportName}` })).to.exist;
   });
 });

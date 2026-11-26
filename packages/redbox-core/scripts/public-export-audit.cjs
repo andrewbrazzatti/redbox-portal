@@ -14,9 +14,10 @@ function auditPublicExports(packageRoots) {
         throw new Error(`${manifest.name}: wildcard export permits private transport imports: ${name}`);
       if (/http\/express/.test(name)) throw new Error(`${manifest.name}: Express entrypoint ${name}`);
       if (name === './package.json') continue;
-      const destination = typeof target === 'string'
-        ? target
-        : target.require?.types?.replace(/\.d\.cts$/, '.d.ts') ?? target.types ?? target.default;
+      const destination =
+        typeof target === 'string'
+          ? target
+          : (target.require?.types?.replace(/\.d\.cts$/, '.d.ts') ?? target.types ?? target.default);
       const declaration = path.resolve(root, destination.replace(/\.js$/, '.d.ts'));
       if (!fs.existsSync(declaration)) throw new Error(`Build public declaration first: ${declaration}`);
       entries.push({ package: manifest.name, name, declaration });

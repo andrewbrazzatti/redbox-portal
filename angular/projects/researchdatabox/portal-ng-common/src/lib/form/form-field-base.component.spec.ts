@@ -1,10 +1,17 @@
-import {TestBed} from '@angular/core/testing';
-import {ChangeDetectionStrategy, Component, ViewChild, ViewContainerRef, provideZonelessChangeDetection, signal} from '@angular/core';
-import {FormFieldComponentStatus} from '@researchdatabox/sails-ng-common';
-import {LoggerService} from '../logger.service';
-import {UtilityService} from '../utility.service';
-import {FormFieldBaseComponent} from './form-field-base.component';
-import {FormFieldModel} from "./base.model";
+import { TestBed } from '@angular/core/testing';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ViewChild,
+  ViewContainerRef,
+  provideZonelessChangeDetection,
+  signal,
+} from '@angular/core';
+import { FormFieldComponentStatus } from '@researchdatabox/sails-ng-common';
+import { LoggerService } from '../logger.service';
+import { UtilityService } from '../utility.service';
+import { FormFieldBaseComponent } from './form-field-base.component';
+import { FormFieldModel } from './base.model';
 
 @Component({
   template: `<p [hidden]="!isVisible">{{ label }}</p>
@@ -12,7 +19,7 @@ import {FormFieldModel} from "./base.model";
       <output [class.invalid]="!isValid" [class.touched]="formControl.touched">{{ renderedValue }}</output>
     }`,
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class TestFormFieldBaseComponent extends FormFieldBaseComponent<unknown> {
   valueReads = 0;
@@ -30,17 +37,16 @@ class TestFormFieldBaseComponent extends FormFieldBaseComponent<unknown> {
 @Component({
   template: '{{ unrelated() }}<ng-container #fields />',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class FormFieldsHostComponent {
   readonly unrelated = signal(0);
-  @ViewChild('fields', {read: ViewContainerRef, static: true}) fields!: ViewContainerRef;
+  @ViewChild('fields', { read: ViewContainerRef, static: true }) fields!: ViewContainerRef;
 }
 
 class TestFormFieldModel extends FormFieldModel<unknown> {
-  protected override logName = "TestFormFieldModel";
+  protected override logName = 'TestFormFieldModel';
 }
-
 
 describe('FormFieldBaseComponent', () => {
   let component: TestFormFieldBaseComponent;
@@ -48,7 +54,7 @@ describe('FormFieldBaseComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TestFormFieldBaseComponent, FormFieldsHostComponent],
-      providers: [LoggerService, UtilityService, provideZonelessChangeDetection()]
+      providers: [LoggerService, UtilityService, provideZonelessChangeDetection()],
     });
     component = TestBed.runInInjectionContext(() => new TestFormFieldBaseComponent());
   });
@@ -86,8 +92,8 @@ describe('FormFieldBaseComponent', () => {
       componentRef: fixture.componentRef,
       compConfigJson: {
         name: 'external-properties',
-        component: {class: 'SimpleInputComponent', config: {label: 'Initial label'}}
-      }
+        component: { class: 'SimpleInputComponent', config: { label: 'Initial label' } },
+      },
     });
     await fixture.whenStable();
     const paragraph: HTMLParagraphElement = fixture.nativeElement.querySelector('p');
@@ -117,13 +123,16 @@ describe('FormFieldBaseComponent', () => {
     await fixture.whenStable();
     const left = fixture.componentInstance.fields.createComponent(TestFormFieldBaseComponent);
     const right = fixture.componentInstance.fields.createComponent(TestFormFieldBaseComponent);
-    const leftModel = new TestFormFieldModel({class: 'SimpleInputModel', config: {value: 'Left'}});
-    const rightModel = new TestFormFieldModel({class: 'SimpleInputModel', config: {value: 'Right'}});
-    for (const [ref, model] of [[left, leftModel], [right, rightModel]] as const) {
+    const leftModel = new TestFormFieldModel({ class: 'SimpleInputModel', config: { value: 'Left' } });
+    const rightModel = new TestFormFieldModel({ class: 'SimpleInputModel', config: { value: 'Right' } });
+    for (const [ref, model] of [
+      [left, leftModel],
+      [right, rightModel],
+    ] as const) {
       await ref.instance.initComponent({
         componentRef: ref,
         model,
-        compConfigJson: {name: 'field', component: {class: 'SimpleInputComponent', config: {}}}
+        compConfigJson: { name: 'field', component: { class: 'SimpleInputComponent', config: {} } },
       });
     }
     await fixture.whenStable();
@@ -131,7 +140,7 @@ describe('FormFieldBaseComponent', () => {
 
     leftModel.setValue('Updated remotely');
     leftModel.formControl!.markAsTouched();
-    leftModel.formControl!.setErrors({required: true});
+    leftModel.formControl!.setErrors({ required: true });
     await fixture.whenStable();
     const output: HTMLOutputElement = left.location.nativeElement.querySelector('output');
     expect(output.textContent).toBe('Updated remotely');
@@ -153,11 +162,11 @@ describe('FormFieldBaseComponent', () => {
   it('should set formControl to disabled', async () => {
     await component.initComponent({
       modelClass: TestFormFieldModel,
-      model: new TestFormFieldModel({class: "SimpleInputModel"}),
+      model: new TestFormFieldModel({ class: 'SimpleInputModel' }),
       compConfigJson: {
-        name: "testing-component-model-disabled",
-        component: {class: "SimpleInputComponent", config: {}}
-      }
+        name: 'testing-component-model-disabled',
+        component: { class: 'SimpleInputComponent', config: {} },
+      },
     });
     expect(component.isDisabled).toBeFalse();
 
@@ -169,11 +178,11 @@ describe('FormFieldBaseComponent', () => {
   it('should set formControl.disabled when component.disabled is set', async () => {
     await component.initComponent({
       modelClass: TestFormFieldModel,
-      model: new TestFormFieldModel({class: "SimpleInputModel"}),
+      model: new TestFormFieldModel({ class: 'SimpleInputModel' }),
       compConfigJson: {
-        name: "testing-component-model-disabled",
-        component: {class: "SimpleInputComponent", config: {}}
-      }
+        name: 'testing-component-model-disabled',
+        component: { class: 'SimpleInputComponent', config: {} },
+      },
     });
     expect(component.isDisabled).toBeFalse();
 

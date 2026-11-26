@@ -1,4 +1,4 @@
-const { portalFixture: fixture } = require("../../helpers/portalFixture.cjs");
+const { portalFixture: fixture } = require('../../helpers/portalFixture.cjs');
 import { csrf } from '../../helpers/csrf';
 import { fixtureRow, fixturePatch, fixtureRemove, fixtureCreate, fixtureRows } from '../../helpers/persistenceFixtures';
 /* eslint-disable no-unused-expressions */
@@ -31,43 +31,59 @@ describe('Branding typeface lifecycle (mounted)', function () {
   });
 
   beforeEach(async function () {
-    const brand = await fixtureRow("BrandingConfig", { name: 'default' });
+    const brand = await fixtureRow('BrandingConfig', { name: 'default' });
     if (!brand) {
       throw new Error('Default brand not found');
     }
-    await fixturePatch("BrandingConfig", { id: brand.id }, {
-      css: '',
-      hash: '',
-      version: 0,
-      variables: {},
-      typeface: null,
-      draftTypeface: null,
-      draftRevision: 0,
-    });
-    await fixtureRemove("BrandingConfigHistory", { branding: brand.id });
+    await fixturePatch(
+      'BrandingConfig',
+      { id: brand.id },
+      {
+        css: '',
+        hash: '',
+        version: 0,
+        variables: {},
+        typeface: null,
+        draftTypeface: null,
+        draftRevision: 0,
+      }
+    );
+    await fixtureRemove('BrandingConfigHistory', { branding: brand.id });
   });
 
   async function counters() {
-    const brand = await fixtureRow("BrandingConfig", { name: 'default' });
+    const brand = await fixtureRow('BrandingConfig', { name: 'default' });
     return { expectedVersion: brand.version || 0, expectedDraftRevision: brand.draftRevision || 0 };
   }
 
   it('runs the typeface backfill migration idempotently against legacy-shaped data', async function () {
     const backfill = fixture.migrations.find(({ name }) => name === '20260904000000-branding-typeface-backfill');
     expect(backfill?.source).to.equal('core');
-    const brand = await fixtureRow("BrandingConfig", { name: 'default' });
+    const brand = await fixtureRow('BrandingConfig', { name: 'default' });
     // Realistic legacy state: active version/hash/css matching history v2,
     // with typeface fields absent everywhere.
-    await fixturePatch("BrandingConfig", { id: brand.id }, { version: 2, hash: 'h2', css: 'c2', variables: {} });
-    await fixtureCreate("BrandingConfigHistory", { branding: brand.id, version: 1, hash: 'h1', css: 'c1', variables: {} });
-    await fixtureCreate("BrandingConfigHistory", { branding: brand.id, version: 2, hash: 'h2', css: 'c2', variables: {} });
+    await fixturePatch('BrandingConfig', { id: brand.id }, { version: 2, hash: 'h2', css: 'c2', variables: {} });
+    await fixtureCreate('BrandingConfigHistory', {
+      branding: brand.id,
+      version: 1,
+      hash: 'h1',
+      css: 'c1',
+      variables: {},
+    });
+    await fixtureCreate('BrandingConfigHistory', {
+      branding: brand.id,
+      version: 2,
+      hash: 'h2',
+      css: 'c2',
+      variables: {},
+    });
     await backfill.up();
-    const histories = await fixtureRows("BrandingConfigHistory", { branding: brand.id }, {sort: 'version ASC'});
+    const histories = await fixtureRows('BrandingConfigHistory', { branding: brand.id }, { sort: 'version ASC' });
     expect(histories.map(h => h.version)).to.deep.equal([1, 2]);
     expect(histories.every(h => h.typeface === null)).to.equal(true);
     const before = JSON.stringify(histories.map(h => ({ version: h.version, typeface: h.typeface })));
     await backfill.up();
-    const after = await fixtureRows("BrandingConfigHistory", { branding: brand.id }, {sort: 'version ASC'});
+    const after = await fixtureRows('BrandingConfigHistory', { branding: brand.id }, { sort: 'version ASC' });
     expect(JSON.stringify(after.map(h => ({ version: h.version, typeface: h.typeface })))).to.equal(before);
   });
 
@@ -75,7 +91,7 @@ describe('Branding typeface lifecycle (mounted)', function () {
     const regularBytes = fs.readFileSync(REGULAR_FONT);
     const boldBytes = fs.readFileSync(BOLD_FONT);
     const face = await fixture.services.BrandingTypefaceService.inspectAndStoreFace({
-      brandingId: (await fixtureRow("BrandingConfig", { name: 'default' })).id,
+      brandingId: (await fixtureRow('BrandingConfig', { name: 'default' })).id,
       slot: 'regular',
       bytes: regularBytes,
       originalFilename: 'regular.woff2',
@@ -136,7 +152,7 @@ describe('Branding typeface lifecycle (mounted)', function () {
     const published = await fixture.services.BrandingService.publish('default', 'rdmp', admin, await counters());
     expect(published.version).to.equal(1);
 
-    const brand = await fixtureRow("BrandingConfig", { name: 'default' });
+    const brand = await fixtureRow('BrandingConfig', { name: 'default' });
     const stored = await fixture.services.BrandingTypefaceService.readFace(brand.id, face.sha256);
     expect(Buffer.from(stored).equals(regularBytes)).to.equal(true);
 

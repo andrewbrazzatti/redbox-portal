@@ -1,4 +1,12 @@
-import { Component, inject, Injector, Input, OnDestroy, runInInjectionContext, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  inject,
+  Injector,
+  Input,
+  OnDestroy,
+  runInInjectionContext,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Subscription, take } from 'rxjs';
 import { FormFieldBaseComponent } from '@researchdatabox/portal-ng-common';
 import {
@@ -16,7 +24,7 @@ import {
   FormComponentEventType,
 } from '../form-state/events/form-component-event.types';
 import { RecordService } from '@researchdatabox/portal-ng-common';
-import {getEventJSONPointerCondition} from "../form-state";
+import { getEventJSONPointerCondition } from '../form-state';
 
 class RecordMetadataRetrieverExpressionConsumer extends FormComponentEventBaseConsumer {
   protected override readonly consumedEventType = FormComponentEventType.FIELD_VALUE_CHANGED;
@@ -41,13 +49,16 @@ class RecordMetadataRetrieverExpressionConsumer extends FormComponentEventBaseCo
 
     this.subscriptions.set(
       FormComponentEventType.FIELD_VALUE_CHANGED,
-      this.eventBus.select$(FormComponentEventType.FIELD_VALUE_CHANGED).subscribe((event) => {
-        this.consumeMatchedExpressions(event).catch((err) => this.handleConsumeError(err));
+      this.eventBus.select$(FormComponentEventType.FIELD_VALUE_CHANGED).subscribe(event => {
+        this.consumeMatchedExpressions(event).catch(err => this.handleConsumeError(err));
       })
     );
   }
 
-  protected override async consumeEvent(event: FormComponentEvent, expression: FormExpressionsConfigFrame): Promise<void> {
+  protected override async consumeEvent(
+    event: FormComponentEvent,
+    expression: FormExpressionsConfigFrame
+  ): Promise<void> {
     await this.handler(event, expression);
   }
 
@@ -101,9 +112,8 @@ export class RecordMetadataRetrieverComponent extends FormFieldBaseComponent<nev
     this.expressionConsumer ??= runInInjectionContext(
       this.injector,
       () =>
-        new RecordMetadataRetrieverExpressionConsumer(
-          this.eventBus,
-          async (event, expression) => this.handleExpression(event, expression)
+        new RecordMetadataRetrieverExpressionConsumer(this.eventBus, async (event, expression) =>
+          this.handleExpression(event, expression)
         )
     );
 
@@ -152,7 +162,10 @@ export class RecordMetadataRetrieverComponent extends FormFieldBaseComponent<nev
 
   private async handleExpression(event: FormComponentEvent, expression: FormExpressionsConfigFrame): Promise<void> {
     if (expression.config.operation !== 'fetchMetadata') {
-      this.loggerService.warn(`${this.logName}: Unsupported operation '${expression.config.operation ?? ''}'.`, expression);
+      this.loggerService.warn(
+        `${this.logName}: Unsupported operation '${expression.config.operation ?? ''}'.`,
+        expression
+      );
       return;
     }
     const isFormReadyEvent = event.sourceId === FormComponentEventType.FORM_DEFINITION_READY;
@@ -166,7 +179,7 @@ export class RecordMetadataRetrieverComponent extends FormFieldBaseComponent<nev
       return;
     }
     if (expression.config.conditionKind === ExpressionsConditionKind.JSONPointer) {
-      const {jsonPointer: targetFieldId} = getEventJSONPointerCondition(expression.config.condition ?? '');
+      const { jsonPointer: targetFieldId } = getEventJSONPointerCondition(expression.config.condition ?? '');
       if (targetFieldId && event.fieldId !== targetFieldId && event.sourceId !== targetFieldId) {
         return;
       }

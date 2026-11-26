@@ -15,16 +15,23 @@ describe('DateInputComponent calendar dates', () => {
     });
   });
 
-  async function createDateField(value: string | null = null, bsFullConfig: Partial<BsDatepickerConfig> = {}, robustParsing = true) {
+  async function createDateField(
+    value: string | null = null,
+    bsFullConfig: Partial<BsDatepickerConfig> = {},
+    robustParsing = true
+  ) {
     const result = await createFormAndWaitForReady({
       name: 'calendar-date-test',
-      componentDefinitions: [{
-        name: 'date',
-        model: { class: 'DateInputModel', config: { dateOnly: true, value } },
-        component: { class: 'DateInputComponent', config: { dateFormat: 'DD/MM/YYYY', bsFullConfig, robustParsing } },
-      }],
+      componentDefinitions: [
+        {
+          name: 'date',
+          model: { class: 'DateInputModel', config: { dateOnly: true, value } },
+          component: { class: 'DateInputComponent', config: { dateFormat: 'DD/MM/YYYY', bsFullConfig, robustParsing } },
+        },
+      ],
     });
-    const component = result.fixture.debugElement.query(By.directive(DateInputComponent)).componentInstance as DateInputComponent;
+    const component = result.fixture.debugElement.query(By.directive(DateInputComponent))
+      .componentInstance as DateInputComponent;
     const input = result.fixture.nativeElement.querySelector('input') as HTMLInputElement;
     return { ...result, component, input, control: component.formControl };
   }
@@ -33,7 +40,11 @@ describe('DateInputComponent calendar dates', () => {
     const { fixture, component, input, control, formComponent } = await createDateField();
     const changes: unknown[] = [];
     control.valueChanges.subscribe(value => changes.push(value));
-    for (const [year, month, day] of [[2026, 9, 17], [2026, 10, 4], [2027, 1, 1]]) {
+    for (const [year, month, day] of [
+      [2026, 9, 17],
+      [2026, 10, 4],
+      [2027, 1, 1],
+    ]) {
       component.datepicker.bsValue = new Date(year, month - 1, day);
       fixture.detectChanges();
       await fixture.whenStable();
@@ -48,7 +59,11 @@ describe('DateInputComponent calendar dates', () => {
   });
 
   for (const month of ['2026-10', '2027-04']) {
-    for (const [from, day] of [[3, 4], [4, 5], [5, 3]]) {
+    for (const [from, day] of [
+      [3, 4],
+      [4, 5],
+      [5, 3],
+    ]) {
       it(`keeps real calendar selection ${month}-0${from} to day ${day} as a date-only string`, async () => {
         const { fixture, component, input, control } = await createDateField(`${month}-0${from}`);
         const shown = firstValueFrom(component.datepicker.onShown);
@@ -56,9 +71,12 @@ describe('DateInputComponent calendar dates', () => {
         await shown;
         fixture.detectChanges();
         fixture.debugElement.injector.get(ApplicationRef).tick();
-        const target = Array.from(document.querySelectorAll<HTMLElement>('bs-datepicker-container td span:not(.is-other-month)'))
-          .find(element => element.textContent?.trim() === String(day))!;
-        expect(target).withContext(`day ${day}: ${document.querySelector('bs-datepicker-container')?.textContent}`).toBeDefined();
+        const target = Array.from(
+          document.querySelectorAll<HTMLElement>('bs-datepicker-container td span:not(.is-other-month)')
+        ).find(element => element.textContent?.trim() === String(day))!;
+        expect(target)
+          .withContext(`day ${day}: ${document.querySelector('bs-datepicker-container')?.textContent}`)
+          .toBeDefined();
         target.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
         target.click();
         fixture.detectChanges();
@@ -112,7 +130,9 @@ describe('DateInputComponent calendar dates', () => {
   for (const robustParsing of [true, false]) {
     it(`uses the picker format for typed calendar dates with robust parsing ${robustParsing}`, async () => {
       const { fixture, component, input, control } = await createDateField(
-        '2026-10-04', { dateInputFormat: 'MM/DD/YYYY' }, robustParsing,
+        '2026-10-04',
+        { dateInputFormat: 'MM/DD/YYYY' },
+        robustParsing
       );
       expect(component.bsConfig.dateInputFormat).toBe('MM/DD/YYYY');
       expect(input.value).toBe('10/04/2026');
@@ -174,15 +194,21 @@ describe('DateInputComponent calendar dates', () => {
   it('does not recurse for timestamp fields using UTC picker configuration', async () => {
     const { fixture } = await createFormAndWaitForReady({
       name: 'timestamp-date-test',
-      componentDefinitions: [{
-        name: 'date',
-        model: { class: 'DateInputModel', config: { value: null } },
-        component: { class: 'DateInputComponent', config: {
-          bsFullConfig: { dateInputFormat: 'DD/MM/YYYY', useUtc: true },
-        } },
-      }],
+      componentDefinitions: [
+        {
+          name: 'date',
+          model: { class: 'DateInputModel', config: { value: null } },
+          component: {
+            class: 'DateInputComponent',
+            config: {
+              bsFullConfig: { dateInputFormat: 'DD/MM/YYYY', useUtc: true },
+            },
+          },
+        },
+      ],
     });
-    const component = fixture.debugElement.query(By.directive(DateInputComponent)).componentInstance as DateInputComponent;
+    const component = fixture.debugElement.query(By.directive(DateInputComponent))
+      .componentInstance as DateInputComponent;
     const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
     for (const day of [17, 18, 19]) {
       const selected = new Date(2026, 8, day);

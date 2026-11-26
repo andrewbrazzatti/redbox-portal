@@ -20,7 +20,13 @@ export function getWriteBackUrls(config: FigsharePublishingConfigData, articleId
   return [`${frontEndUrl}/articles/${normalizedArticleId}`];
 }
 
-export function writeBackPhase(config: FigsharePublishingConfigData, record: RecordModel, article: FigshareArticle, publishResult?: FigsharePublishResult, assetSyncResult?: AssetSyncResult): RecordModel {
+export function writeBackPhase(
+  config: FigsharePublishingConfigData,
+  record: RecordModel,
+  article: FigshareArticle,
+  publishResult?: FigsharePublishResult,
+  assetSyncResult?: AssetSyncResult
+): RecordModel {
   const rm = record as RecordModel;
   const articleId = String(article?.id ?? publishResult?.id ?? getRecordField(rm, config.record.articleIdPath) ?? '');
 
@@ -33,17 +39,23 @@ export function writeBackPhase(config: FigsharePublishingConfigData, record: Rec
     }
   });
   config.writeBack.extraFields.forEach((binding: WriteBackBinding) => {
-    const source = binding.from === 'publishResult' ? publishResult : binding.from === 'assetSyncResult' ? assetSyncResult : article;
+    const source =
+      binding.from === 'publishResult' ? publishResult : binding.from === 'assetSyncResult' ? assetSyncResult : article;
     setRecordField(rm, binding.targetPath, _.get(source, binding.sourcePath));
   });
 
   const syncState = (getRecordField(rm, config.record.syncStatePath) ?? { status: 'idle' }) as FigshareSyncState;
-  const hasPublishResult = publishResult != null && typeof publishResult === 'object' && Object.keys(publishResult).length > 0;
-  syncState.status = hasPublishResult ? 'published' : syncState.status === 'awaiting_upload_completion' ? 'awaiting_upload_completion' : 'syncing';
+  const hasPublishResult =
+    publishResult != null && typeof publishResult === 'object' && Object.keys(publishResult).length > 0;
+  syncState.status = hasPublishResult
+    ? 'published'
+    : syncState.status === 'awaiting_upload_completion'
+      ? 'awaiting_upload_completion'
+      : 'syncing';
   syncState.lastError = '';
   syncState.partialProgress = {
     ...(syncState.partialProgress || {}),
-    articleId
+    articleId,
   };
   setSyncState(config, rm, syncState);
   return record;

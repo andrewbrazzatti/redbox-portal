@@ -8,12 +8,12 @@
  * which are provided to the client through the supported explicit client configuration.
  */
 
-import {type FormValidatorDefinition, formValidatorsSharedDefinitions} from "@researchdatabox/sails-ng-common";
+import { type FormValidatorDefinition, formValidatorsSharedDefinitions } from '@researchdatabox/sails-ng-common';
 
 export interface ValidatorsConfig {
-    definitions: FormValidatorDefinition[];
+  definitions: FormValidatorDefinition[];
 }
 
 export const validators: ValidatorsConfig = {
-    definitions: formValidatorsSharedDefinitions,
+  definitions: formValidatorsSharedDefinitions,
 };

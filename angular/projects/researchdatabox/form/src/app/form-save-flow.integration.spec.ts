@@ -18,8 +18,8 @@ describe('Form Save Flow Integration', () => {
   beforeEach(async () => {
     await createTestbedModule({
       declarations: {
-        'SimpleInputComponent': SimpleInputComponent,
-        'SaveButtonComponent': SaveButtonComponent,
+        SimpleInputComponent: SimpleInputComponent,
+        SaveButtonComponent: SaveButtonComponent,
       },
     });
 
@@ -31,7 +31,7 @@ describe('Form Save Flow Integration', () => {
         defaultComponentCssClasses: 'row',
       },
       editCssClasses: 'redbox-form form',
-      enabledValidationGroups: ["none"],
+      enabledValidationGroups: ['none'],
       componentDefinitions: [
         {
           name: 'text_input',
@@ -108,8 +108,7 @@ describe('Form Save Flow Integration', () => {
       // Assert: 2) NgRx submitForm action observed (promotion by adapter effect)
       const sawSubmitForm = observedActions.some(a => a.type === FormActions.submitForm.type);
       expect(sawSubmitForm).toBeTrue();
-      expect(observedActions.find(a => a.type === FormActions.submitForm.type)?.operation)
-        .toBe('submit-for-review');
+      expect(observedActions.find(a => a.type === FormActions.submitForm.type)?.operation).toBe('submit-for-review');
 
       // Assert: 3) execute event published by FormEffects
       expect(executeEvents.length).toBe(1);
@@ -118,9 +117,13 @@ describe('Form Save Flow Integration', () => {
 
       // Assert: 4) FormComponent.saveForm invoked with expected args
       expect(formComponent.saveForm).toHaveBeenCalledWith({
-        force: true, operation: 'submit-for-review', targetStep: 'next_step',
+        force: true,
+        operation: 'submit-for-review',
+        targetStep: 'next_step',
         enabledValidationGroups: ['all', 'review-submit'],
-        closeOnSave: undefined, redirectLocation: undefined, redirectDelaySeconds: undefined,
+        closeOnSave: undefined,
+        redirectLocation: undefined,
+        redirectDelaySeconds: undefined,
       });
     } finally {
       requestedSub.unsubscribe();

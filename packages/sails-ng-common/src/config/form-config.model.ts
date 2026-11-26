@@ -25,7 +25,7 @@ export class FormConfig implements FormConfigOutline {
     all: { description: 'Validate all fields with validators.', initialMembership: 'all' },
     none: { description: 'Validate none of the fields.', initialMembership: 'none' },
   };
-  public declare validationOperations?: Record<string, ValidationOperationDefinition>;
+  declare public validationOperations?: Record<string, ValidationOperationDefinition>;
   public serverSyncOnSave: 'always' | 'preserveLocalEdits' | 'never' = 'preserveLocalEdits';
   public componentDefinitions: AvailableFormComponentDefinitionOutlines[] = [];
   public debugValue: boolean = false;

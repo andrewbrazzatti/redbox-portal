@@ -18,7 +18,10 @@ export async function prismaStorage(
   );
   url.pathname = '/' + database;
   const input = storageFixture(exportMaxRecords);
-  const app: PersistenceOwner = { config: { datastores: { redboxStorage: { url: url.toString() } } }, log: { ...input.log, warn: console.warn } };
+  const app: PersistenceOwner = {
+    config: { datastores: { redboxStorage: { url: url.toString() } } },
+    log: { ...input.log, warn: console.warn },
+  };
   await initializePersistence(app);
   const prisma = await prismaDatabase(app, 'redboxStorage');
   const service = new PrismaStorage(app, input);

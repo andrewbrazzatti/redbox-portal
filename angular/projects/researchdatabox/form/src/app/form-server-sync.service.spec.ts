@@ -49,13 +49,22 @@ describe('FormServerSyncService', () => {
   });
 
   it('normalizes an ISO server date before passing it to the datepicker control', async () => {
-    const model = new DateInputModel({ class: 'DateInputModel', config: { value: new Date('2026-10-03T00:00:00.000Z') } });
+    const model = new DateInputModel({
+      class: 'DateInputModel',
+      config: { value: new Date('2026-10-03T00:00:00.000Z') },
+    });
     const date = model.formControl!;
     if (!(date instanceof FormControl)) throw new Error('DateInputModel must create a scalar form control.');
     const form = new FormGroup({ date });
     const map = new FormComponentsMap([], {} as FormConfigFrame);
     map.withFormControl = { date };
-    const result = await service.applyServerMetadata({ date: new Date('2026-10-03T00:00:00.000Z') }, { date: '2026-10-04T00:00:00.000Z' }, map, form, 'preserveLocalEdits');
+    const result = await service.applyServerMetadata(
+      { date: new Date('2026-10-03T00:00:00.000Z') },
+      { date: '2026-10-04T00:00:00.000Z' },
+      map,
+      form,
+      'preserveLocalEdits'
+    );
     expect(result).toEqual({ patched: ['date'], skipped: [] });
     expect(date.value).toEqual(new Date('2026-10-04T00:00:00.000Z'));
     expect(date.pristine).toBeTrue();

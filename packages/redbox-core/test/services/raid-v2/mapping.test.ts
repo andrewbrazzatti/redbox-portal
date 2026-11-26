@@ -14,24 +14,26 @@ import { raid } from '../../../src/config/raid.config.js';
 const config: RaidPublishingConfigData = {
   enabled: true,
   connection: {
-    baseUrl: 'https://raid.test', token: 'secret', timeoutMs: 1000,
+    baseUrl: 'https://raid.test',
+    token: 'secret',
+    timeoutMs: 1000,
     oauth: { url: '', clientId: '', username: '', password: '', timeoutMs: 1000, expirySkewMs: 0 },
-    retry: { maxAttempts: 1, baseDelayMs: 1, maxDelayMs: 1, jitter: false, retryOnStatusCodes: [503] }
+    retry: { maxAttempts: 1, baseDelayMs: 1, maxDelayMs: 1, jitter: false, retryOnStatusCodes: [503] },
   },
   durableRetry: { jobName: '', schedule: '', maxAttempts: 0 },
-  saveBodyInMeta: true, raidFieldName: 'raidUrl', orcidBaseUrl: 'https://orcid.org/',
+  saveBodyInMeta: true,
+  raidFieldName: 'raidUrl',
+  orcidBaseUrl: 'https://orcid.org/',
   types: {
     title: { Primary: { id: 'primary', schemaUri: 'title-schema' } },
     contributor: { position: {}, roles: { schemaUri: '', types: {} }, flags: {}, hiearchy: { position: [] } },
-    subject: { for: { id: 'for/', schemaUri: 'for-schema' } }
-  }, mapping: {}
+    subject: { for: { id: 'for/', schemaUri: 'for-schema' } },
+  },
+  mapping: {},
 };
 
 const runContext = { oid: 'oid-1', brandId: 'brand-1', brandName: 'brand', triggerSource: 'test', attemptCount: 0 };
-const base = Layer.merge(
-  Layer.succeed(RaidConfigTag, config),
-  Layer.succeed(RaidRunContextTag, runContext)
-);
+const base = Layer.merge(Layer.succeed(RaidConfigTag, config), Layer.succeed(RaidRunContextTag, runContext));
 const layer = makeMappingLayer().pipe(Layer.provide(base));
 
 function assertRenderedDates(
@@ -39,24 +41,31 @@ function assertRenderedDates(
   cases: ReadonlyArray<readonly [input: unknown, format: string, expected: string]>
 ): void {
   const metadata = Object.fromEntries(cases.map(([input], index) => [`input${index}`, input]));
-  const fields = Object.fromEntries(cases.map(([, format], index) => [`date${index}`, {
-    dest: `date${index}`,
-    engine: 'handlebars',
-    template: `{{date record.metadata.input${index} "${format}"}}`,
-  }]));
+  const fields = Object.fromEntries(
+    cases.map(([, format], index) => [
+      `date${index}`,
+      {
+        dest: `date${index}`,
+        engine: 'handlebars',
+        template: `{{date record.metadata.input${index} "${format}"}}`,
+      },
+    ])
+  );
   const expected = Object.fromEntries(cases.map(([, , output], index) => [`date${index}`, output]));
 
   // Start Node in the timezone so unrelated suites cannot affect the native Date zone.
   const cwd = resolve(sourceDirectory(import.meta.dirname), '../../..');
-  const actual = execFileSync(process.execPath, [
-    resolve(sourceDirectory(import.meta.dirname), 'dateMappingFixture.cjs'),
-  ], {
-    cwd,
-    env: { ...process.env, TZ: timezone },
-    input: serialize({ config, runContext, metadata, fields }),
-    encoding: 'utf8',
-    timeout: 10000,
-  });
+  const actual = execFileSync(
+    process.execPath,
+    [resolve(sourceDirectory(import.meta.dirname), 'dateMappingFixture.cjs')],
+    {
+      cwd,
+      env: { ...process.env, TZ: timezone },
+      input: serialize({ config, runContext, metadata, fields }),
+      encoding: 'utf8',
+      timeout: 10000,
+    }
+  );
   expect(JSON.parse(actual)).to.deep.equal(expected);
 }
 
@@ -64,16 +73,24 @@ describe('RAiD Effect mapping', () => {
   it('maps typed JSONata values and Handlebars text in declaration order', async () => {
     const program = Effect.gen(function* () {
       const mapper = yield* RaidMappingTag;
-      return yield* mapper.map({ metadata: { title: 'A title' } }, {
-        title: raid.mapping.dmp.title_text,
-        type: { dest: 'title[0].type', engine: 'jsonata', expression: 'types.title.Primary' },
-        url: { dest: 'alternateUrl[0].url', engine: 'handlebars', template: 'https://example.test/{{runContext.oid}}' }
-      }, {});
+      return yield* mapper.map(
+        { metadata: { title: 'A title' } },
+        {
+          title: raid.mapping.dmp.title_text,
+          type: { dest: 'title[0].type', engine: 'jsonata', expression: 'types.title.Primary' },
+          url: {
+            dest: 'alternateUrl[0].url',
+            engine: 'handlebars',
+            template: 'https://example.test/{{runContext.oid}}',
+          },
+        },
+        {}
+      );
     }).pipe(Effect.provide(layer));
     const result = await Effect.runPromise(program);
     expect(result).to.deep.include({
       title: [{ text: 'A title', type: { id: 'primary', schemaUri: 'title-schema' } }],
-      alternateUrl: [{ url: 'https://example.test/oid-1' }]
+      alternateUrl: [{ url: 'https://example.test/oid-1' }],
     });
   });
 
@@ -192,8 +209,11 @@ describe('RAiD Effect mapping', () => {
         [{ year: 2024, month: 1, day: null, date: 29 }, date, '2024-02-01'],
         [{ year: 2024, month: 1, day: '', date: 29 }, date, 'Invalid date'],
         [{ year: 2024, month: 1, date: 29, minute: NaN }, time, 'Invalid date'],
-        [{ YEAR: 2023, years: 2024, MONTHS: 0, M: 1, DAY: 29, H: 2, m: 45, MINUTES: 34, S: 5, MS: 6, W: 1 },
-          time, '2024-02-29 02:34:05.006'],
+        [
+          { YEAR: 2023, years: 2024, MONTHS: 0, M: 1, DAY: 29, H: 2, m: 45, MINUTES: 34, S: 5, MS: 6, W: 1 },
+          time,
+          '2024-02-29 02:34:05.006',
+        ],
         [{ year: 2024, months: 1, days: 29, hour: 24, minute: false }, time, 'Invalid date'],
         [{ year: 2024, months: 1, days: 29, hour: 24, minute: '0' }, time, '2024-03-01 00:00:00.000'],
         [{ year: 2024, MONTH: undefined, hour: 2 }, time, '2024-01-01 02:00:00.000'],
@@ -232,8 +252,11 @@ describe('RAiD Effect mapping', () => {
     it('preserves half-hour offsets, literals, locale aliases, and week formats in Adelaide', () => {
       assertRenderedDates('Australia/Adelaide', [
         [offsetInput, clock, '2024-03-01T13:45:00.123 +10:30 +1030'],
-        [offsetInput, 'dddd, MMMM Do YYYY [at] h:mm:ss a | L | LT | GGGG-[W]WW-E | X x | S SSSSSS',
-          'Friday, March 1st 2024 at 1:45:00 pm | 03/01/2024 | 1:45 PM | 2024-W09-5 | 1709262900 1709262900123 | 1 123000'],
+        [
+          offsetInput,
+          'dddd, MMMM Do YYYY [at] h:mm:ss a | L | LT | GGGG-[W]WW-E | X x | S SSSSSS',
+          'Friday, March 1st 2024 at 1:45:00 pm | 03/01/2024 | 1:45 PM | 2024-W09-5 | 1709262900 1709262900123 | 1 123000',
+        ],
         ['2022-01-01', 'gggg-ww GGGG-WW', '2022-01 2021-52'],
         [{ year: 2024, month: 1, day: 29 }, clock, '2024-02-29T00:00:00.000 +10:30 +1030'],
         ['/Date(0)/', clock, '1970-01-01T09:30:00.000 +09:30 +0930'],
@@ -280,27 +303,33 @@ describe('RAiD Effect mapping', () => {
   it('evaluates shared and RAiD-local JSONata functions through the centralized helper', async () => {
     const program = Effect.gen(function* () {
       const mapper = yield* RaidMappingTag;
-      return yield* mapper.map({ metadata: {} }, {
-        formatted: {
-          dest: 'date.startDate',
-          engine: 'jsonata',
-          expression: '$luxonFormatDate("2026-08-22", "yyyy-LL-dd")',
+      return yield* mapper.map(
+        { metadata: {} },
+        {
+          formatted: {
+            dest: 'date.startDate',
+            engine: 'jsonata',
+            expression: '$luxonFormatDate("2026-08-22", "yyyy-LL-dd")',
+          },
+          subjects: {
+            dest: 'subject',
+            engine: 'jsonata',
+            expression: '$subjects([{"notation":"4601","label":"Applied computing"}], "for")',
+          },
         },
-        subjects: {
-          dest: 'subject',
-          engine: 'jsonata',
-          expression: '$subjects([{"notation":"4601","label":"Applied computing"}], "for")',
-        },
-      }, {});
+        {}
+      );
     }).pipe(Effect.provide(layer));
 
     expect(await Effect.runPromise(program)).to.deep.equal({
       date: { startDate: '2026-08-22' },
-      subject: [{
-        id: 'for/4601',
-        schemaUri: 'for-schema',
-        keyword: [{ text: 'Applied computing' }],
-      }],
+      subject: [
+        {
+          id: 'for/4601',
+          schemaUri: 'for-schema',
+          keyword: [{ text: 'Applied computing' }],
+        },
+      ],
     });
   });
 
@@ -317,9 +346,13 @@ describe('RAiD Effect mapping', () => {
   it('rejects legacy lodash templates', async () => {
     const program = Effect.gen(function* () {
       const mapper = yield* RaidMappingTag;
-      return yield* mapper.map({ metadata: {} }, {
-        bad: { dest: 'title', engine: 'handlebars', template: '<%= record.metadata.title %>' }
-      }, {});
+      return yield* mapper.map(
+        { metadata: {} },
+        {
+          bad: { dest: 'title', engine: 'handlebars', template: '<%= record.metadata.title %>' },
+        },
+        {}
+      );
     }).pipe(Effect.provide(layer));
     const exit = await Effect.runPromiseExit(program);
     expect(exit._tag).to.equal('Failure');

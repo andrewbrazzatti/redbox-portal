@@ -1,5 +1,8 @@
-import {FormValidationGroups, FormValidatorTargetFieldConfig} from '../validation/form.model.js';
-import { AvailableFormComponentDefinitionFrames, AvailableFormComponentDefinitionOutlines } from './dictionary.outline.js';
+import { FormValidationGroups, FormValidatorTargetFieldConfig } from '../validation/form.model.js';
+import {
+  AvailableFormComponentDefinitionFrames,
+  AvailableFormComponentDefinitionOutlines,
+} from './dictionary.outline.js';
 import { CanVisit } from './visitor/base.outline.js';
 import { KeyValueStringNested, KeyValueStringProperty } from './shared.outline.js';
 import { FormExpressionsConfigOutline } from './form-component.outline.js';

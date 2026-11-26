@@ -1,11 +1,11 @@
-import {FormConfigFrame} from '@researchdatabox/sails-ng-common';
-import {SimpleInputComponent} from "./simple-input.component";
-import {createFormAndWaitForReady, createTestbedModule} from "../helpers.spec";
-import {TestBed} from "@angular/core/testing";
+import { FormConfigFrame } from '@researchdatabox/sails-ng-common';
+import { SimpleInputComponent } from './simple-input.component';
+import { createFormAndWaitForReady, createTestbedModule } from '../helpers.spec';
+import { TestBed } from '@angular/core/testing';
 
 describe('SimpleInputComponent', () => {
   beforeEach(async () => {
-    await createTestbedModule({declarations: {"SimpleInputComponent": SimpleInputComponent}});
+    await createTestbedModule({ declarations: { SimpleInputComponent: SimpleInputComponent } });
   });
   it('should create component', () => {
     let fixture = TestBed.createComponent(SimpleInputComponent);
@@ -20,24 +20,24 @@ describe('SimpleInputComponent', () => {
       defaultComponentConfig: {
         defaultComponentCssClasses: 'row',
       },
-      editCssClasses: "redbox-form form",
+      editCssClasses: 'redbox-form form',
       componentDefinitions: [
         {
           name: 'text_1_event',
           model: {
             class: 'SimpleInputModel',
             config: {
-              value: 'hello world saved!'
-            }
+              value: 'hello world saved!',
+            },
           },
           component: {
-            class: 'SimpleInputComponent'
-          }
-        }
-      ]
+            class: 'SimpleInputComponent',
+          },
+        },
+      ],
     };
 
-    const {fixture} = await createFormAndWaitForReady(formConfig);
+    const { fixture } = await createFormAndWaitForReady(formConfig);
     const compiled = fixture.nativeElement as HTMLElement;
     const inputElement = compiled.querySelector('input[type="text"]');
     expect((inputElement as HTMLInputElement).value).toEqual('hello world saved!');
@@ -50,24 +50,24 @@ describe('SimpleInputComponent', () => {
       defaultComponentConfig: {
         defaultComponentCssClasses: 'row',
       },
-      editCssClasses: "redbox-form form",
+      editCssClasses: 'redbox-form form',
       componentDefinitions: [
         {
           name: 'text_default_valid_state',
           model: {
             class: 'SimpleInputModel',
             config: {
-              value: 'valid value'
-            }
+              value: 'valid value',
+            },
           },
           component: {
-            class: 'SimpleInputComponent'
-          }
-        }
-      ]
+            class: 'SimpleInputComponent',
+          },
+        },
+      ],
     };
 
-    const {formComponent} = await createFormAndWaitForReady(formConfig);
+    const { formComponent } = await createFormAndWaitForReady(formConfig);
     const inputComp = formComponent.componentDefArr[0]?.component as SimpleInputComponent | undefined;
     expect(inputComp).toBeTruthy();
     expect(inputComp?.showValidIndicator).toBeFalse();
@@ -81,27 +81,27 @@ describe('SimpleInputComponent', () => {
       defaultComponentConfig: {
         defaultComponentCssClasses: 'row',
       },
-      editCssClasses: "redbox-form form",
+      editCssClasses: 'redbox-form form',
       componentDefinitions: [
         {
           name: 'text_show_valid_state',
           model: {
             class: 'SimpleInputModel',
             config: {
-              value: 'valid value'
-            }
+              value: 'valid value',
+            },
           },
           component: {
             class: 'SimpleInputComponent',
             config: {
-              showValidIndicator: true
-            }
-          }
-        }
-      ]
+              showValidIndicator: true,
+            },
+          },
+        },
+      ],
     };
 
-    const {formComponent} = await createFormAndWaitForReady(formConfig);
+    const { formComponent } = await createFormAndWaitForReady(formConfig);
     const inputComp = formComponent.componentDefArr[0]?.component as SimpleInputComponent | undefined;
     expect(inputComp).toBeTruthy();
     expect(inputComp?.showValidIndicator).toBeTrue();
@@ -115,22 +115,22 @@ describe('SimpleInputComponent', () => {
       defaultComponentConfig: {
         defaultComponentCssClasses: 'row',
       },
-      editCssClasses: "redbox-form form",
+      editCssClasses: 'redbox-form form',
       componentDefinitions: [
         {
           name: 'text_1',
-          model: {class: 'SimpleInputModel', config: {value: 'valid value'}},
-          component: {class: 'SimpleInputComponent', config: {}}
-        }
-      ]
+          model: { class: 'SimpleInputModel', config: { value: 'valid value' } },
+          component: { class: 'SimpleInputComponent', config: {} },
+        },
+      ],
     };
 
-    const {fixture, formComponent} = await createFormAndWaitForReady(formConfig);
+    const { fixture, formComponent } = await createFormAndWaitForReady(formConfig);
     const inputComp = formComponent.componentDefArr[0]?.component as SimpleInputComponent | undefined;
     expect(inputComp?.isDisabled).toBeFalse();
-    expect(formComponent.form?.value).toEqual({text_1: 'valid value'});
+    expect(formComponent.form?.value).toEqual({ text_1: 'valid value' });
 
-    inputComp?.setDisabled(true, {onlySelf: true});
+    inputComp?.setDisabled(true, { onlySelf: true });
 
     await fixture.whenStable();
     fixture.detectChanges();
@@ -149,6 +149,6 @@ describe('SimpleInputComponent', () => {
 
     inputComp?.setDisabled(false);
     expect(inputComp?.isDisabled).toBeFalse();
-    expect(formComponent.form?.value).toEqual({text_1: 'valid value'});
+    expect(formComponent.form?.value).toEqual({ text_1: 'valid value' });
   });
 });

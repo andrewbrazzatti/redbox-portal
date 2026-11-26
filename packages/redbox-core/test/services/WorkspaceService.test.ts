@@ -11,7 +11,12 @@ let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 import * as sinon from 'sinon';
 import { of } from 'rxjs';
-import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture, createQueryObject } from './testHelper.js';
+import {
+  installRepositoryFixtures,
+  restoreRepositoryFixtures,
+  createDomainFixture,
+  createQueryObject,
+} from './testHelper.js';
 
 describe('WorkspaceService', function () {
   let fixture: any;
@@ -58,7 +63,11 @@ describe('WorkspaceService', function () {
     originalAxiosAdapter = axios.defaults.adapter;
     axiosStub = sinon.stub();
     axios.defaults.adapter = axiosStub;
-    WorkspaceService = new Services.WorkspaceService({ identities: identityRepositories(), records: collaborators.RecordsService, log: fixture.log });
+    WorkspaceService = new Services.WorkspaceService({
+      identities: identityRepositories(),
+      records: collaborators.RecordsService,
+      log: fixture.log,
+    });
   });
 
   afterEach(function () {

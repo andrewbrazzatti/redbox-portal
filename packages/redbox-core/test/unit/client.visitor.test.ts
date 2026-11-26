@@ -1951,7 +1951,10 @@ describe('Client Visitor', async () => {
 
     // 1. User with only Researcher role: should see both non-Admin fields, but not admin_edit_field
     const constructor1 = new ConstructFormConfigVisitor(consoleLogger);
-    const constructed1 = await constructor1.start({ data: structuredClone(formConfig) as Parameters<ConstructFormConfigVisitor['start']>[0]['data'], formMode: 'edit' });
+    const constructed1 = await constructor1.start({
+      data: structuredClone(formConfig) as Parameters<ConstructFormConfigVisitor['start']>[0]['data'],
+      formMode: 'edit',
+    });
     const visitor1 = new ClientFormConfigVisitor(consoleLogger);
     const actual1 = await visitor1.start({ form: constructed1, formMode: 'edit', userRoles: ['Researcher'] });
     const fieldNames1 = actual1.componentDefinitions?.map((c: any) => c.name) ?? [];
@@ -1959,7 +1962,10 @@ describe('Client Visitor', async () => {
 
     // 2. User with Admin (has all roles including Researcher): should see admin_edit_field, but NOT researcher_only_field
     const constructor2 = new ConstructFormConfigVisitor(consoleLogger);
-    const constructed2 = await constructor2.start({ data: structuredClone(formConfig) as Parameters<ConstructFormConfigVisitor['start']>[0]['data'], formMode: 'edit' });
+    const constructed2 = await constructor2.start({
+      data: structuredClone(formConfig) as Parameters<ConstructFormConfigVisitor['start']>[0]['data'],
+      formMode: 'edit',
+    });
     const visitor2 = new ClientFormConfigVisitor(consoleLogger);
     const actual2 = await visitor2.start({
       form: constructed2,
@@ -1971,7 +1977,10 @@ describe('Client Visitor', async () => {
 
     // 3. User with Librarians + Researcher: should see the deny-only and admin fields, but NOT researcher_only_field
     const constructor3 = new ConstructFormConfigVisitor(consoleLogger);
-    const constructed3 = await constructor3.start({ data: structuredClone(formConfig) as Parameters<ConstructFormConfigVisitor['start']>[0]['data'], formMode: 'edit' });
+    const constructed3 = await constructor3.start({
+      data: structuredClone(formConfig) as Parameters<ConstructFormConfigVisitor['start']>[0]['data'],
+      formMode: 'edit',
+    });
     const visitor3 = new ClientFormConfigVisitor(consoleLogger);
     const actual3 = await visitor3.start({
       form: constructed3,
@@ -2028,7 +2037,10 @@ describe('Client Visitor', async () => {
     };
 
     const constructor1 = new ConstructFormConfigVisitor(consoleLogger);
-    const constructed1 = await constructor1.start({ data: structuredClone(formConfig) as Parameters<ConstructFormConfigVisitor['start']>[0]['data'], formMode: 'edit' });
+    const constructed1 = await constructor1.start({
+      data: structuredClone(formConfig) as Parameters<ConstructFormConfigVisitor['start']>[0]['data'],
+      formMode: 'edit',
+    });
     const visitor1 = new ClientFormConfigVisitor(consoleLogger);
     const actual1 = await visitor1.start({ form: constructed1, formMode: 'edit', userRoles: ['Researcher'] });
     const group = actual1.componentDefinitions?.[0] as any;
@@ -2036,7 +2048,10 @@ describe('Client Visitor', async () => {
     expect(group?.component?.config?.componentDefinitions?.map((c: any) => c.name)).to.deep.equal(['nested_field']);
 
     const constructor2 = new ConstructFormConfigVisitor(consoleLogger);
-    const constructed2 = await constructor2.start({ data: structuredClone(formConfig) as Parameters<ConstructFormConfigVisitor['start']>[0]['data'], formMode: 'edit' });
+    const constructed2 = await constructor2.start({
+      data: structuredClone(formConfig) as Parameters<ConstructFormConfigVisitor['start']>[0]['data'],
+      formMode: 'edit',
+    });
     const visitor2 = new ClientFormConfigVisitor(consoleLogger);
     const actual2 = await visitor2.start({ form: constructed2, formMode: 'edit', userRoles: ['Admin'] });
     expect(actual2).to.eql({});
@@ -2883,7 +2898,9 @@ describe('Client Visitor', async () => {
       reusableFormDefs: reusableFormDefinitions,
     });
 
-    const vocabVisitor = new (VocabInlineFormConfigVisitor as new (logger: typeof consoleLogger) => VocabInlineFormConfigVisitor)(consoleLogger);
+    const vocabVisitor = new (
+      VocabInlineFormConfigVisitor as new (logger: typeof consoleLogger) => VocabInlineFormConfigVisitor
+    )(consoleLogger);
     await vocabVisitor.resolveVocabs(constructed, 'default');
 
     const visitor = new ClientFormConfigVisitor(consoleLogger);

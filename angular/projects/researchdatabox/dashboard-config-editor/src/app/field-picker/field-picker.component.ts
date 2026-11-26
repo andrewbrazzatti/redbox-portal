@@ -24,21 +24,39 @@ let nextPickerId = 0;
       autocomplete="off"
     />
     <datalist [id]="listId">
-      <option *ngFor="let field of suggestions" [value]="field.path">{{ field.label }}{{ field.repeated ? ' (list)' : '' }}</option>
+      <option *ngFor="let field of suggestions" [value]="field.path">
+        {{ field.label }}{{ field.repeated ? ' (list)' : '' }}
+      </option>
     </datalist>
     <small class="dc-field-hint" [id]="hintId" *ngIf="unknown">
       <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
-      Not a field of {{ catalogue?.recordType }}{{ catalogue?.workflowStage ? ' (' + catalogue?.workflowStage + ')' : '' }} in its record schema. Check the spelling.
+      Not a field of {{ catalogue?.recordType
+      }}{{ catalogue?.workflowStage ? ' (' + catalogue?.workflowStage + ')' : '' }} in its record schema. Check the
+      spelling.
     </small>
     <small class="dc-field-hint dc-field-hint-info" *ngIf="selected?.description">{{ selected?.description }}</small>
   `,
-  styles: [`
-    :host { display: flex; flex-direction: column; gap: 3px; }
-    .dc-mono { font-family: "SFMono-Regular", "Consolas", "Liberation Mono", "Menlo", monospace; font-size: 12px; }
-    .dc-field-hint { color: var(--dc-warning, #d97706); font-size: 12px; }
-    .dc-field-hint-info { color: var(--dc-text-subtle, #6b7280); }
-  `],
-  standalone: false
+  styles: [
+    `
+      :host {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+      .dc-mono {
+        font-family: 'SFMono-Regular', 'Consolas', 'Liberation Mono', 'Menlo', monospace;
+        font-size: 12px;
+      }
+      .dc-field-hint {
+        color: var(--dc-warning, #d97706);
+        font-size: 12px;
+      }
+      .dc-field-hint-info {
+        color: var(--dc-text-subtle, #6b7280);
+      }
+    `,
+  ],
+  standalone: false,
 })
 export class FieldPickerComponent {
   @Input() value = '';
@@ -55,11 +73,13 @@ export class FieldPickerComponent {
 
   get suggestions() {
     const fields = this.catalogue?.fields ?? [];
-    return this.filter === 'scalar' ? fields.filter((f) => f.type !== 'object' && f.type !== 'array' && f.type !== 'any') : fields;
+    return this.filter === 'scalar'
+      ? fields.filter(f => f.type !== 'object' && f.type !== 'array' && f.type !== 'any')
+      : fields;
   }
 
   get selected() {
-    return this.catalogue?.fields.find((f) => f.path === (this.value ?? '').trim());
+    return this.catalogue?.fields.find(f => f.path === (this.value ?? '').trim());
   }
 
   get unknown(): boolean {

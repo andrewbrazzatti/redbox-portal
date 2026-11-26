@@ -3,10 +3,10 @@ import _ from 'lodash';
 const require = createRequire(import.meta.url);
 
 const collaborators: any = {};
-import {createSinonStubLogger} from "../logger.test.js";
+import { createSinonStubLogger } from '../logger.test.js';
 
 let expect: Chai.ExpectStatic;
-import("chai").then(mod => expect = mod.expect);
+import('chai').then(mod => (expect = mod.expect));
 import * as sinon from 'sinon';
 import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture } from './testHelper.js';
 
@@ -23,14 +23,14 @@ describe('FormVocabularyService', function () {
             testProvider: {
               url: 'https://external.example.com/search?q=${query}',
               method: 'get',
-              options: {}
-            }
+              options: {},
+            },
           },
           services: {
             testLookup: {
               serviceName: 'LookupTestService',
               methodName: 'lookupPeople',
-              options: { includeInactive: true }
+              options: { includeInactive: true },
             },
             dataciteDois: {
               serviceName: 'DoiService',
@@ -42,70 +42,79 @@ describe('FormVocabularyService', function () {
                 defaultParams: {
                   'disable-facets': true,
                   state: 'findable',
-                  sort: 'relevance'
+                  sort: 'relevance',
                 },
                 fields: ['doi', 'titles', 'publisher', 'publicationYear', 'types', 'url'],
                 valueField: 'doi',
                 includeRaw: true,
-                allowEmptySearch: false
-              }
-            }
+                allowEmptySearch: false,
+              },
+            },
           },
           queries: {
             'db-source': {
               querySource: 'database',
               databaseQuery: { queryName: 'test-query' },
               queryField: { type: 'text', property: 'text_field' },
-              userQueryFields: [{ property: 'user_field', userValueProperty: 'username' }]
+              userQueryFields: [{ property: 'user_field', userValueProperty: 'username' }],
             },
             'solr-source': {
               querySource: 'solr',
               searchQuery: { baseQuery: 'q=*:*', searchCore: 'core1' },
               queryField: { type: 'text', property: 'text_field' },
-              userQueryFields: [{ property: 'user_field', userValueProperty: 'username' }]
-            }
-          }
+              userQueryFields: [{ property: 'user_field', userValueProperty: 'username' }],
+            },
+          },
         },
         search: {
-          serviceName: 'solrsearchservice'
-        }
+          serviceName: 'solrsearchservice',
+        },
       },
       log: createSinonStubLogger(sinon),
       collaborators: {
         solrsearchservice: {
-          searchAdvanced: sinon.stub().resolves({ response: { docs: [] } })
+          searchAdvanced: sinon.stub().resolves({ response: { docs: [] } }),
         },
         lookuptestservice: {
           lookupPeople: sinon.stub().resolves({
-            data: [
-              { label: 'Jane Doe', value: 'party-1', raw: { id: 'party-1' } }
-            ],
-            meta: { total: 1 }
-          })
+            data: [{ label: 'Jane Doe', value: 'party-1', raw: { id: 'party-1' } }],
+            meta: { total: 1 },
+          }),
         },
         doiservice: {
           lookupDataciteDois: sinon.stub().resolves({
-            data: [
-              { label: 'Example DOI', value: '10.1000/example', raw: { id: '10.1000/example' } }
-            ],
-            meta: { total: 1, source: 'datacite' }
-          })
-        }
-      }
+            data: [{ label: 'Example DOI', value: '10.1000/example', raw: { id: '10.1000/example' } }],
+            meta: { total: 1, source: 'datacite' },
+          }),
+        },
+      },
     });
 
     installRepositoryFixtures();
 
     collaborators.NamedQueryService = {
       getNamedQueryConfig: sinon.stub().resolves({}),
-      performNamedQueryFromConfig: sinon.stub().resolves({ records: [] })
+      performNamedQueryFromConfig: sinon.stub().resolves({ records: [] }),
     };
 
     delete require.cache[require.resolve('../../src/services/FormVocabularyService')];
     const { Services } = require('../../src/services/FormVocabularyService');
-    FormVocabularyService = new Services.FormVocabulary({ get config() { return fixture.config.vocab; }, log: fixture.log,
-      get queries() { return collaborators.NamedQueryService; }, get search() { return fixture.collaborators.solrsearchservice; },
-      resolveLookup: (service: string, method: string) => { const target = fixture.collaborators[service.toLowerCase()]; return typeof target?.[method] === 'function' ? target[method].bind(target) : undefined; } });
+    FormVocabularyService = new Services.FormVocabulary({
+      get config() {
+        return fixture.config.vocab;
+      },
+      log: fixture.log,
+      get queries() {
+        return collaborators.NamedQueryService;
+      },
+      get search() {
+        return fixture.collaborators.solrsearchservice;
+      },
+      resolveLookup: (service: string, method: string) => {
+        const target = fixture.collaborators[service.toLowerCase()];
+        return typeof target?.[method] === 'function' ? target[method].bind(target) : undefined;
+      },
+    });
   });
 
   afterEach(function () {
@@ -148,7 +157,15 @@ describe('FormVocabularyService', function () {
       const config = fixture.config.vocab.queries['solr-source'];
       const user = { username: 'alice&bob' };
 
-      const query = (FormVocabularyService as any).buildSolrParams(brand, 'research & data', config, 0, 10, 'json', user);
+      const query = (FormVocabularyService as any).buildSolrParams(
+        brand,
+        'research & data',
+        config,
+        0,
+        10,
+        'json',
+        user
+      );
 
       expect(query.getAll('fq')).to.deep.equal([
         'metaMetadata_brandId:brand-1',
@@ -162,9 +179,9 @@ describe('FormVocabularyService', function () {
       const config = _.cloneDeep(fixture.config.vocab.queries['solr-source']);
       config.searchQuery.baseQuery = 'type:vocabulary&fq=status:active';
 
-      const query = (FormVocabularyService as any).buildSolrParams(
-        brand, '', config, 0, 10, 'json', { username: 'testuser' }
-      );
+      const query = (FormVocabularyService as any).buildSolrParams(brand, '', config, 0, 10, 'json', {
+        username: 'testuser',
+      });
 
       expect(query.get('q')).to.equal('type:vocabulary');
       expect(query.getAll('fq')).to.deep.equal([
@@ -218,7 +235,7 @@ describe('FormVocabularyService', function () {
       const actual = interpolate({
         query: 'smith',
         user: { department: 'science' },
-        results: [{ id: 42 }]
+        results: [{ id: 42 }],
       });
 
       expect(actual).to.equal('https://external.example.com/search?q=smith&dept=science&id=42');
@@ -237,7 +254,7 @@ describe('FormVocabularyService', function () {
       fixture.config.vocab.external.badTemplate = {
         url: 'https://external.example.com/search?q=${query.toUpperCase()}',
         method: 'get',
-        options: {}
+        options: {},
       };
 
       try {
@@ -259,14 +276,12 @@ describe('FormVocabularyService', function () {
         branding: 'default',
         portal: 'rdmp',
         brand,
-        user: { username: 'user1' }
+        user: { username: 'user1' },
       });
 
       expect(response).to.deep.equal({
-        data: [
-          { label: 'Jane Doe', value: 'party-1', sourceType: 'service', raw: { id: 'party-1' } }
-        ],
-        meta: { total: 1 }
+        data: [{ label: 'Jane Doe', value: 'party-1', sourceType: 'service', raw: { id: 'party-1' } }],
+        meta: { total: 1 },
       });
       expect(fixture.collaborators.lookuptestservice.lookupPeople.calledOnce).to.be.true;
       const requestArg = fixture.collaborators.lookuptestservice.lookupPeople.firstCall.args[0];
@@ -276,7 +291,7 @@ describe('FormVocabularyService', function () {
         start: 0,
         rows: 25,
         branding: 'default',
-        portal: 'rdmp'
+        portal: 'rdmp',
       });
       expect(requestArg.options).to.deep.equal({ includeInactive: true });
     });
@@ -290,7 +305,7 @@ describe('FormVocabularyService', function () {
           branding: 'default',
           portal: 'rdmp',
           brand: { id: 'brand-1' },
-          user: {}
+          user: {},
         });
         throw new Error('Expected missing lookup to throw');
       } catch (error) {
@@ -301,7 +316,7 @@ describe('FormVocabularyService', function () {
     it('rejects missing target service methods', async function () {
       fixture.config.vocab.services.badTarget = {
         serviceName: 'LookupTestService',
-        methodName: 'missingMethod'
+        methodName: 'missingMethod',
       };
 
       try {
@@ -312,7 +327,7 @@ describe('FormVocabularyService', function () {
           branding: 'default',
           portal: 'rdmp',
           brand: { id: 'brand-1' },
-          user: {}
+          user: {},
         });
         throw new Error('Expected invalid target to throw');
       } catch (error) {
@@ -331,7 +346,7 @@ describe('FormVocabularyService', function () {
           branding: 'default',
           portal: 'rdmp',
           brand: { id: 'brand-1' },
-          user: {}
+          user: {},
         });
         throw new Error('Expected invalid response to throw');
       } catch (error) {
@@ -341,7 +356,7 @@ describe('FormVocabularyService', function () {
 
     it('rejects invalid service lookup options', async function () {
       fixture.collaborators.lookuptestservice.lookupPeople.resolves({
-        data: [{ label: '', value: 'party-1' }]
+        data: [{ label: '', value: 'party-1' }],
       });
 
       try {
@@ -352,7 +367,7 @@ describe('FormVocabularyService', function () {
           branding: 'default',
           portal: 'rdmp',
           brand: { id: 'brand-1' },
-          user: {}
+          user: {},
         });
         throw new Error('Expected invalid option to throw');
       } catch (error) {
@@ -370,14 +385,14 @@ describe('FormVocabularyService', function () {
         branding: 'default',
         portal: 'rdmp',
         brand,
-        user: { username: 'user1' }
+        user: { username: 'user1' },
       });
 
       expect(response).to.deep.equal({
         data: [
-          { label: 'Example DOI', value: '10.1000/example', sourceType: 'service', raw: { id: '10.1000/example' } }
+          { label: 'Example DOI', value: '10.1000/example', sourceType: 'service', raw: { id: '10.1000/example' } },
         ],
-        meta: { total: 1, source: 'datacite' }
+        meta: { total: 1, source: 'datacite' },
       });
       expect(fixture.collaborators.doiservice.lookupDataciteDois.calledOnce).to.be.true;
       expect(fixture.collaborators.doiservice.lookupDataciteDois.firstCall.args[0]).to.include({
@@ -386,7 +401,7 @@ describe('FormVocabularyService', function () {
         start: 0,
         rows: 25,
         branding: 'default',
-        portal: 'rdmp'
+        portal: 'rdmp',
       });
     });
   });
@@ -396,8 +411,8 @@ describe('FormVocabularyService', function () {
       const results = { records: [{ title: 'Title 1' }] };
       const config = {
         resultObjectMapping: {
-          mappedTitle: '<% return record.title %>'
-        }
+          mappedTitle: '<% return record.title %>',
+        },
       };
 
       const mapped = FormVocabularyService.getResultObjectMappings(results, config);

@@ -52,7 +52,10 @@ async function productionInputs(config: Awaited<ReturnType<typeof load>>) {
       return Reflect.get(binding(), 'input');
     };
     return {
-      delivery: (() => { const value = input('RecordController'); return { delivery: { prehydrate: value.delivery.prehydrate } }; })(),
+      delivery: (() => {
+        const value = input('RecordController');
+        return { delivery: { prehydrate: value.delivery.prehydrate } };
+      })(),
       record: input('webservice/RecordController'),
       mutation: input('webservice/RecordController'),
     };

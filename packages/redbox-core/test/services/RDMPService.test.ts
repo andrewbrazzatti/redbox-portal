@@ -10,8 +10,14 @@ import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
 import { installIdentityRepositoryMock } from '../helpers/identityMock.js';
 import * as sinon from 'sinon';
 import { of, firstValueFrom } from 'rxjs';
-import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture, createQueryObject, configureModelMethod } from './testHelper.js';
-import {createSinonStubLogger} from "../logger.test.js";
+import {
+  installRepositoryFixtures,
+  restoreRepositoryFixtures,
+  createDomainFixture,
+  createQueryObject,
+  configureModelMethod,
+} from './testHelper.js';
+import { createSinonStubLogger } from '../logger.test.js';
 
 let expect: Chai.ExpectStatic;
 
@@ -26,8 +32,17 @@ describe('RDMPService', function () {
       const parent = sinon.stub().returns(of({}));
       hooks.set('email.sendRecordNotification', parent);
       const child = { function: 'removedInstitution.callback' };
-      const configuration = { function: 'email.sendRecordNotification', options: { [field]: field === 'triggerConfiguration' ? child : [child] } };
-      await assert.rejects(async () => RDMPService.queuedTriggerSubscriptionHandler({ attrs: { data: { oid: 'record', record: {}, triggerConfiguration: configuration, user: {} } } }), /operation|configuration/i);
+      const configuration = {
+        function: 'email.sendRecordNotification',
+        options: { [field]: field === 'triggerConfiguration' ? child : [child] },
+      };
+      await assert.rejects(
+        async () =>
+          RDMPService.queuedTriggerSubscriptionHandler({
+            attrs: { data: { oid: 'record', record: {}, triggerConfiguration: configuration, user: {} } },
+          }),
+        /operation|configuration/i
+      );
       assert.equal(parent.callCount, 0);
     });
   }
@@ -45,68 +60,85 @@ describe('RDMPService', function () {
         record: {
           processRecordCountersLogLevel: 'verbose',
           checkTotalSizeOfFilesInRecordLogLevel: 'verbose',
-          maxUploadSize: 1073741824 // 1GB
+          maxUploadSize: 1073741824, // 1GB
         },
         queue: {
-          serviceName: 'agendaqueueservice'
-        }
+          serviceName: 'agendaqueueservice',
+        },
       },
       log: createSinonStubLogger(sinon),
       collaborators: {
         agendaqueueservice: {
-          now: sinon.stub().resolves({})
-        }
-      }
+          now: sinon.stub().resolves({}),
+        },
+      },
     });
 
     mockUser = {
       find: sinon.stub().returns(createQueryObject([])),
-      findOne: sinon.stub().returns(createQueryObject(null))
+      findOne: sinon.stub().returns(createQueryObject(null)),
     };
 
     mockCounter = {
       findOrCreate: sinon.stub().returns(createQueryObject([{ id: 'counter-1', name: 'rdmpId', value: 100 }])),
-      updateOne: sinon.stub().returns(createQueryObject({ id: 'counter-1', value: 101 }))
+      updateOne: sinon.stub().returns(createQueryObject({ id: 'counter-1', value: 101 })),
     };
 
     installRepositoryFixtures();
     repositoryFixtures.User = mockUser;
     repositoryFixtures.Counter = mockCounter;
-    stubModule(require('../../src/persistence/storage/runtime'), 'getStorageRepositories').returns({ counters: { incrementGlobal: sinon.stub().resolves(101) } });
+    stubModule(require('../../src/persistence/storage/runtime'), 'getStorageRepositories').returns({
+      counters: { incrementGlobal: sinon.stub().resolves(101) },
+    });
     repositoryFixtures.RecordType = {
-      findOne: sinon.stub()
+      findOne: sinon.stub(),
     };
     collaborators.RecordsService = {
       getMeta: sinon.stub().resolves({}),
       updateMeta: sinon.stub().resolves({}),
       hasEditAccess: sinon.stub().returns(true),
-      hasViewAccess: sinon.stub().returns(true)
+      hasViewAccess: sinon.stub().returns(true),
     };
     collaborators.BrandingService = {
-      getBrand: sinon.stub().returns({ id: 'brand-1', name: 'default' })
+      getBrand: sinon.stub().returns({ id: 'brand-1', name: 'default' }),
     };
     collaborators.UsersService = {
       hasRole: sinon.stub().returns(false),
-      getEffectiveUser: sinon.stub().callsFake((user: unknown) => of(user))
+      getEffectiveUser: sinon.stub().callsFake((user: unknown) => of(user)),
     };
     collaborators.RolesService = {
-      getAdminFromBrand: sinon.stub().returns({ id: 'admin-role', name: 'Admin' })
+      getAdminFromBrand: sinon.stub().returns({ id: 'admin-role', name: 'Admin' }),
     };
     collaborators.WorkflowStepsService = {
-      get: sinon.stub().resolves([])
+      get: sinon.stub().resolves([]),
     };
     collaborators.TranslationService = {
       t: sinon.stub().callsFake((key: string) => key),
-      tInter: sinon.stub().callsFake((msg: string, params: any) => msg)
+      tInter: sinon.stub().callsFake((msg: string, params: any) => msg),
     };
     collaborators.WorkspaceService = {
       addWorkspaceToRecord: sinon.stub().resolves({}),
-      removeWorkspaceFromRecord: sinon.stub().resolves({})
+      removeWorkspaceFromRecord: sinon.stub().resolves({}),
     };
 
     // Import after mocks are set up
     const { RecordTriggers } = require('../../src/services/RDMPService');
-    RDMPService = new RecordTriggers({ config: fixture.config.record, log: fixture.log, identities: identityRepositories(), counters: { incrementGlobal: async () => 101 }, get queue() { return fixture.collaborators.agendaqueueservice; }, effectiveUser: (user: any) => firstValueFrom(collaborators.UsersService.getEffectiveUser(user)), translate: (key: string) => collaborators.TranslationService.t(key), interpolate: (...args: any[]) => collaborators.TranslationService.tInter(...args), resolveHook: (name: string) => hooks.get(name), get workspaces() { return collaborators.WorkspaceService; } });
+    RDMPService = new RecordTriggers({
+      config: fixture.config.record,
+      log: fixture.log,
+      identities: identityRepositories(),
+      counters: { incrementGlobal: async () => 101 },
+      get queue() {
+        return fixture.collaborators.agendaqueueservice;
+      },
+      effectiveUser: (user: any) => firstValueFrom(collaborators.UsersService.getEffectiveUser(user)),
+      translate: (key: string) => collaborators.TranslationService.t(key),
+      interpolate: (...args: any[]) => collaborators.TranslationService.tInter(...args),
+      resolveHook: (name: string) => hooks.get(name),
+      get workspaces() {
+        return collaborators.WorkspaceService;
+      },
+    });
     RDMPService.queueService = fixture.collaborators.agendaqueueservice;
   });
 
@@ -230,20 +262,12 @@ describe('RDMPService', function () {
     it('should populate email list from contributor properties', function () {
       const record = {
         metadata: {
-          contributors: [
-            { email: 'user1@test.com' },
-            { email: 'user2@test.com' }
-          ]
-        }
+          contributors: [{ email: 'user1@test.com' }, { email: 'user2@test.com' }],
+        },
       };
       const emailList: string[] = [];
 
-      const result = (RDMPService as any).populateContribList(
-        ['metadata.contributors'],
-        record,
-        'email',
-        emailList
-      );
+      const result = (RDMPService as any).populateContribList(['metadata.contributors'], record, 'email', emailList);
 
       expect(result).to.include('user1@test.com');
       expect(result).to.include('user2@test.com');
@@ -252,20 +276,12 @@ describe('RDMPService', function () {
     it('should return unique emails', function () {
       const record = {
         metadata: {
-          contributors: [
-            { email: 'same@test.com' },
-            { email: 'same@test.com' }
-          ]
-        }
+          contributors: [{ email: 'same@test.com' }, { email: 'same@test.com' }],
+        },
       };
       const emailList: string[] = [];
 
-      const result = (RDMPService as any).populateContribList(
-        ['metadata.contributors'],
-        record,
-        'email',
-        emailList
-      );
+      const result = (RDMPService as any).populateContribList(['metadata.contributors'], record, 'email', emailList);
 
       expect(result).to.have.length(1);
     });
@@ -273,17 +289,12 @@ describe('RDMPService', function () {
     it('should handle single contributor (not array)', function () {
       const record = {
         metadata: {
-          owner: { email: 'owner@test.com' }
-        }
+          owner: { email: 'owner@test.com' },
+        },
       };
       const emailList: string[] = [];
 
-      const result = (RDMPService as any).populateContribList(
-        ['metadata.owner'],
-        record,
-        'email',
-        emailList
-      );
+      const result = (RDMPService as any).populateContribList(['metadata.owner'], record, 'email', emailList);
 
       expect(result).to.include('owner@test.com');
     });
@@ -292,12 +303,7 @@ describe('RDMPService', function () {
       const record = { metadata: {} };
       const emailList: string[] = [];
 
-      const result = (RDMPService as any).populateContribList(
-        ['metadata.nonexistent'],
-        record,
-        'email',
-        emailList
-      );
+      const result = (RDMPService as any).populateContribList(['metadata.nonexistent'], record, 'email', emailList);
 
       expect(result).to.be.empty;
     });
@@ -309,9 +315,9 @@ describe('RDMPService', function () {
         metadata: {
           contributors: [
             { email: 'editor@test.com', role: 'editor' },
-            { email: 'viewer@test.com', role: 'viewer' }
-          ]
-        }
+            { email: 'viewer@test.com', role: 'viewer' },
+          ],
+        },
       };
       const emailList: string[] = [];
       const rule = '<%= role === "editor" %>';
@@ -331,19 +337,13 @@ describe('RDMPService', function () {
     it('should handle single contributor matching rule', function () {
       const record = {
         metadata: {
-          owner: { email: 'owner@test.com', canEdit: true }
-        }
+          owner: { email: 'owner@test.com', canEdit: true },
+        },
       };
       const emailList: string[] = [];
       const rule = '<%= canEdit === true %>';
 
-      const result = (RDMPService as any).getContribListByRule(
-        ['metadata.owner'],
-        record,
-        rule,
-        'email',
-        emailList
-      );
+      const result = (RDMPService as any).getContribListByRule(['metadata.owner'], record, rule, 'email', emailList);
 
       expect(result).to.include('owner@test.com');
     });
@@ -351,10 +351,8 @@ describe('RDMPService', function () {
     it('should return empty list when rule matches nothing', function () {
       const record = {
         metadata: {
-          contributors: [
-            { email: 'user@test.com', role: 'viewer' }
-          ]
-        }
+          contributors: [{ email: 'user@test.com', role: 'viewer' }],
+        },
       };
       const emailList: string[] = [];
       const rule = '<%= role === "admin" %>';
@@ -376,7 +374,7 @@ describe('RDMPService', function () {
       const users = [
         { username: 'user1', email: 'user1@test.com' },
         null,
-        { username: 'user2', email: 'user2@test.com' }
+        { username: 'user2', email: 'user2@test.com' },
       ];
       const userEmails = ['user1@test.com', 'user2@test.com', 'pending@test.com'];
       const userList: string[] = [];
@@ -394,14 +392,16 @@ describe('RDMPService', function () {
     it('should increment global counter', async function () {
       const record = {
         metaMetadata: { brandId: 'brand-1' },
-        metadata: {}
+        metadata: {},
       };
       const options = {
-        counters: [{
-          field_name: 'rdmpId',
-          strategy: 'global',
-          prefix: 'RDMP-'
-        }]
+        counters: [
+          {
+            field_name: 'rdmpId',
+            strategy: 'global',
+            prefix: 'RDMP-',
+          },
+        ],
       };
 
       const result = await RDMPService.processRecordCounters('oid-1', record, options, {});
@@ -412,14 +412,16 @@ describe('RDMPService', function () {
     it('should increment field counter', async function () {
       const record = {
         metaMetadata: { brandId: 'brand-1' },
-        metadata: { counter: '5' }
+        metadata: { counter: '5' },
       };
       const options = {
-        counters: [{
-          field_name: 'counter',
-          strategy: 'field',
-          prefix: ''
-        }]
+        counters: [
+          {
+            field_name: 'counter',
+            strategy: 'field',
+            prefix: '',
+          },
+        ],
       };
 
       const result = await RDMPService.processRecordCounters('oid-1', record, options, {});
@@ -430,14 +432,16 @@ describe('RDMPService', function () {
     it('should start field counter at 1 if empty', async function () {
       const record = {
         metaMetadata: { brandId: 'brand-1' },
-        metadata: {}
+        metadata: {},
       };
       const options = {
-        counters: [{
-          field_name: 'version',
-          strategy: 'field',
-          prefix: 'v'
-        }]
+        counters: [
+          {
+            field_name: 'version',
+            strategy: 'field',
+            prefix: 'v',
+          },
+        ],
       };
 
       const result = await RDMPService.processRecordCounters('oid-1', record, options, {});
@@ -448,15 +452,17 @@ describe('RDMPService', function () {
     it('should handle template in counter', async function () {
       const record = {
         metaMetadata: { brandId: 'brand-1' },
-        metadata: {}
+        metadata: {},
       };
       const options = {
-        counters: [{
-          field_name: 'formattedId',
-          strategy: 'field',
-          prefix: '',
-          template: '<%= newVal.toString().padStart(5, "0") %>'
-        }]
+        counters: [
+          {
+            field_name: 'formattedId',
+            strategy: 'field',
+            prefix: '',
+            template: '<%= newVal.toString().padStart(5, "0") %>',
+          },
+        ],
       };
 
       const result = await RDMPService.processRecordCounters('oid-1', record, options, {});
@@ -479,9 +485,9 @@ describe('RDMPService', function () {
         metadata: {
           dataLocations: [
             { type: 'attachment', size: '1000' },
-            { type: 'attachment', size: '2000' }
-          ]
-        }
+            { type: 'attachment', size: '2000' },
+          ],
+        },
       };
 
       const result = RDMPService.checkTotalSizeOfFilesInRecord('oid-1', record, {}, {});
@@ -496,9 +502,9 @@ describe('RDMPService', function () {
         metadata: {
           dataLocations: [
             { type: 'attachment', size: '600' },
-            { type: 'attachment', size: '600' }
-          ]
-        }
+            { type: 'attachment', size: '600' },
+          ],
+        },
       };
 
       expect(() => {
@@ -511,14 +517,12 @@ describe('RDMPService', function () {
 
       const record = {
         metadata: {
-          dataLocations: [
-            { type: 'attachment', size: '2000' }
-          ]
-        }
+          dataLocations: [{ type: 'attachment', size: '2000' }],
+        },
       };
       const options = {
         maxUploadSizeMessageCode: 'custom-error-key',
-        replaceOrAppend: 'replace'
+        replaceOrAppend: 'replace',
       };
 
       expect(() => {
@@ -531,10 +535,8 @@ describe('RDMPService', function () {
     it('should skip records with no attachments', function () {
       const record = {
         metadata: {
-          dataLocations: [
-            { type: 'url', size: '999999' }
-          ]
-        }
+          dataLocations: [{ type: 'url', size: '999999' }],
+        },
       };
 
       // Should not throw because there are no attachments
@@ -548,8 +550,8 @@ describe('RDMPService', function () {
       const record: any = {
         authorization: {
           edit: ['user1', 'user2'],
-          editPending: ['pending@test.com']
-        }
+          editPending: ['pending@test.com'],
+        },
       };
       const options = { permissionTypes: 'edit' };
 
@@ -569,8 +571,8 @@ describe('RDMPService', function () {
           edit: ['editor'],
           view: ['viewer'],
           editPending: [],
-          viewPending: []
-        }
+          viewPending: [],
+        },
       };
       const options = { permissionTypes: 'view&edit' };
 
@@ -591,9 +593,9 @@ describe('RDMPService', function () {
           view: [],
           stored: {
             edit: ['user1', 'user2'],
-            view: ['viewer1']
-          }
-        }
+            view: ['viewer1'],
+          },
+        },
       };
       const options = {};
 
@@ -617,9 +619,9 @@ describe('RDMPService', function () {
             edit: ['user1'],
             view: ['viewer1'],
             editPending: ['pending-edit@test.com'],
-            viewPending: ['pending-view@test.com']
-          }
-        }
+            viewPending: ['pending-view@test.com'],
+          },
+        },
       };
       const options = {};
 
@@ -635,13 +637,15 @@ describe('RDMPService', function () {
   describe('runTemplates', function () {
     it('should run templates and set field values', async function () {
       const record: any = {
-        metadata: { title: 'Test Title' }
+        metadata: { title: 'Test Title' },
       };
       const options = {
-        templates: [{
-          field: 'metadata.description',
-          template: 'Record: <%= record.metadata.title %>'
-        }]
+        templates: [
+          {
+            field: 'metadata.description',
+            template: 'Record: <%= record.metadata.title %>',
+          },
+        ],
       };
 
       const result: any = await firstValueFrom(RDMPService.runTemplates('oid-1', record, options, {}));
@@ -651,13 +655,13 @@ describe('RDMPService', function () {
 
     it('should handle multiple templates', async function () {
       const record: any = {
-        metadata: { name: 'Test' }
+        metadata: { name: 'Test' },
       };
       const options = {
         templates: [
           { field: 'metadata.field1', template: 'Value1: <%= record.metadata.name %>' },
-          { field: 'metadata.field2', template: 'Value2: <%= record.metadata.name %>' }
-        ]
+          { field: 'metadata.field2', template: 'Value2: <%= record.metadata.name %>' },
+        ],
       };
 
       const result: any = await firstValueFrom(RDMPService.runTemplates('oid-1', record, options, {}));
@@ -670,10 +674,12 @@ describe('RDMPService', function () {
       const record: any = { metadata: {} };
       const options = {
         parseObject: true,
-        templates: [{
-          field: 'metadata.config',
-          template: '{"enabled": true, "count": 5}'
-        }]
+        templates: [
+          {
+            field: 'metadata.config',
+            template: '{"enabled": true, "count": 5}',
+          },
+        ],
       };
 
       const result: any = await firstValueFrom(RDMPService.runTemplates('oid-1', record, options, {}));
@@ -684,10 +690,12 @@ describe('RDMPService', function () {
     it('should throw error for invalid template', async function () {
       const record = { metadata: {} };
       const options = {
-        templates: [{
-          field: 'metadata.test',
-          template: '<%= invalidVariable.property %>'
-        }]
+        templates: [
+          {
+            field: 'metadata.test',
+            template: '<%= invalidVariable.property %>',
+          },
+        ],
       };
 
       try {
@@ -702,7 +710,7 @@ describe('RDMPService', function () {
   describe('addWorkspaceToRecord', function () {
     it('should add workspace to record', async function () {
       const workspaceData = {
-        metadata: { rdmpOid: 'rdmp-123' }
+        metadata: { rdmpOid: 'rdmp-123' },
       };
       const response = {};
       const user = { username: 'owner', roles: [{ id: 'role-researcher', name: 'Researcher' }] };
@@ -716,7 +724,7 @@ describe('RDMPService', function () {
 
     it('should return workspace data when no rdmpOid', async function () {
       const workspaceData = {
-        metadata: {}
+        metadata: {},
       };
       const response = {};
 
@@ -728,7 +736,7 @@ describe('RDMPService', function () {
 
     it('should use custom rdmpOidField', async function () {
       const workspaceData = {
-        metadata: { customRdmpField: 'rdmp-custom' }
+        metadata: { customRdmpField: 'rdmp-custom' },
       };
       const options = { rdmpOidField: 'customRdmpField' };
       const response = {};
@@ -744,7 +752,7 @@ describe('RDMPService', function () {
   describe('removeWorkspaceFromRecord', function () {
     it('should remove workspace from record', async function () {
       const workspaceData = {
-        metadata: { rdmpOid: 'rdmp-123' }
+        metadata: { rdmpOid: 'rdmp-123' },
       };
       const response = {};
       const user = { username: 'owner', roles: [{ id: 'role-researcher', name: 'Researcher' }] };
@@ -758,7 +766,7 @@ describe('RDMPService', function () {
 
     it('should return workspace data when no rdmpOid', async function () {
       const workspaceData = {
-        metadata: {}
+        metadata: {},
       };
       const response = {};
 
@@ -773,7 +781,7 @@ describe('RDMPService', function () {
     it('records enqueue success only after persistence and only once across subscribers', async function () {
       const diagnostics = sinon.spy(RDMPService, 'updateChronicle');
       let finish!: (value: unknown) => void;
-      fixture.collaborators.agendaqueueservice.now.returns(new Promise(resolve => finish = resolve));
+      fixture.collaborators.agendaqueueservice.now.returns(new Promise(resolve => (finish = resolve)));
       const record = { metaMetadata: {} };
       const result = RDMPService.queueTriggerCall('one', record, { jobName: 'pdf' }, {});
       expect(diagnostics.called).to.equal(false);
@@ -791,7 +799,12 @@ describe('RDMPService', function () {
       const failure = new Error('queue persistence failed');
       fixture.collaborators.agendaqueueservice.now.rejects(failure);
       const result = RDMPService.queueTriggerCall('one', { metaMetadata: {} }, { jobName: 'pdf' }, {});
-      expect(await firstValueFrom(result).then(() => undefined, err => err)).to.equal(failure);
+      expect(
+        await firstValueFrom(result).then(
+          () => undefined,
+          err => err
+        )
+      ).to.equal(failure);
       expect(diagnostics.args.map(args => args[0].rdmpTriggerPhase)).to.deep.equal(['enqueueing', 'enqueue-failed']);
       expect(diagnostics.lastCall.args[1]).to.deep.equal([failure]);
     });
@@ -806,18 +819,26 @@ describe('RDMPService', function () {
       const results = await Promise.all([firstValueFrom(one), firstValueFrom(two), firstValueFrom(one)]);
       expect(results).to.deep.equal([first, second, first]);
       expect(fixture.collaborators.agendaqueueservice.now.callCount).to.equal(2);
-      expect(fixture.collaborators.agendaqueueservice.now.firstCall.args).to.deep.equal(['pdf', {
-        oid: 'one', record: first, triggerConfiguration: options.triggerConfiguration, user: { username: 'admin' }
-      }]);
+      expect(fixture.collaborators.agendaqueueservice.now.firstCall.args).to.deep.equal([
+        'pdf',
+        {
+          oid: 'one',
+          record: first,
+          triggerConfiguration: options.triggerConfiguration,
+          user: { username: 'admin' },
+        },
+      ]);
     });
 
     it('completes only after persistence, independently of job processing', async function () {
       let persist!: (value: unknown) => void;
-      fixture.collaborators.agendaqueueservice.now.returns(new Promise(resolve => persist = resolve));
+      fixture.collaborators.agendaqueueservice.now.returns(new Promise(resolve => (persist = resolve)));
       const record = { metaMetadata: {}, metadata: {} };
       let completed = false;
-      const result = firstValueFrom(RDMPService.queueTriggerCall('one', record, { jobName: 'pdf' }, {}))
-        .then(value => { completed = true; return value; });
+      const result = firstValueFrom(RDMPService.queueTriggerCall('one', record, { jobName: 'pdf' }, {})).then(value => {
+        completed = true;
+        return value;
+      });
       await Promise.resolve();
       expect(completed).to.equal(false);
       persist({ id: 'durable-job' });
@@ -830,11 +851,16 @@ describe('RDMPService', function () {
       const record = { metaMetadata: {}, metadata: {} };
       const result = RDMPService.queueTriggerCall('one', record, { jobName: 'pdf' }, {});
       for (let i = 0; i < 2; i++) {
-        const error = await firstValueFrom(result).then(() => null, error => error);
+        const error = await firstValueFrom(result).then(
+          () => null,
+          error => error
+        );
         expect(error).to.equal(failure);
       }
       expect(fixture.collaborators.agendaqueueservice.now.callCount).to.equal(1);
-      expect(await firstValueFrom(RDMPService.queueTriggerCall('one', record, { jobName: 'pdf' }, {}))).to.equal(record);
+      expect(await firstValueFrom(RDMPService.queueTriggerCall('one', record, { jobName: 'pdf' }, {}))).to.equal(
+        record
+      );
       expect(fixture.collaborators.agendaqueueservice.now.callCount).to.equal(2);
     });
 
@@ -842,15 +868,23 @@ describe('RDMPService', function () {
       const failure = new Error('bad job configuration');
       fixture.collaborators.agendaqueueservice.now.throws(failure);
       const result = RDMPService.queueTriggerCall('one', { metaMetadata: {} }, { jobName: 'bad' }, {});
-      expect(await firstValueFrom(result).then(() => null, error => error)).to.equal(failure);
+      expect(
+        await firstValueFrom(result).then(
+          () => null,
+          error => error
+        )
+      ).to.equal(failure);
     });
 
     it('reports a missing configured queue as an Observable error', async function () {
       RDMPService.queueService = undefined;
       delete fixture.collaborators.agendaqueueservice;
       const result = RDMPService.queueTriggerCall('one', { metaMetadata: {} }, { jobName: 'pdf' }, {});
-      const error = await firstValueFrom(result).then(() => null, error => error);
-      expect(error.message).to.equal("Record trigger queue is unavailable.");
+      const error = await firstValueFrom(result).then(
+        () => null,
+        error => error
+      );
+      expect(error.message).to.equal('Record trigger queue is unavailable.');
     });
 
     it('does not resolve the queue for an unmet condition', async function () {
@@ -858,13 +892,15 @@ describe('RDMPService', function () {
       delete fixture.collaborators.agendaqueueservice;
       sinon.stub(RDMPService, 'metTriggerCondition').returns('false');
       const record = { metaMetadata: {} };
-      expect(await firstValueFrom(RDMPService.queueTriggerCall('one', record, { triggerCondition: 'false' }, {}))).to.equal(record);
+      expect(
+        await firstValueFrom(RDMPService.queueTriggerCall('one', record, { triggerCondition: 'false' }, {}))
+      ).to.equal(record);
     });
     it('should queue trigger when no condition', async function () {
       const record = { metadata: {} };
       const options = {
         jobName: 'testJob',
-        triggerConfiguration: { function: 'testFn' }
+        triggerConfiguration: { function: 'testFn' },
       };
 
       const result = await firstValueFrom(RDMPService.queueTriggerCall('oid-1', record, options, {}));
@@ -878,7 +914,7 @@ describe('RDMPService', function () {
       const options = {
         jobName: 'testJob',
         triggerConfiguration: {},
-        triggerCondition: 'true'
+        triggerCondition: 'true',
       };
 
       sinon.stub(RDMPService, 'metTriggerCondition').returns('true');
@@ -893,10 +929,10 @@ describe('RDMPService', function () {
     it('should return record when trigger condition not met', async function () {
       const record = {
         metadata: {},
-        authorization: {}
+        authorization: {},
       };
       const options = {
-        triggerCondition: 'false'
+        triggerCondition: 'false',
       };
 
       sinon.stub(RDMPService, 'metTriggerCondition').returns('false');
@@ -910,10 +946,10 @@ describe('RDMPService', function () {
       const record: any = {
         metaMetadata: { createdBy: 'creator' },
         metadata: {},
-        authorization: {}
+        authorization: {},
       };
       const options = {
-        recordCreatorPermissions: 'view&edit'
+        recordCreatorPermissions: 'view&edit',
       };
 
       const result: any = await firstValueFrom(RDMPService.assignPermissions('oid-1', record, options));
@@ -929,10 +965,10 @@ describe('RDMPService', function () {
       const record: any = {
         metaMetadata: { createdBy: 'creator' },
         metadata: {},
-        authorization: {}
+        authorization: {},
       };
       const options = {
-        recordCreatorPermissions: 'view'
+        recordCreatorPermissions: 'view',
       };
 
       const result: any = await firstValueFrom(RDMPService.assignPermissions('oid-1', record, options));
@@ -946,16 +982,16 @@ describe('RDMPService', function () {
       const record = {
         metadata: {
           editors: [{ email: 'editor@test.com' }],
-          viewers: [{ email: 'viewer@test.com' }]
+          viewers: [{ email: 'viewer@test.com' }],
         },
         metaMetadata: { createdBy: 'creator' },
-        authorization: {}
+        authorization: {},
       };
       const options = {
         editContributorProperties: ['metadata.editors'],
         viewContributorProperties: ['metadata.viewers'],
         emailProperty: 'email',
-        recordCreatorPermissions: 'view&edit'
+        recordCreatorPermissions: 'view&edit',
       };
 
       // Mock user lookups
@@ -970,19 +1006,23 @@ describe('RDMPService', function () {
     it('should resolve linked aliases to their effective primary usernames before assigning permissions', async function () {
       const record: any = {
         metadata: {
-          editors: [{ email: 'alias@test.com' }]
+          editors: [{ email: 'alias@test.com' }],
         },
         metaMetadata: { createdBy: 'creator' },
-        authorization: {}
+        authorization: {},
       };
       const options = {
         editContributorProperties: ['metadata.editors'],
         emailProperty: 'email',
-        recordCreatorPermissions: 'edit'
+        recordCreatorPermissions: 'edit',
       };
 
-      configureModelMethod(mockUser.find, [{ username: 'alias-user', email: 'alias@test.com', linkedPrimaryUserId: 'primary-1' }]);
-      collaborators.UsersService.getEffectiveUser = sinon.stub().returns(of({ username: 'primary-user', email: 'alias@test.com' }));
+      configureModelMethod(mockUser.find, [
+        { username: 'alias-user', email: 'alias@test.com', linkedPrimaryUserId: 'primary-1' },
+      ]);
+      collaborators.UsersService.getEffectiveUser = sinon
+        .stub()
+        .returns(of({ username: 'primary-user', email: 'alias@test.com' }));
 
       const result: any = await firstValueFrom(RDMPService.assignPermissions('oid-1', record, options));
 
@@ -993,25 +1033,28 @@ describe('RDMPService', function () {
     it('should assign linked users when duplicate email matches resolve to one effective user', async function () {
       const record: any = {
         metadata: {
-          editors: [{ email: 'duplicate@test.com' }]
+          editors: [{ email: 'duplicate@test.com' }],
         },
         metaMetadata: { createdBy: 'creator' },
-        authorization: {}
+        authorization: {},
       };
       const options = {
         editContributorProperties: ['metadata.editors'],
         emailProperty: 'email',
-        recordCreatorPermissions: 'edit'
+        recordCreatorPermissions: 'edit',
       };
       const primaryUser = { username: 'primary-user', email: 'duplicate@test.com' };
 
       configureModelMethod(mockUser.find, [
         { username: 'alias-user', email: 'duplicate@test.com', linkedPrimaryUserId: 'primary-1' },
-        primaryUser
+        primaryUser,
       ]);
-      collaborators.UsersService.getEffectiveUser = sinon.stub()
-        .onFirstCall().returns(of(primaryUser))
-        .onSecondCall().returns(of(primaryUser));
+      collaborators.UsersService.getEffectiveUser = sinon
+        .stub()
+        .onFirstCall()
+        .returns(of(primaryUser))
+        .onSecondCall()
+        .returns(of(primaryUser));
 
       const result: any = await firstValueFrom(RDMPService.assignPermissions('oid-1', record, options));
 
@@ -1022,24 +1065,27 @@ describe('RDMPService', function () {
     it('should leave permissions pending when duplicate email matches are not linked', async function () {
       const record: any = {
         metadata: {
-          editors: [{ email: 'duplicate@test.com' }]
+          editors: [{ email: 'duplicate@test.com' }],
         },
         metaMetadata: { createdBy: 'creator' },
-        authorization: {}
+        authorization: {},
       };
       const options = {
         editContributorProperties: ['metadata.editors'],
         emailProperty: 'email',
-        recordCreatorPermissions: 'edit'
+        recordCreatorPermissions: 'edit',
       };
 
       configureModelMethod(mockUser.find, [
         { username: 'first-user', email: 'duplicate@test.com' },
-        { username: 'second-user', email: 'duplicate@test.com' }
+        { username: 'second-user', email: 'duplicate@test.com' },
       ]);
-      collaborators.UsersService.getEffectiveUser = sinon.stub()
-        .onFirstCall().returns(of({ username: 'first-user', email: 'duplicate@test.com' }))
-        .onSecondCall().returns(of({ username: 'second-user', email: 'duplicate@test.com' }));
+      collaborators.UsersService.getEffectiveUser = sinon
+        .stub()
+        .onFirstCall()
+        .returns(of({ username: 'first-user', email: 'duplicate@test.com' }))
+        .onSecondCall()
+        .returns(of({ username: 'second-user', email: 'duplicate@test.com' }));
 
       const result: any = await firstValueFrom(RDMPService.assignPermissions('oid-1', record, options));
 
@@ -1050,22 +1096,25 @@ describe('RDMPService', function () {
     it('should assign one permission when unlinked duplicate email matches have the same username', async function () {
       const record: any = {
         metadata: {
-          editors: [{ email: 'duplicate@test.com' }]
+          editors: [{ email: 'duplicate@test.com' }],
         },
         metaMetadata: { createdBy: 'creator' },
-        authorization: {}
+        authorization: {},
       };
       const options = {
         editContributorProperties: ['metadata.editors'],
         emailProperty: 'email',
-        recordCreatorPermissions: 'edit'
+        recordCreatorPermissions: 'edit',
       };
       const duplicateUser = { username: 'duplicate@test.com', email: 'duplicate@test.com' };
 
       configureModelMethod(mockUser.find, [duplicateUser, { ...duplicateUser }]);
-      collaborators.UsersService.getEffectiveUser = sinon.stub()
-        .onFirstCall().returns(of(duplicateUser))
-        .onSecondCall().returns(of({ ...duplicateUser }));
+      collaborators.UsersService.getEffectiveUser = sinon
+        .stub()
+        .onFirstCall()
+        .returns(of(duplicateUser))
+        .onSecondCall()
+        .returns(of({ ...duplicateUser }));
 
       const result: any = await firstValueFrom(RDMPService.assignPermissions('oid-1', record, options));
 
@@ -1076,25 +1125,25 @@ describe('RDMPService', function () {
     it('should assign one permission when linked duplicate email matches have the same username', async function () {
       const record: any = {
         metadata: {
-          editors: [{ email: 'duplicate@test.com' }]
+          editors: [{ email: 'duplicate@test.com' }],
         },
         metaMetadata: { createdBy: 'creator' },
-        authorization: {}
+        authorization: {},
       };
       const options = {
         editContributorProperties: ['metadata.editors'],
         emailProperty: 'email',
-        recordCreatorPermissions: 'edit'
+        recordCreatorPermissions: 'edit',
       };
       const duplicateUser = { username: 'duplicate@test.com', email: 'duplicate@test.com' };
 
-      configureModelMethod(mockUser.find, [
-        { ...duplicateUser, linkedPrimaryUserId: 'primary-1' },
-        duplicateUser
-      ]);
-      collaborators.UsersService.getEffectiveUser = sinon.stub()
-        .onFirstCall().returns(of(duplicateUser))
-        .onSecondCall().returns(of(duplicateUser));
+      configureModelMethod(mockUser.find, [{ ...duplicateUser, linkedPrimaryUserId: 'primary-1' }, duplicateUser]);
+      collaborators.UsersService.getEffectiveUser = sinon
+        .stub()
+        .onFirstCall()
+        .returns(of(duplicateUser))
+        .onSecondCall()
+        .returns(of(duplicateUser));
 
       const result: any = await firstValueFrom(RDMPService.assignPermissions('oid-1', record, options));
 
@@ -1105,15 +1154,15 @@ describe('RDMPService', function () {
     it('should short-circuit view resolution when there are no view contributors', async function () {
       const record: any = {
         metadata: {
-          editors: [{ email: 'editor@test.com' }]
+          editors: [{ email: 'editor@test.com' }],
         },
         metaMetadata: { createdBy: 'creator' },
-        authorization: {}
+        authorization: {},
       };
       const options = {
         editContributorProperties: ['metadata.editors'],
         emailProperty: 'email',
-        recordCreatorPermissions: 'edit'
+        recordCreatorPermissions: 'edit',
       };
 
       configureModelMethod(mockUser.find, [{ username: 'editor-user', email: 'editor@test.com' }]);
@@ -1131,23 +1180,26 @@ describe('RDMPService', function () {
       const record: any = {
         metadata: {
           editors: [{ email: 'creator@test.com' }],
-          viewers: [{ email: 'viewer@test.com' }]
+          viewers: [{ email: 'viewer@test.com' }],
         },
         metaMetadata: { createdBy: 'creator' },
-        authorization: {}
+        authorization: {},
       };
       const options = {
         editContributorProperties: ['metadata.editors'],
         viewContributorProperties: ['metadata.viewers'],
         emailProperty: 'email',
-        recordCreatorPermissions: 'view&edit'
+        recordCreatorPermissions: 'view&edit',
       };
 
       mockUser.find.onFirstCall().returns(createQueryObject([{ username: 'creator', email: 'creator@test.com' }]));
       mockUser.find.onSecondCall().returns(createQueryObject([{ username: 'viewer-user', email: 'viewer@test.com' }]));
-      collaborators.UsersService.getEffectiveUser = sinon.stub()
-        .onFirstCall().returns(of({ username: 'creator', email: 'creator@test.com' }))
-        .onSecondCall().throws(new Error('lookup failed'));
+      collaborators.UsersService.getEffectiveUser = sinon
+        .stub()
+        .onFirstCall()
+        .returns(of({ username: 'creator', email: 'creator@test.com' }))
+        .onSecondCall()
+        .throws(new Error('lookup failed'));
 
       const result: any = await firstValueFrom(RDMPService.assignPermissions('oid-1', record, options));
 
@@ -1160,10 +1212,10 @@ describe('RDMPService', function () {
     it('should return record when trigger condition not met', async function () {
       const record = {
         metadata: {},
-        authorization: {}
+        authorization: {},
       };
       const options = {
-        triggerCondition: 'false'
+        triggerCondition: 'false',
       };
 
       sinon.stub(RDMPService, 'metTriggerCondition').returns('false');
@@ -1178,17 +1230,17 @@ describe('RDMPService', function () {
         metadata: {
           contributors: [
             { email: 'editor@test.com', role: 'editor' },
-            { email: 'viewer@test.com', role: 'viewer' }
-          ]
+            { email: 'viewer@test.com', role: 'viewer' },
+          ],
         },
         metaMetadata: { createdBy: 'creator' },
-        authorization: {}
+        authorization: {},
       };
       const options = {
         userProperties: ['metadata.contributors'],
         editPermissionRule: '<%= role === "editor" %>',
         viewPermissionRule: '<%= role === "viewer" %>',
-        emailProperty: 'email'
+        emailProperty: 'email',
       };
 
       const result = await firstValueFrom(RDMPService.complexAssignPermissions('oid-1', record, options));
@@ -1199,25 +1251,28 @@ describe('RDMPService', function () {
     it('should assign linked users when duplicate email matches resolve to one effective user', async function () {
       const record: any = {
         metadata: {
-          contributors: [{ email: 'duplicate@test.com', role: 'editor' }]
+          contributors: [{ email: 'duplicate@test.com', role: 'editor' }],
         },
-        authorization: {}
+        authorization: {},
       };
       const options = {
         userProperties: ['metadata.contributors'],
         editPermissionRule: '<%= role === "editor" %>',
         viewPermissionRule: '<%= false %>',
-        emailProperty: 'email'
+        emailProperty: 'email',
       };
       const primaryUser = { username: 'primary-user', email: 'duplicate@test.com' };
 
       configureModelMethod(mockUser.find, [
         { username: 'alias-user', email: 'duplicate@test.com', linkedPrimaryUserId: 'primary-1' },
-        primaryUser
+        primaryUser,
       ]);
-      collaborators.UsersService.getEffectiveUser = sinon.stub()
-        .onFirstCall().returns(of(primaryUser))
-        .onSecondCall().returns(of(primaryUser));
+      collaborators.UsersService.getEffectiveUser = sinon
+        .stub()
+        .onFirstCall()
+        .returns(of(primaryUser))
+        .onSecondCall()
+        .returns(of(primaryUser));
 
       const result: any = await firstValueFrom(RDMPService.complexAssignPermissions('oid-1', record, options));
 

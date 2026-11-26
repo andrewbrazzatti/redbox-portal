@@ -108,6 +108,4 @@ describe('BrandingTypeface contracts', function () {
     config.typefaceFaceMaxBytes = 123;
     expect(getBrandingPositiveInt(config, log, 'typefaceFaceMaxBytes', 10)).to.equal(123);
   });
-
-
 });

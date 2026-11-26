@@ -1,6 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DashboardConfigEditorComponent } from './dashboard-config-editor.component';
-import { DashboardConfigApiService, DashboardCopyPreview, DashboardTargetInfo, DashboardTargetSettings, DashboardValidationResult } from './dashboard-config-api.service';
+import {
+  DashboardConfigApiService,
+  DashboardCopyPreview,
+  DashboardTargetInfo,
+  DashboardTargetSettings,
+  DashboardValidationResult,
+} from './dashboard-config-api.service';
 import { LoggerService, TranslationService, ConfigService, UtilityService } from '@researchdatabox/portal-ng-common';
 import { HttpClient } from '@angular/common/http';
 import { APP_BASE_HREF } from '@angular/common';
@@ -18,7 +24,9 @@ class MockHttpClient {}
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
-  const promise = new Promise<T>((done) => { resolve = done; });
+  const promise = new Promise<T>(done => {
+    resolve = done;
+  });
   return { promise, resolve };
 }
 
@@ -28,7 +36,10 @@ function settingsWithColumn(title: string): DashboardTargetSettings['settings'] 
     showStageTitle: true,
     tableConfig: {
       rowConfig: [{ title, variable: 'metadata.title', template: '{{metadata.title}}' }],
-      rowRulesConfig: [], groupRowConfig: [], groupRowRulesConfig: [], formatRules: {},
+      rowRulesConfig: [],
+      groupRowConfig: [],
+      groupRowRulesConfig: [],
+      formatRules: {},
     },
   };
 }
@@ -39,7 +50,13 @@ describe('DashboardConfigEditorComponent', () => {
   let api: jasmine.SpyObj<DashboardConfigApiService>;
 
   beforeEach(async () => {
-    api = jasmine.createSpyObj<DashboardConfigApiService>('DashboardConfigApiService', ['applyCopy', 'getSettings', 'getFields', 'validate', 'save']);
+    api = jasmine.createSpyObj<DashboardConfigApiService>('DashboardConfigApiService', [
+      'applyCopy',
+      'getSettings',
+      'getFields',
+      'validate',
+      'save',
+    ]);
     api.getFields.and.resolveTo({ status: 'complete', recordType: 'rdmp', fields: [], openPrefixes: [] });
     await TestBed.configureTestingModule({
       declarations: [DashboardConfigEditorComponent],
@@ -50,8 +67,8 @@ describe('DashboardConfigEditorComponent', () => {
         { provide: ConfigService, useClass: MockConfigService },
         { provide: UtilityService, useClass: MockUtilityService },
         { provide: HttpClient, useClass: MockHttpClient },
-        { provide: APP_BASE_HREF, useValue: '/' }
-      ]
+        { provide: APP_BASE_HREF, useValue: '/' },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DashboardConfigEditorComponent);
@@ -64,11 +81,19 @@ describe('DashboardConfigEditorComponent', () => {
 
   it('keeps the newest selected target when settings requests finish out of order', async () => {
     const firstTarget: DashboardTargetInfo = {
-      target: { kind: 'workflow', recordType: 'rdmp', stage: 'draft' }, key: 'draft',
-      ownerLabel: 'RDMP', stepLabel: 'Draft', hidden: false, recordType: 'rdmp', queryFilterKeys: [],
+      target: { kind: 'workflow', recordType: 'rdmp', stage: 'draft' },
+      key: 'draft',
+      ownerLabel: 'RDMP',
+      stepLabel: 'Draft',
+      hidden: false,
+      recordType: 'rdmp',
+      queryFilterKeys: [],
     };
     const secondTarget: DashboardTargetInfo = {
-      ...firstTarget, target: { kind: 'workflow', recordType: 'rdmp', stage: 'review' }, key: 'review', stepLabel: 'Review',
+      ...firstTarget,
+      target: { kind: 'workflow', recordType: 'rdmp', stage: 'review' },
+      key: 'review',
+      stepLabel: 'Review',
     };
     const first = deferred<DashboardTargetSettings>();
     const second = deferred<DashboardTargetSettings>();
@@ -76,15 +101,41 @@ describe('DashboardConfigEditorComponent', () => {
 
     const selectFirst = component.selectTarget(firstTarget, true);
     const selectSecond = component.selectTarget(secondTarget, true);
-    second.resolve({ target: secondTarget.target, settings: {
-      searchable: false, showStageTitle: true,
-      tableConfig: { rowConfig: [], rowRulesConfig: [], groupRowConfig: [], groupRowRulesConfig: [], formatRules: {} },
-    }, revision: 7, schemaVersion: 1, hidden: false });
+    second.resolve({
+      target: secondTarget.target,
+      settings: {
+        searchable: false,
+        showStageTitle: true,
+        tableConfig: {
+          rowConfig: [],
+          rowRulesConfig: [],
+          groupRowConfig: [],
+          groupRowRulesConfig: [],
+          formatRules: {},
+        },
+      },
+      revision: 7,
+      schemaVersion: 1,
+      hidden: false,
+    });
     await selectSecond;
-    first.resolve({ target: firstTarget.target, settings: {
-      searchable: true, showStageTitle: true,
-      tableConfig: { rowConfig: [], rowRulesConfig: [], groupRowConfig: [], groupRowRulesConfig: [], formatRules: {} },
-    }, revision: 6, schemaVersion: 1, hidden: false });
+    first.resolve({
+      target: firstTarget.target,
+      settings: {
+        searchable: true,
+        showStageTitle: true,
+        tableConfig: {
+          rowConfig: [],
+          rowRulesConfig: [],
+          groupRowConfig: [],
+          groupRowRulesConfig: [],
+          formatRules: {},
+        },
+      },
+      revision: 6,
+      schemaVersion: 1,
+      hidden: false,
+    });
     await selectFirst;
 
     expect(component.selected).toBe(secondTarget);
@@ -96,20 +147,35 @@ describe('DashboardConfigEditorComponent', () => {
 
   it('does not save a different target when selection changes during validation', async () => {
     const firstTarget: DashboardTargetInfo = {
-      target: { kind: 'workflow', recordType: 'rdmp', stage: 'draft' }, key: 'draft',
-      ownerLabel: 'RDMP', stepLabel: 'Draft', hidden: false, recordType: 'rdmp', queryFilterKeys: [],
+      target: { kind: 'workflow', recordType: 'rdmp', stage: 'draft' },
+      key: 'draft',
+      ownerLabel: 'RDMP',
+      stepLabel: 'Draft',
+      hidden: false,
+      recordType: 'rdmp',
+      queryFilterKeys: [],
     };
     const secondTarget: DashboardTargetInfo = {
-      ...firstTarget, target: { kind: 'workflow', recordType: 'rdmp', stage: 'review' }, key: 'review', stepLabel: 'Review',
+      ...firstTarget,
+      target: { kind: 'workflow', recordType: 'rdmp', stage: 'review' },
+      key: 'review',
+      stepLabel: 'Review',
     };
     const firstSettings: DashboardTargetSettings['settings'] = {
-      searchable: true, showStageTitle: true,
+      searchable: true,
+      showStageTitle: true,
       tableConfig: { rowConfig: [], rowRulesConfig: [], groupRowConfig: [], groupRowRulesConfig: [], formatRules: {} },
     };
     const secondSettings = { ...firstSettings, searchable: false };
     const validation = deferred<DashboardValidationResult>();
     api.validate.and.returnValue(validation.promise);
-    api.getSettings.and.resolveTo({ target: secondTarget.target, settings: secondSettings, revision: 6, schemaVersion: 1, hidden: false });
+    api.getSettings.and.resolveTo({
+      target: secondTarget.target,
+      settings: secondSettings,
+      revision: 6,
+      schemaVersion: 1,
+      hidden: false,
+    });
     component.selected = firstTarget;
     component.draft = firstSettings;
     component['savedJson'] = JSON.stringify(firstSettings);
@@ -117,7 +183,13 @@ describe('DashboardConfigEditorComponent', () => {
 
     const saving = component.save();
     await component.selectTarget(secondTarget, true);
-    validation.resolve({ target: firstTarget.target, expectedRevision: 5, errors: [], warnings: [], validationFingerprint: 'validated' });
+    validation.resolve({
+      target: firstTarget.target,
+      expectedRevision: 5,
+      errors: [],
+      warnings: [],
+      validationFingerprint: 'validated',
+    });
     await saving;
 
     expect(api.save).not.toHaveBeenCalled();
@@ -128,14 +200,25 @@ describe('DashboardConfigEditorComponent', () => {
 
   it('ignores a copy-from source response after the administrator selects another source', async () => {
     const destination: DashboardTargetInfo = {
-      target: { kind: 'workflow', recordType: 'rdmp', stage: 'draft' }, key: 'draft',
-      ownerLabel: 'RDMP', stepLabel: 'Draft', hidden: false, recordType: 'rdmp', queryFilterKeys: [],
+      target: { kind: 'workflow', recordType: 'rdmp', stage: 'draft' },
+      key: 'draft',
+      ownerLabel: 'RDMP',
+      stepLabel: 'Draft',
+      hidden: false,
+      recordType: 'rdmp',
+      queryFilterKeys: [],
     };
     const firstSource: DashboardTargetInfo = {
-      ...destination, target: { kind: 'workflow', recordType: 'rdmp', stage: 'review' }, key: 'review', stepLabel: 'Review',
+      ...destination,
+      target: { kind: 'workflow', recordType: 'rdmp', stage: 'review' },
+      key: 'review',
+      stepLabel: 'Review',
     };
     const secondSource: DashboardTargetInfo = {
-      ...destination, target: { kind: 'workflow', recordType: 'rdmp', stage: 'complete' }, key: 'complete', stepLabel: 'Complete',
+      ...destination,
+      target: { kind: 'workflow', recordType: 'rdmp', stage: 'complete' },
+      key: 'complete',
+      stepLabel: 'Complete',
     };
     const first = deferred<DashboardTargetSettings>();
     api.getSettings.and.returnValue(first.promise);
@@ -150,15 +233,33 @@ describe('DashboardConfigEditorComponent', () => {
     const preview = component.previewCopyFrom();
     component.copyFrom.sourceKey = secondSource.key;
     component.resetCopyFromPreview();
-    first.resolve({ target: firstSource.target, settings: settingsWithColumn('Review'), revision: 5, schemaVersion: 1, hidden: false });
+    first.resolve({
+      target: firstSource.target,
+      settings: settingsWithColumn('Review'),
+      revision: 5,
+      schemaVersion: 1,
+      hidden: false,
+    });
     await preview;
 
     expect(component.copyFrom.candidate).toBeNull();
     expect(component.copyFrom.loading).toBeFalse();
     expect(api.validate).not.toHaveBeenCalled();
 
-    api.getSettings.and.resolveTo({ target: secondSource.target, settings: settingsWithColumn('Complete'), revision: 5, schemaVersion: 1, hidden: false });
-    api.validate.and.resolveTo({ target: destination.target, expectedRevision: 5, errors: [], warnings: [], validationFingerprint: 'validated' });
+    api.getSettings.and.resolveTo({
+      target: secondSource.target,
+      settings: settingsWithColumn('Complete'),
+      revision: 5,
+      schemaVersion: 1,
+      hidden: false,
+    });
+    api.validate.and.resolveTo({
+      target: destination.target,
+      expectedRevision: 5,
+      errors: [],
+      warnings: [],
+      validationFingerprint: 'validated',
+    });
     await component.previewCopyFrom();
     expect(component.copyFrom.candidate?.tableConfig.rowConfig[0].title).toBe('Complete');
     component.applyCopyFrom();
@@ -168,14 +269,28 @@ describe('DashboardConfigEditorComponent', () => {
 
   it('ignores copy-from validation after the source changes', async () => {
     const destination: DashboardTargetInfo = {
-      target: { kind: 'workflow', recordType: 'rdmp', stage: 'draft' }, key: 'draft',
-      ownerLabel: 'RDMP', stepLabel: 'Draft', hidden: false, recordType: 'rdmp', queryFilterKeys: [],
+      target: { kind: 'workflow', recordType: 'rdmp', stage: 'draft' },
+      key: 'draft',
+      ownerLabel: 'RDMP',
+      stepLabel: 'Draft',
+      hidden: false,
+      recordType: 'rdmp',
+      queryFilterKeys: [],
     };
     const source: DashboardTargetInfo = {
-      ...destination, target: { kind: 'workflow', recordType: 'rdmp', stage: 'review' }, key: 'review', stepLabel: 'Review',
+      ...destination,
+      target: { kind: 'workflow', recordType: 'rdmp', stage: 'review' },
+      key: 'review',
+      stepLabel: 'Review',
     };
     const validation = deferred<DashboardValidationResult>();
-    api.getSettings.and.resolveTo({ target: source.target, settings: settingsWithColumn('Review'), revision: 5, schemaVersion: 1, hidden: false });
+    api.getSettings.and.resolveTo({
+      target: source.target,
+      settings: settingsWithColumn('Review'),
+      revision: 5,
+      schemaVersion: 1,
+      hidden: false,
+    });
     api.validate.and.returnValue(validation.promise);
     component.targets = [destination, source];
     component.selected = destination;
@@ -191,7 +306,13 @@ describe('DashboardConfigEditorComponent', () => {
     expect(component.copyFrom.candidate).toBeNull();
     component.copyFrom.sourceKey = '';
     component.resetCopyFromPreview();
-    validation.resolve({ target: destination.target, expectedRevision: 5, errors: [], warnings: [], validationFingerprint: 'validated' });
+    validation.resolve({
+      target: destination.target,
+      expectedRevision: 5,
+      errors: [],
+      warnings: [],
+      validationFingerprint: 'validated',
+    });
     await preview;
 
     expect(component.copyFrom.candidate).toBeNull();
@@ -251,21 +372,32 @@ describe('DashboardConfigEditorComponent', () => {
   it('does not advance a stale source draft after a copy based on a newer preview', async () => {
     const source = { kind: 'workflow', recordType: 'rdmp', stage: 'draft' } as const;
     const selected: DashboardTargetInfo = {
-      target: source, key: 'draft', ownerLabel: 'RDMP', stepLabel: 'Draft', hidden: false,
-      recordType: 'rdmp', queryFilterKeys: [],
+      target: source,
+      key: 'draft',
+      ownerLabel: 'RDMP',
+      stepLabel: 'Draft',
+      hidden: false,
+      recordType: 'rdmp',
+      queryFilterKeys: [],
     };
     component.selected = selected;
     component.draft = {
-      searchable: true, showStageTitle: true,
+      searchable: true,
+      showStageTitle: true,
       tableConfig: { rowConfig: [], rowRulesConfig: [], groupRowConfig: [], groupRowRulesConfig: [], formatRules: {} },
     };
     component['savedJson'] = JSON.stringify(component.draft);
     component.baseRevision = 5;
     component.copyTo.open = true;
     component.copyTo.preview = {
-      expectedRevision: 6, previewFingerprint: 'newer-preview', source,
+      expectedRevision: 6,
+      previewFingerprint: 'newer-preview',
+      source,
       destinations: [{ kind: 'workflow', recordType: 'rdmp', stage: 'review' }],
-      groups: ['columnsAndActions'], changes: [], errors: [], warnings: [],
+      groups: ['columnsAndActions'],
+      changes: [],
+      errors: [],
+      warnings: [],
     };
     api.applyCopy.and.resolveTo({ updated: 1, revision: 7 });
 

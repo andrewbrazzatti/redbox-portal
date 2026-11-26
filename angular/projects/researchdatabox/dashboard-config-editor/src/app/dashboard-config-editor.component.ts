@@ -10,9 +10,15 @@ import {
   DashboardGroupChange,
   DashboardSettings,
   DashboardTableConfig,
-  DashboardTargetInfo
+  DashboardTargetInfo,
 } from './dashboard-config-api.service';
-import { COPY_GROUPS, applyCopyGroups, cloneSettings, describeGroupChanges, selectionToGroups } from './dashboard-settings.util';
+import {
+  COPY_GROUPS,
+  applyCopyGroups,
+  cloneSettings,
+  describeGroupChanges,
+  selectionToGroups,
+} from './dashboard-settings.util';
 
 interface NavGroup {
   kind: 'workflow' | 'view';
@@ -70,7 +76,7 @@ export class DashboardConfigEditorComponent extends BaseComponent implements OnD
     changes: [] as DashboardGroupChange[],
     errors: [] as DashboardFinding[],
     warnings: [] as DashboardFinding[],
-    error: ''
+    error: '',
   };
 
   copyTo = {
@@ -81,7 +87,7 @@ export class DashboardConfigEditorComponent extends BaseComponent implements OnD
     loading: false,
     preview: null as DashboardCopyPreview | null,
     acknowledged: new Set<string>(),
-    error: ''
+    error: '',
   };
 
   constructor(
@@ -95,7 +101,7 @@ export class DashboardConfigEditorComponent extends BaseComponent implements OnD
 
   protected override async initComponent(): Promise<void> {
     await this.reloadTargets();
-    const first = this.targets.find((t) => !t.hidden) ?? this.targets[0];
+    const first = this.targets.find(t => !t.hidden) ?? this.targets[0];
     if (first) {
       await this.selectTarget(first, true);
     }
@@ -120,7 +126,14 @@ export class DashboardConfigEditorComponent extends BaseComponent implements OnD
     for (const info of this.targets) {
       const owner = info.target.kind === 'workflow' ? info.target.recordType : info.target.view;
       const key = `${info.target.kind}:${owner}`;
-      const matches = !term || [owner, info.ownerLabel, info.stepLabel, info.target.kind === 'workflow' ? info.target.stage : info.target.step].some((v) => v.toLowerCase().includes(term));
+      const matches =
+        !term ||
+        [
+          owner,
+          info.ownerLabel,
+          info.stepLabel,
+          info.target.kind === 'workflow' ? info.target.stage : info.target.step,
+        ].some(v => v.toLowerCase().includes(term));
       if (!matches) {
         continue;
       }
@@ -134,15 +147,15 @@ export class DashboardConfigEditorComponent extends BaseComponent implements OnD
 
   /** Record types available as grouping levels. */
   get recordTypes(): string[] {
-    return Array.from(new Set(this.targets.filter((t) => t.target.kind === 'workflow').map((t) => t.recordType))).sort();
+    return Array.from(new Set(this.targets.filter(t => t.target.kind === 'workflow').map(t => t.recordType))).sort();
   }
 
   get workflowGroups(): NavGroup[] {
-    return this.navGroups.filter((g) => g.kind === 'workflow');
+    return this.navGroups.filter(g => g.kind === 'workflow');
   }
 
   get viewGroups(): NavGroup[] {
-    return this.navGroups.filter((g) => g.kind === 'view');
+    return this.navGroups.filter(g => g.kind === 'view');
   }
 
   toggleGroup(group: NavGroup): void {
@@ -167,7 +180,10 @@ export class DashboardConfigEditorComponent extends BaseComponent implements OnD
       return '';
     }
     const owner = info.target.kind === 'workflow' ? info.target.recordType : `View ${info.target.view}`;
-    const step = info.stepLabel && info.stepLabel !== this.stepName(info) ? `${info.stepLabel} (${this.stepName(info)})` : this.stepName(info);
+    const step =
+      info.stepLabel && info.stepLabel !== this.stepName(info)
+        ? `${info.stepLabel} (${this.stepName(info)})`
+        : this.stepName(info);
     return `${owner} / ${step}${info.hidden ? ' — hidden stage' : ''}`;
   }
 
@@ -188,7 +204,10 @@ export class DashboardConfigEditorComponent extends BaseComponent implements OnD
   }
 
   private confirmDiscard(action: string): boolean {
-    return !this.isDirty || window.confirm(`You have unsaved changes to ${this.targetLabel(this.selected)}. Discard them and ${action}?`);
+    return (
+      !this.isDirty ||
+      window.confirm(`You have unsaved changes to ${this.targetLabel(this.selected)}. Discard them and ${action}?`)
+    );
   }
 
   async selectTarget(info: DashboardTargetInfo, force = false): Promise<void> {
@@ -287,7 +306,7 @@ export class DashboardConfigEditorComponent extends BaseComponent implements OnD
   }
 
   get allWarningsAcknowledged(): boolean {
-    return this.warnings.every((w) => this.acknowledgedWarnings.has(w.id));
+    return this.warnings.every(w => this.acknowledgedWarnings.has(w.id));
   }
 
   async save(): Promise<void> {
@@ -329,7 +348,7 @@ export class DashboardConfigEditorComponent extends BaseComponent implements OnD
         expectedRevision,
         settings: candidate,
         validationFingerprint: validation.validationFingerprint,
-        acknowledgedWarningIds: validation.warnings.map((w) => w.id)
+        acknowledgedWarningIds: validation.warnings.map(w => w.id),
       });
       if (this.selected?.key !== info.key || this.loadGeneration !== generation) {
         return;
@@ -376,11 +395,11 @@ export class DashboardConfigEditorComponent extends BaseComponent implements OnD
   // ---------------------------------------------------------------------
 
   get copySources(): DashboardTargetInfo[] {
-    return this.targets.filter((t) => t.key !== this.selected?.key);
+    return this.targets.filter(t => t.key !== this.selected?.key);
   }
 
   private selectedCopyGroups(selection: SelectionState): DashboardCopySelection[] {
-    return (Object.keys(selection) as DashboardCopySelection[]).filter((k) => selection[k]);
+    return (Object.keys(selection) as DashboardCopySelection[]).filter(k => selection[k]);
   }
 
   onSelectAll(selection: SelectionState): void {
@@ -390,12 +409,22 @@ export class DashboardConfigEditorComponent extends BaseComponent implements OnD
   }
 
   onSelectGroup(selection: SelectionState): void {
-    selection.all = COPY_GROUPS.every((g) => selection[g.id]);
+    selection.all = COPY_GROUPS.every(g => selection[g.id]);
   }
 
   openCopyFrom(): void {
     this.closeDialogs();
-    this.copyFrom = { ...this.copyFrom, open: true, sourceKey: '', selection: emptySelection(), candidate: null, changes: [], errors: [], warnings: [], error: '' };
+    this.copyFrom = {
+      ...this.copyFrom,
+      open: true,
+      sourceKey: '',
+      selection: emptySelection(),
+      candidate: null,
+      changes: [],
+      errors: [],
+      warnings: [],
+      error: '',
+    };
     this.resetCopyFromPreview();
   }
 
@@ -411,7 +440,7 @@ export class DashboardConfigEditorComponent extends BaseComponent implements OnD
 
   /** Load the saved source and show what the selected groups would replace in the draft. */
   async previewCopyFrom(): Promise<void> {
-    const source = this.targets.find((t) => t.key === this.copyFrom.sourceKey);
+    const source = this.targets.find(t => t.key === this.copyFrom.sourceKey);
     const selection = this.selectedCopyGroups(this.copyFrom.selection);
     if (!source || !this.draft || !this.selected || selection.length === 0) {
       this.copyFrom.error = 'Choose a saved source and at least one group of settings.';
@@ -425,14 +454,24 @@ export class DashboardConfigEditorComponent extends BaseComponent implements OnD
     this.copyFrom.loading = true;
     try {
       const saved = await this.api.getSettings(source.target);
-      if (this.copyFromGeneration !== generation || !this.copyFrom.open || this.selected !== destination || this.draft !== draft) {
+      if (
+        this.copyFromGeneration !== generation ||
+        !this.copyFrom.open ||
+        this.selected !== destination ||
+        this.draft !== draft
+      ) {
         return;
       }
       const groups = selectionToGroups(selection);
       const candidate = applyCopyGroups(saved.settings, draft, groups);
       // Validate against the destination's base revision; the source revision never advances it.
       const validation = await this.api.validate(destination.target, revision, candidate);
-      if (this.copyFromGeneration !== generation || !this.copyFrom.open || this.selected !== destination || this.draft !== draft) {
+      if (
+        this.copyFromGeneration !== generation ||
+        !this.copyFrom.open ||
+        this.selected !== destination ||
+        this.draft !== draft
+      ) {
         return;
       }
       this.copyFrom.candidate = candidate;
@@ -456,8 +495,8 @@ export class DashboardConfigEditorComponent extends BaseComponent implements OnD
     }
     this.draft = this.copyFrom.candidate;
     this.clearFindings();
-    const source = this.targets.find((t) => t.key === this.copyFrom.sourceKey);
-    this.message = `Loaded ${this.copyFrom.changes.map((c) => c.label.toLowerCase()).join(', ')} from ${this.targetLabel(source)} into the draft. Review and save to keep the changes.`;
+    const source = this.targets.find(t => t.key === this.copyFrom.sourceKey);
+    this.message = `Loaded ${this.copyFrom.changes.map(c => c.label.toLowerCase()).join(', ')} from ${this.targetLabel(source)} into the draft. Review and save to keep the changes.`;
     this.copyFrom.open = false;
   }
 
@@ -467,7 +506,7 @@ export class DashboardConfigEditorComponent extends BaseComponent implements OnD
 
   get copyDestinations(): DashboardTargetInfo[] {
     const term = this.copyTo.filter.trim().toLowerCase();
-    return this.copySources.filter((t) => !term || this.targetLabel(t).toLowerCase().includes(term));
+    return this.copySources.filter(t => !term || this.targetLabel(t).toLowerCase().includes(term));
   }
 
   openCopyTo(): void {
@@ -476,7 +515,16 @@ export class DashboardConfigEditorComponent extends BaseComponent implements OnD
       return;
     }
     this.closeDialogs();
-    this.copyTo = { ...this.copyTo, open: true, destinations: new Set(), selection: emptySelection(), filter: '', preview: null, acknowledged: new Set(), error: '' };
+    this.copyTo = {
+      ...this.copyTo,
+      open: true,
+      destinations: new Set(),
+      selection: emptySelection(),
+      filter: '',
+      preview: null,
+      acknowledged: new Set(),
+      error: '',
+    };
   }
 
   toggleDestination(info: DashboardTargetInfo): void {
@@ -490,7 +538,7 @@ export class DashboardConfigEditorComponent extends BaseComponent implements OnD
 
   async previewCopyTo(): Promise<void> {
     const selection = this.selectedCopyGroups(this.copyTo.selection);
-    const destinations = this.targets.filter((t) => this.copyTo.destinations.has(t.key)).map((t) => t.target);
+    const destinations = this.targets.filter(t => this.copyTo.destinations.has(t.key)).map(t => t.target);
     if (!this.selected || destinations.length === 0 || selection.length === 0) {
       this.copyTo.error = 'Choose at least one destination and one group of settings.';
       return;
@@ -500,7 +548,11 @@ export class DashboardConfigEditorComponent extends BaseComponent implements OnD
     this.copyTo.preview = null;
     this.copyTo.acknowledged = new Set();
     try {
-      this.copyTo.preview = await this.api.previewCopy(this.selected.target, destinations, selection.includes('all') ? ['all'] : selection);
+      this.copyTo.preview = await this.api.previewCopy(
+        this.selected.target,
+        destinations,
+        selection.includes('all') ? ['all'] : selection
+      );
     } catch (e) {
       this.copyTo.error = this.describeError(e, 'Could not preview the copy.');
     } finally {
@@ -510,7 +562,12 @@ export class DashboardConfigEditorComponent extends BaseComponent implements OnD
 
   get canApplyCopyTo(): boolean {
     const preview = this.copyTo.preview;
-    return !!preview && preview.errors.length === 0 && preview.warnings.every((w) => this.copyTo.acknowledged.has(w.id)) && !this.copyTo.loading;
+    return (
+      !!preview &&
+      preview.errors.length === 0 &&
+      preview.warnings.every(w => this.copyTo.acknowledged.has(w.id)) &&
+      !this.copyTo.loading
+    );
   }
 
   async applyCopyTo(): Promise<void> {
@@ -547,7 +604,7 @@ export class DashboardConfigEditorComponent extends BaseComponent implements OnD
   }
 
   findingTargetLabel(finding: DashboardFinding): string {
-    const info = this.targets.find((t) => JSON.stringify(t.target) === JSON.stringify(finding.target));
+    const info = this.targets.find(t => JSON.stringify(t.target) === JSON.stringify(finding.target));
     return info ? this.targetLabel(info) : '';
   }
 

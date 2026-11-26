@@ -22,7 +22,9 @@ const { restoreRepositoryFixtures, createDomainFixture, installRepositoryFixture
 const expect: Chai.ExpectStatic = require('chai').expect;
 
 describe('SIEM services and helpers', function () {
-  beforeEach(function(){ installSiemRepositoryStub(); });
+  beforeEach(function () {
+    installSiemRepositoryStub();
+  });
   const enabledSiemConfig = {
     enabled: true,
     destinations: [],

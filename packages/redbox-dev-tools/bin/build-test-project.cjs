@@ -7,12 +7,16 @@ const path = require('node:path');
 const ts = require('typescript');
 
 const configPath = path.resolve(process.argv[2]);
-const config = ts.getParsedCommandLineOfConfigFile(configPath, {}, {
-  ...ts.sys,
-  onUnRecoverableConfigFileDiagnostic: diagnostic => {
-    throw new Error(ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n'));
-  },
-});
+const config = ts.getParsedCommandLineOfConfigFile(
+  configPath,
+  {},
+  {
+    ...ts.sys,
+    onUnRecoverableConfigFileDiagnostic: diagnostic => {
+      throw new Error(ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n'));
+    },
+  }
+);
 const output = config.options.outDir;
 if (!output || config.options.noEmit) {
   throw new Error(`Expected an emitting project with an output directory: ${configPath}`);
@@ -32,16 +36,17 @@ if (fs.lstatSync(output, { throwIfNoEntry: false })?.isSymbolicLink()) {
 const receipt = path.join(output, '.inputs.json');
 // A project that post-processes emitted files can invalidate those files when
 // its post-processing changes without a TypeScript source change.
-const emitInputs = process.argv.slice(3).map(file =>
-  [file, createHash('sha256').update(fs.readFileSync(file)).digest('hex')]
-);
-const inputs = JSON.stringify({
-  project: configPath,
-  compiler: ts.version,
-  rootDir: config.options.rootDir,
-  files: config.fileNames.sort(),
-  ...(emitInputs.length ? { emitInputs } : {}),
-}) + '\n';
+const emitInputs = process.argv
+  .slice(3)
+  .map(file => [file, createHash('sha256').update(fs.readFileSync(file)).digest('hex')]);
+const inputs =
+  JSON.stringify({
+    project: configPath,
+    compiler: ts.version,
+    rootDir: config.options.rootDir,
+    files: config.fileNames.sort(),
+    ...(emitInputs.length ? { emitInputs } : {}),
+  }) + '\n';
 const rebuild = !fs.existsSync(receipt) || fs.readFileSync(receipt, 'utf8') !== inputs;
 if (rebuild) {
   // The integration runner can mount this directory into the test image.

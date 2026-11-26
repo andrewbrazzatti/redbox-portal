@@ -39,7 +39,13 @@ test.describe('admin smoke routes', () => {
       count: 1,
       reason: 'The fallback-loader probe intentionally aborts the dashboard bundle.',
     });
-    diagnostics.expectFailure({ kind: 'console', url: /angular\/dashboard\/browser\/main.*\.js/, message: /Failed to load resource.*net::ERR_FAILED/, count: 1, reason: 'Chromium reports the intentionally aborted dashboard bundle.' });
+    diagnostics.expectFailure({
+      kind: 'console',
+      url: /angular\/dashboard\/browser\/main.*\.js/,
+      message: /Failed to load resource.*net::ERR_FAILED/,
+      count: 1,
+      reason: 'Chromium reports the intentionally aborted dashboard bundle.',
+    });
     await page.route('**/angular/dashboard/browser/main*.js', async route => route.abort());
     await page.goto('/default/rdmp/dashboard/rdmp', { waitUntil: 'domcontentloaded' });
 
@@ -52,7 +58,9 @@ test.describe('admin smoke routes', () => {
   for (const route of adminRoutes) {
     test(`renders ${route.path}`, async ({ adminPage, adminCsrfToken, resources }) => {
       const entry = applicationManifest.find(entry => entry.route === route.path);
-      const preparedRoute = entry ? await routeForEntry(route.path, entry.id, adminPage, adminCsrfToken, resources) : route.path;
+      const preparedRoute = entry
+        ? await routeForEntry(route.path, entry.id, adminPage, adminCsrfToken, resources)
+        : route.path;
       const requiredSelectors = [...route.requiredSelectors, ...(entry?.usefulSelectors ?? [])];
       const origin = new URL(adminPage.url()).origin;
       const externalRequests: string[] = [];

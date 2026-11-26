@@ -8,7 +8,11 @@ import { once } from 'node:events';
 import { writeFile } from 'node:fs/promises';
 import { setTimeout as pause } from 'node:timers/promises';
 
-import { mutationDeclarations, recordMutationRoutes, configurationWriteRoutes } from '../../../src/http/mutationRoutes.js';
+import {
+  mutationDeclarations,
+  recordMutationRoutes,
+  configurationWriteRoutes,
+} from '../../../src/http/mutationRoutes.js';
 import { referenceReadDeclarations } from '../../../src/http/referenceRoutes.js';
 import { recordQueryReadDeclarations } from '../../../src/http/readRoutes.js';
 import { getReferenceRepositories } from '../../../src/persistence/reference/runtime.js';

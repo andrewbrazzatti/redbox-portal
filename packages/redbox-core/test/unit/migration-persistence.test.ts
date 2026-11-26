@@ -5,7 +5,10 @@ import {
   cachePersistenceFailureForLog,
   safePersistenceFailure as safeCacheFailure,
 } from '../../src/persistence/cache/errors.js';
-import { initializeMigrationPersistence, getMigrationLedgerRepository } from '../../src/persistence/migration/runtime.js';
+import {
+  initializeMigrationPersistence,
+  getMigrationLedgerRepository,
+} from '../../src/persistence/migration/runtime.js';
 import { cleanupPersistence, persistenceReady } from '../../src/persistence/runtime.js';
 import { PrismaMigrationLedgerRepository } from '../../src/persistence/migration/PrismaMigrationLedgerRepository.js';
 import type { CorePrismaClient } from '../../src/persistence/prisma/client.js';

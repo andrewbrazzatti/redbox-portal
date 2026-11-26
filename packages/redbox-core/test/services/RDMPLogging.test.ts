@@ -34,11 +34,24 @@ describe('RDMP logging privacy', () => {
     });
     selectedQueue = undefined;
     operations.clear();
-    service = new TestRDMP({ config: { processRecordCountersLogLevel: 'verbose', maxUploadSize: 100 } as any, log: logger,
-      identities: getIdentityRepositories(), counters: {} as any, get queue() { return selectedQueue!; }, effectiveUser: async user => user,
-      translate: () => '', interpolate: value => value, resolveHook: name => operations.get(name), workspaces: {} as any });
+    service = new TestRDMP({
+      config: { processRecordCountersLogLevel: 'verbose', maxUploadSize: 100 } as any,
+      log: logger,
+      identities: getIdentityRepositories(),
+      counters: {} as any,
+      get queue() {
+        return selectedQueue!;
+      },
+      effectiveUser: async user => user,
+      translate: () => '',
+      interpolate: value => value,
+      resolveHook: name => operations.get(name),
+      workspaces: {} as any,
+    });
   });
-  afterEach(() => { sinon.restore(); });
+  afterEach(() => {
+    sinon.restore();
+  });
 
   function record() {
     return {
@@ -59,8 +72,7 @@ describe('RDMP logging privacy', () => {
 
   for (const context of ['http', 'background'] as const) {
     function run<T>(work: () => T): { result: T; helper?: RequestChronicleHelper } {
-      const helper =
-        context === 'http' ? RequestChronicleHelper.fromReq(logger, { options: {} } as any) : undefined;
+      const helper = context === 'http' ? RequestChronicleHelper.fromReq(logger, { options: {} } as any) : undefined;
       helper?.start();
       return { result: runWithRequestChronicle(helper, work), helper };
     }

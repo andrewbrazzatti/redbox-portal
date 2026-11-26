@@ -76,7 +76,11 @@ export class RecordSelectorFormComponentDefinition
 
 export const RecordSelectorMap = [
   { kind: FieldComponentConfigKind, def: RecordSelectorFieldComponentConfig },
-  { kind: FieldComponentDefinitionKind, def: RecordSelectorFieldComponentDefinition, class: RecordSelectorComponentName },
+  {
+    kind: FieldComponentDefinitionKind,
+    def: RecordSelectorFieldComponentDefinition,
+    class: RecordSelectorComponentName,
+  },
   { kind: FieldModelConfigKind, def: RecordSelectorFieldModelConfig },
   { kind: FieldModelDefinitionKind, def: RecordSelectorFieldModelDefinition, class: RecordSelectorModelName },
   { kind: FormComponentDefinitionKind, def: RecordSelectorFormComponentDefinition, class: RecordSelectorComponentName },

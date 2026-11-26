@@ -20,7 +20,11 @@ import {
 } from './behaviour-compiled-template-evaluator';
 import { isRepeatableFieldEntry, resolveFieldByPointer } from './behaviour-field-resolver';
 import { matchBehaviourCondition } from './behaviour-condition-matcher';
-import { BehaviourPipelineContext, BehaviourReservedContextKeys, executeBehaviourProcessor } from './behaviour-processors';
+import {
+  BehaviourPipelineContext,
+  BehaviourReservedContextKeys,
+  executeBehaviourProcessor,
+} from './behaviour-processors';
 import { executeBehaviourAction } from './behaviour-actions';
 import { getEventJSONPointerCondition } from '../events/form-component-base-event-producer-consumer';
 
@@ -351,11 +355,14 @@ export class BehaviourHandler {
     if (Array.isArray(entries) && entries.length > 0) {
       return true;
     }
-    this.ctx.logger.warn(`BehaviourHandler: action has a missing or empty '${entryListName}' list and will be skipped.`, {
-      behaviour: this.behaviour.name,
-      listName,
-      actionIndex,
-    });
+    this.ctx.logger.warn(
+      `BehaviourHandler: action has a missing or empty '${entryListName}' list and will be skipped.`,
+      {
+        behaviour: this.behaviour.name,
+        listName,
+        actionIndex,
+      }
+    );
     this.permanentlySkippedActions.add(this.buildActionKey(listName, actionIndex));
     return false;
   }

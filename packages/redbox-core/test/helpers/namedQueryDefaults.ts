@@ -245,24 +245,32 @@ export const namedQueryLiteralCases: ReadonlyArray<{
       ...operands.map(item => ({
         name: 'literal-' + key + '-' + item.name,
         parameter: { type: item.type, path: item.path, queryType: item.queryType, whenUndefined: 'ignore' as const },
-        value: JSON.stringify(item.value), titles: [defaultQueryTitle],
+        value: JSON.stringify(item.value),
+        titles: [defaultQueryTitle],
       })),
       ...operands.map(item => ({
         name: 'interpreted-' + key + '-' + item.name,
         parameter: { type: item.type, path: item.path, whenUndefined: 'ignore' as const },
-        value: JSON.stringify(item.value), titles: [], outcome: 'refused' as const,
+        value: JSON.stringify(item.value),
+        titles: [],
+        outcome: 'refused' as const,
       })),
       ...['$elemMatch', '$not', '$expr', '$where'].flatMap(queryType =>
         (['object', 'array'] as const).map(type => ({
           name: 'interpreted-' + key + '-' + type + '-' + queryType.slice(1),
           parameter: { type, path: 'metadata.literals', queryType, whenUndefined: 'ignore' as const },
-          value: JSON.stringify(type === 'array' ? [literal] : literal), titles: [], outcome: 'refused' as const,
-        }))),
+          value: JSON.stringify(type === 'array' ? [literal] : literal),
+          titles: [],
+          outcome: 'refused' as const,
+        }))
+      ),
     ];
   }),
   {
     name: 'mongo-invalid-leading-dollar-in',
     parameter: { type: 'array', path: 'metadata.memberschema', queryType: '$in', whenUndefined: 'ignore' as const },
-    value: '[{"$schema":"https://example.org/schema"}]', titles: [], outcome: 'mongo-error',
+    value: '[{"$schema":"https://example.org/schema"}]',
+    titles: [],
+    outcome: 'mongo-error',
   },
 ];

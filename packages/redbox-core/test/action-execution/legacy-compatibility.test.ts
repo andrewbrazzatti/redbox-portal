@@ -241,19 +241,29 @@ describe('record-hook legacy compatibility characterization', function () {
   });
 });
 
-
 describe('nested record hook validation', () => {
   for (const nested of [[{ function: 'institution.missing' }], [null], {}]) {
     it(`rejects invalid notification callbacks before the parent hook can send (${JSON.stringify(nested)})`, () => {
       let calls = 0;
-      const parent = () => { calls++; };
+      const parent = () => {
+        calls++;
+      };
       const resolve = (hook: unknown) => {
-        if ((hook as { function: string }).function !== 'email.sendRecordNotification') throw new Error('Unregistered hook');
+        if ((hook as { function: string }).function !== 'email.sendRecordNotification')
+          throw new Error('Unregistered hook');
         return parent;
       };
-      expect(() => validateRecordHookConfiguration({ hooks: { onCreate: { pre: [
-        { function: 'email.sendRecordNotification', options: { onNotifySuccess: nested } },
-      ] } } }, ['onCreate'], resolve)).to.throw();
+      expect(() =>
+        validateRecordHookConfiguration(
+          {
+            hooks: {
+              onCreate: { pre: [{ function: 'email.sendRecordNotification', options: { onNotifySuccess: nested } }] },
+            },
+          },
+          ['onCreate'],
+          resolve
+        )
+      ).to.throw();
       expect(calls).to.equal(0);
     });
   }

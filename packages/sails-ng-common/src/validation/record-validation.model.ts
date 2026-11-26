@@ -82,18 +82,20 @@ export function sanitizeValidationOperationDiscovery(
   const name = typeof candidate.name === 'string' ? candidate.name.trim() : '';
   if (!VALIDATION_OPERATION_NAME_PATTERN.test(name)) return undefined;
   const label = safeValidationDiscoveryText(candidate.label, VALIDATION_OPERATION_LABEL_MAX_LENGTH);
-  const description = safeValidationDiscoveryText(
-    candidate.description,
-    VALIDATION_OPERATION_DESCRIPTION_MAX_LENGTH
-  );
+  const description = safeValidationDiscoveryText(candidate.description, VALIDATION_OPERATION_DESCRIPTION_MAX_LENGTH);
   const allowedTargetSteps = Array.isArray(candidate.allowedTargetSteps)
-    ? [...new Set(candidate.allowedTargetSteps
-        .filter((step): step is string => typeof step === 'string')
-        .map(step => step.trim())
-        .filter(step =>
-          RECORD_VALIDATION_REFERENCE_PATTERN.test(step) &&
-          (authorizedTargetSteps === undefined || authorizedTargetSteps.has(step))
-        ))].sort(compareRecordValidationIdentifiers)
+    ? [
+        ...new Set(
+          candidate.allowedTargetSteps
+            .filter((step): step is string => typeof step === 'string')
+            .map(step => step.trim())
+            .filter(
+              step =>
+                RECORD_VALIDATION_REFERENCE_PATTERN.test(step) &&
+                (authorizedTargetSteps === undefined || authorizedTargetSteps.has(step))
+            )
+        ),
+      ].sort(compareRecordValidationIdentifiers)
     : [];
   return {
     name,

@@ -35,8 +35,15 @@ describe('RvaImportService generated transport', () => {
     service = new Services.RvaImport({
       repository: { getVocabulary: async () => null, reviseVocabulary: async () => undefined } as any,
       vocabulary: { create, upsertEntries: sinon.stub().resolves() },
-      log: { error: sinon.stub(), warn: sinon.stub(), info: sinon.stub(), debug: sinon.stub(), verbose: sinon.stub() } as any,
-      baseUrl: () => `http://127.0.0.1:${address.port}/registry/`, defaultBrand: () => 'default'
+      log: {
+        error: sinon.stub(),
+        warn: sinon.stub(),
+        info: sinon.stub(),
+        debug: sinon.stub(),
+        verbose: sinon.stub(),
+      } as any,
+      baseUrl: () => `http://127.0.0.1:${address.port}/registry/`,
+      defaultBrand: () => 'default',
     });
     // Observe the generated client's actual request config, independently of the legacy client.
     generatedRequests = sinon.spy(Reflect.get(Reflect.get(service, 'servicesApi'), 'axios'), 'request');

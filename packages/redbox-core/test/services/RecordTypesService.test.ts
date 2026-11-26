@@ -43,7 +43,6 @@ describe('RecordTypesService', function () {
       }),
     };
 
-
     // `.create()` only resolves to the created record when `.fetch()` is
     // chained, so the deferred mock mirrors that chain.
     const mockDeferred = (result: unknown) => {
@@ -61,7 +60,12 @@ describe('RecordTypesService', function () {
       findOne: sinon.stub().returns(mockDeferred({})),
     };
 
-    service = new RecordTypes({ repository: referenceFixtures().recordTypes, config: fixture.config, log: fixture.log, storageCapability: () => fixture.collaborators.teststorage });
+    service = new RecordTypes({
+      repository: referenceFixtures().recordTypes,
+      config: fixture.config,
+      log: fixture.log,
+      storageCapability: () => fixture.collaborators.teststorage,
+    });
   });
 
   afterEach(function () {

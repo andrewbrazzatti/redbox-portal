@@ -10,6 +10,6 @@ import { RecordTableComponent } from './record-table.component';
 @NgModule({
   declarations: [RecordTableComponent, HeaderSortComponent],
   imports: [CommonModule, FormsModule, I18NextPipe, PaginationModule],
-  exports: [RecordTableComponent, HeaderSortComponent, PaginationModule]
+  exports: [RecordTableComponent, HeaderSortComponent, PaginationModule],
 })
 export class RedboxPortalRecordTableModule {}

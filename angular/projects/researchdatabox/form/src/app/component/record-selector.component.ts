@@ -1,8 +1,24 @@
-import { Component, DestroyRef, ElementRef, Injector, Input, QueryList, ViewChildren, inject, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  Input,
+  QueryList,
+  ViewChildren,
+  inject,
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl } from '@angular/forms';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
-import { FormFieldBaseComponent, FormFieldCompMapEntry, FormFieldModel, RecordService } from '@researchdatabox/portal-ng-common';
+import {
+  FormFieldBaseComponent,
+  FormFieldCompMapEntry,
+  FormFieldModel,
+  RecordService,
+} from '@researchdatabox/portal-ng-common';
 import type { RecordTypeRelationship } from '@researchdatabox/portal-ng-common';
 import {
   RecordSelectorComponentName,
@@ -11,7 +27,7 @@ import {
   RecordSelectorModelValueType,
 } from '@researchdatabox/sails-ng-common';
 import { FormComponent } from '../form.component';
-import {FormService} from "../form.service";
+import { FormService } from '../form.service';
 
 interface SelectableRecord {
   oid: string;
@@ -252,7 +268,8 @@ export class RecordSelectorComponent extends FormFieldBaseComponent<RecordSelect
   protected override setPropertiesFromComponentMapEntry(formFieldCompMapEntry: FormFieldCompMapEntry): void {
     super.setPropertiesFromComponentMapEntry(formFieldCompMapEntry);
     const cfg =
-      (this.componentDefinition?.config as RecordSelectorFieldComponentConfig) ?? new RecordSelectorFieldComponentConfig();
+      (this.componentDefinition?.config as RecordSelectorFieldComponentConfig) ??
+      new RecordSelectorFieldComponentConfig();
     this.tooltip = this.getStringProperty('tooltip');
     this.columnTitle = String(cfg.columnTitle ?? 'Record title');
     this.relationshipId = String(cfg.relationshipId ?? '').trim();
@@ -263,7 +280,11 @@ export class RecordSelectorComponent extends FormFieldBaseComponent<RecordSelect
     if (!this.searchSubscriptionInitialised) {
       this.searchSubscriptionInitialised = true;
       this.searchControl.valueChanges
-        .pipe(debounceTime(RecordSelectorComponent.searchDebounceMs), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
+        .pipe(
+          debounceTime(RecordSelectorComponent.searchDebounceMs),
+          distinctUntilChanged(),
+          takeUntilDestroyed(this.destroyRef)
+        )
         .subscribe(value => {
           void this.onSearchTermChanged(String(value ?? '')).finally(() => {
             if (!this.destroyRef.destroyed) {
@@ -295,7 +316,9 @@ export class RecordSelectorComponent extends FormFieldBaseComponent<RecordSelect
     try {
       const recordTypeConfig = await this.recordService.getType(sourceRecordType);
       const relationships = Array.isArray(recordTypeConfig?.relatedTo) ? recordTypeConfig.relatedTo : [];
-      const relationship = relationships.find((item: RecordTypeRelationship) => String(item?.id ?? '').trim() === this.relationshipId);
+      const relationship = relationships.find(
+        (item: RecordTypeRelationship) => String(item?.id ?? '').trim() === this.relationshipId
+      );
       if (!relationship) {
         return;
       }
@@ -443,7 +466,8 @@ export class RecordSelectorComponent extends FormFieldBaseComponent<RecordSelect
         this.applyLocalFilter(search);
       } else {
         this.filteredRecords = this.records;
-        this.statusMessageKey = this.filteredRecords.length === 0 ? 'record-selector-status-none' : 'record-selector-status-results';
+        this.statusMessageKey =
+          this.filteredRecords.length === 0 ? 'record-selector-status-none' : 'record-selector-status-results';
       }
       this.syncSelectedTitle();
       this.focusedIndex = 0;
@@ -467,7 +491,9 @@ export class RecordSelectorComponent extends FormFieldBaseComponent<RecordSelect
     const term = search.toLowerCase();
     this.filteredRecords = !term
       ? []
-      : this.records.filter(record => record.title.toLowerCase().includes(term) || record.oid.toLowerCase().includes(term));
+      : this.records.filter(
+          record => record.title.toLowerCase().includes(term) || record.oid.toLowerCase().includes(term)
+        );
     this.focusedIndex = 0;
     this.statusMessageKey = !term
       ? 'record-selector-status-idle'
@@ -477,7 +503,9 @@ export class RecordSelectorComponent extends FormFieldBaseComponent<RecordSelect
   }
 
   private normaliseFilterMode(value: unknown): string {
-    const mode = String(value ?? 'default').trim().toLowerCase();
+    const mode = String(value ?? 'default')
+      .trim()
+      .toLowerCase();
     if (!mode || mode === 'default') {
       return 'default';
     }
@@ -497,14 +525,14 @@ export class RecordSelectorComponent extends FormFieldBaseComponent<RecordSelect
       [];
 
     return list
-      .map((item) => {
+      .map(item => {
         const record = item as Record<string, unknown>;
         return {
           oid: String(record['oid'] ?? ''),
           title: String(record['title'] ?? record['oid'] ?? ''),
         };
       })
-      .filter((record) => Boolean(record.oid));
+      .filter(record => Boolean(record.oid));
   }
 
   private syncSelectedTitle(): void {

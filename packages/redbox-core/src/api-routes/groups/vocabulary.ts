@@ -63,7 +63,10 @@ export const getVocabularyRoute = apiRoute(
     summary: 'Get vocabulary',
     responses: {
       200: responseField(
-        objectField({ vocabulary: vocabularySchema, entries: arrayField(vocabularyTreeNodeSchema) }, ['vocabulary', 'entries']),
+        objectField({ vocabulary: vocabularySchema, entries: arrayField(vocabularyTreeNodeSchema) }, [
+          'vocabulary',
+          'entries',
+        ]),
         'Vocabulary details'
       ),
     },
@@ -119,7 +122,9 @@ export const reorderVocabularyRoute = apiRoute(
   {
     tags: ['Vocabulary'],
     summary: 'Reorder vocabulary entries',
-    responses: { 200: responseField(objectField({ updated: integerField() }, ['updated']), 'Vocabulary entries reordered') },
+    responses: {
+      200: responseField(objectField({ updated: integerField() }, ['updated']), 'Vocabulary entries reordered'),
+    },
   }
 );
 

@@ -1,7 +1,10 @@
 import { createHash } from 'crypto';
 import { expect } from 'chai';
 
-import { RedboxCanonicalJsonError, serializeRedboxCanonicalJsonV1 } from '../../../src/record-contract/canonical-json.js';
+import {
+  RedboxCanonicalJsonError,
+  serializeRedboxCanonicalJsonV1,
+} from '../../../src/record-contract/canonical-json.js';
 import {
   compileRecordJsonSchemaArtifact,
   identifyRecordJsonSchema,

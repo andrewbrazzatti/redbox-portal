@@ -11,7 +11,10 @@ describe('framework-independent persistence owner', () => {
     await initializePersistence(owner);
     await cleanupPersistence(owner);
     assert.deepEqual(Object.keys(owner.config), []);
-    assert.deepEqual(signals.map(event => process.listeners(event)), listeners);
+    assert.deepEqual(
+      signals.map(event => process.listeners(event)),
+      listeners
+    );
   });
 
   it('loads compiled persistence with no Sails global, module, or lifecycle adapter', () => {

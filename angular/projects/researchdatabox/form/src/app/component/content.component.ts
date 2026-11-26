@@ -1,15 +1,18 @@
-import {Component, inject, DestroyRef, Input, ChangeDetectionStrategy, signal} from '@angular/core';
-import { Subscription } from "rxjs";
-import {FormFieldBaseComponent, HandlebarsTemplateService, TranslationService} from '@researchdatabox/portal-ng-common';
-import {FormComponent} from "../form.component";
+import { Component, inject, DestroyRef, Input, ChangeDetectionStrategy, signal } from '@angular/core';
+import { Subscription } from 'rxjs';
+import {
+  FormFieldBaseComponent,
+  HandlebarsTemplateService,
+  TranslationService,
+} from '@researchdatabox/portal-ng-common';
+import { FormComponent } from '../form.component';
 import {
   ContentComponentName,
   ContentFieldComponentConfig,
   FormFieldComponentStatus,
   guessType,
-  handlebarsTemplate
-} from "@researchdatabox/sails-ng-common";
-
+  handlebarsTemplate,
+} from '@researchdatabox/sails-ng-common';
 
 /*
  * *** Migration Notes ***
@@ -33,24 +36,32 @@ import {
  * - show a static content value
  */
 
-
 @Component({
   selector: 'redbox-content',
   template: `
     @if (isVisible) {
       <ng-container *ngTemplateOutlet="getTemplateRef('before')" />
-      <span class="rb-form-content" [class.rb-form-rich-text-content]="isRichTextContent" [attr.aria-busy]="isContentLoading()" [innerHtml]="content"></span>
+      <span
+        class="rb-form-content"
+        [class.rb-form-rich-text-content]="isRichTextContent"
+        [attr.aria-busy]="isContentLoading()"
+        [innerHtml]="content"
+      ></span>
       <ng-container *ngTemplateOutlet="getTemplateRef('after')" />
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class ContentComponent extends FormFieldBaseComponent<string> {
   protected override logName: string = ContentComponentName;
   private readonly contentValue = signal('');
-  public get content(): string { return this.contentValue(); }
-  public set content(value: string) { this.contentValue.set(value); }
+  public get content(): string {
+    return this.contentValue();
+  }
+  public set content(value: string) {
+    this.contentValue.set(value);
+  }
   public isRichTextContent = false;
   public readonly isContentLoading = signal(false);
   private renderVersion = 0;
@@ -80,15 +91,22 @@ export class ContentComponent extends FormFieldBaseComponent<string> {
     const template = config?.template ?? '';
     const content = config?.content ?? '';
     this.isRichTextContent = !!config?.outputFormat;
-    const contentIsTranslationCode = (config as { contentIsTranslationCode?: boolean } | undefined)?.contentIsTranslationCode === true;
-    const translationContentFormat = (config as { translationContentFormat?: 'plain' | 'html' } | undefined)?.translationContentFormat === 'html'
-      ? 'html'
-      : 'plain';
+    const contentIsTranslationCode =
+      (config as { contentIsTranslationCode?: boolean } | undefined)?.contentIsTranslationCode === true;
+    const translationContentFormat =
+      (config as { translationContentFormat?: 'plain' | 'html' } | undefined)?.translationContentFormat === 'html'
+        ? 'html'
+        : 'plain';
 
     if (this.shouldRenderWithTemplate(config)) {
       // If there is both a content and template, retrieve the template and provide the content as context.
       const name = this.name;
-      const templateLineagePath = [...(this.formFieldCompMapEntry?.lineagePaths?.formConfig ?? []), 'component', 'config', 'template'];
+      const templateLineagePath = [
+        ...(this.formFieldCompMapEntry?.lineagePaths?.formConfig ?? []),
+        'component',
+        'config',
+        'template',
+      ];
       this.content = '';
       this.isContentLoading.set(true);
       try {
@@ -98,8 +116,8 @@ export class ContentComponent extends FormFieldBaseComponent<string> {
         const renderTemplate = (formData: Record<string, unknown> = {}) => {
           // Build the variables available to the template.
           const context = this.buildTemplateContext(config, formData);
-          const extra = {libraries: {handlebars: handlebarsTemplate}};
-          this.content = compiledItems.evaluate(templateLineagePath, context, extra)?.toString() ?? "";
+          const extra = { libraries: { handlebars: handlebarsTemplate } };
+          this.content = compiledItems.evaluate(templateLineagePath, context, extra)?.toString() ?? '';
         };
         const initialForm = this.getFormComponent.form;
         renderTemplate(initialForm?.getRawValue?.() ?? initialForm?.value ?? {});
@@ -118,21 +136,28 @@ export class ContentComponent extends FormFieldBaseComponent<string> {
           // Build the variables available to the template.
           renderTemplate(form.getRawValue?.() ?? form.value ?? {});
           this.formValueChangesSub?.unsubscribe();
-          this.formValueChangesSub = form.valueChanges.subscribe(() => renderTemplate(form.getRawValue?.() ?? form.value ?? {}));
+          this.formValueChangesSub = form.valueChanges.subscribe(() =>
+            renderTemplate(form.getRawValue?.() ?? form.value ?? {})
+          );
         };
 
         bindRenderToForm();
-        this.loggerService.debug(`${this.logName}: Set content component '${name}' at ${JSON.stringify(templateLineagePath)} from handlebars template ${JSON.stringify({content, template})}`);
+        this.loggerService.debug(
+          `${this.logName}: Set content component '${name}' at ${JSON.stringify(templateLineagePath)} from handlebars template ${JSON.stringify({ content, template })}`
+        );
       } catch (error) {
         if (version !== this.renderVersion || this.contentDestroyRef.destroyed) return;
-        this.loggerService.error(`${this.logName}: Error loading content component '${name}' at ${JSON.stringify(templateLineagePath)}`, error);
+        this.loggerService.error(
+          `${this.logName}: Error loading content component '${name}' at ${JSON.stringify(templateLineagePath)}`,
+          error
+        );
         this.status.set(FormFieldComponentStatus.ERROR);
         this.content = '';
         throw error;
       } finally {
         if (version === this.renderVersion) this.isContentLoading.set(false);
       }
-    } else if (content && !template && guessType(content) === "string") {
+    } else if (content && !template && guessType(content) === 'string') {
       // If there is content and no template, and the content is a string, display the content.
       if (contentIsTranslationCode) {
         const translatedContent = this.translate(content as string);
@@ -150,7 +175,10 @@ export class ContentComponent extends FormFieldBaseComponent<string> {
     return config?.content !== undefined && config?.content !== null && !!config?.template;
   }
 
-  protected buildTemplateContext(config: ContentFieldComponentConfig, formData: Record<string, unknown>): Record<string, unknown> {
+  protected buildTemplateContext(
+    config: ContentFieldComponentConfig,
+    formData: Record<string, unknown>
+  ): Record<string, unknown> {
     const runtimeContext = this.getRuntimeTemplateContext();
     return {
       content: config?.content ?? '',

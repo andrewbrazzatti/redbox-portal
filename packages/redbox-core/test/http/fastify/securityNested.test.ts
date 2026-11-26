@@ -335,7 +335,9 @@ describe('FM-016 total error boundary and typed request extraction', function ()
           },
           action: request => {
             Object.defineProperty(request.headers, 'x-redbox-api-version', {
-              get() { throw new Error('dependency-secret password=credential-secret'); },
+              get() {
+                throw new Error('dependency-secret password=credential-secret');
+              },
             });
             throw new Error('domain-secret');
           },

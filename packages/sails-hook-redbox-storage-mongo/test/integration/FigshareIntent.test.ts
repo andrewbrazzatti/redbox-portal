@@ -56,9 +56,12 @@ describeMongo('Atomic Figshare source intent and guarded record writes', functio
     assert.equal((await service.pendingFigshareIntents(100)).length, 1);
   });
   it('paginates pending intents without skipping records when earlier entries remain pending', async () => {
-    await client.db(database).collection('record').insertMany(
-      ['a', 'b', 'c'].map(redboxOid => ({ redboxOid, figshareSyncIntent: { pending: true, readiness: 'ready' } }))
-    );
+    await client
+      .db(database)
+      .collection('record')
+      .insertMany(
+        ['a', 'b', 'c'].map(redboxOid => ({ redboxOid, figshareSyncIntent: { pending: true, readiness: 'ready' } }))
+      );
     const first = await service.pendingFigshareIntents(2);
     const second = await service.pendingFigshareIntents(2, first[first.length - 1].redboxOid);
     assert.deepEqual(

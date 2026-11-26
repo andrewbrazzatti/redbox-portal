@@ -101,7 +101,9 @@ describe('executable maintenance backend selection', () => {
             preflight,
           } as never);
           const createHost = stubModule(defaults, 'createDefaultPortalHost', sandbox);
-          const prepare = stubModule(maintenance, 'prepareSelectedPersistenceIndexes', sandbox).resolves(report as never);
+          const prepare = stubModule(maintenance, 'prepareSelectedPersistenceIndexes', sandbox).resolves(
+            report as never
+          );
           const cleanup = stubModule(persistence, 'cleanupPersistence', sandbox).resolves();
           stubModule(persistence, 'persistenceStatus', sandbox).returns(status as never);
 

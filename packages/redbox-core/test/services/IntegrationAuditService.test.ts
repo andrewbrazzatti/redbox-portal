@@ -1,4 +1,3 @@
-
 const collaborators: any = {};
 let fixture: any;
 import * as sinon from 'sinon';
@@ -6,7 +5,7 @@ import { trace } from '@opentelemetry/api';
 import { Services } from '../../src/services/IntegrationAuditService.js';
 import { IntegrationAuditAction, IntegrationAuditName } from '../../src/model/storage/IntegrationAuditModel.js';
 import { restoreRepositoryFixtures, createDomainFixture, installRepositoryFixtures } from './testHelper.js';
-import {createSinonStubLogger} from "../logger.test.js";
+import { createSinonStubLogger } from '../logger.test.js';
 
 let expect!: Chai.ExpectStatic;
 
@@ -43,8 +42,15 @@ describe('IntegrationAuditService', function () {
 
     installRepositoryFixtures();
     collaborators.AgendaQueueService = mockQueueService;
-    service = new Services.IntegrationAuditService({ storage: collaborators.RedboxJavaStorageService ?? fixture.collaborators[fixture.config.storage?.serviceName], log: fixture.log, get environment() { return fixture.config.environment; }, enqueue: (name, entry) => collaborators.AgendaQueueService.now(name, entry), emitSecurityEvent: async entry => await collaborators.SecurityEventService?.emitFromIntegrationAudit(entry) });
-
+    service = new Services.IntegrationAuditService({
+      storage: collaborators.RedboxJavaStorageService ?? fixture.collaborators[fixture.config.storage?.serviceName],
+      log: fixture.log,
+      get environment() {
+        return fixture.config.environment;
+      },
+      enqueue: (name, entry) => collaborators.AgendaQueueService.now(name, entry),
+      emitSecurityEvent: async entry => await collaborators.SecurityEventService?.emitFromIntegrationAudit(entry),
+    });
   });
 
   afterEach(function () {
@@ -230,7 +236,7 @@ describe('IntegrationAuditService', function () {
       },
     });
 
-    await new Promise((resolve) => setImmediate(resolve));
+    await new Promise(resolve => setImmediate(resolve));
     expect(fixture.log.error.called).to.be.true;
   });
 
@@ -272,7 +278,7 @@ describe('IntegrationAuditService', function () {
       },
     });
 
-    await new Promise((resolve) => setImmediate(resolve));
+    await new Promise(resolve => setImmediate(resolve));
 
     expect(mockStorageService.createIntegrationAudit.calledOnce).to.be.true;
     const payload = mockStorageService.createIntegrationAudit.firstCall.args[0];
@@ -300,9 +306,10 @@ describe('IntegrationAuditService', function () {
       integrationName: IntegrationAuditName.doi,
     });
 
-    await new Promise((resolve) => setImmediate(resolve));
+    await new Promise(resolve => setImmediate(resolve));
 
-    expect(fixture.log.error.calledOnceWithExactly('IntegrationAuditService:: Failed to persist integration audit.')).to.be.true;
+    expect(fixture.log.error.calledOnceWithExactly('IntegrationAuditService:: Failed to persist integration audit.')).to
+      .be.true;
   });
 
   for (const response of [null, undefined, {}, { success: false }, { success: true, isSuccessful: () => false }]) {
@@ -881,7 +888,7 @@ describe('IntegrationAuditService', function () {
   });
 
   it('applies a registered custom outcome mapper for an unknown integration name', async function () {
-    service.registerOutcomeMapper('rda', (summary) => {
+    service.registerOutcomeMapper('rda', summary => {
       if (summary.status === 'failed') {
         return { state: 'error', severity: 'error', labelKey: '@integration-status-outcome-rda-error' };
       }
@@ -916,7 +923,10 @@ describe('IntegrationAuditService', function () {
       },
     ]);
 
-    const result = await service.getStatusSummaryWithOutcomes({ oid: 'oid-1', integrationName: 'rda' } as any, {} as any);
+    const result = await service.getStatusSummaryWithOutcomes(
+      { oid: 'oid-1', integrationName: 'rda' } as any,
+      {} as any
+    );
 
     expect(result).to.have.length(1);
     expect(result[0].integrationName).to.equal('rda');
@@ -925,7 +935,7 @@ describe('IntegrationAuditService', function () {
   });
 
   it('synthesizes a none tile for a registered integration name with no audit rows', async function () {
-    service.registerOutcomeMapper('rda', (summary) => {
+    service.registerOutcomeMapper('rda', summary => {
       if (summary.status === 'none') {
         return { state: 'none', severity: 'none', labelKey: '@integration-status-outcome-rda-none' };
       }
@@ -935,7 +945,10 @@ describe('IntegrationAuditService', function () {
     mockStorageService.countIntegrationAudit.resolves(0);
     mockStorageService.getIntegrationAudit.resolves([]);
 
-    const result = await service.getStatusSummaryWithOutcomes({ oid: 'oid-1', integrationName: 'rda' } as any, {} as any);
+    const result = await service.getStatusSummaryWithOutcomes(
+      { oid: 'oid-1', integrationName: 'rda' } as any,
+      {} as any
+    );
 
     expect(result).to.have.length(1);
     expect(result[0].integrationName).to.equal('rda');
@@ -947,7 +960,10 @@ describe('IntegrationAuditService', function () {
     mockStorageService.countIntegrationAudit.resolves(0);
     mockStorageService.getIntegrationAudit.resolves([]);
 
-    const result = await service.getStatusSummaryWithOutcomes({ oid: 'oid-1', integrationName: 'unregistered' } as any, {} as any);
+    const result = await service.getStatusSummaryWithOutcomes(
+      { oid: 'oid-1', integrationName: 'unregistered' } as any,
+      {} as any
+    );
 
     expect(result).to.have.length(0);
   });
@@ -984,7 +1000,12 @@ describe('IntegrationAuditService', function () {
       },
     ]);
 
-    const result = await service.getTraceAuditLog({ oid: 'oid-1', integrationName: 'fig', page: 1, pageSize: 10 } as any);
+    const result = await service.getTraceAuditLog({
+      oid: 'oid-1',
+      integrationName: 'fig',
+      page: 1,
+      pageSize: 10,
+    } as any);
 
     expect(result.total).to.equal(2);
     expect(result.rows.map(row => row.traceId)).to.deep.equal(['trace-3', 'trace-1']);
@@ -1022,7 +1043,12 @@ describe('IntegrationAuditService', function () {
       },
     ]);
 
-    const result = await service.getTraceAuditLog({ oid: 'oid-1', integrationName: 'doi,figshare', page: 1, pageSize: 10 } as any);
+    const result = await service.getTraceAuditLog({
+      oid: 'oid-1',
+      integrationName: 'doi,figshare',
+      page: 1,
+      pageSize: 10,
+    } as any);
 
     expect(result.total).to.equal(2);
     expect(result.rows.map(row => row.integrationName).sort()).to.deep.equal(['doi', 'figshare']);
@@ -1055,8 +1081,15 @@ describe('IntegrationAuditService', function () {
 
       installRepositoryFixtures();
       collaborators.AgendaQueueService = mockQueueService;
-      service = new Services.IntegrationAuditService({ storage: collaborators.RedboxJavaStorageService ?? fixture.collaborators[fixture.config.storage?.serviceName], log: fixture.log, get environment() { return fixture.config.environment; }, enqueue: (name, entry) => collaborators.AgendaQueueService.now(name, entry), emitSecurityEvent: async entry => await collaborators.SecurityEventService?.emitFromIntegrationAudit(entry) });
-
+      service = new Services.IntegrationAuditService({
+        storage: collaborators.RedboxJavaStorageService ?? fixture.collaborators[fixture.config.storage?.serviceName],
+        log: fixture.log,
+        get environment() {
+          return fixture.config.environment;
+        },
+        enqueue: (name, entry) => collaborators.AgendaQueueService.now(name, entry),
+        emitSecurityEvent: async entry => await collaborators.SecurityEventService?.emitFromIntegrationAudit(entry),
+      });
     });
 
     afterEach(function () {
@@ -1166,6 +1199,6 @@ describe('IntegrationAuditService', function () {
     });
   });
 });
-  before(async function () {
-    ({ expect } = await import('chai'));
-  });
+before(async function () {
+  ({ expect } = await import('chai'));
+});

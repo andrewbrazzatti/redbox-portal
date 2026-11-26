@@ -44,7 +44,11 @@ describe('SolrSearchService bootstrap readiness', function () {
         : { schema: { fields: [], dynamicFields: [], copyFields: [] } },
     })) as typeof axios.get);
     schemaPosts = sinon.stub(axios, 'post').resolves({ data: {} });
-    service = new Services.SolrSearchService({ config: sailsMock.config.solr, log: sailsMock.log, retainFollowup: work => work });
+    service = new Services.SolrSearchService({
+      config: sailsMock.config.solr,
+      log: sailsMock.log,
+      retainFollowup: work => work,
+    });
     await (service as any).processDynamicImports();
   });
   afterEach(function () {
@@ -164,14 +168,19 @@ describe('SolrSearchService bootstrap readiness', function () {
       const requests: string[] = [];
       const server = createServer((req, res) => {
         requests.push(`${req.method} ${req.url}`);
-        const stalled = phase === 'status' ||
+        const stalled =
+          phase === 'status' ||
           (phase === 'schema-read' && req.url?.includes('/schema?')) ||
           (phase === 'schema-write' && req.method === 'POST');
         if (stalled) return;
         res.setHeader('Content-Type', 'application/json');
-        res.end(JSON.stringify(req.url?.includes('action=STATUS')
-          ? { status: { redbox: { instanceDir: '/redbox' } } }
-          : { schema: { fields: [], dynamicFields: [], copyFields: [] } }));
+        res.end(
+          JSON.stringify(
+            req.url?.includes('action=STATUS')
+              ? { status: { redbox: { instanceDir: '/redbox' } } }
+              : { schema: { fields: [], dynamicFields: [], copyFields: [] } }
+          )
+        );
       });
       await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
       let deadline: ReturnType<typeof setTimeout> | undefined;
@@ -184,8 +193,13 @@ describe('SolrSearchService bootstrap readiness', function () {
         sailsMock.config.solr.maxWaitTries = 1;
         const notBounded = Symbol('setup did not settle');
         const result = await Promise.race([
-          service.initialize().then(() => undefined, err => err),
-          new Promise(resolve => { deadline = setTimeout(() => resolve(notBounded), 1000); }),
+          service.initialize().then(
+            () => undefined,
+            err => err
+          ),
+          new Promise(resolve => {
+            deadline = setTimeout(() => resolve(notBounded), 1000);
+          }),
         ]);
         expect(result).not.to.equal(notBounded);
         expect(result).to.be.instanceOf(Error);
@@ -194,7 +208,7 @@ describe('SolrSearchService bootstrap readiness', function () {
       } finally {
         clearTimeout(deadline);
         server.closeAllConnections();
-        await new Promise<void>((resolve, reject) => server.close(err => err ? reject(err) : resolve()));
+        await new Promise<void>((resolve, reject) => server.close(err => (err ? reject(err) : resolve())));
       }
     });
   }
@@ -202,7 +216,14 @@ describe('SolrSearchService bootstrap readiness', function () {
   it('does not initialize an unselected default search factory', async function () {
     const { portalDomain } = require('../../src/application/portal/domain');
     const constructed = sinon.spy(() => service);
-    const plan = portalDomain('search', [], constructed, (value: any) => ({ initialize: () => value.initialize(), close: async () => {} }), (_value: unknown): _value is Services.SolrSearchService => true, () => undefined);
+    const plan = portalDomain(
+      'search',
+      [],
+      constructed,
+      (value: any) => ({ initialize: () => value.initialize(), close: async () => {} }),
+      (_value: unknown): _value is Services.SolrSearchService => true,
+      () => undefined
+    );
     const custom = { initialize: sinon.stub().resolves(), close: sinon.stub().resolves(), value: service };
     const selected = plan.bind({ declaration: { name: 'search', create: () => custom } } as any)();
     gets.rejects(new Error('unused default Solr offline'));
@@ -223,7 +244,10 @@ describe('SolrSearchService bootstrap readiness', function () {
   it('fails bounded checks when status does not include the configured core', async function () {
     gets.resolves({ data: { status: {} } });
     const sleep = sinon.stub(service as any, 'sleep').resolves();
-    const error = await service.initialize().then(() => undefined, err => err);
+    const error = await service.initialize().then(
+      () => undefined,
+      err => err
+    );
     expect(error.message).to.contain('unavailable after 2 attempts');
     expect(gets.callCount).to.equal(2);
     expect(sleep.calledOnce).to.equal(true);
@@ -233,8 +257,15 @@ describe('SolrSearchService bootstrap readiness', function () {
   it('shares a failed setup across concurrent callers and permits a fresh retry', async function () {
     const failure = new Error('shared schema failure');
     let reject!: (error: Error) => void;
-    schemaPosts.onFirstCall().returns(new Promise((_resolve, fail) => { reject = fail; }));
-    const initialized = service.initialize().then(() => undefined, err => err);
+    schemaPosts.onFirstCall().returns(
+      new Promise((_resolve, fail) => {
+        reject = fail;
+      })
+    );
+    const initialized = service.initialize().then(
+      () => undefined,
+      err => err
+    );
     const first = service.index('first', record());
     const second = service.index('second', record('secondary'));
     await tick();
@@ -249,14 +280,18 @@ describe('SolrSearchService bootstrap readiness', function () {
 
   it('lets Agenda await successful deletes using its actual job dispatch', async function () {
     const { Job } = await import('agenda');
-    const job = new Job({ definitions: { delete: { fn: service.solrDelete.bind(service) } } } as any,
-      { name: 'delete', data: { id: 'old-record' } } as any);
+    const job = new Job(
+      { definitions: { delete: { fn: service.solrDelete.bind(service) } } } as any,
+      { name: 'delete', data: { id: 'old-record' } } as any
+    );
     let deadline: ReturnType<typeof setTimeout> | undefined;
     const notCompleted = Symbol('callback dispatch never completed');
     try {
       const result = await Promise.race([
         (job as any).runJob().then(() => 'completed'),
-        new Promise(resolve => { deadline = setTimeout(() => resolve(notCompleted), 1000); }),
+        new Promise(resolve => {
+          deadline = setTimeout(() => resolve(notCompleted), 1000);
+        }),
       ]);
       expect(result).to.equal('completed');
       expect(writes.firstCall.args[1]).to.deep.equal({ delete: { query: 'id:"old-record"' } });
@@ -266,10 +301,13 @@ describe('SolrSearchService bootstrap readiness', function () {
   });
 
   it('rejects unknown delete cores without issuing a delete', async function () {
-    const error = await service.solrDelete({ attrs: { data: { id: 'old-record', searchCore: 'missing' } } } as any)
-      .then(() => undefined, err => err);
+    const error = await service
+      .solrDelete({ attrs: { data: { id: 'old-record', searchCore: 'missing' } } } as any)
+      .then(
+        () => undefined,
+        err => err
+      );
     expect(error.message).to.equal('Unknown SOLR core: missing');
     expect(writes.called).to.equal(false);
   });
-
 });

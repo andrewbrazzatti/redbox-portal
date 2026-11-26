@@ -22,7 +22,12 @@ import {
   PDFError,
   PDFRenderError,
 } from './PDFErrors.js';
-import { IntegrationAuditContext, PdfIntegrationAuditAction, PdfIntegrationAuditName, createPdfAudit } from './audit.js';
+import {
+  IntegrationAuditContext,
+  PdfIntegrationAuditAction,
+  PdfIntegrationAuditName,
+  createPdfAudit,
+} from './audit.js';
 
 type PDFGenerationResult =
   | {
@@ -394,7 +399,10 @@ export namespace Services {
 
           yield* this.logDebug(`PDFService::Chromium loading record: ${oid}`);
 
-          yield* Effect.tryPromise({ try: () => page.emulateMediaType('print'), catch: cause => new BrowserError(oid, currentURL, cause) });
+          yield* Effect.tryPromise({
+            try: () => page.emulateMediaType('print'),
+            catch: cause => new BrowserError(oid, currentURL, cause),
+          });
 
           const initialNavigationResponse = yield* Effect.tryPromise({
             try: () => page.goto(currentURL, { waitUntil: 'domcontentloaded' }),

@@ -1,13 +1,16 @@
-import {Component, computed, ChangeDetectionStrategy} from '@angular/core';
-import {DeleteButtonComponentName, DeleteButtonFieldComponentDefinitionOutline} from '@researchdatabox/sails-ng-common';
-import {createFormDeleteRequestedEvent} from '../form-state';
-import {ButtonBaseComponent} from "./button-base.component";
+import { Component, computed, ChangeDetectionStrategy } from '@angular/core';
+import {
+  DeleteButtonComponentName,
+  DeleteButtonFieldComponentDefinitionOutline,
+} from '@researchdatabox/sails-ng-common';
+import { createFormDeleteRequestedEvent } from '../form-state';
+import { ButtonBaseComponent } from './button-base.component';
 
 @Component({
   selector: 'redbox-form-delete-button',
   template: `
     @if (isVisible) {
-      <ng-container *ngTemplateOutlet="getTemplateRef('before')"/>
+      <ng-container *ngTemplateOutlet="getTemplateRef('before')" />
       <div class="rb-form-delete-button">
         <button
           type="button"
@@ -17,7 +20,7 @@ import {ButtonBaseComponent} from "./button-base.component";
           [innerHtml]="displayLabel"
         ></button>
       </div>
-      <ng-container *ngTemplateOutlet="getTemplateRef('after')"/>
+      <ng-container *ngTemplateOutlet="getTemplateRef('after')" />
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

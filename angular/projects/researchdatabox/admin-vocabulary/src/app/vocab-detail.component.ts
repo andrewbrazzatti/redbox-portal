@@ -12,7 +12,7 @@ interface PreviewTreeNode {
   templateUrl: './vocab-detail.component.html',
   styleUrls: ['./vocab-detail.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class VocabDetailComponent implements OnChanges {
   private tempIdCounter = 0;
@@ -23,14 +23,18 @@ export class VocabDetailComponent implements OnChanges {
   isTreePreviewVisible = false;
   previewTree: PreviewTreeNode[] = [];
   private readonly isRemoveEntryModalOpenState = signal(false);
-  get isRemoveEntryModalOpen(): boolean { return this.isRemoveEntryModalOpenState(); }
-  set isRemoveEntryModalOpen(value: boolean) { this.isRemoveEntryModalOpenState.set(value); }
+  get isRemoveEntryModalOpen(): boolean {
+    return this.isRemoveEntryModalOpenState();
+  }
+  set isRemoveEntryModalOpen(value: boolean) {
+    this.isRemoveEntryModalOpenState.set(value);
+  }
 
   @Input() draft: VocabularyDetail = {
     name: '',
     type: 'flat',
     source: 'local',
-    entries: []
+    entries: [],
   };
 
   @Input() selectedVocabularyId: string | null = null;
@@ -63,7 +67,7 @@ export class VocabDetailComponent implements OnChanges {
       label: '',
       value: '',
       historical: false,
-      order: this.draft.entries.length
+      order: this.draft.entries.length,
     });
     this.refreshTreePreviewIfVisible();
   }
@@ -159,7 +163,7 @@ export class VocabDetailComponent implements OnChanges {
       })
       .map((candidate: VocabularyEntry) => ({
         id: this.entryId(candidate)!,
-        label: this.optionLabel(candidate)
+        label: this.optionLabel(candidate),
       }));
   }
 
@@ -238,7 +242,9 @@ export class VocabDetailComponent implements OnChanges {
     this.ensureEntryIds();
 
     if (this.parentEditorEntryId) {
-      const stillExists = this.draft.entries.some((entry: VocabularyEntry) => this.entryId(entry) === this.parentEditorEntryId);
+      const stillExists = this.draft.entries.some(
+        (entry: VocabularyEntry) => this.entryId(entry) === this.parentEditorEntryId
+      );
       if (!stillExists) {
         this.parentEditorEntryId = null;
       }
@@ -263,7 +269,11 @@ export class VocabDetailComponent implements OnChanges {
     if (this.pendingRemoveEntryIndex === null) {
       return;
     }
-    if (!this.draft.entries || this.pendingRemoveEntryIndex < 0 || this.pendingRemoveEntryIndex >= this.draft.entries.length) {
+    if (
+      !this.draft.entries ||
+      this.pendingRemoveEntryIndex < 0 ||
+      this.pendingRemoveEntryIndex >= this.draft.entries.length
+    ) {
       this.cancelRemoveEntry();
     }
   }
@@ -393,7 +403,7 @@ export class VocabDetailComponent implements OnChanges {
       nodesById.set(id, {
         id,
         display: this.optionLabel(entry),
-        children: []
+        children: [],
       });
     });
 

@@ -5,5 +5,5 @@ module.exports = {
   timeout: '30s',
   ui: 'bdd',
   reporter: 'spec',
-  exit: true
+  exit: true,
 };

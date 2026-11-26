@@ -107,5 +107,4 @@ describe('J1 progress boundaries', () => {
     for (const sort of ['name', 'name asc', 'currentIdx DESC'])
       assert.deepEqual(await repo.progress.listProgress({ sort }), []);
   });
-
 });

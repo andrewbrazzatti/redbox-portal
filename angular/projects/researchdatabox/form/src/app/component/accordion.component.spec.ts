@@ -135,13 +135,20 @@ describe('AccordionComponent', () => {
 
   it('supports all-open, first-open and last-open starting modes', async () => {
     const allOpen = await createFormAndWaitForReady(buildAccordionForm('all-open'));
-    expect((allOpen.fixture.nativeElement as HTMLElement).querySelectorAll('.panel-collapse.show input[type="text"]').length).toBe(2);
+    expect(
+      (allOpen.fixture.nativeElement as HTMLElement).querySelectorAll('.panel-collapse.show input[type="text"]').length
+    ).toBe(2);
 
     const firstOpen = await createFormAndWaitForReady(buildAccordionForm('first-open'));
-    expect((firstOpen.fixture.nativeElement as HTMLElement).querySelectorAll('.panel-collapse.show input[type="text"]').length).toBe(1);
+    expect(
+      (firstOpen.fixture.nativeElement as HTMLElement).querySelectorAll('.panel-collapse.show input[type="text"]')
+        .length
+    ).toBe(1);
 
     const lastOpen = await createFormAndWaitForReady(buildAccordionForm('last-open'));
-    expect((lastOpen.fixture.nativeElement as HTMLElement).querySelectorAll('.panel-collapse.show input[type="text"]').length).toBe(1);
+    expect(
+      (lastOpen.fixture.nativeElement as HTMLElement).querySelectorAll('.panel-collapse.show input[type="text"]').length
+    ).toBe(1);
   });
 
   it('defaults to all-open when startingOpenMode is omitted', async () => {
@@ -161,7 +168,9 @@ describe('AccordionComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    expect((fixture.nativeElement as HTMLElement).querySelectorAll('.panel-collapse.show input[type="text"]').length).toBe(2);
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('.panel-collapse.show input[type="text"]').length
+    ).toBe(2);
   });
 
   it('toggles panel open state', async () => {
@@ -176,7 +185,9 @@ describe('AccordionComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    expect((fixture.nativeElement as HTMLElement).querySelectorAll('.panel-collapse.show input[type="text"]').length).toBe(0);
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('.panel-collapse.show input[type="text"]').length
+    ).toBe(0);
   });
 
   it('expands and collapses all panels from controls', async () => {
@@ -186,24 +197,30 @@ describe('AccordionComponent', () => {
     expect(compiled.querySelectorAll('.panel-collapse.show input[type="text"]').length).toBe(1);
 
     const expandAllButton = Array.from(compiled.querySelectorAll('.accordion-controls button')).find(button =>
-      button.textContent?.includes('Expand all'));
+      button.textContent?.includes('Expand all')
+    );
     expect(expandAllButton).toBeTruthy();
 
     (expandAllButton as HTMLButtonElement).click();
     fixture.detectChanges();
     await fixture.whenStable();
 
-    expect((fixture.nativeElement as HTMLElement).querySelectorAll('.panel-collapse.show input[type="text"]').length).toBe(2);
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('.panel-collapse.show input[type="text"]').length
+    ).toBe(2);
 
-    const collapseAllButton = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.accordion-controls button'))
-      .find(button => button.textContent?.includes('Collapse all'));
+    const collapseAllButton = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('.accordion-controls button')
+    ).find(button => button.textContent?.includes('Collapse all'));
     expect(collapseAllButton).toBeTruthy();
 
     (collapseAllButton as HTMLButtonElement).click();
     fixture.detectChanges();
     await fixture.whenStable();
 
-    expect((fixture.nativeElement as HTMLElement).querySelectorAll('.panel-collapse.show input[type="text"]').length).toBe(0);
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('.panel-collapse.show input[type="text"]').length
+    ).toBe(0);
   });
 
   it('wires aria relationships for panel header and region', async () => {
@@ -254,15 +271,18 @@ describe('AccordionComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const inputs = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.panel-collapse.show input[type="text"]')) as HTMLInputElement[];
+    const inputs = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('.panel-collapse.show input[type="text"]')
+    ) as HTMLInputElement[];
     expect(inputs.length).toBe(2);
     const panelTwoInput = inputs.find(input => input.value === 'hello 2') as HTMLInputElement;
     expect(panelTwoInput).toBeTruthy();
     panelTwoInput.focus();
     expect(document.activeElement).toBe(panelTwoInput);
 
-    const collapseAllButton = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.accordion-controls button'))
-      .find(button => button.textContent?.includes('Collapse all')) as HTMLButtonElement;
+    const collapseAllButton = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('.accordion-controls button')
+    ).find(button => button.textContent?.includes('Collapse all')) as HTMLButtonElement;
     collapseAllButton.click();
     fixture.detectChanges();
     await fixture.whenStable();
@@ -279,14 +299,16 @@ describe('AccordionComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const firstLiveRegion = (fixture.nativeElement as HTMLElement).querySelector('.sr-only[aria-live="polite"]') as HTMLElement;
+    const firstLiveRegion = (fixture.nativeElement as HTMLElement).querySelector(
+      '.sr-only[aria-live="polite"]'
+    ) as HTMLElement;
     expect(firstLiveRegion.textContent ?? '').toContain('collapsed');
 
     firstHeaderButton.click();
     fixture.detectChanges();
     await fixture.whenStable();
 
-    expect((firstLiveRegion.textContent ?? '')).toContain('expanded');
+    expect(firstLiveRegion.textContent ?? '').toContain('expanded');
   });
 
   it('translates panel labels from translation keys', async () => {
@@ -294,7 +316,7 @@ describe('AccordionComponent', () => {
     translationService.translationMap['@dmpt-project-tab'] = 'Project';
 
     const formConfig = buildAccordionForm('all-open');
-    const panelConfig = (((formConfig.componentDefinitions?.[0]?.component as any)?.config?.panels?.[0]) as any);
+    const panelConfig = (formConfig.componentDefinitions?.[0]?.component as any)?.config?.panels?.[0] as any;
     panelConfig.layout = panelConfig.layout ?? {};
     panelConfig.layout.config = panelConfig.layout.config ?? {};
     panelConfig.layout.config.buttonLabel = '@dmpt-project-tab';

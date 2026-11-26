@@ -17,13 +17,19 @@ import {
   getStubUserService,
 } from '@researchdatabox/portal-ng-common';
 
-function settings(title: string, extra: Partial<DashboardSettings['tableConfig']> = {}, flags: Partial<DashboardSettings> = {}): DashboardSettings {
+function settings(
+  title: string,
+  extra: Partial<DashboardSettings['tableConfig']> = {},
+  flags: Partial<DashboardSettings> = {}
+): DashboardSettings {
   return {
     searchable: true,
     showStageTitle: true,
     ...flags,
     tableConfig: {
-      rowConfig: [{ title, variable: 'metadata.title', template: '{{metadata.title}}', initialSort: 'desc', defaultSort: true }],
+      rowConfig: [
+        { title, variable: 'metadata.title', template: '{{metadata.title}}', initialSort: 'desc', defaultSort: true },
+      ],
       rowRulesConfig: [],
       groupRowConfig: [],
       groupRowRulesConfig: [],
@@ -34,7 +40,13 @@ function settings(title: string, extra: Partial<DashboardSettings['tableConfig']
 }
 
 const records = {
-  items: [{ oid: 'r1', title: 'One', metadata: { metadata: { title: 'One' }, metaMetadata: { type: 'rdmp' }, workflow: { stage: 'draft' } } }],
+  items: [
+    {
+      oid: 'r1',
+      title: 'One',
+      metadata: { metadata: { title: 'One' }, metaMetadata: { type: 'rdmp' }, workflow: { stage: 'draft' } },
+    },
+  ],
   totalItems: 1,
   currentPage: 1,
   noItems: 10,
@@ -68,7 +80,17 @@ describe('DashboardComponent', () => {
 
   beforeEach(async () => {
     attributes = { recordType: 'rdmp', dashboardType: 'standard' };
-    recordService = jasmine.createSpyObj('RecordService', ['getDashboardType', 'getDashboardSettings', 'getWorkflowSteps', 'getRecords', 'getRelatedRecords', 'getDashboardView', 'getConfig', 'waitForInit', 'isInitializing']);
+    recordService = jasmine.createSpyObj('RecordService', [
+      'getDashboardType',
+      'getDashboardSettings',
+      'getWorkflowSteps',
+      'getRecords',
+      'getRelatedRecords',
+      'getDashboardView',
+      'getConfig',
+      'waitForInit',
+      'isInitializing',
+    ]);
     recordService.waitForInit.and.returnValue(recordService);
     recordService.isInitializing.and.returnValue(false);
     recordService.getConfig.and.returnValue({ branding: 'default', portal: 'rdmp', baseUrl: '' });
@@ -78,11 +100,26 @@ describe('DashboardComponent', () => {
       { name: 'draft', config: { workflow: { stage: 'draft', stageLabel: 'Draft' }, displayIndex: 1 } },
     ]);
     recordService.getRecords.and.resolveTo(records);
-    templates = jasmine.createSpyObj('HandlebarsTemplateService', ['prepareTemplates', 'loadDashboardTargetTemplates', 'buildDashboardTemplateKeyPrefix', 'compileAndRunTemplate', 'waitForInit', 'isInitializing']);
+    templates = jasmine.createSpyObj('HandlebarsTemplateService', [
+      'prepareTemplates',
+      'loadDashboardTargetTemplates',
+      'buildDashboardTemplateKeyPrefix',
+      'compileAndRunTemplate',
+      'waitForInit',
+      'isInitializing',
+    ]);
     templates.prepareTemplates.and.resolveTo();
     templates.loadDashboardTargetTemplates.and.resolveTo(true);
-    templates.buildDashboardTemplateKeyPrefix.and.callFake((b: string, t: any, fp: string) => [b, t.kind, t.recordType ?? t.view, t.stage ?? t.step, fp]);
-    templates.compileAndRunTemplate.and.callFake((_tpl: string, ctx: any, key: string[]) => `${key.join('|')}:${ctx?.metadata?.title ?? ''}`);
+    templates.buildDashboardTemplateKeyPrefix.and.callFake((b: string, t: any, fp: string) => [
+      b,
+      t.kind,
+      t.recordType ?? t.view,
+      t.stage ?? t.step,
+      fp,
+    ]);
+    templates.compileAndRunTemplate.and.callFake(
+      (_tpl: string, ctx: any, key: string[]) => `${key.join('|')}:${ctx?.metadata?.title ?? ''}`
+    );
 
     await TestBed.configureTestingModule({
       declarations: [DashboardComponent],
@@ -105,15 +142,30 @@ describe('DashboardComponent', () => {
       recordService.getDashboardSettings.and.resolveTo({
         revision: 7,
         targets: {
-          draft: { settings: settings('Draft title', { formatRules: { filterBy: { filterBase: 'record', filterBaseFieldOrValue: 'mine', filterField: 'metadata.owner', filterMode: 'equal' } } }), fingerprint: 'fp-draft' },
-          review: { settings: settings('Review title', {}, { searchable: false, showStageTitle: false }), fingerprint: 'fp-review' },
+          draft: {
+            settings: settings('Draft title', {
+              formatRules: {
+                filterBy: {
+                  filterBase: 'record',
+                  filterBaseFieldOrValue: 'mine',
+                  filterField: 'metadata.owner',
+                  filterMode: 'equal',
+                },
+              },
+            }),
+            fingerprint: 'fp-draft',
+          },
+          review: {
+            settings: settings('Review title', {}, { searchable: false, showStageTitle: false }),
+            fingerprint: 'fp-review',
+          },
         },
       });
     });
 
     it('waits for Markdown readiness before evaluating rows', async () => {
       let ready!: () => void;
-      templates.prepareTemplates.and.returnValue(new Promise<void>(resolve => ready = resolve));
+      templates.prepareTemplates.and.returnValue(new Promise<void>(resolve => (ready = resolve)));
       const component = create();
       const initialisation = init(component);
       // Wait until the settings and compiled module have arrived.
@@ -140,13 +192,20 @@ describe('DashboardComponent', () => {
 
       expect(recordService.getDashboardSettings).toHaveBeenCalledOnceWith('workflow', 'rdmp');
       expect(component.workflowSteps.map((s: any) => s.name)).toEqual(['draft', 'review']);
-      expect(templates.loadDashboardTargetTemplates).toHaveBeenCalledWith('default', 'rdmp', { kind: 'workflow', recordType: 'rdmp', stage: 'draft' }, 'fp-draft');
+      expect(templates.loadDashboardTargetTemplates).toHaveBeenCalledWith(
+        'default',
+        'rdmp',
+        { kind: 'workflow', recordType: 'rdmp', stage: 'draft' },
+        'fp-draft'
+      );
       expect(component.tableConfig['draft'][0].title).toBe('Draft title');
       expect(component.tableConfig['review'][0].title).toBe('Review title');
-      expect(component.records['draft'].items[0]['metadata.title']).toBe('default|workflow|rdmp|draft|fp-draft|rowConfig|0|metadata.title:One');
+      expect(component.records['draft'].items[0]['metadata.title']).toBe(
+        'default|workflow|rdmp|draft|fp-draft|rowConfig|0|metadata.title:One'
+      );
     });
 
-    it('keeps each stage\'s filter, search and title settings to itself', async () => {
+    it("keeps each stage's filter, search and title settings to itself", async () => {
       const component = create();
       await init(component);
 
@@ -171,11 +230,19 @@ describe('DashboardComponent', () => {
       expect(recordService.getRecords.calls.mostRecent().args.slice(5, 8)).toEqual(['metadata.owner', 'mine', 'equal']);
 
       await component.filterChanged('draft');
-      expect(recordService.getRecords.calls.mostRecent().args.slice(5, 8)).toEqual(['metadata.title', 'first search', '']);
+      expect(recordService.getRecords.calls.mostRecent().args.slice(5, 8)).toEqual([
+        'metadata.title',
+        'first search',
+        '',
+      ]);
 
       component.filterSearchString['draft'] = 'still typing';
       await component.sortChanged({ step: 'draft', variable: 'metadata.title', sort: 'asc', secondarySort: '' });
-      expect(recordService.getRecords.calls.mostRecent().args.slice(5, 8)).toEqual(['metadata.title', 'first search', '']);
+      expect(recordService.getRecords.calls.mostRecent().args.slice(5, 8)).toEqual([
+        'metadata.title',
+        'first search',
+        '',
+      ]);
 
       await component.resetFilterAndSearch('draft', { preventDefault() {} });
       expect(recordService.getRecords.calls.mostRecent().args.slice(5, 8)).toEqual(['metadata.title', '', '']);
@@ -184,7 +251,12 @@ describe('DashboardComponent', () => {
     });
 
     it('reloads settings and templates together once when the templates no longer match', async () => {
-      templates.loadDashboardTargetTemplates.and.returnValues(Promise.resolve(false), Promise.resolve(true), Promise.resolve(true), Promise.resolve(true));
+      templates.loadDashboardTargetTemplates.and.returnValues(
+        Promise.resolve(false),
+        Promise.resolve(true),
+        Promise.resolve(true),
+        Promise.resolve(true)
+      );
       const component = create();
       await init(component);
       expect(recordService.getDashboardSettings).toHaveBeenCalledTimes(2);
@@ -204,7 +276,10 @@ describe('DashboardComponent', () => {
     });
 
     it('does not silently omit a stage missing from the settings snapshot', async () => {
-      recordService.getDashboardSettings.and.resolveTo({ revision: 7, targets: { draft: { settings: settings('Draft'), fingerprint: 'fp-draft' } } });
+      recordService.getDashboardSettings.and.resolveTo({
+        revision: 7,
+        targets: { draft: { settings: settings('Draft'), fingerprint: 'fp-draft' } },
+      });
       const component = create();
       await init(component);
 
@@ -216,7 +291,9 @@ describe('DashboardComponent', () => {
     it('uses the column sort first, then the stage overall sort', async () => {
       const component = create();
       await init(component);
-      expect((component as any).getSortStringFromSortMap(component.sortMap['draft'], 'draft', true)).toBe('metadata.title:-1');
+      expect((component as any).getSortStringFromSortMap(component.sortMap['draft'], 'draft', true)).toBe(
+        'metadata.title:-1'
+      );
       component.stepState['draft'].settings.tableConfig.formatRules.sortBy = 'metaMetadata.createdOn:1';
       expect((component as any).getSortStringFromSortMap({}, 'draft', true)).toBe('metaMetadata.createdOn:1');
       component.stepState['draft'].settings.tableConfig.formatRules.sortBy = undefined;
@@ -227,7 +304,21 @@ describe('DashboardComponent', () => {
       recordService.getDashboardSettings.and.resolveTo({
         revision: 1,
         targets: {
-          draft: { settings: settings('A', { formatRules: { queryFilters: { rdmp: [{ filterType: 'text', filterFields: [{ name: 'Owner', path: 'metadata.owner', template: '{{value}}*' }] }] } } }), fingerprint: 'fa' },
+          draft: {
+            settings: settings('A', {
+              formatRules: {
+                queryFilters: {
+                  rdmp: [
+                    {
+                      filterType: 'text',
+                      filterFields: [{ name: 'Owner', path: 'metadata.owner', template: '{{value}}*' }],
+                    },
+                  ],
+                },
+              },
+            }),
+            fingerprint: 'fa',
+          },
           review: { settings: settings('B'), fingerprint: 'fb' },
         },
       });
@@ -237,22 +328,56 @@ describe('DashboardComponent', () => {
       expect(component.getFilterFieldName('review')).toBe('Title');
       component.filterSearchString['draft'] = 'abc';
       component.getFilterSearchString('draft');
-      expect(templates.compileAndRunTemplate).toHaveBeenCalledWith('{{value}}*', { value: 'abc' }, ['default', 'workflow', 'rdmp', 'draft', 'fa', 'filters', 'rdmp', '0', 'fields', '0', 'template']);
+      expect(templates.compileAndRunTemplate).toHaveBeenCalledWith('{{value}}*', { value: 'abc' }, [
+        'default',
+        'workflow',
+        'rdmp',
+        'draft',
+        'fa',
+        'filters',
+        'rdmp',
+        '0',
+        'fields',
+        '0',
+        'template',
+      ]);
     });
 
-    it('supplies the stage\'s row rule sets to templates', async () => {
+    it("supplies the stage's row rule sets to templates", async () => {
       const component = create();
       await init(component);
-      component.stepState['draft'].settings.tableConfig.rowRulesConfig = [{ ruleSetName: 'actions', applyRuleSet: true, separator: ' | ', rules: [{ name: 'Edit', action: 'show', renderItemTemplate: 'edit' }, { name: 'Hide', action: 'show', renderItemTemplate: 'x', evaluateRulesTemplate: 'false' }] }];
+      component.stepState['draft'].settings.tableConfig.rowRulesConfig = [
+        {
+          ruleSetName: 'actions',
+          applyRuleSet: true,
+          separator: ' | ',
+          rules: [
+            { name: 'Edit', action: 'show', renderItemTemplate: 'edit' },
+            { name: 'Hide', action: 'show', renderItemTemplate: 'x', evaluateRulesTemplate: 'false' },
+          ],
+        },
+      ];
       templates.compileAndRunTemplate.and.callFake((tpl: string) => (tpl === 'false' ? 'false' : tpl));
-      const rendered = component.evaluateRowLevelRules(component.stepState['draft'].settings.tableConfig.rowRulesConfig, {}, {}, {}, 'r1', 'actions', 'rdmp', 'draft');
+      const rendered = component.evaluateRowLevelRules(
+        component.stepState['draft'].settings.tableConfig.rowRulesConfig,
+        {},
+        {},
+        {},
+        'r1',
+        'actions',
+        'rdmp',
+        'draft'
+      );
       expect(rendered).toBe('edit');
     });
   });
 
   it('shows an empty-columns state rather than restoring built-in columns', async () => {
     recordService.getWorkflowSteps.and.resolveTo([{ name: 'draft', config: { workflow: { stage: 'draft' } } }]);
-    recordService.getDashboardSettings.and.resolveTo({ revision: 1, targets: { draft: { settings: settings('x', { rowConfig: [] }), fingerprint: 'f' } } });
+    recordService.getDashboardSettings.and.resolveTo({
+      revision: 1,
+      targets: { draft: { settings: settings('x', { rowConfig: [] }), fingerprint: 'f' } },
+    });
     const component = create();
     await init(component);
     expect(component.tableConfig['draft']).toEqual([]);
@@ -260,7 +385,10 @@ describe('DashboardComponent', () => {
 
   it('uses the workspace context to choose the stage settings and lists records by package type', async () => {
     attributes = { recordType: 'workspace', packageType: 'workspace', dashboardType: 'workspace' };
-    recordService.getDashboardType.and.resolveTo({ name: 'workspace', formatRules: { recordTypeFilterBy: 'existing-locations', filterWorkflowStepsBy: ['existing-locations-draft'] } });
+    recordService.getDashboardType.and.resolveTo({
+      name: 'workspace',
+      formatRules: { recordTypeFilterBy: 'existing-locations', filterWorkflowStepsBy: ['existing-locations-draft'] },
+    });
     recordService.getWorkflowSteps.and.resolveTo([
       { name: 'existing-locations-draft', config: { workflow: { stage: 'existing-locations-draft' } } },
       { name: 'other', config: { workflow: { stage: 'other' } } },
@@ -281,7 +409,9 @@ describe('DashboardComponent', () => {
                 workspace: [
                   {
                     filterType: 'text',
-                    filterFields: [{ name: 'Title', path: 'metadata.title', template: '', legacyTemplateLookupFailed: true }],
+                    filterFields: [
+                      { name: 'Title', path: 'metadata.title', template: '', legacyTemplateLookupFailed: true },
+                    ],
                   },
                 ],
               },
@@ -296,27 +426,48 @@ describe('DashboardComponent', () => {
     expect(recordService.getDashboardSettings).toHaveBeenCalledWith('workflow', 'existing-locations');
     expect(component.workflowSteps.map((s: any) => s.name)).toEqual(['existing-locations-draft']);
     expect(recordService.getRecords.calls.mostRecent().args.slice(0, 4)).toEqual(['', '', 1, 'workspace']);
-    expect(recordService.getRecords.calls.mostRecent().args.slice(5, 8)).toEqual(['metaMetadata.status', 'published', 'equal']);
+    expect(recordService.getRecords.calls.mostRecent().args.slice(5, 8)).toEqual([
+      'metaMetadata.status',
+      'published',
+      'equal',
+    ]);
     expect(component.isStageTitleShown('existing-locations-draft')).toBeFalse();
     component.filterSearchString['existing-locations-draft'] = 'a search term';
     expect(component.getFilterSearchString('existing-locations-draft')).toBe('');
     await component.pageChanged({ page: 2 } as any, 'existing-locations-draft');
-    expect(recordService.getRecords.calls.mostRecent().args.slice(5, 8)).toEqual(['metaMetadata.status', 'published', 'equal']);
+    expect(recordService.getRecords.calls.mostRecent().args.slice(5, 8)).toEqual([
+      'metaMetadata.status',
+      'published',
+      'equal',
+    ]);
     await component.filterChanged('existing-locations-draft');
     expect(recordService.getRecords.calls.mostRecent().args.slice(5, 8)).toEqual(['metadata.title', '', '']);
   });
 
   it('renders custom view steps with their own grouping and group rows', async () => {
     attributes = { dashboardView: 'consolidated', dashboardType: 'consolidated' };
-    recordService.getDashboardView.and.resolveTo({ name: 'consolidated', titleLabelKey: 'c', dashboardType: 'consolidated', sourceRecordType: 'rdmp', steps: [{ name: 'main', sourceRecordType: 'rdmp', fetchMode: 'allForRecordType' }] });
+    recordService.getDashboardView.and.resolveTo({
+      name: 'consolidated',
+      titleLabelKey: 'c',
+      dashboardType: 'consolidated',
+      sourceRecordType: 'rdmp',
+      steps: [{ name: 'main', sourceRecordType: 'rdmp', fetchMode: 'allForRecordType' }],
+    });
     recordService.getDashboardSettings.and.resolveTo({
       revision: 1,
       targets: {
         main: {
-          settings: settings('Title', {
-            groupRowConfig: [{ title: 'Group', variable: 'g', template: 'group' }],
-            formatRules: { groupBy: 'groupedByRecordType', sortGroupBy: [{ rowLevel: 0, compareFieldValue: 'rdmp', compareField: '', relatedTo: '' }] },
-          }, { searchable: false }),
+          settings: settings(
+            'Title',
+            {
+              groupRowConfig: [{ title: 'Group', variable: 'g', template: 'group' }],
+              formatRules: {
+                groupBy: 'groupedByRecordType',
+                sortGroupBy: [{ rowLevel: 0, compareFieldValue: 'rdmp', compareField: '', relatedTo: '' }],
+              },
+            },
+            { searchable: false }
+          ),
           fingerprint: 'v',
         },
       },
@@ -324,7 +475,12 @@ describe('DashboardComponent', () => {
     const component = create();
     await init(component);
     expect(recordService.getDashboardSettings).toHaveBeenCalledWith('view', 'consolidated');
-    expect(templates.loadDashboardTargetTemplates).toHaveBeenCalledWith('default', 'rdmp', { kind: 'view', view: 'consolidated', step: 'main' }, 'v');
+    expect(templates.loadDashboardTargetTemplates).toHaveBeenCalledWith(
+      'default',
+      'rdmp',
+      { kind: 'view', view: 'consolidated', step: 'main' },
+      'v'
+    );
     // One record row plus one group row.
     expect(component.records['main'].items.length).toBe(2);
     expect(component.records['main'].items[1]['g']).toContain('default|view|consolidated|main|v|groupRowConfig|0|g');
@@ -334,8 +490,17 @@ describe('DashboardComponent', () => {
 
   it('does not render custom view rows when their templates cannot be loaded', async () => {
     attributes = { dashboardView: 'consolidated', dashboardType: 'consolidated' };
-    recordService.getDashboardView.and.resolveTo({ name: 'consolidated', titleLabelKey: 'c', dashboardType: 'consolidated', sourceRecordType: 'rdmp', steps: [{ name: 'main', sourceRecordType: 'rdmp', fetchMode: 'allForRecordType' }] });
-    recordService.getDashboardSettings.and.resolveTo({ revision: 1, targets: { main: { settings: settings('Title'), fingerprint: 'v' } } });
+    recordService.getDashboardView.and.resolveTo({
+      name: 'consolidated',
+      titleLabelKey: 'c',
+      dashboardType: 'consolidated',
+      sourceRecordType: 'rdmp',
+      steps: [{ name: 'main', sourceRecordType: 'rdmp', fetchMode: 'allForRecordType' }],
+    });
+    recordService.getDashboardSettings.and.resolveTo({
+      revision: 1,
+      targets: { main: { settings: settings('Title'), fingerprint: 'v' } },
+    });
     templates.loadDashboardTargetTemplates.and.resolveTo(false);
 
     const component = create();

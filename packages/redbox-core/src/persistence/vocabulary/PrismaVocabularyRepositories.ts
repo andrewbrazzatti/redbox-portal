@@ -175,8 +175,8 @@ export function prismaVocabularyRepositories(
           prepared.map(v => encodePreparedVocabulary('vocabularyentry', v, false, findEntry, findBrand))
         );
         if (!docs.length) return [];
-        return (await client.orm.vocabularyentry.createAll(docs.map(prismaModelValues))).map(
-          doc => decodeVocabulary<EntryRow>('vocabularyentry', doc, true)!
+        return (await client.orm.vocabularyentry.createAll(docs.map(prismaModelValues))).map(doc =>
+          decodeVocabulary<EntryRow>('vocabularyentry', doc, true)!
         );
       }),
     removeVocabularyEntries: vocabulary => vocabularyOperation(() => remove('vocabularyentry', { vocabulary })),

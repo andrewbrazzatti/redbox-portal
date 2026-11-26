@@ -1,9 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import {
-  FormFieldCompMapEntry,
-  ITranslationOptions,
-  TranslationService,
-} from '@researchdatabox/portal-ng-common';
+import { FormFieldCompMapEntry, ITranslationOptions, TranslationService } from '@researchdatabox/portal-ng-common';
 import {
   applyRecordValueChanges,
   canonicallyEqualRecordValues,
@@ -237,9 +233,7 @@ export class FormConflictReviewService {
       return this.translate(option.label);
     }
     if (typeof value === 'string') {
-      return value.length > 0
-        ? value
-        : this.translateKey('@form-conflict-value-not-provided', 'Not provided');
+      return value.length > 0 ? value : this.translateKey('@form-conflict-value-not-provided', 'Not provided');
     }
     if (typeof value === 'number' || typeof value === 'boolean' || typeof value === 'bigint') {
       return String(value);

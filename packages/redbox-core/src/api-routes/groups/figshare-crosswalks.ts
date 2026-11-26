@@ -106,10 +106,11 @@ export const createFigshareCrosswalkRoute = apiRoute(
       required: true,
       content: {
         'application/json': {
-          schema: objectField(
-            { name: stringField(), localVocabularyId: stringField(), sourceId: stringField() },
-            ['name', 'localVocabularyId', 'sourceId']
-          ),
+          schema: objectField({ name: stringField(), localVocabularyId: stringField(), sourceId: stringField() }, [
+            'name',
+            'localVocabularyId',
+            'sourceId',
+          ]),
         },
       },
     },

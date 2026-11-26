@@ -1,4 +1,4 @@
-const { portalFixture: fixture } = require("../../helpers/portalFixture.cjs");
+const { portalFixture: fixture } = require('../../helpers/portalFixture.cjs');
 import { fixtureRows } from '../../helpers/persistenceFixtures';
 import { FormsService as FormsModule, BrandingService as BrandingModule } from '@researchdatabox/redbox-core';
 import { FormConfigFrame } from '@researchdatabox/sails-ng-common';
@@ -31,10 +31,12 @@ describe('The FormsService', function () {
     var brand = fixture.services.BrandingService.getDefault();
     var recordType = 'rdmp';
     var formName = 'default-1.0-draft';
-    fixtureRows("RecordType", {}).then(forms => {
-      fixture.log.verbose(`going to look for ${brand.id}_${recordType}`);
-      fixture.log.verbose(forms);
-    }).catch(done);
+    fixtureRows('RecordType', {})
+      .then(forms => {
+        fixture.log.verbose(`going to look for ${brand.id}_${recordType}`);
+        fixture.log.verbose(forms);
+      })
+      .catch(done);
     console.log('brand.id ' + brand.id + ' recordType ' + recordType);
     fixture.services.FormsService.getFormByStartingWorkflowStep(brand, recordType, true).subscribe(function (form) {
       expect(form).to.have.property('name', formName);
@@ -230,7 +232,12 @@ describe('The FormsService', function () {
         text_2: 'record text_2 value',
       };
       const original = JSON.stringify(formConfig);
-      const result = await fixture.services.FormsService.buildClientFormConfig(formConfig, 'edit', null, recordMetadata);
+      const result = await fixture.services.FormsService.buildClientFormConfig(
+        formConfig,
+        'edit',
+        null,
+        recordMetadata
+      );
 
       // ensure the formConfig has not been modified
       expect(JSON.stringify(formConfig)).to.eql(original);
@@ -465,7 +472,12 @@ describe('The FormsService', function () {
       };
 
       const original = JSON.stringify(formConfig);
-      const result = await fixture.services.FormsService.buildClientFormConfig(formConfig, 'view', null, recordMetadata);
+      const result = await fixture.services.FormsService.buildClientFormConfig(
+        formConfig,
+        'view',
+        null,
+        recordMetadata
+      );
 
       // ensure the formConfig has not been modified
       expect(JSON.stringify(formConfig)).to.eql(original);
@@ -683,7 +695,12 @@ describe('The FormsService', function () {
         },
       };
 
-      const result = await fixture.services.FormsService.buildClientFormConfig(formConfig, 'view', null, recordMetadata);
+      const result = await fixture.services.FormsService.buildClientFormConfig(
+        formConfig,
+        'view',
+        null,
+        recordMetadata
+      );
       const contributor = result.componentDefinitions?.[0];
       const content = (contributor?.component?.config as { content?: Record<string, string> } | undefined)?.content;
 

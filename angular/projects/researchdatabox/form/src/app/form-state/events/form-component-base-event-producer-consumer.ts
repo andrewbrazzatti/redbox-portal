@@ -4,7 +4,7 @@ import {
   FormFieldBaseComponent,
   FormFieldCompMapEntry,
   FormFieldModel,
-  LoggerService
+  LoggerService,
 } from '@researchdatabox/portal-ng-common';
 import { ScopedEventBus, FormComponentEventBus } from './form-component-event-bus.service';
 import { FormComponentEventBase, FormComponentEventType } from './form-component-event.types';
@@ -96,9 +96,9 @@ export abstract class FormComponentEventBaseProducerConsumer {
     this.fieldId = undefined;
   }
   /**
-    * Resolve the most specific field identifier available for the bound
-    * component. Layout definitions use a different lineage path, so callers do
-    * not need to duplicate that distinction.
+   * Resolve the most specific field identifier available for the bound
+   * component. Layout definitions use a different lineage path, so callers do
+   * not need to duplicate that distinction.
    *
    * @param options
    * @returns
@@ -136,12 +136,12 @@ export abstract class FormComponentEventBaseProducerConsumer {
     };
   }
   /**
-    * Keep the component query source fresh across the form lifecycle.
-    *
-    * Hidden tabs and lazily created components can bind after the initial form
-    * ready event. Seeding the current query source immediately, then refreshing
-    * it on definition-ready and definition-changed events, gives late-bound
-    * consumers the same matching inputs as eagerly created ones.
+   * Keep the component query source fresh across the form lifecycle.
+   *
+   * Hidden tabs and lazily created components can bind after the initial form
+   * ready event. Seeding the current query source immediately, then refreshing
+   * it on definition-ready and definition-changed events, gives late-bound
+   * consumers the same matching inputs as eagerly created ones.
    */
   protected setupQuerySourceUpdateListener(): void {
     if (this.formComp) {

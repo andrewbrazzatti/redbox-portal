@@ -6,7 +6,9 @@ import path from 'node:path';
 
 const require = createRequire(import.meta.url);
 
-const { auditPublicExports, auditBundledHookImports } = require(sourcePath(import.meta.dirname, '../../scripts/public-export-audit.cjs'));
+const { auditPublicExports, auditBundledHookImports } = require(
+  sourcePath(import.meta.dirname, '../../scripts/public-export-audit.cjs')
+);
 const root = path.resolve(sourceDirectory(import.meta.dirname), '../..');
 
 describe('FM-038 public HTTP exports', function () {

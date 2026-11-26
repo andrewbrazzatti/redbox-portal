@@ -149,7 +149,6 @@ export namespace Services {
    *
    */
   export class SolrSearchService implements SearchService {
-
     protected queueService?: Pick<QueueService, 'now'>;
     private clients: {
       [key: string]: SolrClient;
@@ -179,13 +178,18 @@ export namespace Services {
       return new Promise(resolve => setTimeout(resolve, ms));
     }
     private initialization?: Promise<void>;
-    public initialize(): Promise<void> { return this.ensureInitialized(); }
+    public initialize(): Promise<void> {
+      return this.ensureInitialized();
+    }
     private ensureInitialized(): Promise<void> {
-      return this.initialization ??= (async () => {
+      return (this.initialization ??= (async () => {
         await this.processDynamicImports();
         this.initClient();
         await this.buildSchema();
-      })().catch(error => { this.initialization = undefined; throw error; });
+      })().catch(error => {
+        this.initialization = undefined;
+        throw error;
+      }));
     }
     protected async processDynamicImports() {
       this.flat = await import('flat');
@@ -220,7 +224,9 @@ export namespace Services {
 
           const schemaUrl = `${ref.getBaseUrl(core.options)}${coreName}/schema`;
           this.logger.verbose(`${ref.logHeader} Sending missing schema definitions for core: ${coreName}.`);
-          const response = await axios.post(schemaUrl, schemaDef, solrSetupRequestOptions(this.input.config)).then((response: { data: unknown }) => response.data);
+          const response = await axios
+            .post(schemaUrl, schemaDef, solrSetupRequestOptions(this.input.config))
+            .then((response: { data: unknown }) => response.data);
           this.logger.verbose(`${ref.logHeader} Schema reconciliation successful, response: `);
           this.logger.verbose(JSON.stringify(response));
         } catch (error) {
@@ -316,7 +322,9 @@ export namespace Services {
       const solrConfig: SolrConfig = this.input.config;
       const core: SolrCore = solrConfig.cores[coreId];
       const schemaUrl = `${ref.getBaseUrl(core.options)}${core.options.core}/schema?wt=json`;
-      return await axios.get(schemaUrl, solrSetupRequestOptions(this.input.config)).then((response: { data: SolrSchemaResponse }) => response.data);
+      return await axios
+        .get(schemaUrl, solrSetupRequestOptions(this.input.config))
+        .then((response: { data: SolrSchemaResponse }) => response.data);
     }
 
     private async waitForSolr(coreId: string, ref: SolrSearchService = this) {
@@ -329,7 +337,9 @@ export namespace Services {
       for (let attempt = 1; attempt <= maxAttempts; attempt++) {
         try {
           this.logger.verbose(`${ref.logHeader} Checking if SOLR is up, try #${attempt}... ${urlCheck}`);
-          const solrStat = await axios.get(urlCheck, solrSetupRequestOptions(this.input.config)).then((response: { data: { status: Record<string, { instanceDir?: string }> } }) => response.data);
+          const solrStat = await axios
+            .get(urlCheck, solrSetupRequestOptions(this.input.config))
+            .then((response: { data: { status: Record<string, { instanceDir?: string }> } }) => response.data);
           if (solrStat.status[coreName]?.instanceDir) {
             this.logger.info(`${ref.logHeader} SOLR core is available: ${coreName}`);
             return;
@@ -515,8 +525,7 @@ export namespace Services {
         _.unset(processedData, specialFlattenConfig.field);
       });
       const flattenOptionsObj = _.get(this.input.config.cores, coreId + '.preIndex.flatten.options') as unknown as
-        | Record<string, unknown>
-        | undefined;
+        Record<string, unknown> | undefined;
       const flatModule = this.flat;
       if (!flatModule) {
         throw new Error('flat module not loaded');

@@ -48,11 +48,14 @@ test('rebuilding a workspace removes deleted source outputs from its npm package
   fs.writeFileSync(deleted, 'export const deleted = true;\n');
   fs.writeFileSync(path.join(source, 'index.ts'), 'export const retained = true;\n');
 
-  const npm = args => execFileSync('npm', [...args, '--workspace', workspace], {
-    cwd: fixture, encoding: 'utf8', timeout: 60_000,
-  });
-  const packedFiles = () => new Set(JSON.parse(npm(['pack', '--dry-run', '--json', '--ignore-scripts']))[0]
-    .files.map(file => file.path));
+  const npm = args =>
+    execFileSync('npm', [...args, '--workspace', workspace], {
+      cwd: fixture,
+      encoding: 'utf8',
+      timeout: 60_000,
+    });
+  const packedFiles = () =>
+    new Set(JSON.parse(npm(['pack', '--dry-run', '--json', '--ignore-scripts']))[0].files.map(file => file.path));
   const outputs = ['dist/deleted.js', 'dist/deleted.d.ts', 'dist/deleted.d.ts.map'];
 
   npm(['run', 'build']);
@@ -70,7 +73,8 @@ test('no generated workspace build output is tracked, so build cleanup never del
   if (!fs.existsSync(path.join(root, '.git'))) return t.skip('not a git checkout');
   const patterns = ['dist', 'dist-test', 'dist-scripts'].map(folder => `:(glob)packages/*/${folder}/**`);
   const tracked = execFileSync('git', ['ls-files', '-z', '--', ...patterns], { cwd: root, encoding: 'utf8' })
-    .split('\0').filter(Boolean);
+    .split('\0')
+    .filter(Boolean);
   assert.deepEqual(tracked, []);
 });
 
@@ -83,10 +87,14 @@ test('build cleanup refuses a workspace redirected outside the checkout by a sym
   });
   fs.mkdirSync(path.join(fixture, 'support/build'), { recursive: true });
   fs.mkdirSync(path.join(fixture, 'packages'));
-  fs.copyFileSync(path.join(root, 'support/build/clean-backend-build.cjs'),
-    path.join(fixture, 'support/build/clean-backend-build.cjs'));
-  fs.writeFileSync(path.join(fixture, 'tsconfig.build.json'),
-    JSON.stringify({ references: [{ path: 'packages/normal' }, { path: 'packages/linked' }] }));
+  fs.copyFileSync(
+    path.join(root, 'support/build/clean-backend-build.cjs'),
+    path.join(fixture, 'support/build/clean-backend-build.cjs')
+  );
+  fs.writeFileSync(
+    path.join(fixture, 'tsconfig.build.json'),
+    JSON.stringify({ references: [{ path: 'packages/normal' }, { path: 'packages/linked' }] })
+  );
   // A normal workspace listed first proves every workspace is validated before anything is deleted.
   fs.mkdirSync(path.join(fixture, 'packages/normal/dist'), { recursive: true });
   fs.writeFileSync(path.join(fixture, 'packages/normal/dist', 'built.js'), 'built\n');
@@ -94,36 +102,55 @@ test('build cleanup refuses a workspace redirected outside the checkout by a sym
   fs.writeFileSync(path.join(outside, 'dist', 'keep.js'), 'outside\n');
   fs.symlinkSync(outside, path.join(fixture, 'packages/linked'), 'dir');
 
-  assert.throws(() => execFileSync(process.execPath, ['support/build/clean-backend-build.cjs'],
-    { cwd: fixture, stdio: 'pipe' }));
+  assert.throws(() =>
+    execFileSync(process.execPath, ['support/build/clean-backend-build.cjs'], { cwd: fixture, stdio: 'pipe' })
+  );
   assert.equal(fs.readFileSync(path.join(outside, 'dist', 'keep.js'), 'utf8'), 'outside\n');
-  assert(fs.existsSync(path.join(fixture, 'packages/normal/dist', 'built.js')), 'nothing may be deleted before validation');
+  assert(
+    fs.existsSync(path.join(fixture, 'packages/normal/dist', 'built.js')),
+    'nothing may be deleted before validation'
+  );
 });
 
 test('rebuilding tests removes deleted cases from Mocha discovery', t => {
   const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'redbox-test-build-'));
   t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
   const project = 'tsconfig.test.json';
-  fs.writeFileSync(path.join(fixture, project), JSON.stringify({
-    compilerOptions: {
-      outDir: 'dist-test',
-      incremental: true,
-      tsBuildInfoFile: 'dist-test/tsconfig.tsbuildinfo',
-      types: [],
-    },
-    include: ['test/**/*.ts'],
-  }));
+  fs.writeFileSync(
+    path.join(fixture, project),
+    JSON.stringify({
+      compilerOptions: {
+        outDir: 'dist-test',
+        incremental: true,
+        tsBuildInfoFile: 'dist-test/tsconfig.tsbuildinfo',
+        types: [],
+      },
+      include: ['test/**/*.ts'],
+    })
+  );
   const sources = path.join(fixture, 'test');
   fs.mkdirSync(sources);
   for (const name of ['deleted', 'retained']) {
-    fs.writeFileSync(path.join(sources, name + '.test.ts'),
-      `declare function it(name: string, run: () => void): void;\nit('${name}', () => {});\nexport {};\n`);
+    fs.writeFileSync(
+      path.join(sources, name + '.test.ts'),
+      `declare function it(name: string, run: () => void): void;\nit('${name}', () => {});\nexport {};\n`
+    );
   }
   const run = args => execFileSync(process.execPath, args, { cwd: fixture, encoding: 'utf8', timeout: 60_000 });
   const build = () => run([path.join(root, 'packages/redbox-dev-tools/bin/build-test-project.cjs'), project]);
-  const discover = () => JSON.parse(run([
-    require.resolve('mocha/bin/mocha.js'), '--no-config', '--fail-zero', '--reporter', 'json', 'dist-test/**/*.test.js',
-  ])).passes.map(result => result.title).sort();
+  const discover = () =>
+    JSON.parse(
+      run([
+        require.resolve('mocha/bin/mocha.js'),
+        '--no-config',
+        '--fail-zero',
+        '--reporter',
+        'json',
+        'dist-test/**/*.test.js',
+      ])
+    )
+      .passes.map(result => result.title)
+      .sort();
 
   build();
   assert.deepEqual(discover(), ['deleted', 'retained']);

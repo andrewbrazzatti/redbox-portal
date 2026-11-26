@@ -68,8 +68,11 @@ describe('applyExpressionTarget', () => {
 
   it('does not restart asynchronous validation to notify dependants', async () => {
     let completeValidation!: (errors: null) => void;
-    const validate = jasmine.createSpy('async validator').and.callFake(() =>
-      new Promise<null>(resolve => { completeValidation = resolve; })
+    const validate = jasmine.createSpy('async validator').and.callFake(
+      () =>
+        new Promise<null>(resolve => {
+          completeValidation = resolve;
+        })
     );
     const parent = new FormGroup({ field: host.model.formControl });
     const statuses: string[] = [];
@@ -162,12 +165,7 @@ describe('applyExpressionTarget', () => {
   });
 
   it('publishes a validation-groups change request for valid values', async () => {
-    await applyExpressionTarget(
-      'form.enabledValidationGroups',
-      { groups: { include: ['minimal'] } },
-      host,
-      ctx
-    );
+    await applyExpressionTarget('form.enabledValidationGroups', { groups: { include: ['minimal'] } }, host, ctx);
 
     expect(eventBus.publish).toHaveBeenCalledWith(
       jasmine.objectContaining({

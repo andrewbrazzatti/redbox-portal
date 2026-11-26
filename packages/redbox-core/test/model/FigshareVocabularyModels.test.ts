@@ -1,10 +1,27 @@
 let expect: Chai.ExpectStatic;
 
-import { normalizeSource, normalizeCategory, normalizeCrosswalk, normalizeMapping, normalizeSyncRun, isAllowedSyncRunTransition } from '../../src/persistence/vocabulary/normalization.js';
-const normalize = { figsharevocabularysource: normalizeSource, figsharevocabularycategory: normalizeCategory, figsharevocabularycrosswalk: normalizeCrosswalk, figsharevocabularycrosswalkmapping: normalizeMapping, figsharevocabularysyncrun: normalizeSyncRun };
+import {
+  normalizeSource,
+  normalizeCategory,
+  normalizeCrosswalk,
+  normalizeMapping,
+  normalizeSyncRun,
+  isAllowedSyncRunTransition,
+} from '../../src/persistence/vocabulary/normalization.js';
+const normalize = {
+  figsharevocabularysource: normalizeSource,
+  figsharevocabularycategory: normalizeCategory,
+  figsharevocabularycrosswalk: normalizeCrosswalk,
+  figsharevocabularycrosswalkmapping: normalizeMapping,
+  figsharevocabularysyncrun: normalizeSyncRun,
+};
 function runHook(collection: keyof typeof normalize, hook: string, record: Record<string, unknown>) {
-  try { normalize[collection](record, hook === 'beforeCreate'); return { record, error: undefined }; }
-  catch(error) { return { record, error: error as Error }; }
+  try {
+    normalize[collection](record, hook === 'beforeCreate');
+    return { record, error: undefined };
+  } catch (error) {
+    return { record, error: error as Error };
+  }
 }
 function expectOk(result: { error?: Error }): void {
   expect(result.error, result.error?.message).to.be.undefined;
@@ -335,9 +352,9 @@ describe('Figshare vocabulary normalization', () => {
 
       const withoutMatchType = valid() as Record<string, unknown>;
       delete withoutMatchType.matchType;
-      expect(
-        runHook('figsharevocabularycrosswalkmapping', 'beforeCreate', withoutMatchType).error?.message
-      ).to.match(/matchType is required/);
+      expect(runHook('figsharevocabularycrosswalkmapping', 'beforeCreate', withoutMatchType).error?.message).to.match(
+        /matchType is required/
+      );
     });
 
     it('rejects a non-positive revision', () => {
@@ -351,8 +368,7 @@ describe('Figshare vocabulary normalization', () => {
         runHook('figsharevocabularycrosswalkmapping', 'beforeCreate', { ...valid(), status: 'maybe' }).error?.message
       ).to.match(/status must be one of: proposed, approved, rejected/);
       expect(
-        runHook('figsharevocabularycrosswalkmapping', 'beforeCreate', { ...valid(), matchType: 'fuzzy' }).error
-          ?.message
+        runHook('figsharevocabularycrosswalkmapping', 'beforeCreate', { ...valid(), matchType: 'fuzzy' }).error?.message
       ).to.match(/matchType must be one of/);
     });
 

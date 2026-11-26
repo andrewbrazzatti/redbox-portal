@@ -63,7 +63,11 @@ describe('AppConfigService', function () {
     };
 
     sinon.stub(models, 'getConfigKeys').returns([]);
-    sinon.stub(models, 'getModelInfo').returns({ modelName: 'MockModel', class: class MockModel {} } as ReturnType<ConfigModelRegistry['getModelInfo']>);
+    sinon
+      .stub(models, 'getModelInfo')
+      .returns({ modelName: 'MockModel', class: class MockModel {} } as ReturnType<
+        ConfigModelRegistry['getModelInfo']
+      >);
 
     service = makeConfig(fixture, models, branding);
     service.brandingAppConfigMap = {};
@@ -778,7 +782,9 @@ describe('AppConfigService', function () {
         name: 'default',
       } as import('../../src/model/storage/BrandingModel.js').BrandingModel;
       const defaults = { systemMessage: { enabled: false } };
-      const refresh = sinon.stub(service, 'loadAppConfigurationModel').resolves(defaults as unknown as Awaited<ReturnType<typeof service.loadAppConfigurationModel>>);
+      const refresh = sinon
+        .stub(service, 'loadAppConfigurationModel')
+        .resolves(defaults as unknown as Awaited<ReturnType<typeof service.loadAppConfigurationModel>>);
       const read = sinon.stub(service, 'getAppConfigByBrandAndKey').resolves({ enabled: false });
 
       expect(await service.hasConfigOverride('brand1', 'systemMessage')).to.equal(false);
@@ -1232,7 +1238,9 @@ describe('SIEM secret-header policy', () => {
     fixture = createDomainFixture();
     models = new ConfigModelRegistry();
     service = makeConfig(fixture, models, branding);
-    sinon.stub(models, 'getModelInfo').returns({ modelName: 'Siem', class: class {} } as ReturnType<ConfigModelRegistry['getModelInfo']>);
+    sinon
+      .stub(models, 'getModelInfo')
+      .returns({ modelName: 'Siem', class: class {} } as ReturnType<ConfigModelRegistry['getModelInfo']>);
   });
   afterEach(() => {
     sinon.restore();
@@ -1253,7 +1261,9 @@ describe('SIEM secret-header policy', () => {
     ],
   };
   it('masks arbitrary secret headers regardless of casing and keeps Accept public', () => {
-    const masked = Reflect.apply(Reflect.get(service, 'maskSecretFields'), service, ['siem', stored]) as { destinations: { headers: Record<string, string> }[] };
+    const masked = Reflect.apply(Reflect.get(service, 'maskSecretFields'), service, ['siem', stored]) as {
+      destinations: { headers: Record<string, string> }[];
+    };
     expect(masked.destinations[0].headers.Authorization).to.equal(APP_CONFIG_SECRET_MASK);
     expect(masked.destinations[0].headers['X-Api-Key']).to.equal(APP_CONFIG_SECRET_MASK);
     expect(masked.destinations[0].headers['X-Private']).to.equal(APP_CONFIG_SECRET_MASK);

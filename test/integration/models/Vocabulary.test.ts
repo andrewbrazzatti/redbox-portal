@@ -3,12 +3,11 @@ import { fixtureCreate } from '../../helpers/persistenceFixtures';
 const chai = require('chai');
 const { expect } = chai;
 
-
 describe('Vocabulary Models', () => {
   it('creates local vocab with auto-generated slug', async () => {
-    const created = await fixtureCreate("Vocabulary", {
+    const created = await fixtureCreate('Vocabulary', {
       name: 'My Test Vocabulary',
-      branding: 'default'
+      branding: 'default',
     });
 
     expect(created.slug).to.equal('my-test-vocabulary');
@@ -18,10 +17,10 @@ describe('Vocabulary Models', () => {
 
   it('rejects invalid vocabulary type', async () => {
     try {
-      await fixtureCreate("Vocabulary", {
+      await fixtureCreate('Vocabulary', {
         name: `Bad Type ${Date.now()}`,
         branding: 'default',
-        type: 'invalid-type'
+        type: 'invalid-type',
       });
       expect.fail('expected invalid type to fail');
     } catch (err) {
@@ -31,10 +30,10 @@ describe('Vocabulary Models', () => {
 
   it('requires sourceId when source=rva', async () => {
     try {
-      await fixtureCreate("Vocabulary", {
+      await fixtureCreate('Vocabulary', {
         name: `RVA Missing SourceId ${Date.now()}`,
         branding: 'default',
-        source: 'rva'
+        source: 'rva',
       });
       expect.fail('expected missing sourceId to fail');
     } catch (err) {
@@ -43,11 +42,11 @@ describe('Vocabulary Models', () => {
   });
 
   it('normalizes labelLower/valueLower for entries', async () => {
-    const vocab = await fixtureCreate("Vocabulary", { name: `Entry Norm ${Date.now()}`, branding: 'default' });
-    const entry = await fixtureCreate("VocabularyEntry", {
+    const vocab = await fixtureCreate('Vocabulary', { name: `Entry Norm ${Date.now()}`, branding: 'default' });
+    const entry = await fixtureCreate('VocabularyEntry', {
       vocabulary: vocab.id,
       label: 'Science',
-      value: 'HTTP://EXAMPLE.ORG/SCI'
+      value: 'HTTP://EXAMPLE.ORG/SCI',
     });
 
     expect(entry.labelLower).to.equal('science');

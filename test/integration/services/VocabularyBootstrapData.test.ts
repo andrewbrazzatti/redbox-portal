@@ -1,4 +1,4 @@
-const { portalFixture: fixture } = require("../../helpers/portalFixture.cjs");
+const { portalFixture: fixture } = require('../../helpers/portalFixture.cjs');
 import { fixtureRows, fixtureRemove, fixtureRow, fixtureCreate, fixtureCount } from '../../helpers/persistenceFixtures';
 import { expect } from 'chai';
 import * as sinon from 'sinon';
@@ -14,16 +14,13 @@ describe('Vocabulary bootstrap data integration', function () {
   };
 
   const cleanupBootstrapVocabularies = async (): Promise<void> => {
-    const existing = await fixtureRows("Vocabulary", {
-      or: [
-        { slug: 'anzsrc-toa' },
-        { source: 'rva', sourceId: ['316', '317'] }
-      ]
+    const existing = await fixtureRows('Vocabulary', {
+      or: [{ slug: 'anzsrc-toa' }, { source: 'rva', sourceId: ['316', '317'] }],
     });
     const ids = existing.map((vocabulary: { id: string }) => vocabulary.id);
     if (ids.length > 0) {
-      await fixtureRemove("VocabularyEntry", { vocabulary: ids });
-      await fixtureRemove("Vocabulary", { id: ids });
+      await fixtureRemove('VocabularyEntry', { vocabulary: ids });
+      await fixtureRemove('Vocabulary', { id: ids });
     }
   };
 
@@ -37,27 +34,27 @@ describe('Vocabulary bootstrap data integration', function () {
     originalBootstrapRvaImports = fixture.config.vocab.bootstrapRvaImports;
     fixture.config.bootstrap = {
       ...(fixture.config.bootstrap ?? {}),
-      bootstrapDataPath: path.resolve(process.cwd(), 'bootstrap-data')
+      bootstrapDataPath: path.resolve(process.cwd(), 'bootstrap-data'),
     };
     fixture.config.vocab.bootstrapRvaImports = true;
 
-    importStub = sinon.stub(fixture.services.RvaImportService, 'importRvaVocabulary').callsFake(
-      async (rvaId: string, versionId?: string, branding?: string) => {
-        const existing = await fixtureRow("Vocabulary", { source: 'rva', sourceId: rvaId });
+    importStub = sinon
+      .stub(fixture.services.RvaImportService, 'importRvaVocabulary')
+      .callsFake(async (rvaId: string, versionId?: string, branding?: string) => {
+        const existing = await fixtureRow('Vocabulary', { source: 'rva', sourceId: rvaId });
         if (existing) {
           return existing;
         }
 
-        return await fixtureCreate("Vocabulary", {
+        return await fixtureCreate('Vocabulary', {
           name: `RVA ${rvaId}`,
           slug: `rva-${rvaId}`,
           source: 'rva',
           sourceId: rvaId,
           sourceVersionId: versionId || 'test-version',
-          branding: branding || fixture.services.BrandingService.getDefault()
+          branding: branding || fixture.services.BrandingService.getDefault(),
         });
-      }
-    );
+      });
   });
 
   after(async function () {
@@ -72,13 +69,13 @@ describe('Vocabulary bootstrap data integration', function () {
 
     await getVocabularyService().bootstrapData();
 
-    const local = await fixtureRow("Vocabulary", { slug: 'anzsrc-toa' });
+    const local = await fixtureRow('Vocabulary', { slug: 'anzsrc-toa' });
     expect(local).to.exist;
 
-    const entryCount = await fixtureCount("VocabularyEntry", { vocabulary: local?.id });
+    const entryCount = await fixtureCount('VocabularyEntry', { vocabulary: local?.id });
     expect(entryCount).to.equal(4);
 
-    const importedCount = await fixtureCount("Vocabulary", { source: 'rva', sourceId: ['316', '317'] });
+    const importedCount = await fixtureCount('Vocabulary', { source: 'rva', sourceId: ['316', '317'] });
     expect(importedCount).to.equal(2);
     expect(importStub.callCount).to.equal(2);
   });
@@ -88,8 +85,8 @@ describe('Vocabulary bootstrap data integration', function () {
 
     await getVocabularyService().bootstrapData();
 
-    const localCount = await fixtureCount("Vocabulary", { slug: 'anzsrc-toa' });
-    const importedCount = await fixtureCount("Vocabulary", { source: 'rva', sourceId: ['316', '317'] });
+    const localCount = await fixtureCount('Vocabulary', { slug: 'anzsrc-toa' });
+    const importedCount = await fixtureCount('Vocabulary', { source: 'rva', sourceId: ['316', '317'] });
 
     expect(localCount).to.equal(1);
     expect(importedCount).to.equal(2);

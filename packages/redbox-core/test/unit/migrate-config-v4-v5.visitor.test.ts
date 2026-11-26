@@ -14,7 +14,10 @@ let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 
 describe('Migrate v4 to v5 Visitor', async () => {
-  const relPath = path.relative(path.join(sourceDirectory(import.meta.dirname), 'packages/sails-ng-common'), sourceDirectory(import.meta.dirname));
+  const relPath = path.relative(
+    path.join(sourceDirectory(import.meta.dirname), 'packages/sails-ng-common'),
+    sourceDirectory(import.meta.dirname)
+  );
 
   describe('full migration', async () => {
     // Full form config migration tests

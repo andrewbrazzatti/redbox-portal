@@ -11,19 +11,9 @@ import {
 import { FormComponentEventBus, FormComponentEventType, FormStateFacade } from '../form-state';
 
 type SaveStatusMessageType =
-  | 'saving'
-  | 'deleting'
-  | 'error'
-  | 'warning'
-  | 'schema-warning'
-  | 'unknown'
-  | 'success'
-  | null;
+  'saving' | 'deleting' | 'error' | 'warning' | 'schema-warning' | 'unknown' | 'success' | null;
 type SaveStatusMessageConfigProperty =
-  | 'warningMessageCreate'
-  | 'warningMessageUpdate'
-  | 'unknownMessageCreate'
-  | 'unknownMessageUpdate';
+  'warningMessageCreate' | 'warningMessageUpdate' | 'unknownMessageCreate' | 'unknownMessageUpdate';
 
 @Component({
   selector: 'redbox-form-save-status',
@@ -78,7 +68,7 @@ type SaveStatusMessageConfigProperty =
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class SaveStatusComponent extends FormFieldBaseComponent<undefined> {
   private static readonly defaultSuccessDisplayDurationMs = 3000;
@@ -105,7 +95,7 @@ export class SaveStatusComponent extends FormFieldBaseComponent<undefined> {
   constructor() {
     super();
 
-    effect((onCleanup) => {
+    effect(onCleanup => {
       const lastSavedAt = this.formStateFacade.lastSavedAt();
       const deleteSuccessEvent = this.scopedEvent(this.deleteSuccessEvent());
       const saveSuccessEvent = this.scopedEvent(this.saveSuccessEvent());
@@ -152,16 +142,20 @@ export class SaveStatusComponent extends FormFieldBaseComponent<undefined> {
         this.lastOperation.set('save');
         this.pendingOperation.set(null);
         const outcome = this.saveOutcome(saveSuccessEvent.response);
-        this.advisoryIssues.set(saveSuccessEvent.response?.problems?.flatMap(problem =>
-          problem.source === 'advisory' ? problem.issues : []
-        ) ?? []);
-        const schemaProblems = saveSuccessEvent.response?.problems?.some(problem => problem.source === 'schema') ?? false;
+        this.advisoryIssues.set(
+          saveSuccessEvent.response?.problems?.flatMap(problem =>
+            problem.source === 'advisory' ? problem.issues : []
+          ) ?? []
+        );
+        const schemaProblems =
+          saveSuccessEvent.response?.problems?.some(problem => problem.source === 'schema') ?? false;
         this.hasSchemaProblems.set(schemaProblems);
         this.saveOperation.set(saveSuccessEvent.operation ?? null);
         this.requestId.set(saveSuccessEvent.requestId ?? saveSuccessEvent.response?.requestId ?? '');
         if (outcome === 'saved-with-warnings') {
           this.clearSuccessTimeout();
-          const complete = saveSuccessEvent.response &&
+          const complete =
+            saveSuccessEvent.response &&
             isRecordSaveComplete({
               outcome,
               problems: saveSuccessEvent.response.problems ?? [],
@@ -221,8 +215,12 @@ export class SaveStatusComponent extends FormFieldBaseComponent<undefined> {
   protected readonly messageType = computed<SaveStatusMessageType>(() =>
     this.messageState() === 'error' && !this.errorMessage() ? null : this.messageState()
   );
-  protected readonly errorPrefix = computed(() => this.lastOperation() === 'delete' ? '@dmpt-form-delete-error' : '@dmpt-form-save-error');
-  protected readonly successMessage = computed(() => this.lastOperation() === 'delete' ? '@dmpt-form-delete-success' : '@dmpt-form-save-success');
+  protected readonly errorPrefix = computed(() =>
+    this.lastOperation() === 'delete' ? '@dmpt-form-delete-error' : '@dmpt-form-save-error'
+  );
+  protected readonly successMessage = computed(() =>
+    this.lastOperation() === 'delete' ? '@dmpt-form-delete-success' : '@dmpt-form-save-success'
+  );
   protected readonly warningMessage = computed(() => {
     const isCreate = this.isCreateSave();
     return this.configuredMessage(
@@ -261,7 +259,9 @@ export class SaveStatusComponent extends FormFieldBaseComponent<undefined> {
   }
 
   private get successDisplayDurationMs(): number {
-    const configuredDuration = (this.componentDefinition?.config as Record<string, unknown> | undefined)?.['successDisplayDurationMs'];
+    const configuredDuration = (this.componentDefinition?.config as Record<string, unknown> | undefined)?.[
+      'successDisplayDurationMs'
+    ];
     if (typeof configuredDuration === 'number' && Number.isFinite(configuredDuration) && configuredDuration >= 0) {
       return configuredDuration;
     }

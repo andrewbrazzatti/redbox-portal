@@ -1,7 +1,13 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient, HttpContext, HttpErrorResponse } from '@angular/common/http';
 import { APP_BASE_HREF } from '@angular/common';
-import { HttpClientService, ConfigService, UtilityService, RB_HTTP_INTERCEPTOR_AUTH_CSRF, RB_HTTP_INTERCEPTOR_SKIP_JSON_CONTENT_TYPE } from '@researchdatabox/portal-ng-common';
+import {
+  HttpClientService,
+  ConfigService,
+  UtilityService,
+  RB_HTTP_INTERCEPTOR_AUTH_CSRF,
+  RB_HTTP_INTERCEPTOR_SKIP_JSON_CONTENT_TYPE,
+} from '@researchdatabox/portal-ng-common';
 import { firstValueFrom } from 'rxjs';
 import {
   BrandingAdminState,
@@ -22,7 +28,6 @@ import {
  */
 @Injectable()
 export class BrandingAdminService extends HttpClientService {
-
   constructor(
     @Inject(HttpClient) http: HttpClient,
     @Inject(APP_BASE_HREF) rootContext: string,
@@ -84,7 +89,10 @@ export class BrandingAdminService extends HttpClientService {
   }
 
   /** Replace the validated colour draft; counters come from canonical state. */
-  public async saveColourDraft(variables: Record<string, string>, expectedDraftRevision: number): Promise<BrandingAdminState> {
+  public async saveColourDraft(
+    variables: Record<string, string>,
+    expectedDraftRevision: number
+  ): Promise<BrandingAdminState> {
     return this.postState<BrandingAdminState>(`${this.base}/draft`, { variables, expectedDraftRevision });
   }
 
@@ -118,7 +126,12 @@ export class BrandingAdminService extends HttpClientService {
   }
 
   /** Upload or replace one draft face (multipart `face` plus revision field). */
-  public async uploadFace(slot: BrandingTypefaceSlot, file: File | Blob, filename: string, expectedDraftRevision: number): Promise<BrandingAdminState> {
+  public async uploadFace(
+    slot: BrandingTypefaceSlot,
+    file: File | Blob,
+    filename: string,
+    expectedDraftRevision: number
+  ): Promise<BrandingAdminState> {
     const formData = new FormData();
     formData.append('face', file, filename);
     formData.append('expectedDraftRevision', String(expectedDraftRevision));
@@ -180,8 +193,15 @@ export class BrandingAdminService extends HttpClientService {
   }
 
   /** Immediately restore a retained version as a new version. */
-  public async restore(versionId: string, expectedVersion: number, expectedDraftRevision: number): Promise<BrandingAdminState> {
-    return this.postState<BrandingAdminState>(`${this.base}/restore/${versionId}`, { expectedVersion, expectedDraftRevision });
+  public async restore(
+    versionId: string,
+    expectedVersion: number,
+    expectedDraftRevision: number
+  ): Promise<BrandingAdminState> {
+    return this.postState<BrandingAdminState>(`${this.base}/restore/${versionId}`, {
+      expectedVersion,
+      expectedDraftRevision,
+    });
   }
 
   /**
@@ -196,7 +216,7 @@ export class BrandingAdminService extends HttpClientService {
     fileUploadContext.set(RB_HTTP_INTERCEPTOR_SKIP_JSON_CONTENT_TYPE, true);
 
     const uploadOptions = {
-      context: fileUploadContext
+      context: fileUploadContext,
     };
 
     const result$ = this.http.post(url, formData, uploadOptions);
@@ -215,7 +235,7 @@ export class BrandingAdminService extends HttpClientService {
     fileUploadContext.set(RB_HTTP_INTERCEPTOR_SKIP_JSON_CONTENT_TYPE, true);
 
     const uploadOptions = {
-      context: fileUploadContext
+      context: fileUploadContext,
     };
 
     const result$ = this.http.post(url, formData, uploadOptions);

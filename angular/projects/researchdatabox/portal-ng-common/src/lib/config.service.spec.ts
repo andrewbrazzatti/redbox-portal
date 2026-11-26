@@ -18,25 +18,25 @@
 // 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 import { from } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
-import { APP_BASE_HREF } from '@angular/common'; 
+import { APP_BASE_HREF } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { ConfigService } from './config.service';
 
 /**
- * Config Service Testing 
- * 
+ * Config Service Testing
+ *
  * Based on recommendations at https://angular.io/guide/testing
- * 
- * Note, as per above URL: 
- * 
+ *
+ * Note, as per above URL:
+ *
  * It's a good idea to put unit test spec files in the same folder as the application source code files that they test:
  * - Such tests are painless to find
  * - You see at a glance if a part of your application lacks tests
  * - Nearby tests can reveal how a part works in context
  * - When you move the source (inevitable), you remember to move the test
  * - When you rename the source file (inevitable), you remember to rename the test - file
- * 
+ *
  */
 describe('ConfigService testing', () => {
   let configService: ConfigService;
@@ -49,10 +49,10 @@ describe('ConfigService testing', () => {
       providers: [
         {
           provide: APP_BASE_HREF,
-          useValue: ''
+          useValue: '',
         },
-        ConfigService
-      ]
+        ConfigService,
+      ],
     });
     httpClient = TestBed.inject(HttpClient);
     httpTestingController = TestBed.inject(HttpTestingController);
@@ -60,31 +60,33 @@ describe('ConfigService testing', () => {
     await testModule.compileComponents();
   });
 
-  it('should have a valid config object', function (done:any) {
+  it('should have a valid config object', function (done: any) {
     const mockCsrfData = { _csrf: 'testCsrfValue' };
     const mockConfigData = {
-      csrfToken: mockCsrfData._csrf, 
-      rootContext: '', 
-      someRandomKey: 'someRandomValue', 
+      csrfToken: mockCsrfData._csrf,
+      rootContext: '',
+      someRandomKey: 'someRandomValue',
       app: {
         sample: {
           block: {
-            present: 'yes'
-          }
-        }
-      }
+            present: 'yes',
+          },
+        },
+      },
     };
     expect(configService.isInitializing()).toEqual(true);
     const obs = from(configService.waitForInit());
-    obs.subscribe((config:any) => {
+    obs.subscribe((config: any) => {
       expect(config).toEqual(mockConfigData);
       const defaultVal = 'defaultSpecificVal';
       expect(ConfigService._getAppConfig(config, 'sample')).toEqual(mockConfigData.app.sample);
-      expect(ConfigService._getAppConfigProperty(config, 'sample', 'block.present', defaultVal)).toEqual(mockConfigData.app.sample.block.present);
+      expect(ConfigService._getAppConfigProperty(config, 'sample', 'block.present', defaultVal)).toEqual(
+        mockConfigData.app.sample.block.present
+      );
       expect(ConfigService._getAppConfigProperty(config, 'sample', 'missingProperty', defaultVal)).toEqual(defaultVal);
       done();
     });
-    
+
     const csrfReq = httpTestingController.expectOne(configService.csrfTokenUrl);
     expect(csrfReq.request.method).toEqual('GET');
     csrfReq.flush(mockCsrfData);
@@ -92,7 +94,6 @@ describe('ConfigService testing', () => {
     const configReq = httpTestingController.expectOne(configService.configUrl);
     expect(configReq.request.method).toEqual('GET');
     configReq.flush(mockConfigData);
-
   });
 
   afterEach(() => {

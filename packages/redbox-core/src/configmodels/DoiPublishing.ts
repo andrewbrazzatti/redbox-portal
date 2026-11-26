@@ -1,7 +1,6 @@
 import _ from 'lodash';
 import { AppConfig } from './AppConfig.interface.js';
 
-
 export interface PathBinding {
   kind: 'path';
   path: string;
@@ -245,7 +244,7 @@ export function createDefaultBinding(path: string, defaultValue?: unknown): Valu
   return {
     kind: 'path',
     path,
-    ...(defaultValue === undefined ? {} : { defaultValue })
+    ...(defaultValue === undefined ? {} : { defaultValue }),
   };
 }
 
@@ -286,10 +285,10 @@ function normaliseProfileName(name: unknown, fallback: string): string {
 }
 
 function cloneProfileAsFormEntry(name: string, profile: unknown): DoiProfileFormEntry {
-  const entry = isRecord(profile) ? _.cloneDeep(profile) as Record<string, unknown> : {};
+  const entry = isRecord(profile) ? (_.cloneDeep(profile) as Record<string, unknown>) : {};
   return {
     ...(entry as Record<string, unknown>),
-    name
+    name,
   } as unknown as DoiProfileFormEntry;
 }
 
@@ -352,9 +351,9 @@ export function fromDoiPublishingFormModel(model: unknown): DoiPublishingConfigD
 const VALUE_BINDING_EDITOR_WIDGET = {
   widget: {
     formlyConfig: {
-      type: 'value-binding-editor'
-    }
-  }
+      type: 'value-binding-editor',
+    },
+  },
 };
 
 const VALUE_BINDING_SCHEMA = {
@@ -365,26 +364,26 @@ const VALUE_BINDING_SCHEMA = {
       type: 'string',
       title: 'Binding Type',
       enum: ['path', 'handlebars', 'jsonata'],
-      default: 'path'
+      default: 'path',
     },
     path: {
       type: 'string',
-      title: 'Record Path'
+      title: 'Record Path',
     },
     template: {
       type: 'string',
-      title: 'Handlebars Template'
+      title: 'Handlebars Template',
     },
     expression: {
       type: 'string',
-      title: 'JSONata Expression'
+      title: 'JSONata Expression',
     },
     defaultValue: {
-      title: 'Default Value'
-    }
+      title: 'Default Value',
+    },
   },
   required: ['kind'],
-  ...VALUE_BINDING_EDITOR_WIDGET
+  ...VALUE_BINDING_EDITOR_WIDGET,
 };
 
 const NAME_IDENTIFIER_SCHEMA = {
@@ -393,8 +392,8 @@ const NAME_IDENTIFIER_SCHEMA = {
   properties: {
     nameIdentifier: VALUE_BINDING_SCHEMA,
     nameIdentifierScheme: VALUE_BINDING_SCHEMA,
-    schemeUri: VALUE_BINDING_SCHEMA
-  }
+    schemeUri: VALUE_BINDING_SCHEMA,
+  },
 };
 
 const AFFILIATION_SCHEMA = {
@@ -404,8 +403,8 @@ const AFFILIATION_SCHEMA = {
     name: VALUE_BINDING_SCHEMA,
     affiliationIdentifier: VALUE_BINDING_SCHEMA,
     affiliationIdentifierScheme: VALUE_BINDING_SCHEMA,
-    schemeUri: VALUE_BINDING_SCHEMA
-  }
+    schemeUri: VALUE_BINDING_SCHEMA,
+  },
 };
 
 const CREATOR_SCHEMA = {
@@ -417,7 +416,7 @@ const CREATOR_SCHEMA = {
       type: 'string',
       title: 'Item Mode',
       enum: ['array'],
-      default: 'array'
+      default: 'array',
     },
     name: VALUE_BINDING_SCHEMA,
     nameType: VALUE_BINDING_SCHEMA,
@@ -427,16 +426,16 @@ const CREATOR_SCHEMA = {
       type: 'array',
       title: 'Affiliations',
       items: AFFILIATION_SCHEMA,
-      default: []
+      default: [],
     },
     nameIdentifiers: {
       type: 'array',
       title: 'Name Identifiers',
       items: NAME_IDENTIFIER_SCHEMA,
-      default: []
-    }
+      default: [],
+    },
   },
-  required: ['sourcePath', 'itemMode', 'name']
+  required: ['sourcePath', 'itemMode', 'name'],
 };
 
 const CONTRIBUTOR_SCHEMA = {
@@ -448,7 +447,7 @@ const CONTRIBUTOR_SCHEMA = {
       type: 'string',
       title: 'Item Mode',
       enum: ['array'],
-      default: 'array'
+      default: 'array',
     },
     name: VALUE_BINDING_SCHEMA,
     nameType: VALUE_BINDING_SCHEMA,
@@ -458,21 +457,21 @@ const CONTRIBUTOR_SCHEMA = {
       type: 'array',
       title: 'Affiliations',
       items: AFFILIATION_SCHEMA,
-      default: []
+      default: [],
     },
     nameIdentifiers: {
       type: 'array',
       title: 'Name Identifiers',
       items: NAME_IDENTIFIER_SCHEMA,
-      default: []
+      default: [],
     },
-    contributorType: VALUE_BINDING_SCHEMA
+    contributorType: VALUE_BINDING_SCHEMA,
   },
-  required: ['sourcePath', 'itemMode', 'name', 'contributorType']
+  required: ['sourcePath', 'itemMode', 'name', 'contributorType'],
 };
 
 const OPTIONAL_ARRAY_SOURCE_PROPERTIES = {
-  sourcePath: { type: 'string', title: 'Source Path' }
+  sourcePath: { type: 'string', title: 'Source Path' },
 };
 
 const TITLE_SCHEMA = {
@@ -482,9 +481,9 @@ const TITLE_SCHEMA = {
     ...OPTIONAL_ARRAY_SOURCE_PROPERTIES,
     title: VALUE_BINDING_SCHEMA,
     titleType: VALUE_BINDING_SCHEMA,
-    lang: VALUE_BINDING_SCHEMA
+    lang: VALUE_BINDING_SCHEMA,
   },
-  required: ['title']
+  required: ['title'],
 };
 
 const SUBJECT_SCHEMA = {
@@ -497,9 +496,9 @@ const SUBJECT_SCHEMA = {
     schemeUri: VALUE_BINDING_SCHEMA,
     valueUri: VALUE_BINDING_SCHEMA,
     classificationCode: VALUE_BINDING_SCHEMA,
-    lang: VALUE_BINDING_SCHEMA
+    lang: VALUE_BINDING_SCHEMA,
   },
-  required: ['subject']
+  required: ['subject'],
 };
 
 const DATE_SCHEMA = {
@@ -509,9 +508,9 @@ const DATE_SCHEMA = {
     ...OPTIONAL_ARRAY_SOURCE_PROPERTIES,
     date: VALUE_BINDING_SCHEMA,
     dateType: VALUE_BINDING_SCHEMA,
-    dateInformation: VALUE_BINDING_SCHEMA
+    dateInformation: VALUE_BINDING_SCHEMA,
   },
-  required: ['date', 'dateType']
+  required: ['date', 'dateType'],
 };
 
 const IDENTIFIER_SCHEMA = {
@@ -520,9 +519,9 @@ const IDENTIFIER_SCHEMA = {
   properties: {
     ...OPTIONAL_ARRAY_SOURCE_PROPERTIES,
     identifier: VALUE_BINDING_SCHEMA,
-    identifierType: VALUE_BINDING_SCHEMA
+    identifierType: VALUE_BINDING_SCHEMA,
   },
-  required: ['identifier', 'identifierType']
+  required: ['identifier', 'identifierType'],
 };
 
 const RELATED_IDENTIFIER_SCHEMA = {
@@ -536,9 +535,9 @@ const RELATED_IDENTIFIER_SCHEMA = {
     relatedMetadataScheme: VALUE_BINDING_SCHEMA,
     schemeUri: VALUE_BINDING_SCHEMA,
     schemeType: VALUE_BINDING_SCHEMA,
-    resourceTypeGeneral: VALUE_BINDING_SCHEMA
+    resourceTypeGeneral: VALUE_BINDING_SCHEMA,
   },
-  required: ['relatedIdentifier', 'relatedIdentifierType', 'relationType']
+  required: ['relatedIdentifier', 'relatedIdentifierType', 'relationType'],
 };
 
 const RIGHTS_SCHEMA = {
@@ -551,8 +550,8 @@ const RIGHTS_SCHEMA = {
     rightsIdentifier: VALUE_BINDING_SCHEMA,
     rightsIdentifierScheme: VALUE_BINDING_SCHEMA,
     schemeUri: VALUE_BINDING_SCHEMA,
-    lang: VALUE_BINDING_SCHEMA
-  }
+    lang: VALUE_BINDING_SCHEMA,
+  },
 };
 
 const DESCRIPTION_SCHEMA = {
@@ -562,9 +561,9 @@ const DESCRIPTION_SCHEMA = {
     ...OPTIONAL_ARRAY_SOURCE_PROPERTIES,
     description: VALUE_BINDING_SCHEMA,
     descriptionType: VALUE_BINDING_SCHEMA,
-    lang: VALUE_BINDING_SCHEMA
+    lang: VALUE_BINDING_SCHEMA,
   },
-  required: ['description', 'descriptionType']
+  required: ['description', 'descriptionType'],
 };
 
 const GEOLOCATION_POINT_SCHEMA = {
@@ -572,9 +571,9 @@ const GEOLOCATION_POINT_SCHEMA = {
   title: 'Geo Location Point',
   properties: {
     pointLongitude: VALUE_BINDING_SCHEMA,
-    pointLatitude: VALUE_BINDING_SCHEMA
+    pointLatitude: VALUE_BINDING_SCHEMA,
   },
-  required: ['pointLongitude', 'pointLatitude']
+  required: ['pointLongitude', 'pointLatitude'],
 };
 
 const GEOLOCATION_BOX_SCHEMA = {
@@ -584,18 +583,18 @@ const GEOLOCATION_BOX_SCHEMA = {
     westBoundLongitude: VALUE_BINDING_SCHEMA,
     eastBoundLongitude: VALUE_BINDING_SCHEMA,
     southBoundLatitude: VALUE_BINDING_SCHEMA,
-    northBoundLatitude: VALUE_BINDING_SCHEMA
+    northBoundLatitude: VALUE_BINDING_SCHEMA,
   },
-  required: ['westBoundLongitude', 'eastBoundLongitude', 'southBoundLatitude', 'northBoundLatitude']
+  required: ['westBoundLongitude', 'eastBoundLongitude', 'southBoundLatitude', 'northBoundLatitude'],
 };
 
 const GEOLOCATION_PLACE_SCHEMA = {
   type: 'object',
   title: 'Geo Location Place',
   properties: {
-    geoLocationPlace: VALUE_BINDING_SCHEMA
+    geoLocationPlace: VALUE_BINDING_SCHEMA,
   },
-  required: ['geoLocationPlace']
+  required: ['geoLocationPlace'],
 };
 
 const GEOLOCATION_SCHEMA = {
@@ -604,8 +603,8 @@ const GEOLOCATION_SCHEMA = {
   properties: {
     geoLocationPoint: GEOLOCATION_POINT_SCHEMA,
     geoLocationBox: GEOLOCATION_BOX_SCHEMA,
-    geoLocationPlace: GEOLOCATION_PLACE_SCHEMA
-  }
+    geoLocationPlace: GEOLOCATION_PLACE_SCHEMA,
+  },
 };
 
 const FUNDING_REFERENCE_SCHEMA = {
@@ -618,9 +617,9 @@ const FUNDING_REFERENCE_SCHEMA = {
     funderIdentifierType: VALUE_BINDING_SCHEMA,
     awardNumber: VALUE_BINDING_SCHEMA,
     awardUri: VALUE_BINDING_SCHEMA,
-    awardTitle: VALUE_BINDING_SCHEMA
+    awardTitle: VALUE_BINDING_SCHEMA,
   },
-  required: ['funderName']
+  required: ['funderName'],
 };
 
 const RELATED_ITEM_SCHEMA = {
@@ -633,13 +632,13 @@ const RELATED_ITEM_SCHEMA = {
       type: 'array',
       title: 'Titles',
       items: TITLE_SCHEMA,
-      default: []
+      default: [],
     },
     creators: {
       type: 'array',
       title: 'Creators',
       items: CREATOR_SCHEMA,
-      default: []
+      default: [],
     },
     publicationYear: VALUE_BINDING_SCHEMA,
     volume: VALUE_BINDING_SCHEMA,
@@ -653,10 +652,10 @@ const RELATED_ITEM_SCHEMA = {
       type: 'array',
       title: 'Contributors',
       items: CONTRIBUTOR_SCHEMA,
-      default: []
-    }
+      default: [],
+    },
   },
-  required: ['relationType', 'relatedItemType']
+  required: ['relationType', 'relatedItemType'],
 };
 
 const TYPE_SCHEMA = {
@@ -668,9 +667,9 @@ const TYPE_SCHEMA = {
     ris: VALUE_BINDING_SCHEMA,
     bibtex: VALUE_BINDING_SCHEMA,
     citeproc: VALUE_BINDING_SCHEMA,
-    schemaOrg: VALUE_BINDING_SCHEMA
+    schemaOrg: VALUE_BINDING_SCHEMA,
   },
-  required: ['resourceTypeGeneral']
+  required: ['resourceTypeGeneral'],
 };
 
 const WRITE_BACK_SCHEMA = {
@@ -688,13 +687,13 @@ const WRITE_BACK_SCHEMA = {
         type: 'object',
         properties: {
           sourcePath: { type: 'string', title: 'Source Path' },
-          targetPath: { type: 'string', title: 'Target Path' }
+          targetPath: { type: 'string', title: 'Target Path' },
         },
-        required: ['sourcePath', 'targetPath']
+        required: ['sourcePath', 'targetPath'],
       },
-      default: []
-    }
-  }
+      default: [],
+    },
+  },
 };
 
 const VALIDATION_SCHEMA = {
@@ -702,16 +701,16 @@ const VALIDATION_SCHEMA = {
   title: 'Validation',
   widget: {
     formlyConfig: {
-      hide: true
-    }
+      hide: true,
+    },
   },
   properties: {
     requireUrl: { type: 'boolean', title: 'Require Url', default: true },
     requirePublisher: { type: 'boolean', title: 'Require Publisher', default: true },
     requirePublicationYear: { type: 'boolean', title: 'Require Publication Year', default: true },
     requireCreators: { type: 'boolean', title: 'Require Creators', default: true },
-    requireTitles: { type: 'boolean', title: 'Require Titles', default: true }
-  }
+    requireTitles: { type: 'boolean', title: 'Require Titles', default: true },
+  },
 };
 
 const PROFILE_SCHEMA = {
@@ -739,89 +738,89 @@ const PROFILE_SCHEMA = {
           type: 'array',
           title: 'Creators',
           items: CREATOR_SCHEMA,
-          default: []
+          default: [],
         },
         titles: {
           type: 'array',
           title: 'Titles',
           items: TITLE_SCHEMA,
-          default: []
+          default: [],
         },
         subjects: {
           type: 'array',
           title: 'Subjects',
           items: SUBJECT_SCHEMA,
-          default: []
+          default: [],
         },
         contributors: {
           type: 'array',
           title: 'Contributors',
           items: CONTRIBUTOR_SCHEMA,
-          default: []
+          default: [],
         },
         dates: {
           type: 'array',
           title: 'Dates',
           items: DATE_SCHEMA,
-          default: []
+          default: [],
         },
         alternateIdentifiers: {
           type: 'array',
           title: 'Alternate Identifiers',
           items: IDENTIFIER_SCHEMA,
-          default: []
+          default: [],
         },
         relatedIdentifiers: {
           type: 'array',
           title: 'Related Identifiers',
           items: RELATED_IDENTIFIER_SCHEMA,
-          default: []
+          default: [],
         },
         rightsList: {
           type: 'array',
           title: 'Rights List',
           items: RIGHTS_SCHEMA,
-          default: []
+          default: [],
         },
         descriptions: {
           type: 'array',
           title: 'Descriptions',
           items: DESCRIPTION_SCHEMA,
-          default: []
+          default: [],
         },
         geoLocations: {
           type: 'array',
           title: 'Geo Locations',
           items: GEOLOCATION_SCHEMA,
-          default: []
+          default: [],
         },
         fundingReferences: {
           type: 'array',
           title: 'Funding References',
           items: FUNDING_REFERENCE_SCHEMA,
-          default: []
+          default: [],
         },
         relatedItems: {
           type: 'array',
           title: 'Related Items',
           items: RELATED_ITEM_SCHEMA,
-          default: []
+          default: [],
         },
-        types: TYPE_SCHEMA
+        types: TYPE_SCHEMA,
       },
-      required: ['url', 'publicationYear', 'publisher', 'creators', 'titles', 'types']
+      required: ['url', 'publicationYear', 'publisher', 'creators', 'titles', 'types'],
     },
     writeBack: WRITE_BACK_SCHEMA,
-    validation: VALIDATION_SCHEMA
+    validation: VALIDATION_SCHEMA,
   },
-  required: ['name', 'enabled', 'label', 'metadata', 'writeBack', 'validation']
+  required: ['name', 'enabled', 'label', 'metadata', 'writeBack', 'validation'],
 };
 
 const PROFILES_SCHEMA = {
   type: 'array',
   title: 'Profiles',
   items: PROFILE_SCHEMA,
-  default: []
+  default: [],
 };
 
 const CONNECTION_RETRY_SCHEMA = {
@@ -835,15 +834,15 @@ const CONNECTION_RETRY_SCHEMA = {
       type: 'array',
       title: 'Retry On Status Codes',
       items: { type: 'integer' },
-      default: [408, 429, 500, 502, 503, 504]
+      default: [408, 429, 500, 502, 503, 504],
     },
     retryOnMethods: {
       type: 'array',
       title: 'Retry On Methods',
       items: { type: 'string' },
-      default: ['get', 'put', 'patch', 'delete']
-    }
-  }
+      default: ['get', 'put', 'patch', 'delete'],
+    },
+  },
 };
 
 const OPERATIONS_SCHEMA = {
@@ -854,25 +853,25 @@ const OPERATIONS_SCHEMA = {
       type: 'string',
       title: 'Create Event',
       enum: ['draft', 'register', 'publish'],
-      default: 'publish'
+      default: 'publish',
     },
     updateEvent: {
       type: 'string',
       title: 'Update Event',
       enum: ['draft', 'register', 'publish', 'hide'],
-      default: 'publish'
+      default: 'publish',
     },
     allowDeleteDraft: {
       type: 'boolean',
       title: 'Allow Delete Draft',
-      default: true
+      default: true,
     },
     allowStateChange: {
       type: 'boolean',
       title: 'Allow State Change',
-      default: true
-    }
-  }
+      default: true,
+    },
+  },
 };
 
 export class DoiPublishing extends AppConfig implements DoiPublishingConfigData {
@@ -889,15 +888,15 @@ export class DoiPublishing extends AppConfig implements DoiPublishingConfigData 
       baseDelayMs: 500,
       maxDelayMs: 4000,
       retryOnStatusCodes: [408, 429, 500, 502, 503, 504],
-      retryOnMethods: ['get', 'put', 'patch', 'delete']
-    }
+      retryOnMethods: ['get', 'put', 'patch', 'delete'],
+    },
   };
 
   operations = {
     createEvent: 'publish' as const,
     updateEvent: 'publish' as const,
     allowDeleteDraft: true,
-    allowStateChange: true
+    allowStateChange: true,
   };
 
   profiles: Record<string, DoiProfile> = {};
@@ -920,10 +919,10 @@ export const DOI_PUBLISHING_SCHEMA = {
         username: { type: 'string', title: 'Username' },
         password: { type: 'string', title: 'Password' },
         timeoutMs: { type: 'number', title: 'Timeout (ms)' },
-        retry: CONNECTION_RETRY_SCHEMA
-      }
+        retry: CONNECTION_RETRY_SCHEMA,
+      },
     },
     operations: OPERATIONS_SCHEMA,
-    profiles: PROFILES_SCHEMA
-  }
+    profiles: PROFILES_SCHEMA,
+  },
 };

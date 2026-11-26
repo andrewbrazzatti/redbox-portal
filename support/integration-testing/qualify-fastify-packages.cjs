@@ -255,17 +255,32 @@ async function main() {
   for (const type of ['commonjs', 'module']) {
     const imports = Object.entries(leafExports).map(([name, member], index) => {
       const binding = `leaf${index}`;
-      return (type === 'module' ? `import * as ${binding} from '${name}'` : `const ${binding} = require('${name}')`)
-        + `\nassert.equal(typeof ${binding}.${member}, 'function', '${name}');`;
+      return (
+        (type === 'module' ? `import * as ${binding} from '${name}'` : `const ${binding} = require('${name}')`) +
+        `\nassert.equal(typeof ${binding}.${member}, 'function', '${name}');`
+      );
     });
-    run(process.execPath, [
-      `--input-type=${type}`, '--eval', [
-        type === 'module' ? "import assert from 'node:assert/strict'" : "const assert = require('node:assert/strict')",
-        ...imports,
-      ].join('\n'),
-    ], author);
+    run(
+      process.execPath,
+      [
+        `--input-type=${type}`,
+        '--eval',
+        [
+          type === 'module'
+            ? "import assert from 'node:assert/strict'"
+            : "const assert = require('node:assert/strict')",
+          ...imports,
+        ].join('\n'),
+      ],
+      author
+    );
   }
-  run(process.execPath, ['--input-type=module', '--eval', `
+  run(
+    process.execPath,
+    [
+      '--input-type=module',
+      '--eval',
+      `
     import assert from 'node:assert/strict';
     import { createRequire } from 'node:module';
     import raid from '@researchdatabox/raido-openapi-generated-node';
@@ -293,8 +308,17 @@ async function main() {
       assert.throws(() => require.resolve(request), { code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' });
       await assert.rejects(import(request), { code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' });
     }
-  `], author);
-  run(process.execPath, ['--no-require-module', '--input-type=module', '--eval', `
+  `,
+    ],
+    author
+  );
+  run(
+    process.execPath,
+    [
+      '--no-require-module',
+      '--input-type=module',
+      '--eval',
+      `
     import assert from 'node:assert/strict';
     import { createRequire } from 'node:module';
     import models from '@researchdatabox/sails-ng-common';
@@ -304,7 +328,10 @@ async function main() {
     assert.equal(models, require(name));
     assert.equal(typeof require(name).handlebarsCompile, 'function');
     assert.equal(require(name + '/dist/src/logger.model').nothingLogger, require(name).nothingLogger);
-  `], author);
+  `,
+    ],
+    author
+  );
   for (const extension of ['cts', 'mts']) {
     const filename = path.join(author, `leaf-consumer.${extension}`);
     fs.copyFileSync(path.join(__dirname, 'packed-leaf-consumer.ts'), filename);
@@ -317,7 +344,15 @@ async function main() {
     for (const mode of ['node16', 'nodenext']) {
       compile(author, [
         'node_modules/typescript/bin/tsc',
-        '--module', mode, '--strict', '--esModuleInterop', '--noEmit', '--types', 'node', '--listFiles', ...files,
+        '--module',
+        mode,
+        '--strict',
+        '--esModuleInterop',
+        '--noEmit',
+        '--types',
+        'node',
+        '--listFiles',
+        ...files,
       ]);
     }
   }
@@ -369,7 +404,9 @@ async function main() {
     hook
   );
   const migrationInstructions = run(
-    process.execPath, [cli, '--root', hook, 'generate', 'migration', 'Qualification fixture'], hook
+    process.execPath,
+    [cli, '--root', hook, 'generate', 'migration', 'Qualification fixture'],
+    hook
   );
   const [migrationFile] = fs.readdirSync(path.join(hook, 'src/migrations'));
   const migration = migrationFile.replace(/\.ts$/, '');
@@ -384,12 +421,17 @@ async function main() {
     '--listFiles',
   ]);
   fs.mkdirSync(path.join(hook, 'test'));
-  fs.writeFileSync(path.join(hook, 'test/tsconfig.json'), JSON.stringify({
-    extends: '../tsconfig.json',
-    compilerOptions: { rootDir: '.', outDir: '../dist-test', types: ['node', 'mocha'] },
-    include: ['*.test.ts'],
-  }));
-  fs.writeFileSync(path.join(hook, 'test/esm.test.ts'), `
+  fs.writeFileSync(
+    path.join(hook, 'test/tsconfig.json'),
+    JSON.stringify({
+      extends: '../tsconfig.json',
+      compilerOptions: { rootDir: '.', outDir: '../dist-test', types: ['node', 'mocha'] },
+      include: ['*.test.ts'],
+    })
+  );
+  fs.writeFileSync(
+    path.join(hook, 'test/esm.test.ts'),
+    `
     import assert from 'node:assert/strict';
     import { createRequire } from 'node:module';
     import { registerRedboxExtension } from '../dist/index.js';
@@ -401,36 +443,58 @@ async function main() {
       assert.equal(registerRedboxExtension().apiVersion, 2);
       assert.equal(migration.name, '${migration}');
     });
-  `);
-  run(process.execPath, [
-    path.join(author, 'node_modules/@researchdatabox/redbox-dev-tools/bin/run-hook-mocha.js'),
-    '--no-config', '--no-package', '--fail-zero', 'dist-test/*.test.js',
-  ], hook);
+  `
+  );
+  run(
+    process.execPath,
+    [
+      path.join(author, 'node_modules/@researchdatabox/redbox-dev-tools/bin/run-hook-mocha.js'),
+      '--no-config',
+      '--no-package',
+      '--fail-zero',
+      'dist-test/*.test.js',
+    ],
+    hook
+  );
   const generated = pack(hook);
   fs.cpSync(hook, path.join(output, 'generated-hook'), { recursive: true });
   const legacy = path.join(author, 'legacy-hook');
   fs.mkdirSync(legacy);
-  fs.writeFileSync(path.join(legacy, 'package.json'), JSON.stringify({
-    name: 'redbox-hook-fm039-legacy',
-    version: '1.0.0',
-    type: 'commonjs',
-    main: './dist/legacy.cjs',
-    exports: {
-      '.': { types: './dist/legacy.d.cts', default: './dist/legacy.cjs' },
-      './package.json': './package.json',
-    },
-    files: ['dist'],
-    redbox: { extension: '.' },
-    dependencies: {
-      '@researchdatabox/redbox-core': require(path.join(repo, 'packages/redbox-core/package.json')).version,
-    },
-  }));
+  fs.writeFileSync(
+    path.join(legacy, 'package.json'),
+    JSON.stringify({
+      name: 'redbox-hook-fm039-legacy',
+      version: '1.0.0',
+      type: 'commonjs',
+      main: './dist/legacy.cjs',
+      exports: {
+        '.': { types: './dist/legacy.d.cts', default: './dist/legacy.cjs' },
+        './package.json': './package.json',
+      },
+      files: ['dist'],
+      redbox: { extension: '.' },
+      dependencies: {
+        '@researchdatabox/redbox-core': require(path.join(repo, 'packages/redbox-core/package.json')).version,
+      },
+    })
+  );
   const legacySource = path.join(legacy, 'legacy.cts');
   fs.copyFileSync(path.join(__dirname, 'packed-legacy-hook.cts'), legacySource);
   compile(legacy, [
     path.join(author, 'node_modules/typescript/bin/tsc'),
-    '--module', 'node16', '--target', 'ES2024', '--strict', '--esModuleInterop',
-    '--declaration', '--outDir', 'dist', '--types', 'node', '--listFiles', legacySource,
+    '--module',
+    'node16',
+    '--target',
+    'ES2024',
+    '--strict',
+    '--esModuleInterop',
+    '--declaration',
+    '--outDir',
+    'dist',
+    '--types',
+    'node',
+    '--listFiles',
+    legacySource,
   ]);
   const legacyArtifact = pack(legacy);
   fs.cpSync(legacy, path.join(output, 'legacy-hook'), { recursive: true });
@@ -438,7 +502,9 @@ async function main() {
   // tree on disk after the author has produced both hook tarballs.
   fs.rmSync(author, { recursive: true, force: true });
   writeManifest(consumer, {
-    ...dependencies, [generated[0]]: generated[1], [legacyArtifact[0]]: legacyArtifact[1],
+    ...dependencies,
+    [generated[0]]: generated[1],
+    [legacyArtifact[0]]: legacyArtifact[1],
   });
   install(consumer);
   fs.copyFileSync(path.join(__dirname, 'packed-package-audit.cjs'), path.join(consumer, 'audit.cjs'));
@@ -450,8 +516,17 @@ async function main() {
   for (const mode of ['node16', 'nodenext'])
     compile(consumer, [
       'node_modules/typescript/bin/tsc',
-      '--module', mode, '--target', 'ES2024', '--strict', '--esModuleInterop', '--noEmit', '--types', 'node',
-      '--listFiles', ...['public-exports.cts', 'public-exports.mts'].map(file => path.join(consumer, file)),
+      '--module',
+      mode,
+      '--target',
+      'ES2024',
+      '--strict',
+      '--esModuleInterop',
+      '--noEmit',
+      '--types',
+      'node',
+      '--listFiles',
+      ...['public-exports.cts', 'public-exports.mts'].map(file => path.join(consumer, file)),
     ]);
   fs.copyFileSync(path.join(consumer, 'public-exports.json'), path.join(output, 'public-exports.json'));
   fs.copyFileSync(path.join(__dirname, 'packed-fastify-consumer.ts'), path.join(consumer, 'verify.mts'));

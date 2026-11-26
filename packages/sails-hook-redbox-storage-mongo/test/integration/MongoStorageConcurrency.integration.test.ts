@@ -356,10 +356,17 @@ describeMongo('MongoStorageService shared Mongo integration', function () {
     await tombstones.insertOne({ redboxOid: tombstoneOid, deletedRecordMetadata: { redboxOid: tombstoneOid } });
     const logger = { info: () => undefined, error: () => undefined };
 
-    const first = await runRecordRevisionBackfill(prismaRecordRevisionBatches(await prismaDatabase(firstService.testApp, 'redboxStorage')), logger, {
-      batchSize: 1,
-    });
-    const repeated = await runRecordRevisionBackfill(prismaRecordRevisionBatches(await prismaDatabase(firstService.testApp, 'redboxStorage')), logger);
+    const first = await runRecordRevisionBackfill(
+      prismaRecordRevisionBatches(await prismaDatabase(firstService.testApp, 'redboxStorage')),
+      logger,
+      {
+        batchSize: 1,
+      }
+    );
+    const repeated = await runRecordRevisionBackfill(
+      prismaRecordRevisionBatches(await prismaDatabase(firstService.testApp, 'redboxStorage')),
+      logger
+    );
 
     expect(first.activeUpdated).to.equal(1);
     expect(first.tombstonesUpdated).to.equal(1);

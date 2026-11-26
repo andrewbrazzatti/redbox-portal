@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict';
 import sinon from 'sinon';
 
-
 import path from 'node:path';
 import { validateApiRouteRequest } from '../../../src/api-routes/validation.js';
-import { getSiemEventsRoute, getSiemDeliveryStatusRoute, saveSiemConfigRoute, testSiemDestinationRoute } from '../../../src/api-routes/groups/siem.js';
+import {
+  getSiemEventsRoute,
+  getSiemDeliveryStatusRoute,
+  saveSiemConfigRoute,
+  testSiemDestinationRoute,
+} from '../../../src/api-routes/groups/siem.js';
 import { normalizeSiemConfiguration, SiemConfigurationError } from '../../../src/configmodels/SiemConfiguration.js';
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
@@ -15,8 +19,7 @@ const destination = (id = 'one') => ({
   endpointUrl: 'https://collector.example/ingest',
 });
 describe('SIEM configuration and request boundary', function () {
-
-const invalid = [
+  const invalid = [
     { destinations: [destination(), destination()] },
     { destinations: [{ ...destination(), id: ' ' }] },
     { destinations: [{ ...destination(), adapterType: 'unknown' }] },
@@ -35,7 +38,7 @@ const invalid = [
     { events: { categories: { unknown: true } } },
     { events: { severity: { login: 'invalid' } } },
   ];
-for (const [index, body] of invalid.entries()) {
+  for (const [index, body] of invalid.entries()) {
     it(`rejects invalid configuration ${index} through request validation`, () => {
       const req = Object.assign({}, { body, query: {}, params: {}, headers: {} });
       const result = validateApiRouteRequest(req, saveSiemConfigRoute);
@@ -43,13 +46,13 @@ for (const [index, body] of invalid.entries()) {
       assert.throws(() => normalizeSiemConfiguration(body), SiemConfigurationError);
     });
   }
-it('accepts the minimum budget through request validation and normalization', () => {
+  it('accepts the minimum budget through request validation and normalization', () => {
     const body = { redaction: { maxPayloadBytes: 1024 } };
     const req = Object.assign({}, { body, query: {}, params: {}, headers: {} });
     assert.equal(validateApiRouteRequest(req, saveSiemConfigRoute).valid, true);
     assert.equal(normalizeSiemConfiguration(body).redaction.maxPayloadBytes, 1024);
   });
-it('defaults partial nested config and removes legacy inactive settings', () => {
+  it('defaults partial nested config and removes legacy inactive settings', () => {
     const config = normalizeSiemConfiguration({
       destinations: [{ ...destination(), formatOptions: { unused: true } }],
       delivery: { nonBlocking: false },
@@ -62,7 +65,7 @@ it('defaults partial nested config and removes legacy inactive settings', () => 
     assert.equal(config.redaction.includeActorEmail, true);
     assert.equal('formatOptions' in config.destinations[0], false);
   });
-for (const route of [getSiemEventsRoute, getSiemDeliveryStatusRoute]) {
+  for (const route of [getSiemEventsRoute, getSiemDeliveryStatusRoute]) {
     it(`validates and extracts page two for ${route.path}`, () => {
       const req = Object.assign({}, { query: { limit: '25', offset: '25' }, params: {}, headers: {} });
       const result = validateApiRouteRequest(req, route);
@@ -83,7 +86,7 @@ for (const route of [getSiemEventsRoute, getSiemDeliveryStatusRoute]) {
       });
     }
   }
-it('validates destination test policy before dispatch', () => {
+  it('validates destination test policy before dispatch', () => {
     const req = Object.assign(
       {},
       {
@@ -95,7 +98,7 @@ it('validates destination test policy before dispatch', () => {
     );
     assert.equal(validateApiRouteRequest(req, testSiemDestinationRoute).valid, false);
   });
-it('accepts and extracts failed event state through the actual route boundary', () => {
+  it('accepts and extracts failed event state through the actual route boundary', () => {
     const req = Object.assign(
       {},
       {
@@ -110,5 +113,5 @@ it('accepts and extracts failed event state through the actual route boundary', 
     assert.equal(result.query.deliveryState, 'failed');
     assert.equal(result.query.offset, 25);
   });
-afterEach(() => sinon.restore());
+  afterEach(() => sinon.restore());
 });

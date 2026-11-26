@@ -16,7 +16,9 @@ import type { Wire, assetWire } from './AssetDifferentialMongo.test.js';
 const require = createRequire(import.meta.url);
 
 const audit = require('../../../../support/specs/fastify-migration/evidence/reconcile-FM-031.cjs');
-const inventory = require(sourcePath(import.meta.dirname, '../../../../../support/specs/fastify-migration/evidence/FM-002.inventory.json')) as {
+const inventory = require(
+  sourcePath(import.meta.dirname, '../../../../../support/specs/fastify-migration/evidence/FM-002.inventory.json')
+) as {
   routes: {
     name: string;
     method: string;

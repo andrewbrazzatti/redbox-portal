@@ -1,11 +1,14 @@
 import {
-  FormValidationGroups, FormValidatorComponentErrors,
-  FormValidatorConfig, FormValidatorCreateConfig,
-  FormValidatorDefinition, FormValidatorErrors,
-  FormValidatorFns, FormValidatorTargetFieldConfig
-} from "./form.model.js";
-import { isTypeFormValidatorDefinition } from "../config/form-types.model.js";
-
+  FormValidationGroups,
+  FormValidatorComponentErrors,
+  FormValidatorConfig,
+  FormValidatorCreateConfig,
+  FormValidatorDefinition,
+  FormValidatorErrors,
+  FormValidatorFns,
+  FormValidatorTargetFieldConfig,
+} from './form.model.js';
+import { isTypeFormValidatorDefinition } from '../config/form-types.model.js';
 
 export class ValidatorsSupport {
   /**
@@ -16,16 +19,20 @@ export class ValidatorsSupport {
     definition: FormValidatorDefinition[] | null | undefined
   ): Map<string, FormValidatorDefinition> {
     const defMap = new Map<string, FormValidatorDefinition>();
-    for (const definitionItem of (definition ?? [])) {
+    for (const definitionItem of definition ?? []) {
       if (!isTypeFormValidatorDefinition(definitionItem)) {
-        throw new Error(`Validator definition does not have valid 'class', 'message', and 'create' properties: ${JSON.stringify(definitionItem)}`);
+        throw new Error(
+          `Validator definition does not have valid 'class', 'message', and 'create' properties: ${JSON.stringify(definitionItem)}`
+        );
       }
       const validatorClass = definitionItem?.class;
       const message = definitionItem?.message;
       if (defMap.has(validatorClass)) {
         const messages = [message, defMap.get(validatorClass)?.message];
-        throw new Error(`Duplicate validator class '${validatorClass}' - the validator classes must be unique. `
-          + `To help you find the duplicates, these are the messages of the duplicates: '${messages.join(", ")}'.`);
+        throw new Error(
+          `Duplicate validator class '${validatorClass}' - the validator classes must be unique. ` +
+            `To help you find the duplicates, these are the messages of the duplicates: '${messages.join(', ')}'.`
+        );
       }
       defMap.set(validatorClass, definitionItem);
     }
@@ -39,7 +46,7 @@ export class ValidatorsSupport {
    */
   public createFormValidatorInstancesFromMapping(
     defMap: Map<string, FormValidatorDefinition>,
-    config: (FormValidatorConfig | FormValidatorTargetFieldConfig)[] | null | undefined,
+    config: (FormValidatorConfig | FormValidatorTargetFieldConfig)[] | null | undefined
   ): FormValidatorFns {
     const result: FormValidatorFns = { syncDefs: [], asyncDefs: [] };
 
@@ -47,29 +54,31 @@ export class ValidatorsSupport {
     // Duplicated classes need a unique error key so Angular's error merging keeps every
     // instance instead of overwriting earlier ones (the merge key would otherwise collide).
     const classCounts = new Map<string, number>();
-    for (const validatorConfigItem of (config ?? [])) {
+    for (const validatorConfigItem of config ?? []) {
       const validatorClass = validatorConfigItem?.class;
       classCounts.set(validatorClass, (classCounts.get(validatorClass) ?? 0) + 1);
     }
     const classOccurrences = new Map<string, number>();
 
-    for (const validatorConfigItem of (config ?? [])) {
+    for (const validatorConfigItem of config ?? []) {
       const validatorClass = validatorConfigItem?.class;
       const def = defMap.get(validatorClass);
       if (!def) {
-        throw new Error(`No validator definition with class '${validatorClass}', `
-          + `the available validators are: '${Array.from(defMap.keys()).sort().join(", ")}'.`);
+        throw new Error(
+          `No validator definition with class '${validatorClass}', ` +
+            `the available validators are: '${Array.from(defMap.keys()).sort().join(', ')}'.`
+        );
       }
       const message = validatorConfigItem?.message ?? def.message;
       const createConfig: FormValidatorCreateConfig = {
-        ...validatorConfigItem?.config ?? {},
+        ...(validatorConfigItem?.config ?? {}),
         class: validatorClass,
         message: message,
       };
 
       // Only assign a unique error key when the class is used more than once on this control.
       // Single-use classes keep the class as the error key, so the error shape is unchanged.
-      const occurrence = (classOccurrences.get(validatorClass) ?? 0);
+      const occurrence = classOccurrences.get(validatorClass) ?? 0;
       classOccurrences.set(validatorClass, occurrence + 1);
       if ((classCounts.get(validatorClass) ?? 0) > 1) {
         createConfig.errorKey = `${validatorClass}#${occurrence}`;
@@ -84,7 +93,9 @@ export class ValidatorsSupport {
       } else if ('createAsync' in def) {
         result.asyncDefs.push(def.createAsync(createConfig));
       } else {
-        throw new Error(`Invalid validator definition: must specify 'create' or 'createAsync' function. Definition is ${JSON.stringify(validatorConfigItem)}.`);
+        throw new Error(
+          `Invalid validator definition: must specify 'create' or 'createAsync' function. Definition is ${JSON.stringify(validatorConfigItem)}.`
+        );
       }
     }
     return result;
@@ -102,7 +113,7 @@ export class ValidatorsSupport {
         // which case the real class is carried on the value so it can be recovered here.
         class: value.class ?? key,
         message: value.message ?? null,
-        params: {...value.params},
+        params: { ...value.params },
       };
       if (value.targetField !== undefined) {
         item.targetField = value.targetField;
@@ -116,7 +127,7 @@ export class ValidatorsSupport {
     const availableGroupNames = Object.keys(availableGroups);
     const unknownGroups = enabledGroupNames.filter(g => !availableGroupNames.includes(g));
     if (unknownGroups.length > 0) {
-      throw new Error(`Unknown enabled validation groups ${JSON.stringify(unknownGroups)}.`)
+      throw new Error(`Unknown enabled validation groups ${JSON.stringify(unknownGroups)}.`);
     }
   }
 
@@ -126,7 +137,11 @@ export class ValidatorsSupport {
    * @param enabledGroupNames The currently enabled validation groups.
    * @param validator The validator config for a component's model.
    */
-  public isValidatorEnabled(availableGroups: FormValidationGroups, enabledGroupNames: string[], validator: FormValidatorConfig): boolean {
+  public isValidatorEnabled(
+    availableGroups: FormValidationGroups,
+    enabledGroupNames: string[],
+    validator: FormValidatorConfig
+  ): boolean {
     if (Object.keys(availableGroups).length === 0) {
       // If there are no validation groups, all validators are enabled.
       return true;
@@ -147,7 +162,7 @@ export class ValidatorsSupport {
     this.checkValidationGroups(availableGroups, excludes);
 
     for (const [groupKey, groupConfig] of Object.entries(availableGroups)) {
-      const membership = groupConfig?.initialMembership ?? "none";
+      const membership = groupConfig?.initialMembership ?? 'none';
 
       if (!enabledGroupNames?.includes(groupKey)) {
         // Group is not enabled, so move on.
@@ -159,13 +174,13 @@ export class ValidatorsSupport {
         continue;
       }
 
-      if (membership === "all" && !excludes.includes(groupKey)) {
+      if (membership === 'all' && !excludes.includes(groupKey)) {
         // Validator is enabled.
         // Group is enabled, starts with all validators, and validator does not exclude it.
         return true;
       }
 
-      if (membership === "none" && includes.includes(groupKey)) {
+      if (membership === 'none' && includes.includes(groupKey)) {
         // Validator is enabled.
         // Group is enabled, starts with no validators, and validator includes it.
         return true;
@@ -186,11 +201,11 @@ export class ValidatorsSupport {
     callback: (validator: FormValidatorConfig, index: number) => unknown
   ): void {
     validators.forEach((validator, index) => {
-      if (validator.class === "jsonata-expression") {
+      if (validator.class === 'jsonata-expression') {
         if (!validator.config) {
           validator.config = {};
         }
-        const expr = validator?.config?.['expression']?.toString() ?? "";
+        const expr = validator?.config?.['expression']?.toString() ?? '';
         const evaluator = validator.config?.['evaluator'];
         if (validator.config && expr && !evaluator) {
           validator.config['evaluator'] = callback(validator, index);
@@ -205,7 +220,11 @@ export class ValidatorsSupport {
    * @param enabledGroups The currently enabled validation groups.
    * @param validators All available validators in this form.
    */
-  public enabledValidators(availableGroups: FormValidationGroups, enabledGroups: string[], validators: FormValidatorConfig[]): FormValidatorConfig[] {
+  public enabledValidators(
+    availableGroups: FormValidationGroups,
+    enabledGroups: string[],
+    validators: FormValidatorConfig[]
+  ): FormValidatorConfig[] {
     return (validators ?? []).filter(validator => this.isValidatorEnabled(availableGroups, enabledGroups, validator));
   }
 }

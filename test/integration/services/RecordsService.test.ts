@@ -1,4 +1,4 @@
-const { portalFixture: fixture } = require("../../helpers/portalFixture.cjs");
+const { portalFixture: fixture } = require('../../helpers/portalFixture.cjs');
 import { fixtureRemove } from '../../helpers/persistenceFixtures';
 import { firstValueFrom } from 'rxjs';
 import sinon from 'sinon';
@@ -32,25 +32,25 @@ describe('The RecordsService', function () {
     fixture.config.recordValidation = originalRecordValidationConfig;
 
     for (const digest of createdSchemaDigests) {
-      await fixtureRemove("RecordSchemaReference", { digest });
-      await fixtureRemove("RecordSchemaArtifact", { digest });
+      await fixtureRemove('RecordSchemaReference', { digest });
+      await fixtureRemove('RecordSchemaArtifact', { digest });
     }
     createdSchemaDigests.clear();
 
     if (createdOids.length > 0) {
       const oidsToDelete = createdOids.splice(0, createdOids.length);
       {
-        await fixtureRemove("RecordAudit", {
+        await fixtureRemove('RecordAudit', {
           or: oidsToDelete.map(redboxOid => ({ redboxOid })),
         });
       }
       {
-        await fixtureRemove("DeletedRecord", {
+        await fixtureRemove('DeletedRecord', {
           or: oidsToDelete.map(redboxOid => ({ redboxOid })),
         });
       }
       {
-        await fixtureRemove("Record", {
+        await fixtureRemove('Record', {
           or: oidsToDelete.map(redboxOid => ({ redboxOid })),
         });
       }
@@ -59,7 +59,7 @@ describe('The RecordsService', function () {
     if (createdUserIds.length > 0) {
       const userIds = createdUserIds.splice(0, createdUserIds.length);
       {
-        await fixtureRemove("User", { id: userIds });
+        await fixtureRemove('User', { id: userIds });
       }
     }
   });
@@ -69,7 +69,9 @@ describe('The RecordsService', function () {
     const brand = fixture.services.BrandingService.getDefault();
     const user = { username: 'admin', roles: [{ name: 'Admin' }] };
     const storage = fixture.services.MongoStorageService;
-    const recordType = await firstValueFrom<{ name: string; packageType: string }>(fixture.services.RecordTypesService.get(brand, 'rdmp'));
+    const recordType = await firstValueFrom<{ name: string; packageType: string }>(
+      fixture.services.RecordTypesService.get(brand, 'rdmp')
+    );
     const metadata = { title: 'Workspace association regression', workspaces: null, unrelated: { retained: true } };
     const created = await storage.create(
       brand,
@@ -127,15 +129,27 @@ describe('The RecordsService', function () {
     const viewerUsername = `recordaudit-viewer-${suffix}`;
 
     const editor = await firstValueFrom<{ id: string }>(
-      fixture.services.UsersService.addLocalUser(editorUsername, 'Record Audit Editor', `${editorUsername}@example.edu.au`, 'RBTest123!')
+      fixture.services.UsersService.addLocalUser(
+        editorUsername,
+        'Record Audit Editor',
+        `${editorUsername}@example.edu.au`,
+        'RBTest123!'
+      )
     );
     const viewer = await firstValueFrom<{ id: string }>(
-      fixture.services.UsersService.addLocalUser(viewerUsername, 'Record Audit Viewer', `${viewerUsername}@example.edu.au`, 'RBTest123!')
+      fixture.services.UsersService.addLocalUser(
+        viewerUsername,
+        'Record Audit Viewer',
+        `${viewerUsername}@example.edu.au`,
+        'RBTest123!'
+      )
     );
     createdUserIds.push(String(editor.id), String(viewer.id));
 
     const brand = fixture.services.BrandingService.getDefault();
-    const recordType = await firstValueFrom<{ name: string; packageType: string }>(fixture.services.RecordTypesService.get(brand, 'rdmp'));
+    const recordType = await firstValueFrom<{ name: string; packageType: string }>(
+      fixture.services.RecordTypesService.get(brand, 'rdmp')
+    );
     const requestedOid = `records-service-permissions-${suffix}`;
 
     const createResponse = await recordsService.create(
@@ -244,7 +258,9 @@ describe('The RecordsService', function () {
     const storage = fixture.services.MongoStorageService;
     const schemaService = fixture.services.RecordSchemaService;
     const validationService = fixture.services.RecordValidationService;
-    const recordType = await firstValueFrom<{ name: string; packageType: string }>(fixture.services.RecordTypesService.get(brand, 'rdmp'));
+    const recordType = await firstValueFrom<{ name: string; packageType: string }>(
+      fixture.services.RecordTypesService.get(brand, 'rdmp')
+    );
 
     const initialRecord = {
       redboxOid: oid,
@@ -367,7 +383,9 @@ describe('The RecordsService', function () {
     const user = { username: 'admin', roles: [{ name: 'Admin' }] };
     const storage = fixture.services.MongoStorageService;
     const schemaService = fixture.services.RecordSchemaService;
-    const recordType = await firstValueFrom<{ name: string; packageType: string }>(fixture.services.RecordTypesService.get(brand, 'rdmp'));
+    const recordType = await firstValueFrom<{ name: string; packageType: string }>(
+      fixture.services.RecordTypesService.get(brand, 'rdmp')
+    );
     const initialRecord = {
       redboxOid: oid,
       revision: 0,

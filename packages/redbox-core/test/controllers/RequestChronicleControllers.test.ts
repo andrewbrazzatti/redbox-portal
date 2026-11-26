@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import sinon from 'sinon';
 
-
 import path from 'node:path';
 import { RequestChronicleHelper } from '../../src/utilities/RequestChronicle.js';
 import { runWithRequestChronicle } from '../../src/utilities/RequestChronicleContext.js';
@@ -10,12 +9,15 @@ let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 
 describe('Owned HTTP request chronicle integration', function () {
-
-const flush = () => new Promise<void>(resolve => setImmediate(resolve));
-it('retains correlated late-operation reporting without mutating a completed request', async function () {
+  const flush = () => new Promise<void>(resolve => setImmediate(resolve));
+  it('retains correlated late-operation reporting without mutating a completed request', async function () {
     const logger = createSinonStubLogger(sinon);
     const req = { method: 'POST', path: '/test', headers: {}, query: {}, body: {} };
-    const rc = RequestChronicleHelper.fromReq(logger, req as unknown as Parameters<typeof RequestChronicleHelper.fromReq>[1], { generateRequestId: () => 'request-1' });
+    const rc = RequestChronicleHelper.fromReq(
+      logger,
+      req as unknown as Parameters<typeof RequestChronicleHelper.fromReq>[1],
+      { generateRequestId: () => 'request-1' }
+    );
     rc.start();
     rc.finish({ statusCode: 302, headersSent: true, writableFinished: true });
     await runWithRequestChronicle(rc, async () => {
@@ -33,5 +35,5 @@ it('retains correlated late-operation reporting without mutating a completed req
     );
     assert.equal(rc.data.userAuditEventLogout, undefined);
   });
-afterEach(() => sinon.restore());
+  afterEach(() => sinon.restore());
 });

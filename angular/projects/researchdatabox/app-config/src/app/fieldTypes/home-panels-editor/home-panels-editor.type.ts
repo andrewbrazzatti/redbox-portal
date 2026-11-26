@@ -1,6 +1,6 @@
 /**
  * Home Panels Configuration Visual Editor
- * 
+ *
  * A custom Formly field type that provides a user-friendly visual editor
  * for managing home panels with support for:
  * - Collapsible panel cards
@@ -18,18 +18,18 @@ import { HomePanel, HomePanelItem } from './home-panel.interface';
   templateUrl: './home-panels-editor.type.html',
   styleUrls: ['./home-panels-editor.type.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class HomePanelsEditorTypeComponent extends FieldType<FieldTypeConfig> implements OnInit {
   /** Currently expanded panel indices */
   expandedPanels: Set<number> = new Set([0]);
-  
+
   /** Resolve translation labels in preview */
   resolveTranslations = true;
-  
+
   /** Available roles for selection */
   availableRoles: string[] = ['Admin', 'Librarians', 'Researcher', 'Guest'];
-  
+
   /** Common icon classes for quick selection */
   commonIcons: string[] = [
     'icon-checklist icon-3x',
@@ -41,7 +41,7 @@ export class HomePanelsEditorTypeComponent extends FieldType<FieldTypeConfig> im
     'fa fa-users fa-3x',
     'fa fa-cog fa-3x',
     'fa fa-search fa-3x',
-    'fa fa-database fa-3x'
+    'fa fa-database fa-3x',
   ];
 
   /** Item editor modal state */
@@ -56,10 +56,13 @@ export class HomePanelsEditorTypeComponent extends FieldType<FieldTypeConfig> im
     mode: 'add',
     panelIndex: -1,
     itemIndex: -1,
-    item: {}
+    item: {},
   };
 
-  constructor(private cdr: ChangeDetectorRef, private translationService: TranslationService) {
+  constructor(
+    private cdr: ChangeDetectorRef,
+    private translationService: TranslationService
+  ) {
     super();
   }
 
@@ -92,7 +95,7 @@ export class HomePanelsEditorTypeComponent extends FieldType<FieldTypeConfig> im
       titleKey: 'new-panel',
       iconClass: 'fa fa-folder fa-3x',
       columnClass: 'col-md-3 homepanel',
-      items: []
+      items: [],
     };
     const panels = [...this.panels, newPanel];
     this.formControl.setValue(panels);
@@ -119,7 +122,7 @@ export class HomePanelsEditorTypeComponent extends FieldType<FieldTypeConfig> im
     panel.id = `${panel.id}-copy-${Date.now()}`;
     panel.items = panel.items.map((item: HomePanelItem) => ({
       ...item,
-      id: item.id ? `${item.id}-copy` : undefined
+      id: item.id ? `${item.id}-copy` : undefined,
     }));
     const panels = [...this.panels];
     panels.splice(index + 1, 0, panel);
@@ -132,10 +135,10 @@ export class HomePanelsEditorTypeComponent extends FieldType<FieldTypeConfig> im
     const panels = [...this.panels];
     const newIndex = direction === 'up' ? index - 1 : index + 1;
     if (newIndex < 0 || newIndex >= panels.length) return;
-    
+
     [panels[index], panels[newIndex]] = [panels[newIndex], panels[index]];
     this.formControl.setValue(panels);
-    
+
     // Update expanded state
     const wasExpanded = this.expandedPanels.has(index);
     const targetWasExpanded = this.expandedPanels.has(newIndex);
@@ -143,7 +146,7 @@ export class HomePanelsEditorTypeComponent extends FieldType<FieldTypeConfig> im
     this.expandedPanels.delete(newIndex);
     if (wasExpanded) this.expandedPanels.add(newIndex);
     if (targetWasExpanded) this.expandedPanels.add(index);
-    
+
     this.formControl.markAsDirty();
   }
 
@@ -158,20 +161,21 @@ export class HomePanelsEditorTypeComponent extends FieldType<FieldTypeConfig> im
   openItemEditor(panelIndex: number, itemIndex: number = -1): void {
     const panel = this.panels[panelIndex];
     const isEdit = itemIndex >= 0;
-    
+
     this.itemEditorState = {
       visible: true,
       mode: isEdit ? 'edit' : 'add',
       panelIndex,
       itemIndex,
-      item: isEdit && panel.items
-        ? { ...panel.items[itemIndex] }
-        : {
-            id: `${panel.id}-item-${Date.now()}`,
-            labelKey: '',
-            href: '',
-            requiresAuth: true
-          }
+      item:
+        isEdit && panel.items
+          ? { ...panel.items[itemIndex] }
+          : {
+              id: `${panel.id}-item-${Date.now()}`,
+              labelKey: '',
+              href: '',
+              requiresAuth: true,
+            },
     };
     this.cdr.detectChanges();
   }
@@ -214,9 +218,9 @@ export class HomePanelsEditorTypeComponent extends FieldType<FieldTypeConfig> im
     const panel = { ...panels[panelIndex] };
     const items = [...(panel.items || [])];
     const newIndex = direction === 'up' ? itemIndex - 1 : itemIndex + 1;
-    
+
     if (newIndex < 0 || newIndex >= items.length) return;
-    
+
     [items[itemIndex], items[newIndex]] = [items[newIndex], items[itemIndex]];
     panel.items = items;
     panels[panelIndex] = panel;
@@ -227,13 +231,13 @@ export class HomePanelsEditorTypeComponent extends FieldType<FieldTypeConfig> im
   toggleItemRole(role: string): void {
     const item = this.itemEditorState.item;
     const roles = new Set(item.requiredRoles || []);
-    
+
     if (roles.has(role)) {
       roles.delete(role);
     } else {
       roles.add(role);
     }
-    
+
     item.requiredRoles = Array.from(roles);
   }
 
@@ -247,32 +251,28 @@ export class HomePanelsEditorTypeComponent extends FieldType<FieldTypeConfig> im
     return String(this.translationService.t(labelKey));
   }
 
-  getAuthenticatedPanels(): { panel: HomePanel, originalIndex: number }[] {
+  getAuthenticatedPanels(): { panel: HomePanel; originalIndex: number }[] {
     return this.panels
       .map((panel, index) => ({ panel, originalIndex: index }))
       .map(({ panel, originalIndex }) => ({
         panel: {
           ...panel,
-          items: panel.items.filter(item => 
-            item.requiresAuth !== false && !item.hideWhenAuth
-          )
+          items: panel.items.filter(item => item.requiresAuth !== false && !item.hideWhenAuth),
         },
-        originalIndex
+        originalIndex,
       }))
       .filter(({ panel }) => panel.items.length > 0);
   }
 
-  getAnonymousPanels(): { panel: HomePanel, originalIndex: number }[] {
+  getAnonymousPanels(): { panel: HomePanel; originalIndex: number }[] {
     return this.panels
       .map((panel, index) => ({ panel, originalIndex: index }))
       .map(({ panel, originalIndex }) => ({
         panel: {
           ...panel,
-          items: panel.items.filter(item => 
-            !item.requiresAuth || item.hideWhenAuth
-          )
+          items: panel.items.filter(item => !item.requiresAuth || item.hideWhenAuth),
         },
-        originalIndex
+        originalIndex,
       }))
       .filter(({ panel }) => panel.items.length > 0);
   }

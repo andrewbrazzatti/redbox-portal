@@ -13,8 +13,7 @@ const group = definePersistenceGroup<IdentityRepositories>('identity', async app
   const { inspectIdentityPersistence } = await import('./preflight.js');
   const { requirePersistenceIndex } = await import('../indexes.js');
   (await inspectIdentityPersistence(app)).forEach(requirePersistenceIndex);
-  const { prismaIdentityRepositories } =
-    await import('./PrismaIdentityRepositories.js');
+  const { prismaIdentityRepositories } = await import('./PrismaIdentityRepositories.js');
   const repository: IdentityRepositories = prismaIdentityRepositories(
     await prismaDatabase(app, 'mongodb'),
     async user => (app as IdentityOwner)[inputKey]?.assignPendingAccess(user),

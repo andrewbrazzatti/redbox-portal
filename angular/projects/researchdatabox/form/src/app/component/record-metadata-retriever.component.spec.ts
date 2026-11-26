@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { EMPTY, Subject } from 'rxjs';
 import { RecordMetadataRetrieverComponent } from './record-metadata-retriever.component';
-import {createTestbedModule, ensureApplicationRefFormComponent} from '../helpers.spec';
+import { createTestbedModule, ensureApplicationRefFormComponent } from '../helpers.spec';
 import { FormComponentEventBus } from '../form-state/events/form-component-event-bus.service';
 import { FormComponentEventType } from '../form-state/events/form-component-event.types';
 import { RecordService, LoggerService } from '@researchdatabox/portal-ng-common';
-import {FormComponent} from "../form.component";
+import { FormComponent } from '../form.component';
 
 describe('RecordMetadataRetrieverComponent', () => {
   let eventBus: jasmine.SpyObj<FormComponentEventBus>;
@@ -92,8 +92,9 @@ describe('RecordMetadataRetrieverComponent', () => {
 
   it('should defer form-ready fetch expressions until the form definition ready event', async () => {
     const formReady$ = new Subject<unknown>();
-    eventBus.select$.and.callFake((eventType: any) =>
-      (eventType === FormComponentEventType.FORM_DEFINITION_READY ? formReady$.asObservable() : EMPTY) as any
+    eventBus.select$.and.callFake(
+      (eventType: any) =>
+        (eventType === FormComponentEventType.FORM_DEFINITION_READY ? formReady$.asObservable() : EMPTY) as any
     );
 
     // FormComponent is required for setup of the component.

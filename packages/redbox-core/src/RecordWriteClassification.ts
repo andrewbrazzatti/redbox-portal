@@ -3,11 +3,7 @@ import lodash from 'lodash';
 type AnyRecord = Record<string, unknown>;
 
 export type RecordWriteClassification =
-  | 'record-metadata'
-  | 'form-relevant-object-metadata'
-  | 'authorization-only'
-  | 'non-form-system-metadata'
-  | 'no-change';
+  'record-metadata' | 'form-relevant-object-metadata' | 'authorization-only' | 'non-form-system-metadata' | 'no-change';
 
 const AUTHORIZATION_KEYS = [
   'authorization',

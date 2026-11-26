@@ -6,7 +6,12 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync, readFileSync
 import { tmpdir } from 'node:os';
 const require = createModuleRequire(import.meta.url);
 
-const audit = require(path.resolve(sourceDirectory(import.meta.dirname), '../../../../../support/tooling/fastify-retirement/express-closure.cjs'));
+const audit = require(
+  path.resolve(
+    sourceDirectory(import.meta.dirname),
+    '../../../../../support/tooling/fastify-retirement/express-closure.cjs'
+  )
+);
 describe('FM-043 Express closure controls', function () {
   this.timeout(180000);
   it('rejects copied Angular build trees and their Express requires independently of root npm ls', () => {
@@ -347,7 +352,10 @@ describe('physical Companion containment controls', () => {
   });
   it('removes only pinned vendor development artifacts and the unused Passport entrypoint from runtime installs', () => {
     const { pruneRuntime } = require(
-      path.resolve(sourceDirectory(import.meta.dirname), '../../../../../support/tooling/fastify-retirement/prune-runtime.cjs')
+      path.resolve(
+        sourceDirectory(import.meta.dirname),
+        '../../../../../support/tooling/fastify-retirement/prune-runtime.cjs'
+      )
     );
     const directory = mkdtempSync(path.join(tmpdir(), 'fm043-runtime-prune-'));
     const rows: [string, string, string[]][] = [

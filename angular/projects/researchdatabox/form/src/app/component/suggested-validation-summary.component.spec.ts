@@ -14,15 +14,15 @@ describe('SuggestedValidationSummaryFieldComponent', () => {
   beforeEach(async () => {
     await createTestbedModule({
       declarations: {
-        "SimpleInputComponent": SimpleInputComponent,
-        "SaveButtonComponent": SaveButtonComponent,
-        "ValidationSummaryFieldComponent": ValidationSummaryFieldComponent,
-        "SuggestedValidationSummaryFieldComponent": SuggestedValidationSummaryFieldComponent,
-        "GroupFieldComponent": GroupFieldComponent,
-        "TabComponent": TabComponent,
-        "TabComponentLayout": TabComponentLayout,
-        "TabContentComponent": TabContentComponent,
-      }
+        SimpleInputComponent: SimpleInputComponent,
+        SaveButtonComponent: SaveButtonComponent,
+        ValidationSummaryFieldComponent: ValidationSummaryFieldComponent,
+        SuggestedValidationSummaryFieldComponent: SuggestedValidationSummaryFieldComponent,
+        GroupFieldComponent: GroupFieldComponent,
+        TabComponent: TabComponent,
+        TabComponentLayout: TabComponentLayout,
+        TabContentComponent: TabContentComponent,
+      },
     });
   });
 
@@ -32,10 +32,12 @@ describe('SuggestedValidationSummaryFieldComponent', () => {
   });
 
   it('should render no panel when no suggestion failures exist and showWhenValid is false', async () => {
-    const { fixture } = await createFormAndWaitForReady(baseSuggestedFormConfig({
-      suggestedValue: 'complete',
-      suggestedGroups: { include: ['recommended'], exclude: ['all'] },
-    }));
+    const { fixture } = await createFormAndWaitForReady(
+      baseSuggestedFormConfig({
+        suggestedValue: 'complete',
+        suggestedGroups: { include: ['recommended'], exclude: ['all'] },
+      })
+    );
 
     const nativeEl: HTMLElement = fixture.nativeElement;
     expect(nativeEl.querySelector('div.alert-warning')).toBeNull();
@@ -43,11 +45,13 @@ describe('SuggestedValidationSummaryFieldComponent', () => {
   });
 
   it('should render the localized completion message when no suggestion failures exist and showWhenValid is true', async () => {
-    const { fixture } = await createFormAndWaitForReady(baseSuggestedFormConfig({
-      suggestedValue: 'complete',
-      suggestedGroups: { include: ['recommended'], exclude: ['all'] },
-      suggestedSummaryConfig: { showWhenValid: true },
-    }));
+    const { fixture } = await createFormAndWaitForReady(
+      baseSuggestedFormConfig({
+        suggestedValue: 'complete',
+        suggestedGroups: { include: ['recommended'], exclude: ['all'] },
+        suggestedSummaryConfig: { showWhenValid: true },
+      })
+    );
 
     const panel = fixture.nativeElement.querySelector('div.alert-info');
 
@@ -56,15 +60,19 @@ describe('SuggestedValidationSummaryFieldComponent', () => {
   });
 
   it('should render a warning panel for failing validators in the configured suggested group', async () => {
-    const { fixture } = await createFormAndWaitForReady(baseSuggestedFormConfig({
-      suggestedValue: '',
-      suggestedGroups: { include: ['recommended'], exclude: ['all'] },
-    }));
+    const { fixture } = await createFormAndWaitForReady(
+      baseSuggestedFormConfig({
+        suggestedValue: '',
+        suggestedGroups: { include: ['recommended'], exclude: ['all'] },
+      })
+    );
 
     const nativeEl: HTMLElement = fixture.nativeElement;
     const panel = nativeEl.querySelector('div.alert-warning');
     const link = panel?.querySelector('a[data-suggested-validation-summary-id="form-item-id-recommended-field"]');
-    const errorItem = panel?.querySelector('li[data-suggested-validation-error-class="required"][data-suggested-validation-error-message="@validator-error-required"]');
+    const errorItem = panel?.querySelector(
+      'li[data-suggested-validation-error-class="required"][data-suggested-validation-error-message="@validator-error-required"]'
+    );
 
     expect(panel).toBeTruthy();
     expect(link).toBeTruthy();
@@ -74,10 +82,12 @@ describe('SuggestedValidationSummaryFieldComponent', () => {
   });
 
   it('should not make the form invalid or mutate control errors when only suggested validators fail', async () => {
-    const { fixture, formComponent } = await createFormAndWaitForReady(baseSuggestedFormConfig({
-      suggestedValue: '',
-      suggestedGroups: { include: ['recommended'], exclude: ['all'] },
-    }));
+    const { fixture, formComponent } = await createFormAndWaitForReady(
+      baseSuggestedFormConfig({
+        suggestedValue: '',
+        suggestedGroups: { include: ['recommended'], exclude: ['all'] },
+      })
+    );
 
     const recommendedEntry = fixture.componentInstance.componentDefArr[0];
     const control = recommendedEntry.model?.formControl;
@@ -98,9 +108,7 @@ describe('SuggestedValidationSummaryFieldComponent', () => {
     const { fixture, formComponent } = await createFormAndWaitForReady(config);
     const eventBus = TestBed.inject(FormComponentEventBus);
     const events: any[] = [];
-    const sub = eventBus
-      .select$('form.save.requested')
-      .subscribe(event => events.push(event));
+    const sub = eventBus.select$('form.save.requested').subscribe(event => events.push(event));
     spyOn(formComponent, 'saveForm').and.stub();
 
     try {
@@ -139,7 +147,7 @@ describe('SuggestedValidationSummaryFieldComponent', () => {
               buttonSectionCssClass: 'nav',
               tabPaneCssClass: 'tab-pane',
               tabPaneActiveCssClass: 'active',
-            }
+            },
           },
           component: {
             class: 'TabComponent',
@@ -165,18 +173,23 @@ describe('SuggestedValidationSummaryFieldComponent', () => {
       ],
     });
 
-    const link = fixture.nativeElement.querySelector('a[data-suggested-validation-summary-id="form-item-id-recommended-field"]');
+    const link = fixture.nativeElement.querySelector(
+      'a[data-suggested-validation-summary-id="form-item-id-recommended-field"]'
+    );
     expect(link?.textContent).toContain('@details-tab-label');
   });
 
   it('should ignore validators from groups not listed in component config', async () => {
-    const { fixture } = await createFormAndWaitForReady(baseSuggestedFormConfig({
-      suggestedValue: '',
-      suggestedGroups: { include: ['otherRecommendation'], exclude: ['all'] },
-    }));
+    const { fixture } = await createFormAndWaitForReady(
+      baseSuggestedFormConfig({
+        suggestedValue: '',
+        suggestedGroups: { include: ['otherRecommendation'], exclude: ['all'] },
+      })
+    );
 
     expect(fixture.nativeElement.querySelector('div.alert-warning')).toBeNull();
-    const summaryComponent = fixture.componentInstance.componentDefArr[1].component as SuggestedValidationSummaryFieldComponent;
+    const summaryComponent = fixture.componentInstance.componentDefArr[1]
+      .component as SuggestedValidationSummaryFieldComponent;
     expect(await summaryComponent.allValidationErrorsDisplay()).toEqual([]);
   });
 
@@ -190,7 +203,8 @@ describe('SuggestedValidationSummaryFieldComponent', () => {
     const { fixture } = await createFormAndWaitForReady(config);
 
     const control = fixture.componentInstance.componentDefArr[0].model?.formControl;
-    const summaryComponent = fixture.componentInstance.componentDefArr[1].component as SuggestedValidationSummaryFieldComponent;
+    const summaryComponent = fixture.componentInstance.componentDefArr[1]
+      .component as SuggestedValidationSummaryFieldComponent;
 
     expect(control?.disabled).toBeTrue();
     expect(await summaryComponent.allValidationErrorsDisplay()).toEqual([]);
@@ -198,16 +212,21 @@ describe('SuggestedValidationSummaryFieldComponent', () => {
   });
 
   it('should reuse cached suggested validator instances and errors between unchanged reads', async () => {
-    const { fixture } = await createFormAndWaitForReady(baseSuggestedFormConfig({
-      suggestedValue: '',
-      suggestedGroups: { include: ['recommended'], exclude: ['all'] },
-    }));
+    const { fixture } = await createFormAndWaitForReady(
+      baseSuggestedFormConfig({
+        suggestedValue: '',
+        suggestedGroups: { include: ['recommended'], exclude: ['all'] },
+      })
+    );
     const formService = TestBed.inject(FormService);
-    const validatorsSupport = (formService as unknown as {
-      validatorsSupport: { createFormValidatorInstancesFromMapping: (...args: unknown[]) => unknown };
-    }).validatorsSupport;
+    const validatorsSupport = (
+      formService as unknown as {
+        validatorsSupport: { createFormValidatorInstancesFromMapping: (...args: unknown[]) => unknown };
+      }
+    ).validatorsSupport;
     const createValidatorsSpy = spyOn(validatorsSupport, 'createFormValidatorInstancesFromMapping').and.callThrough();
-    const summaryComponent = fixture.componentInstance.componentDefArr[1].component as SuggestedValidationSummaryFieldComponent;
+    const summaryComponent = fixture.componentInstance.componentDefArr[1]
+      .component as SuggestedValidationSummaryFieldComponent;
     const callsBeforeReads = createValidatorsSpy.calls.count();
 
     expect((await summaryComponent.allValidationErrorsDisplay()).length).toBe(1);
@@ -223,14 +242,14 @@ describe('SuggestedValidationSummaryFieldComponent', () => {
     formConfig.validators = [
       {
         class: 'different-values',
-        config: {controlNames: ['recommended_field', 'recommended_field']},
-        groups: {include: ['recommended'], exclude: ['all']}
+        config: { controlNames: ['recommended_field', 'recommended_field'] },
+        groups: { include: ['recommended'], exclude: ['all'] },
       },
       {
         class: 'different-values',
-        config: {controlNames: ['recommended_field', 'recommended_field']},
-        groups: {include: ['recommended'], exclude: ['all']},
-        targetField: {angularComponents: ['recommended_field']},
+        config: { controlNames: ['recommended_field', 'recommended_field'] },
+        groups: { include: ['recommended'], exclude: ['all'] },
+        targetField: { angularComponents: ['recommended_field'] },
       },
     ];
 
@@ -244,7 +263,8 @@ describe('SuggestedValidationSummaryFieldComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const summaryComponent = fixture.componentInstance.componentDefArr[1].component as SuggestedValidationSummaryFieldComponent;
+    const summaryComponent = fixture.componentInstance.componentDefArr[1]
+      .component as SuggestedValidationSummaryFieldComponent;
 
     fixture.detectChanges();
     await fixture.whenStable();
@@ -255,10 +275,15 @@ describe('SuggestedValidationSummaryFieldComponent', () => {
         message: '@validator-error-form-level',
         errors: [
           {
-            class: 'different-values', message: '@validator-error-different-values', params: {
-              controlNames: ['recommended_field', 'recommended_field'], controlCount: 2, valueCount: 1, values: [''],
+            class: 'different-values',
+            message: '@validator-error-different-values',
+            params: {
+              controlNames: ['recommended_field', 'recommended_field'],
+              controlCount: 2,
+              valueCount: 1,
+              values: [''],
             },
-          }
+          },
         ],
         lineagePaths: {
           formConfig: [],
@@ -266,19 +291,24 @@ describe('SuggestedValidationSummaryFieldComponent', () => {
           angularComponents: [],
           layout: [],
           angularComponentsJsonPointer: '',
-          layoutJsonPointer: ''
-        }
+          layoutJsonPointer: '',
+        },
       },
       {
         id: 'form-item-id-recommended-field',
         message: '@recommended-field-label',
         errors: [
-          {class: 'required', message: '@validator-error-required', params: {required: true, actual: ''}},
+          { class: 'required', message: '@validator-error-required', params: { required: true, actual: '' } },
           {
-            class: 'different-values', message: '@validator-error-different-values', params: {
-              controlNames: ['recommended_field', 'recommended_field'], controlCount: 2, valueCount: 1, values: [''],
+            class: 'different-values',
+            message: '@validator-error-different-values',
+            params: {
+              controlNames: ['recommended_field', 'recommended_field'],
+              controlCount: 2,
+              valueCount: 1,
+              values: [''],
             },
-            targetField: {angularComponents: ['recommended_field']},
+            targetField: { angularComponents: ['recommended_field'] },
           },
         ],
         lineagePaths: {
@@ -287,9 +317,9 @@ describe('SuggestedValidationSummaryFieldComponent', () => {
           angularComponents: ['recommended_field'],
           layout: ['recommended_field-layout'],
           angularComponentsJsonPointer: '/recommended_field',
-          layoutJsonPointer: '/recommended_field-layout'
-        }
-      }
+          layoutJsonPointer: '/recommended_field-layout',
+        },
+      },
     ]);
     expect(fixture.nativeElement.querySelector('div.alert-warning')).toBeTruthy();
   });
@@ -336,7 +366,10 @@ function baseSuggestedFormConfig(options: {
   };
 }
 
-function recommendedFieldDefinition(value: string, groups: { include?: string[]; exclude?: string[] }): FormConfigFrame['componentDefinitions'][number] {
+function recommendedFieldDefinition(
+  value: string,
+  groups: { include?: string[]; exclude?: string[] }
+): FormConfigFrame['componentDefinitions'][number] {
   return {
     name: 'recommended_field',
     layout: {

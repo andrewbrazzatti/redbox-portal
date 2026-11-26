@@ -61,10 +61,7 @@
       }
     },
     {
-      "files": [
-        "packages/*/src/**/*.{ts,tsx,mts,cts}",
-        "typescript/**/*.{ts,tsx,mts,cts}"
-      ],
+      "files": ["packages/*/src/**/*.{ts,tsx,mts,cts}", "typescript/**/*.{ts,tsx,mts,cts}"],
       "rules": {
         "no-array-constructor": "error",
         "typescript/no-explicit-any": "error",
@@ -91,9 +88,7 @@
     },
     // TODO: Preserve the validation call while simplifying the empty binding on the next query change.
     {
-      "files": [
-        "packages/redbox-core/src/http/actions/queryReads.ts"
-      ],
+      "files": ["packages/redbox-core/src/http/actions/queryReads.ts"],
       "rules": {
         "no-empty-pattern": "warn"
       }
@@ -131,9 +126,7 @@
     },
     // TODO: Simplify the visitor error path after confirming its surrounding legacy contract.
     {
-      "files": [
-        "packages/sails-ng-common/src/config/visitor/common.model.ts"
-      ],
+      "files": ["packages/sails-ng-common/src/config/visitor/common.model.ts"],
       "rules": {
         "no-useless-catch": "warn"
       }
@@ -393,9 +386,7 @@
     },
     // TODO: Type the supported legacy template helpers before narrowing the function contract.
     {
-      "files": [
-        "packages/sails-ng-common/src/template.outline.ts"
-      ],
+      "files": ["packages/sails-ng-common/src/template.outline.ts"],
       "rules": {
         "typescript/no-unsafe-function-type": "warn"
       }
@@ -422,18 +413,14 @@
     },
     // TODO: Replace the synchronous lazy loader after confirming that markdown still loads on demand.
     {
-      "files": [
-        "packages/sails-ng-common/src/node-markdown.cts"
-      ],
+      "files": ["packages/sails-ng-common/src/node-markdown.cts"],
       "rules": {
         "typescript/no-var-requires": "warn"
       }
     },
     // TODO: Review the published model declaration before changing the literal annotation.
     {
-      "files": [
-        "packages/redbox-core/src/model/storage/UserLinkModel.ts"
-      ],
+      "files": ["packages/redbox-core/src/model/storage/UserLinkModel.ts"],
       "rules": {
         "typescript/prefer-as-const": "warn"
       }
@@ -641,46 +628,35 @@
     },
     // TODO: Simplify the fixture destructuring once the unused bindings are removed.
     {
-      "files": [
-        "test/playwright/fixtures/test.ts"
-      ],
+      "files": ["test/playwright/fixtures/test.ts"],
       "rules": {
         "no-empty-pattern": "warn"
       }
     },
     // TODO: Evaluate the precompiled Handlebars fixture through a dedicated test loader.
     {
-      "files": [
-        "packages/sails-ng-common/test/unit/handlebars-helpers.test.ts"
-      ],
+      "files": ["packages/sails-ng-common/test/unit/handlebars-helpers.test.ts"],
       "rules": {
         "no-eval": "warn"
       }
     },
     // TODO: Simplify this legacy truthiness check when the fixture is next edited.
     {
-      "files": [
-        "angular/projects/researchdatabox/form/src/app/form.component.ts"
-      ],
+      "files": ["angular/projects/researchdatabox/form/src/app/form.component.ts"],
       "rules": {
         "no-extra-boolean-cast": "warn"
       }
     },
     // TODO: Preserve the intentional sparse-array input while clarifying its construction.
     {
-      "files": [
-        "packages/redbox-core/test/unit/migrate-config-v4-v5.visitor.test.ts"
-      ],
+      "files": ["packages/redbox-core/test/unit/migrate-config-v4-v5.visitor.test.ts"],
       "rules": {
         "no-sparse-arrays": "warn"
       }
     },
     // TODO: Preserve cleanup failure reporting while reviewing which failure should surface first.
     {
-      "files": [
-        "packages/redbox-core/test/qualification/identity-bootstrap.cjs",
-        "test/playwright/fixtures/test.ts"
-      ],
+      "files": ["packages/redbox-core/test/qualification/identity-bootstrap.cjs", "test/playwright/fixtures/test.ts"],
       "rules": {
         "no-unsafe-finally": "warn"
       }
@@ -1001,9 +977,7 @@
     },
     // TODO: Remove the fixture catch wrapper when the surrounding cleanup is next edited.
     {
-      "files": [
-        "packages/redbox-core/test/http/fastify/MutationLifecycleMongo.test.ts"
-      ],
+      "files": ["packages/redbox-core/test/http/fastify/MutationLifecycleMongo.test.ts"],
       "rules": {
         "no-useless-catch": "warn"
       }
@@ -1492,10 +1466,7 @@
     },
     // TODO: Retire the empty entry or bootstrap only after its loader no longer expects the file.
     {
-      "files": [
-        "assets/js/index.js",
-        "packages/sails-hook-redbox-storage-mongo/test/setup.ts"
-      ],
+      "files": ["assets/js/index.js", "packages/sails-hook-redbox-storage-mongo/test/setup.ts"],
       "rules": {
         "unicorn/no-empty-file": "warn"
       }
@@ -1615,9 +1586,7 @@
     },
     // TODO: Preserve the declaration-path suffix check when simplifying the regex.
     {
-      "files": [
-        "support/specs/fastify-migration/evidence/reconcile-FM-036.cjs"
-      ],
+      "files": ["support/specs/fastify-migration/evidence/reconcile-FM-036.cjs"],
       "rules": {
         "unicorn/prefer-string-starts-ends-with": "warn"
       }

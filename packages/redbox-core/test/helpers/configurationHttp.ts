@@ -13,11 +13,15 @@ import { createDefaultPortalHost } from '../../src/application/portal/index.js';
 export async function configurationHttp(
   settings: AppConfigs,
   log: ILogger,
-  run: (request: (method: string, path: string, data?: unknown) => Promise<{ status: number; body: any }>) => Promise<void>
+  run: (
+    request: (method: string, path: string, data?: unknown) => Promise<{ status: number; body: any }>
+  ) => Promise<void>
 ): Promise<void> {
   const f = await referenceProductionFixture(true, { '*': ['brandingAndPortal', 'browserActor'] }, undefined, {
     declarations: [...referenceReadDeclarations, ...identityAdministrationDeclarations, ...mutationDeclarations],
-    pages: {}, rootContext: '', log,
+    pages: {},
+    rootContext: '',
+    log,
     hostFactory: portal => createDefaultPortalHost(portal),
   });
   const sandbox = sinon.createSandbox();
@@ -26,11 +30,18 @@ export async function configurationHttp(
     // All production controllers borrow this port lazily, after initialization.
     sandbox.stub(f.data.reference.appConfigs, 'get').returns(settings);
     const token = await fetch(f.url + '/csrfToken');
-    const headers = { 'Content-Type': 'application/json', Authorization: 'Bearer pilot-api-token',
-      Cookie: token.headers.get('set-cookie')!.split(';')[0], 'X-CSRF-Token': (await token.json())._csrf };
+    const headers = {
+      'Content-Type': 'application/json',
+      Authorization: 'Bearer pilot-api-token',
+      Cookie: token.headers.get('set-cookie')!.split(';')[0],
+      'X-CSRF-Token': (await token.json())._csrf,
+    };
     await run(async (method, path, data) => {
-      const response = await fetch(f.url + path, { method, headers,
-        ...(data === undefined ? {} : { body: JSON.stringify(data) }) });
+      const response = await fetch(f.url + path, {
+        method,
+        headers,
+        ...(data === undefined ? {} : { body: JSON.stringify(data) }),
+      });
       return { status: response.status, body: await response.json() };
     });
   } finally {

@@ -4,11 +4,7 @@
     "verbatimModuleSyntax": false,
     "composite": false,
     "rootDir": "../..",
-    "types": [
-      "node",
-      "mocha",
-      "chai"
-    ],
+    "types": ["node", "mocha", "chai"],
     "outDir": "../dist-test",
     "tsBuildInfoFile": "../dist-test/tsconfig.tsbuildinfo",
     "incremental": true,
@@ -18,9 +14,7 @@
     "inlineSourceMap": true,
     "inlineSources": true,
     "paths": {
-      "@researchdatabox/redbox-core": [
-        "../src/index.ts"
-      ]
+      "@researchdatabox/redbox-core": ["../src/index.ts"]
     }
   },
   "include": [
@@ -32,8 +26,5 @@
     "../scripts/*.ts",
     "../../redbox-hook-dev/src/form-config/**/*.ts"
   ],
-  "exclude": [
-    "browser/**",
-    "http/fastify/fixtures/**/*.ts"
-  ]
+  "exclude": ["browser/**", "http/fastify/fixtures/**/*.ts"]
 }

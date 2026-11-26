@@ -1,15 +1,27 @@
-import {FormFieldModel, ModifyOptions} from './base.model';
+import { FormFieldModel, ModifyOptions } from './base.model';
 import { FormControl } from '@angular/forms';
 import {
-  Directive, HostBinding, ViewChild, signal, inject, TemplateRef,
-  ViewContainerRef, ComponentRef, AfterViewInit, effect,
-  EffectRef, Injector, ApplicationRef, DestroyRef, ChangeDetectorRef
+  Directive,
+  HostBinding,
+  ViewChild,
+  signal,
+  inject,
+  TemplateRef,
+  ViewContainerRef,
+  ComponentRef,
+  AfterViewInit,
+  effect,
+  EffectRef,
+  Injector,
+  ApplicationRef,
+  DestroyRef,
+  ChangeDetectorRef,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
 import { LoggerService } from '../logger.service';
-import {  isEmpty as _isEmpty, get as _get, set as _set } from 'lodash-es';
-import { UtilityService } from "../utility.service";
+import { isEmpty as _isEmpty, get as _get, set as _set } from 'lodash-es';
+import { UtilityService } from '../utility.service';
 import {
   FormComponentDefinitionFrame,
   FormFieldComponentStatus,
@@ -34,7 +46,7 @@ export interface FormFieldFocusRequestOptions {
  */
 @Directive()
 export class FormFieldBaseComponent<ValueType> implements AfterViewInit {
-  protected logName: string = "FormFieldBaseComponent";
+  protected logName: string = 'FormFieldBaseComponent';
   public name: string | null = '';
   public className: string = '';
   public model?: FormFieldModel<ValueType>;
@@ -53,7 +65,8 @@ export class FormFieldBaseComponent<ValueType> implements AfterViewInit {
   public status = signal<FormFieldComponentStatus>(FormFieldComponentStatus.INIT);
 
   @ViewChild('beforeContainer', { read: ViewContainerRef, static: false }) protected beforeContainer!: ViewContainerRef;
-  @ViewChild('afterContainer', { read: ViewContainerRef, static: false }) protected afterContainer?: ViewContainerRef | null;
+  @ViewChild('afterContainer', { read: ViewContainerRef, static: false })
+  protected afterContainer?: ViewContainerRef | null;
 
   public expressions: any = {};
 
@@ -61,7 +74,7 @@ export class FormFieldBaseComponent<ValueType> implements AfterViewInit {
   protected loggerService: LoggerService = inject(LoggerService);
   private readonly viewReadyInjector: Injector = inject(Injector);
   private readonly fieldDestroyRef = inject(DestroyRef);
-  private readonly fieldChangeDetectorRef = inject(ChangeDetectorRef, {optional: true});
+  private readonly fieldChangeDetectorRef = inject(ChangeDetectorRef, { optional: true });
   private controlRenderSubscription?: Subscription;
 
   /**
@@ -110,7 +123,10 @@ export class FormFieldBaseComponent<ValueType> implements AfterViewInit {
       // Create a method that children can override to prepare their state.
       await this.setComponentReady();
     } catch (error) {
-      this.loggerService.error(`${this.logName}: initialise component failed for '${this.name}': ${error?.toString()}`, error);
+      this.loggerService.error(
+        `${this.logName}: initialise component failed for '${this.name}': ${error?.toString()}`,
+        error
+      );
       this.status.set(FormFieldComponentStatus.ERROR);
     } finally {
       this.requestRender();
@@ -151,9 +167,8 @@ export class FormFieldBaseComponent<ValueType> implements AfterViewInit {
     // be initialised in the correct state.
     const isComponentDisabled = this.isDisabled;
     if (isComponentDisabled) {
-      this.setDisabled(isComponentDisabled, {emitEvent: false, onlySelf: true});
+      this.setDisabled(isComponentDisabled, { emitEvent: false, onlySelf: true });
     }
-
   }
 
   ngAfterViewInit() {
@@ -166,7 +181,9 @@ export class FormFieldBaseComponent<ValueType> implements AfterViewInit {
   }
 
   public viewInitialised(): boolean {
-    return this.status() === FormFieldComponentStatus.INIT_VIEW_READY || this.status() === FormFieldComponentStatus.READY;
+    return (
+      this.status() === FormFieldComponentStatus.INIT_VIEW_READY || this.status() === FormFieldComponentStatus.READY
+    );
   }
 
   public getBooleanProperty(name: string, defaultValue: boolean): boolean {
@@ -221,11 +238,13 @@ export class FormFieldBaseComponent<ValueType> implements AfterViewInit {
    * @param opts The modify options.
    */
   public setDisabled(disabled: boolean, opts?: ModifyOptions) {
-    const isConfigDisabled =  this.componentDefinition?.config?.disabled ?? false;
+    const isConfigDisabled = this.componentDefinition?.config?.disabled ?? false;
     const isModelDisabled = this?.model?.isDisabled ?? false;
     const hasFormControl = !!this.model?.formControl;
     if (hasFormControl && isConfigDisabled !== isModelDisabled) {
-      this.loggerService.warn(`${this.logName}: component config disabled value '${isConfigDisabled}' does not match model disabled value '${isModelDisabled}'.`);
+      this.loggerService.warn(
+        `${this.logName}: component config disabled value '${isConfigDisabled}' does not match model disabled value '${isModelDisabled}'.`
+      );
     }
 
     if (this.componentDefinition?.config) {
@@ -264,8 +283,7 @@ export class FormFieldBaseComponent<ValueType> implements AfterViewInit {
   /**
    * Retrieve or compute any data needed for the component.
    */
-  protected async initData() {
-  }
+  protected async initData() {}
   /**
    * Prepare any layout-specific information, including CSS classes.
    */
@@ -275,11 +293,10 @@ export class FormFieldBaseComponent<ValueType> implements AfterViewInit {
   /**
    * Prepare the event handlers for this component.
    */
-  protected async initEventHandlers() {
-  }
+  protected async initEventHandlers() {}
   /**
-  * Prepare the CSS classes for the host element.
-  */
+   * Prepare the CSS classes for the host element.
+   */
   protected initHostBindingCssClasses() {
     // If the component definition has default CSS classes, use them.
     if (this.componentDefinition?.config?.hostCssClasses !== undefined) {
@@ -358,7 +375,10 @@ export class FormFieldBaseComponent<ValueType> implements AfterViewInit {
    * Set the component status to READY.
    */
   protected async setComponentReady() {
-    this.loggerService.debug(`${this.logName}: At setComponentReady for component '${this.formFieldConfigName()}'`, this.formFieldCompMapEntry);
+    this.loggerService.debug(
+      `${this.logName}: At setComponentReady for component '${this.formFieldConfigName()}'`,
+      this.formFieldCompMapEntry
+    );
     this.status.set(FormFieldComponentStatus.READY);
   }
 
@@ -378,13 +398,16 @@ export class FormFieldBaseComponent<ValueType> implements AfterViewInit {
         reject('Timeout waiting for untilViewIsInitialised');
       }, 2000);
 
-      effectRef = effect(() => {
-        if (this.viewInitialised()) {
-          clearTimeout(timeout);
-          effectRef?.destroy();
-          resolve();
-        }
-      }, { injector: this.viewReadyInjector });
+      effectRef = effect(
+        () => {
+          if (this.viewInitialised()) {
+            clearTimeout(timeout);
+            effectRef?.destroy();
+            resolve();
+          }
+        },
+        { injector: this.viewReadyInjector }
+      );
     });
   }
 
@@ -414,10 +437,12 @@ export class FormFieldBaseComponent<ValueType> implements AfterViewInit {
 
     const shouldScroll = options.scroll ?? true;
     if (shouldScroll && typeof target.scrollIntoView === 'function') {
-      target.scrollIntoView(options.scrollOptions ?? {
-        behavior: 'smooth',
-        block: 'center'
-      });
+      target.scrollIntoView(
+        options.scrollOptions ?? {
+          behavior: 'smooth',
+          block: 'center',
+        }
+      );
     }
 
     if (typeof target.focus === 'function') {
@@ -466,7 +491,6 @@ export interface FormFieldCompMapEntry {
   lineagePaths?: LineagePaths;
   expressions?: FormExpressionsConfigOutline[];
 }
-
 
 /** Specialised interface for querying. */
 export interface JSONataClientQuerySourceProperty extends JSONataQuerySourceProperty {

@@ -17,7 +17,7 @@ describe('VocabListComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [VocabListComponent, I18NextPipeStub],
-      imports: [FormsModule]
+      imports: [FormsModule],
     }).compileComponents();
 
     fixture = TestBed.createComponent(VocabListComponent);
@@ -27,8 +27,8 @@ describe('VocabListComponent', () => {
   it('emits selected and delete actions', () => {
     let selectedId = '';
     let deletedId = '';
-    component.selected.subscribe((id: string) => selectedId = id);
-    component.deleted.subscribe((id: string) => deletedId = id);
+    component.selected.subscribe((id: string) => (selectedId = id));
+    component.deleted.subscribe((id: string) => (deletedId = id));
 
     component.open('v1');
     component.remove('v2');
@@ -39,14 +39,14 @@ describe('VocabListComponent', () => {
 
   it('emits query changes for filter updates', () => {
     let query: unknown;
-    component.queryChanged.subscribe((value) => query = value);
+    component.queryChanged.subscribe(value => (query = value));
 
     component.setSourceFilter('rva');
 
     expect(query).toEqual({
       searchTerm: '',
       sourceFilter: 'rva',
-      typeFilter: 'all'
+      typeFilter: 'all',
     });
   });
 
@@ -55,7 +55,7 @@ describe('VocabListComponent', () => {
     component.totalCount = 100;
     component.pageSize = 25;
     component.offset = 0;
-    component.pageChanged.subscribe((value) => offset = value);
+    component.pageChanged.subscribe(value => (offset = value));
 
     component.nextPage();
 
@@ -71,7 +71,7 @@ describe('VocabListComponent', () => {
   it('disables delete and offers view instead of edit for a mirrored vocabulary', () => {
     component.vocabularies = [
       { id: 'v1', name: 'Local', slug: 'local', type: 'flat', source: 'local' },
-      { id: 'v2', name: 'Mirror', slug: 'mirror', type: 'tree', source: 'external' }
+      { id: 'v2', name: 'Mirror', slug: 'mirror', type: 'tree', source: 'external' },
     ] as any;
     component.totalCount = 2;
     fixture.detectChanges();

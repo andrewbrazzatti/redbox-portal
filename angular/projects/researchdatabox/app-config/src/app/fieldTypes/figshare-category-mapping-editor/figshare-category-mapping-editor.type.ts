@@ -10,7 +10,7 @@ interface CategoryMappingRow {
   selector: 'formly-figshare-category-mapping-editor-type',
   templateUrl: './figshare-category-mapping-editor.type.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class FigshareCategoryMappingEditorTypeComponent extends FieldType<FieldTypeConfig> implements OnInit {
   private mappingRows: CategoryMappingRow[] = [];
@@ -40,24 +40,26 @@ export class FigshareCategoryMappingEditorTypeComponent extends FieldType<FieldT
       return;
     }
     const current = rows[index];
-    const nextValue = key === 'figshareCategoryId'
-      ? value === ''
-        ? null
-        : (() => {
-          const parsed = Number(value);
-          return Number.isFinite(parsed) && Number.isInteger(parsed) ? parsed : current.figshareCategoryId;
-        })()
-      : value;
+    const nextValue =
+      key === 'figshareCategoryId'
+        ? value === ''
+          ? null
+          : (() => {
+              const parsed = Number(value);
+              return Number.isFinite(parsed) && Number.isInteger(parsed) ? parsed : current.figshareCategoryId;
+            })()
+        : value;
     rows[index] = {
       ...current,
-      [key]: nextValue
+      [key]: nextValue,
     };
     this.mappingRows = rows;
     this.syncRows(this.mappingRows, true);
   }
 
   private resolveCurrentRows(): CategoryMappingRow[] {
-    const modelValue = typeof this.key === 'string' ? (this.model?.[this.key] as CategoryMappingRow[] | undefined) : undefined;
+    const modelValue =
+      typeof this.key === 'string' ? (this.model?.[this.key] as CategoryMappingRow[] | undefined) : undefined;
     const controlValue = this.formControl?.value as CategoryMappingRow[] | undefined;
     return modelValue ?? controlValue ?? [];
   }
@@ -74,7 +76,9 @@ export class FigshareCategoryMappingEditorTypeComponent extends FieldType<FieldT
     if (this.formControl) {
       if (typeof (this.formControl as { patchValue?: (val: CategoryMappingRow[]) => void }).patchValue === 'function') {
         (this.formControl as { patchValue: (val: CategoryMappingRow[]) => void }).patchValue(rows);
-      } else if (typeof (this.formControl as { setValue?: (val: CategoryMappingRow[]) => void }).setValue === 'function') {
+      } else if (
+        typeof (this.formControl as { setValue?: (val: CategoryMappingRow[]) => void }).setValue === 'function'
+      ) {
         (this.formControl as { setValue: (val: CategoryMappingRow[]) => void }).setValue(rows);
       }
       if (markChanged) {

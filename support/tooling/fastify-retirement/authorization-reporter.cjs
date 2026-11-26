@@ -2,7 +2,8 @@
 
 const { writeFileSync } = require('node:fs');
 const { channel } = require('node:diagnostics_channel');
-const sourceFile = file => file.replace(/([/\\]redbox-core[/\\])dist-test[/\\]redbox-core[/\\](test[/\\].+)\.js$/, '$1$2.ts');
+const sourceFile = file =>
+  file.replace(/([/\\]redbox-core[/\\])dist-test[/\\]redbox-core[/\\](test[/\\].+)\.js$/, '$1$2.ts');
 const { install } = require('./authorization-requests.cjs');
 const JunitReporter = require('mocha-junit-reporter');
 

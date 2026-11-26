@@ -1,4 +1,12 @@
-import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  OnChanges,
+  SimpleChanges,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 
 interface MappingEntry {
   id: number;
@@ -10,7 +18,7 @@ interface MappingEntry {
   selector: 'result-mapping-editor',
   templateUrl: './result-mapping-editor.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class ResultMappingEditorComponent implements OnChanges {
   @Input() resultObjectMapping: Record<string, string> = {};
@@ -84,7 +92,7 @@ export class ResultMappingEditorComponent implements OnChanges {
     this.entries = Object.entries(this.resultObjectMapping || {}).map(([key, value]) => ({
       id: this.nextEntryId++,
       key,
-      value
+      value,
     }));
   }
 }

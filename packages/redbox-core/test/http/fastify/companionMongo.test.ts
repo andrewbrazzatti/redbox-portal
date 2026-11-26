@@ -15,11 +15,15 @@ if (!process.env.HTTP_PILOT_TEST_MONGO_URL || !process.env.HTTP_READ_SOLR_PORT)
   throw new Error('FM-021 requires disposable real Mongo and Solr.');
 const credentials = { Authorization: 'Bearer pilot-api-token', Origin: canonical };
 function child(native: boolean, mode = 'enabled') {
-  const process = fork(path.join(sourceDirectory(import.meta.dirname), 'fixtures/companion-portal.cjs'), ['fastify', mode], {
-    execArgv: ['--unhandled-rejections=strict'],
-    env: { ...global.process.env, NODE_ENV: 'test' },
-    silent: true,
-  });
+  const process = fork(
+    path.join(sourceDirectory(import.meta.dirname), 'fixtures/companion-portal.cjs'),
+    ['fastify', mode],
+    {
+      execArgv: ['--unhandled-rejections=strict'],
+      env: { ...global.process.env, NODE_ENV: 'test' },
+      silent: true,
+    }
+  );
   let logs = '',
     sequence = 0;
   process.stdout!.on('data', bytes => {

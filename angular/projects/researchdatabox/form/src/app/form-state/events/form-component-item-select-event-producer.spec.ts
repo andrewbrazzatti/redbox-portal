@@ -14,7 +14,7 @@ describe('FormComponentItemSelectEventProducer', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [LoggerService]
+      providers: [LoggerService],
     });
 
     injector = TestBed.inject(Injector);
@@ -33,17 +33,17 @@ describe('FormComponentItemSelectEventProducer', () => {
       fieldId === null
         ? {}
         : {
-          angularComponentsJsonPointer: fieldId
-        };
+            angularComponentsJsonPointer: fieldId,
+          };
 
     return {
       component: {
-        selectedItem: selectedItemSignal
+        selectedItem: selectedItemSignal,
       } as any,
       definition: {
-        lineagePaths
+        lineagePaths,
       } as any,
-      injector: withInjector ? injector : undefined
+      injector: withInjector ? injector : undefined,
     };
   }
 
@@ -100,10 +100,10 @@ describe('FormComponentItemSelectEventProducer', () => {
       component: {},
       definition: {
         lineagePaths: {
-          angularComponentsJsonPointer: '/record/title'
-        }
+          angularComponentsJsonPointer: '/record/title',
+        },
       },
-      injector
+      injector,
     } as any);
 
     expect(eventBus.scoped).not.toHaveBeenCalled();

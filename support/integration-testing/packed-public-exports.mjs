@@ -19,15 +19,19 @@ const fixture = path.join(import.meta.dirname, 'public-exports-fixture');
 const project = path.join(fixture, 'tsconfig.json');
 fs.mkdirSync(fixture);
 fs.writeFileSync(path.join(fixture, 'index.ts'), 'export {};\n');
-fs.writeFileSync(project, JSON.stringify({
-  files: ['index.ts'],
-  compilerOptions: { outDir: '../dist-test', types: [], skipLibCheck: true },
-}));
+fs.writeFileSync(
+  project,
+  JSON.stringify({
+    files: ['index.ts'],
+    compilerOptions: { outDir: '../dist-test', types: [], skipLibCheck: true },
+  })
+);
 process.env.REDBOX_HOOK_TEST_ROOT = import.meta.dirname;
 process.env.REDBOX_HOOK_TEST_PROJECT = project;
 
 function packageFiles(root) {
-  return fs.readdirSync(root, { recursive: true, withFileTypes: true })
+  return fs
+    .readdirSync(root, { recursive: true, withFileTypes: true })
     .filter(entry => entry.isFile())
     .map(entry => './' + path.relative(root, path.join(entry.parentPath, entry.name)))
     .filter(file => !file.split('/').includes('node_modules'));
@@ -52,8 +56,15 @@ function subpaths({ exports }, files) {
 }
 
 function typeTarget(specifier, module, mode) {
-  return ts.resolveModuleName(specifier, path.join(import.meta.dirname, 'probe.ts'),
-    { module, resolveJsonModule: true }, ts.sys, undefined, undefined, mode).resolvedModule?.resolvedFileName;
+  return ts.resolveModuleName(
+    specifier,
+    path.join(import.meta.dirname, 'probe.ts'),
+    { module, resolveJsonModule: true },
+    ts.sys,
+    undefined,
+    undefined,
+    mode
+  ).resolvedModule?.resolvedFileName;
 }
 
 async function checkRuntime(specifier, relative) {
@@ -65,13 +76,23 @@ async function checkRuntime(specifier, relative) {
   if (relative === 'bin/run-hook-mocha-entry.cjs') {
     // Mocha's --version intentionally exits the process. Check both ways of launching it.
     for (const expression of ['require(specifier)', 'await import(specifier)']) {
-      execFileSync(process.execPath, ['--input-type=module', '--eval', `
+      execFileSync(
+        process.execPath,
+        [
+          '--input-type=module',
+          '--eval',
+          `
         import { createRequire } from 'node:module';
         const require = createRequire(import.meta.url);
         const [specifier, project] = process.argv.slice(1);
         process.argv = [process.execPath, specifier, project, '--version'];
         ${expression};
-      `, specifier, project], { timeout: 30000 });
+      `,
+          specifier,
+          project,
+        ],
+        { timeout: 30000 }
+      );
     }
     return 'CLI exit';
   }
@@ -84,8 +105,11 @@ async function checkRuntime(specifier, relative) {
     const implementation = require(specifier);
     const imported = await import(specifier);
     // This resolver was already ESM and has no default export on the base.
-    assert.equal(relative === 'bin/register-hook-test-packages.mjs' ? imported : imported.default,
-      implementation, specifier);
+    assert.equal(
+      relative === 'bin/register-hook-test-packages.mjs' ? imported : imported.default,
+      implementation,
+      specifier
+    );
     assert.equal(process.exitCode ?? 0, 0, specifier);
     return 'module identity';
   } finally {
@@ -103,8 +127,11 @@ for (const name of names) {
     try {
       required = require.resolve(specifier);
     } catch (error) {
-      if ((key.startsWith('./dist/esm-exports/') || key.endsWith('.d.cts')) &&
-          error.code === 'ERR_PACKAGE_PATH_NOT_EXPORTED') continue;
+      if (
+        (key.startsWith('./dist/esm-exports/') || key.endsWith('.d.cts')) &&
+        error.code === 'ERR_PACKAGE_PATH_NOT_EXPORTED'
+      )
+        continue;
       throw error;
     }
     const imported = fileURLToPath(import.meta.resolve(specifier));
@@ -113,9 +140,15 @@ for (const name of names) {
     const pair = required + '\n' + imported;
     if (!entries.has(pair)) entries.set(pair, await checkRuntime(specifier, relative));
     const types = {};
-    for (const [label, mode] of [['node16', ts.ModuleKind.Node16], ['nodenext', ts.ModuleKind.NodeNext]]) {
+    for (const [label, mode] of [
+      ['node16', ts.ModuleKind.Node16],
+      ['nodenext', ts.ModuleKind.NodeNext],
+    ]) {
       types[label] = {};
-      for (const [condition, kind] of [['require', ts.ModuleKind.CommonJS], ['import', ts.ModuleKind.ESNext]]) {
+      for (const [condition, kind] of [
+        ['require', ts.ModuleKind.CommonJS],
+        ['import', ts.ModuleKind.ESNext],
+      ]) {
         const target = typeTarget(specifier, mode, kind);
         types[label][condition] = target ? path.relative(root, target) : null;
       }
@@ -133,8 +166,11 @@ const esm = [];
 for (const [index, entry] of [...typed].entries()) {
   const specifier = JSON.stringify(entry);
   cjs.push(`import Required${index} = require(${specifier});`);
-  esm.push(cjs.at(-1), `import Imported${index} from ${specifier};`,
-    `const compatible${index}: typeof Required${index} = Imported${index};`);
+  esm.push(
+    cjs.at(-1),
+    `import Imported${index} from ${specifier};`,
+    `const compatible${index}: typeof Required${index} = Imported${index};`
+  );
 }
 fs.writeFileSync('public-exports.cts', cjs.join('\n') + '\n');
 fs.writeFileSync('public-exports.mts', esm.join('\n') + '\n');

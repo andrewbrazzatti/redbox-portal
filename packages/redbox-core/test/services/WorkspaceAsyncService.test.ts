@@ -9,7 +9,6 @@ import { Services } from '../../src/services/WorkspaceAsyncService.js';
 import * as runtime from '../../src/persistence/runtime.js';
 import type { ProgressRepositories } from '../../src/persistence/progress/ProgressRepositories.js';
 
-
 const require = createRequire(import.meta.url);
 
 describe('WorkspaceAsyncService', () => {
@@ -35,7 +34,15 @@ describe('WorkspaceAsyncService', () => {
       },
     };
     stubModule(require('../../src/persistence/progress/runtime'), 'getProgressRepositories').returns(repositories);
-    service = new Services.WorkspaceAsyncService({ repository: workspaces, log, resolveOperation: name => { const [owner, method] = name.split('.'); return operations[owner][method]; }, runWork: work => work() });
+    service = new Services.WorkspaceAsyncService({
+      repository: workspaces,
+      log,
+      resolveOperation: name => {
+        const [owner, method] = name.split('.');
+        return operations[owner][method];
+      },
+      runWork: work => work(),
+    });
   });
   afterEach(() => {
     sinon.restore();
@@ -73,7 +80,18 @@ describe('WorkspaceAsyncService', () => {
   it('drains jobs and completion writes before invoking the persistence shutdown hook', async () => {
     let finish!: () => void;
     let closed = false;
-    const application = new ApplicationRuntime({ config: {}, log }, [{ name: 'workspace', create: () => ({ initialize: async () => {}, close: async () => { await service.close(); closed = true; } }) }]);
+    const application = new ApplicationRuntime({ config: {}, log }, [
+      {
+        name: 'workspace',
+        create: () => ({
+          initialize: async () => {},
+          close: async () => {
+            await service.close();
+            closed = true;
+          },
+        }),
+      },
+    ]);
     await application.initialize();
     operations.test = {
       run: () =>
@@ -116,7 +134,18 @@ describe('WorkspaceAsyncService', () => {
     let finishJob!: () => void;
     let finishWrite!: () => void;
     let closed = false;
-    const application = new ApplicationRuntime({ config: {}, log }, [{ name: 'workspace', create: () => ({ initialize: async () => {}, close: async () => { await service.close(); closed = true; } }) }]);
+    const application = new ApplicationRuntime({ config: {}, log }, [
+      {
+        name: 'workspace',
+        create: () => ({
+          initialize: async () => {},
+          close: async () => {
+            await service.close();
+            closed = true;
+          },
+        }),
+      },
+    ]);
     await application.initialize();
     operations.test = {
       immediate: () =>

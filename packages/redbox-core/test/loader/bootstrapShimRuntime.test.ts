@@ -14,10 +14,26 @@ describe('owned bootstrap stages without generated shims', () => {
   it('awaits preparation, migrations, core and ordered extension bootstrap', async () => {
     const order: string[] = [];
     const app = application({
-      preparePersistence: async () => { order.push('prepare'); },
-      migrations: async () => { order.push('migration'); },
-      coreBootstrap: [{ name: 'core', run: async () => { order.push('core'); } }],
-      extensionBootstrap: ['one', 'two'].map(name => ({ name, run: async () => { order.push(name); } })),
+      preparePersistence: async () => {
+        order.push('prepare');
+      },
+      migrations: async () => {
+        order.push('migration');
+      },
+      coreBootstrap: [
+        {
+          name: 'core',
+          run: async () => {
+            order.push('core');
+          },
+        },
+      ],
+      extensionBootstrap: ['one', 'two'].map(name => ({
+        name,
+        run: async () => {
+          order.push(name);
+        },
+      })),
     });
     await app.initialize();
     assert.deepEqual(order, ['prepare', 'migration', 'core', 'one', 'two']);
@@ -44,7 +60,16 @@ describe('owned bootstrap stages without generated shims', () => {
   });
   it('keeps post-bootstrap work owned and reports failure instead of suppressing it', async () => {
     const failure = new Error('disk full');
-    const app = application({ postBootstrap: [{ name: 'explicit-export', run: async () => { throw failure; } }] });
+    const app = application({
+      postBootstrap: [
+        {
+          name: 'explicit-export',
+          run: async () => {
+            throw failure;
+          },
+        },
+      ],
+    });
     await assert.rejects(app.initialize(), error => error === failure);
     assert.equal(app.status().failure?.stage, 'postBootstrap:explicit-export');
     assert.equal(app.status().state, 'failed');
@@ -53,10 +78,22 @@ describe('owned bootstrap stages without generated shims', () => {
   it('propagates extension failure and prevents later bootstrap work', async () => {
     const failure = new Error('hook exploded');
     let later = false;
-    const app = application({ extensionBootstrap: [
-      { name: 'broken-hook', run: async () => { throw failure; } },
-      { name: 'later', run: async () => { later = true; } },
-    ] });
+    const app = application({
+      extensionBootstrap: [
+        {
+          name: 'broken-hook',
+          run: async () => {
+            throw failure;
+          },
+        },
+        {
+          name: 'later',
+          run: async () => {
+            later = true;
+          },
+        },
+      ],
+    });
     await assert.rejects(app.initialize(), error => error === failure);
     assert.equal(later, false);
     assert.equal(app.status().failure?.stage, 'extensionBootstrap:broken-hook');
@@ -64,9 +101,19 @@ describe('owned bootstrap stages without generated shims', () => {
   it('propagates synchronous preparation errors before core bootstrap', async () => {
     const failure = new Error('prepare exploded');
     let core = false;
-    const app = application({ preparePersistence() { throw failure; }, coreBootstrap: [
-      { name: 'core', run: async () => { core = true; } },
-    ] });
+    const app = application({
+      preparePersistence() {
+        throw failure;
+      },
+      coreBootstrap: [
+        {
+          name: 'core',
+          run: async () => {
+            core = true;
+          },
+        },
+      ],
+    });
     await assert.rejects(app.initialize(), error => error === failure);
     assert.equal(core, false);
   });
@@ -75,8 +122,13 @@ describe('owned bootstrap stages without generated shims', () => {
     let reject!: (error: Error) => void;
     let migrated = false;
     const app = application({
-      preparePersistence: () => new Promise<void>((_resolve, fail) => { reject = fail; }),
-      migrations: async () => { migrated = true; },
+      preparePersistence: () =>
+        new Promise<void>((_resolve, fail) => {
+          reject = fail;
+        }),
+      migrations: async () => {
+        migrated = true;
+      },
     });
     const work = app.initialize();
     while (!reject) await new Promise(resolve => setImmediate(resolve));

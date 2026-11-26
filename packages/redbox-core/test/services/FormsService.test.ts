@@ -9,7 +9,12 @@ import { createSinonStubLogger } from '../logger.test.js';
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 import * as sinon from 'sinon';
-import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture, createQueryObject } from './testHelper.js';
+import {
+  installRepositoryFixtures,
+  restoreRepositoryFixtures,
+  createDomainFixture,
+  createQueryObject,
+} from './testHelper.js';
 import { of } from 'rxjs';
 import { FormConfigFrame, FormModesConfig } from '@researchdatabox/sails-ng-common';
 import { assertJsonValue } from '../../src/persistence/cache/validation.js';
@@ -100,7 +105,30 @@ describe('FormsService', function () {
     repositoryFixtures.RecordType = mockRecordType;
 
     const { Forms } = require('../../src/services/FormsService');
-    FormsService = new Forms({ repository: referenceFixtures(), log: fixture.log, config: fixture.config, get records() { return collaborators.RecordsService ?? fixture.collaborators.recordsservice; }, get validation() { return collaborators.RecordValidationService ?? fixture.collaborators.recordvalidationservice; }, get recordTypes() { return collaborators.RecordTypesService; }, get workflowSteps() { return collaborators.WorkflowStepsService; }, vocabulary: { getEntries: (...args: any[]) => collaborators.VocabularyService.getEntries(...args), defaultBrand: () => collaborators.BrandingService.getDefault().name }, formRegistry: () => fixture.config.form?.formConfigRegistry ?? {}, defaultBrand: () => collaborators.BrandingService.getDefault(), translate: (...args: any[]) => collaborators.TranslationService?.t(...args) });
+    FormsService = new Forms({
+      repository: referenceFixtures(),
+      log: fixture.log,
+      config: fixture.config,
+      get records() {
+        return collaborators.RecordsService ?? fixture.collaborators.recordsservice;
+      },
+      get validation() {
+        return collaborators.RecordValidationService ?? fixture.collaborators.recordvalidationservice;
+      },
+      get recordTypes() {
+        return collaborators.RecordTypesService;
+      },
+      get workflowSteps() {
+        return collaborators.WorkflowStepsService;
+      },
+      vocabulary: {
+        getEntries: (...args: any[]) => collaborators.VocabularyService.getEntries(...args),
+        defaultBrand: () => collaborators.BrandingService.getDefault().name,
+      },
+      formRegistry: () => fixture.config.form?.formConfigRegistry ?? {},
+      defaultBrand: () => collaborators.BrandingService.getDefault(),
+      translate: (...args: any[]) => collaborators.TranslationService?.t(...args),
+    });
   });
 
   afterEach(function () {
@@ -537,7 +565,12 @@ describe('FormsService', function () {
     });
 
     it('snapshots optional and native authoring defaults into the existing JSON form shape', async function () {
-      const defaults = { omitted: undefined, at: new Date(0), pattern: /legacy/i, values: [undefined, null, false, 0, ''] };
+      const defaults = {
+        omitted: undefined,
+        at: new Date(0),
+        pattern: /legacy/i,
+        values: [undefined, null, false, 0, ''],
+      };
       sinon.stub(FormsService, 'getFormConfigRegistry').returns({
         'default-form': { type: 'rdmp', componentDefinitions: [], defaultComponentConfig: defaults },
       });
@@ -547,7 +580,9 @@ describe('FormsService', function () {
       const configuration = mockForm.create.firstCall.args[0].configuration;
       assertJsonValue(configuration);
       assert.deepEqual((configuration as { defaultComponentConfig: unknown }).defaultComponentConfig, {
-        at: '1970-01-01T00:00:00.000Z', pattern: {}, values: [null, null, false, 0, ''],
+        at: '1970-01-01T00:00:00.000Z',
+        pattern: {},
+        values: [null, null, false, 0, ''],
       });
       assert.equal(Object.hasOwn(configuration as object, 'domId'), false);
       assert(defaults.at instanceof Date);
@@ -560,8 +595,10 @@ describe('FormsService', function () {
         'default-form': { type: 'rdmp', defaultComponentConfig: { invalid: NaN } },
       });
       mockForm.find.resolves([]);
-      await assert.rejects(FormsService.bootstrap({ id: 'step-1', config: { form: 'default-form' } }, 'brand-1'),
-        (error: unknown) => error instanceof Error && error.message.includes('Form configuration requires plain data'));
+      await assert.rejects(
+        FormsService.bootstrap({ id: 'step-1', config: { form: 'default-form' } }, 'brand-1'),
+        (error: unknown) => error instanceof Error && error.message.includes('Form configuration requires plain data')
+      );
       assert.equal(mockForm.create.called, false);
     });
 

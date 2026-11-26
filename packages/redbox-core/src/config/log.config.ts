@@ -14,7 +14,10 @@ import type { Logger, LoggerOptions, DestinationStream } from 'pino';
 import { coreModuleUrl } from '../utilities/modulePaths.mjs';
 import { type AvailableLogLevels, type ILogger, isLogger } from '@researchdatabox/sails-ng-common';
 import { isPinoLogger, rememberPinoLoggerDestination } from '../utilities/PinoLoggerUtils.js';
-import { defaultRequestChronicleSettings, type RequestChronicleSettings } from '../utilities/RequestChronicleSettings.js';
+import {
+  defaultRequestChronicleSettings,
+  type RequestChronicleSettings,
+} from '../utilities/RequestChronicleSettings.js';
 import { cachePersistenceFailureForLog } from '../persistence/cache/errors.js';
 
 export { isPinoLogger } from '../utilities/PinoLoggerUtils.js';

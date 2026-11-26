@@ -23,7 +23,8 @@ export interface InlineFieldLayoutDefinitionFrame extends FieldLayoutDefinitionF
   config?: InlineFieldLayoutConfigFrame;
 }
 
-export interface InlineFieldLayoutDefinitionOutline extends InlineFieldLayoutDefinitionFrame, FieldLayoutDefinitionOutline {
+export interface InlineFieldLayoutDefinitionOutline
+  extends InlineFieldLayoutDefinitionFrame, FieldLayoutDefinitionOutline {
   class: InlineLayoutNameType;
   config?: InlineFieldLayoutConfigOutline;
 }

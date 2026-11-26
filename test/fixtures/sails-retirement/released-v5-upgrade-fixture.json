@@ -270,9 +270,7 @@
               "chiefInvestigator": {
                 "label": "@dmpt-people-tab-ci",
                 "updateField": "contributor_ci",
-                "updateAlso": [
-                  "dataOwner"
-                ]
+                "updateAlso": ["dataOwner"]
               },
               "dataManager": {
                 "label": "@dmpt-people-tab-data-manager",
@@ -287,18 +285,9 @@
               }
             },
             "canEdit": {
-              "dataManager": [
-                "dataManager",
-                "chiefInvestigator",
-                "dataOwner"
-              ],
-              "dataOwner": [
-                "chiefInvestigator",
-                "dataOwner"
-              ],
-              "chiefInvestigator": [
-                "chiefInvestigator"
-              ]
+              "dataManager": ["dataManager", "chiefInvestigator", "dataOwner"],
+              "dataOwner": ["chiefInvestigator", "dataOwner"],
+              "chiefInvestigator": ["chiefInvestigator"]
             }
           },
           "relatedTo": [
@@ -409,9 +398,7 @@
               "chiefInvestigator": {
                 "label": "@dmpt-people-tab-ci",
                 "updateField": "contributor_ci",
-                "updateAlso": [
-                  "dataOwner"
-                ]
+                "updateAlso": ["dataOwner"]
               },
               "dataManager": {
                 "label": "@dmpt-people-tab-data-manager",
@@ -426,18 +413,9 @@
               }
             },
             "canEdit": {
-              "dataManager": [
-                "dataManager",
-                "chiefInvestigator",
-                "dataOwner"
-              ],
-              "dataOwner": [
-                "chiefInvestigator",
-                "dataOwner"
-              ],
-              "chiefInvestigator": [
-                "chiefInvestigator"
-              ]
+              "dataManager": ["dataManager", "chiefInvestigator", "dataOwner"],
+              "dataOwner": ["chiefInvestigator", "dataOwner"],
+              "chiefInvestigator": ["chiefInvestigator"]
             }
           },
           "relatedTo": [
@@ -528,12 +506,8 @@
                   "function": "sails.services.rdmpservice.assignPermissions",
                   "options": {
                     "emailProperty": "email",
-                    "editContributorProperties": [
-                      "metadata.creators"
-                    ],
-                    "viewContributorProperties": [
-                      "metadata.creators"
-                    ],
+                    "editContributorProperties": ["metadata.creators"],
+                    "viewContributorProperties": ["metadata.creators"],
                     "recordCreatorPermissions": "view&edit"
                   }
                 },
@@ -639,12 +613,8 @@
                   "function": "sails.services.rdmpservice.assignPermissions",
                   "options": {
                     "emailProperty": "email",
-                    "editContributorProperties": [
-                      "metadata.creators"
-                    ],
-                    "viewContributorProperties": [
-                      "metadata.creators"
-                    ],
+                    "editContributorProperties": ["metadata.creators"],
+                    "viewContributorProperties": ["metadata.creators"],
                     "recordCreatorPermissions": "view&edit"
                   }
                 },
@@ -859,14 +829,8 @@
               "stageLabel": "Draft"
             },
             "authorization": {
-              "viewRoles": [
-                "Admin",
-                "Librarians"
-              ],
-              "editRoles": [
-                "Admin",
-                "Librarians"
-              ]
+              "viewRoles": ["Admin", "Librarians"],
+              "editRoles": ["Admin", "Librarians"]
             },
             "form": "default-1.0-draft"
           },
@@ -892,14 +856,8 @@
               "stageLabel": "Draft"
             },
             "authorization": {
-              "viewRoles": [
-                "Admin",
-                "Librarians"
-              ],
-              "editRoles": [
-                "Admin",
-                "Librarians"
-              ]
+              "viewRoles": ["Admin", "Librarians"],
+              "editRoles": ["Admin", "Librarians"]
             },
             "form": "dataRecord-1.0-draft"
           },
@@ -925,14 +883,8 @@
               "stageLabel": "Draft"
             },
             "authorization": {
-              "viewRoles": [
-                "Admin",
-                "Librarians"
-              ],
-              "editRoles": [
-                "Admin",
-                "Librarians"
-              ]
+              "viewRoles": ["Admin", "Librarians"],
+              "editRoles": ["Admin", "Librarians"]
             },
             "form": "dataPublication-1.0-draft",
             "displayIndex": 1
@@ -959,14 +911,8 @@
               "stageLabel": "Queued For Review"
             },
             "authorization": {
-              "viewRoles": [
-                "Admin",
-                "Librarians"
-              ],
-              "editRoles": [
-                "Admin",
-                "Librarians"
-              ]
+              "viewRoles": ["Admin", "Librarians"],
+              "editRoles": ["Admin", "Librarians"]
             },
             "form": "dataPublication-1.0-queued",
             "displayIndex": 2
@@ -993,14 +939,8 @@
               "stageLabel": "Embargoed"
             },
             "authorization": {
-              "viewRoles": [
-                "Admin",
-                "Librarians"
-              ],
-              "editRoles": [
-                "Admin",
-                "Librarians"
-              ]
+              "viewRoles": ["Admin", "Librarians"],
+              "editRoles": ["Admin", "Librarians"]
             },
             "form": "dataPublication-1.0-embargoed",
             "displayIndex": 3
@@ -1027,13 +967,8 @@
               "stageLabel": "Published"
             },
             "authorization": {
-              "viewRoles": [
-                "Admin",
-                "Librarians"
-              ],
-              "editRoles": [
-                "Admin"
-              ]
+              "viewRoles": ["Admin", "Librarians"],
+              "editRoles": ["Admin"]
             },
             "form": "dataPublication-1.0-published",
             "displayIndex": 6
@@ -1060,13 +995,8 @@
               "stageLabel": "Retired"
             },
             "authorization": {
-              "viewRoles": [
-                "Admin",
-                "Librarians"
-              ],
-              "editRoles": [
-                "Admin"
-              ]
+              "viewRoles": ["Admin", "Librarians"],
+              "editRoles": ["Admin"]
             },
             "form": "dataPublication-1.0-retired",
             "displayIndex": 7
@@ -1093,14 +1023,8 @@
               "stageLabel": "Draft"
             },
             "authorization": {
-              "viewRoles": [
-                "Admin",
-                "Librarians"
-              ],
-              "editRoles": [
-                "Admin",
-                "Librarians"
-              ]
+              "viewRoles": ["Admin", "Librarians"],
+              "editRoles": ["Admin", "Librarians"]
             },
             "form": "existing-locations-1.0-draft",
             "dashboard": {
@@ -1148,14 +1072,8 @@
               "stageLabel": "Draft"
             },
             "authorization": {
-              "viewRoles": [
-                "Admin",
-                "Librarians"
-              ],
-              "editRoles": [
-                "Admin",
-                "Librarians"
-              ]
+              "viewRoles": ["Admin", "Librarians"],
+              "editRoles": ["Admin", "Librarians"]
             },
             "form": "generated-view-only",
             "dashboard": {
@@ -1227,10 +1145,7 @@
               {
                 "class": "different-values",
                 "config": {
-                  "controlNames": [
-                    "text_1_event",
-                    "text_2"
-                  ]
+                  "controlNames": ["text_1_event", "text_2"]
                 }
               }
             ],
@@ -1679,10 +1594,7 @@
                                 "model": {
                                   "class": "CheckboxInputModel",
                                   "config": {
-                                    "defaultValue": [
-                                      "option1",
-                                      "option3"
-                                    ]
+                                    "defaultValue": ["option1", "option3"]
                                   }
                                 },
                                 "component": {
@@ -1900,9 +1812,7 @@
                                           "description": "must start with prefix"
                                         },
                                         "groups": {
-                                          "include": [
-                                            "minimumCreate"
-                                          ]
+                                          "include": ["minimumCreate"]
                                         }
                                       },
                                       {
@@ -1969,13 +1879,8 @@
                                       {
                                         "class": "required",
                                         "groups": {
-                                          "include": [
-                                            "recommended"
-                                          ],
-                                          "exclude": [
-                                            "all",
-                                            "transitionDraftToSubmitted"
-                                          ]
+                                          "include": ["recommended"],
+                                          "exclude": ["all", "transitionDraftToSubmitted"]
                                         }
                                       }
                                     ]
@@ -2159,10 +2064,7 @@
                                   "class": "MapComponent",
                                   "config": {
                                     "zoom": 4,
-                                    "center": [
-                                      -24.67,
-                                      134.07
-                                    ],
+                                    "center": [-24.67, 134.07],
                                     "enableImport": true
                                   }
                                 }
@@ -2187,11 +2089,7 @@
                                   "config": {
                                     "allowUploadWithoutSave": true,
                                     "companionUrl": "/companion",
-                                    "enabledSources": [
-                                      "dropbox",
-                                      "googleDrive",
-                                      "onedrive"
-                                    ],
+                                    "enabledSources": ["dropbox", "googleDrive", "onedrive"],
                                     "uppyDashboardNote": "Maximum upload size: 1 Gb per file"
                                   }
                                 }
@@ -2201,9 +2099,7 @@
                                 "model": {
                                   "class": "RepeatableModel",
                                   "config": {
-                                    "defaultValue": [
-                                      "hello world from repeatable, default!"
-                                    ]
+                                    "defaultValue": ["hello world from repeatable, default!"]
                                   }
                                 },
                                 "component": {
@@ -2308,9 +2204,7 @@
                                         "minLength": 3
                                       },
                                       "groups": {
-                                        "exclude": [
-                                          "transitionDraftToSubmitted"
-                                        ]
+                                        "exclude": ["transitionDraftToSubmitted"]
                                       }
                                     }
                                   ]
@@ -2389,9 +2283,7 @@
                 "component": {
                   "class": "SuggestedValidationSummaryComponent",
                   "config": {
-                    "enabledValidationGroups": [
-                      "recommended"
-                    ],
+                    "enabledValidationGroups": ["recommended"],
                     "includeTabLabel": true,
                     "header": "@dmpt-form-suggested-validation-summary-header"
                   }
@@ -2399,9 +2291,7 @@
               }
             ],
             "debugValue": true,
-            "attachmentFields": [
-              "file_upload_1"
-            ]
+            "attachmentFields": ["file_upload_1"]
           },
           "createdAt": "2026-10-23T09:08:42.757Z",
           "updatedAt": "2026-10-23T09:08:42.757Z"
@@ -2426,10 +2316,7 @@
               {
                 "class": "different-values",
                 "config": {
-                  "controlNames": [
-                    "text_1_event",
-                    "text_2"
-                  ]
+                  "controlNames": ["text_1_event", "text_2"]
                 }
               }
             ],
@@ -2755,10 +2642,7 @@
                                 "model": {
                                   "class": "CheckboxInputModel",
                                   "config": {
-                                    "defaultValue": [
-                                      "option1",
-                                      "option3"
-                                    ]
+                                    "defaultValue": ["option1", "option3"]
                                   }
                                 },
                                 "component": {
@@ -2965,9 +2849,7 @@
                                           "description": "must start with prefix"
                                         },
                                         "groups": {
-                                          "include": [
-                                            "minimumCreate"
-                                          ]
+                                          "include": ["minimumCreate"]
                                         }
                                       },
                                       {
@@ -3199,10 +3081,7 @@
                                   "class": "MapComponent",
                                   "config": {
                                     "zoom": 4,
-                                    "center": [
-                                      -24.67,
-                                      134.07
-                                    ],
+                                    "center": [-24.67, 134.07],
                                     "enableImport": true
                                   }
                                 }
@@ -3227,11 +3106,7 @@
                                   "config": {
                                     "allowUploadWithoutSave": true,
                                     "companionUrl": "/companion",
-                                    "enabledSources": [
-                                      "dropbox",
-                                      "googleDrive",
-                                      "onedrive"
-                                    ],
+                                    "enabledSources": ["dropbox", "googleDrive", "onedrive"],
                                     "uppyDashboardNote": "Maximum upload size: 1 Gb per file"
                                   }
                                 }
@@ -3241,9 +3116,7 @@
                                 "model": {
                                   "class": "RepeatableModel",
                                   "config": {
-                                    "defaultValue": [
-                                      "hello world from repeatable, default!"
-                                    ]
+                                    "defaultValue": ["hello world from repeatable, default!"]
                                   }
                                 },
                                 "component": {
@@ -3348,9 +3221,7 @@
                                         "minLength": 3
                                       },
                                       "groups": {
-                                        "exclude": [
-                                          "transitionDraftToSubmitted"
-                                        ]
+                                        "exclude": ["transitionDraftToSubmitted"]
                                       }
                                     }
                                   ]
@@ -3426,10 +3297,7 @@
               }
             ],
             "debugValue": true,
-            "attachmentFields": [
-              "dataLocations",
-              "file_upload_1"
-            ]
+            "attachmentFields": ["dataLocations", "file_upload_1"]
           },
           "createdAt": "2026-10-23T09:08:42.791Z",
           "updatedAt": "2026-10-23T09:08:42.791Z"
@@ -3724,9 +3592,7 @@
                   "authorization": {
                     "allowRoles": []
                   },
-                  "allowModes": [
-                    "view"
-                  ]
+                  "allowModes": ["view"]
                 },
                 "component": {
                   "class": "ContentComponent",
@@ -3743,9 +3609,7 @@
                   "authorization": {
                     "allowRoles": []
                   },
-                  "allowModes": [
-                    "view"
-                  ]
+                  "allowModes": ["view"]
                 },
                 "component": {
                   "class": "SimpleInputComponent",
@@ -3772,14 +3636,9 @@
                         "name": "generated_view_only_view_audit",
                         "constraints": {
                           "authorization": {
-                            "allowRoles": [
-                              "Admin",
-                              "Librarians"
-                            ]
+                            "allowRoles": ["Admin", "Librarians"]
                           },
-                          "allowModes": [
-                            "view"
-                          ]
+                          "allowModes": ["view"]
                         },
                         "component": {
                           "class": "ContentComponent",
@@ -3800,14 +3659,9 @@
                         "name": "generated_view_only_delete_record",
                         "constraints": {
                           "authorization": {
-                            "allowRoles": [
-                              "Admin",
-                              "Librarians"
-                            ]
+                            "allowRoles": ["Admin", "Librarians"]
                           },
-                          "allowModes": [
-                            "view"
-                          ]
+                          "allowModes": ["view"]
                         },
                         "component": {
                           "class": "ContentComponent",
@@ -3845,14 +3699,9 @@
                   }
                 },
                 "constraints": {
-                  "allowModes": [
-                    "view"
-                  ],
+                  "allowModes": ["view"],
                   "authorization": {
-                    "allowRoles": [
-                      "Admin",
-                      "Librarians"
-                    ]
+                    "allowRoles": ["Admin", "Librarians"]
                   }
                 }
               },
@@ -5338,9 +5187,7 @@
             },
             "groupBy": "",
             "sortGroupBy": [],
-            "hideWorkflowStepTitleForRecordType": [
-              "party"
-            ]
+            "hideWorkflowStepTitleForRecordType": ["party"]
           },
           "tableConfig": {
             "rowConfig": [
@@ -5395,9 +5242,7 @@
           "formatRules": {
             "filterBy": {},
             "recordTypeFilterBy": "existing-locations",
-            "filterWorkflowStepsBy": [
-              "existing-locations-draft"
-            ],
+            "filterWorkflowStepsBy": ["existing-locations-draft"],
             "queryFilters": {
               "workspace": [
                 {
@@ -5472,9 +5317,7 @@
               "filterField": "metaMetadata.type",
               "filterMode": "equal"
             },
-            "filterWorkflowStepsBy": [
-              "consolidated"
-            ],
+            "filterWorkflowStepsBy": ["consolidated"],
             "sortBy": "",
             "groupBy": "groupedByRelationships",
             "sortGroupBy": [
@@ -5626,26 +5469,12 @@
             }
           },
           "authorization": {
-            "edit": [
-              "admin"
-            ],
-            "view": [
-              "admin"
-            ],
-            "editPending": [
-              "synthetic@example.invalid"
-            ],
-            "viewPending": [
-              "synthetic@example.invalid"
-            ],
-            "editRoles": [
-              "Admin",
-              "Librarians"
-            ],
-            "viewRoles": [
-              "Admin",
-              "Librarians"
-            ]
+            "edit": ["admin"],
+            "view": ["admin"],
+            "editPending": ["synthetic@example.invalid"],
+            "viewPending": ["synthetic@example.invalid"],
+            "editRoles": ["Admin", "Librarians"],
+            "viewRoles": ["Admin", "Librarians"]
           },
           "metaMetadata": {
             "packageType": "rdmp",
@@ -5656,9 +5485,7 @@
             "createdOn": "2026-10-23T19:12:40.025+10:00",
             "lastSaveDate": "2026-10-23T19:12:40.060+10:00",
             "form": "default-1.0-draft",
-            "attachmentFields": [
-              "file_upload_1"
-            ],
+            "attachmentFields": ["file_upload_1"],
             "lastSavedBy": "admin"
           },
           "workflow": {
@@ -5698,12 +5525,8 @@
               "immune development",
               "lysosomal storage disorder"
             ],
-            "foaf:fundedBy_foaf:Agent": [
-              {}
-            ],
-            "foaf:fundedBy_vivo:Grant": [
-              {}
-            ],
+            "foaf:fundedBy_foaf:Agent": [{}],
+            "foaf:fundedBy_vivo:Grant": [{}],
             "dc:subject_anzsrc:for": [
               {
                 "name": "01 - MATHEMATICAL SCIENCES",
@@ -5715,9 +5538,7 @@
             "startDate": "",
             "endDate": "",
             "timePeriod": "",
-            "geolocations": [
-              ""
-            ],
+            "geolocations": [""],
             "geospatial": {},
             "accessRightsToggle": "",
             "dataLocations": [
@@ -5865,30 +5686,14 @@
           },
           "authorization": {
             "edit": [],
-            "view": [
-              "admin"
-            ],
+            "view": ["admin"],
             "editPending": [],
-            "viewPending": [
-              "synthetic@example.invalid",
-              "synthetic@example.invalid"
-            ],
-            "editRoles": [
-              "Admin",
-              "Librarians"
-            ],
-            "viewRoles": [
-              "Admin",
-              "Librarians"
-            ],
+            "viewPending": ["synthetic@example.invalid", "synthetic@example.invalid"],
+            "editRoles": ["Admin", "Librarians"],
+            "viewRoles": ["Admin", "Librarians"],
             "stored": {
-              "edit": [
-                "admin"
-              ],
-              "editPending": [
-                "synthetic@example.invalid",
-                "synthetic@example.invalid"
-              ]
+              "edit": ["admin"],
+              "editPending": ["synthetic@example.invalid", "synthetic@example.invalid"]
             }
           },
           "metaMetadata": {
@@ -6033,26 +5838,12 @@
               }
             },
             "authorization": {
-              "edit": [
-                "admin"
-              ],
-              "view": [
-                "admin"
-              ],
-              "editPending": [
-                "synthetic@example.invalid"
-              ],
-              "viewPending": [
-                "synthetic@example.invalid"
-              ],
-              "editRoles": [
-                "Admin",
-                "Librarians"
-              ],
-              "viewRoles": [
-                "Admin",
-                "Librarians"
-              ]
+              "edit": ["admin"],
+              "view": ["admin"],
+              "editPending": ["synthetic@example.invalid"],
+              "viewPending": ["synthetic@example.invalid"],
+              "editRoles": ["Admin", "Librarians"],
+              "viewRoles": ["Admin", "Librarians"]
             },
             "metaMetadata": {
               "packageType": "rdmp",
@@ -6063,9 +5854,7 @@
               "createdOn": "2026-10-23T19:12:40.025+10:00",
               "lastSaveDate": "2026-10-23T19:12:40.060+10:00",
               "form": "default-1.0-draft",
-              "attachmentFields": [
-                "file_upload_1"
-              ],
+              "attachmentFields": ["file_upload_1"],
               "lastSavedBy": "admin"
             },
             "workflow": {
@@ -6184,26 +5973,12 @@
               }
             },
             "authorization": {
-              "edit": [
-                "admin"
-              ],
-              "view": [
-                "admin"
-              ],
-              "editPending": [
-                "synthetic@example.invalid"
-              ],
-              "viewPending": [
-                "synthetic@example.invalid"
-              ],
-              "editRoles": [
-                "Admin",
-                "Librarians"
-              ],
-              "viewRoles": [
-                "Admin",
-                "Librarians"
-              ]
+              "edit": ["admin"],
+              "view": ["admin"],
+              "editPending": ["synthetic@example.invalid"],
+              "viewPending": ["synthetic@example.invalid"],
+              "editRoles": ["Admin", "Librarians"],
+              "viewRoles": ["Admin", "Librarians"]
             },
             "metaMetadata": {
               "packageType": "rdmp",
@@ -6214,9 +5989,7 @@
               "createdOn": "2026-10-23T19:12:40.025+10:00",
               "lastSaveDate": "2026-10-23T19:12:40.060+10:00",
               "form": "default-1.0-draft",
-              "attachmentFields": [
-                "file_upload_1"
-              ],
+              "attachmentFields": ["file_upload_1"],
               "lastSavedBy": "admin"
             },
             "workflow": {
@@ -6304,12 +6077,8 @@
                 "immune development",
                 "lysosomal storage disorder"
               ],
-              "foaf:fundedBy_foaf:Agent": [
-                {}
-              ],
-              "foaf:fundedBy_vivo:Grant": [
-                {}
-              ],
+              "foaf:fundedBy_foaf:Agent": [{}],
+              "foaf:fundedBy_vivo:Grant": [{}],
               "dc:subject_anzsrc:for": [
                 {
                   "name": "01 - MATHEMATICAL SCIENCES",
@@ -6321,9 +6090,7 @@
               "startDate": "",
               "endDate": "",
               "timePeriod": "",
-              "geolocations": [
-                ""
-              ],
+              "geolocations": [""],
               "geospatial": {},
               "accessRightsToggle": "",
               "dataLocations": [
@@ -6469,28 +6236,12 @@
               "authorization": []
             },
             "authorization": {
-              "edit": [
-                "admin"
-              ],
-              "view": [
-                "admin"
-              ],
-              "editPending": [
-                "synthetic@example.invalid",
-                "synthetic@example.invalid"
-              ],
-              "viewPending": [
-                "synthetic@example.invalid",
-                "synthetic@example.invalid"
-              ],
-              "editRoles": [
-                "Admin",
-                "Librarians"
-              ],
-              "viewRoles": [
-                "Admin",
-                "Librarians"
-              ],
+              "edit": ["admin"],
+              "view": ["admin"],
+              "editPending": ["synthetic@example.invalid", "synthetic@example.invalid"],
+              "viewPending": ["synthetic@example.invalid", "synthetic@example.invalid"],
+              "editRoles": ["Admin", "Librarians"],
+              "viewRoles": ["Admin", "Librarians"],
               "stored": {}
             },
             "metaMetadata": {
@@ -6616,12 +6367,8 @@
                 "immune development",
                 "lysosomal storage disorder"
               ],
-              "foaf:fundedBy_foaf:Agent": [
-                {}
-              ],
-              "foaf:fundedBy_vivo:Grant": [
-                {}
-              ],
+              "foaf:fundedBy_foaf:Agent": [{}],
+              "foaf:fundedBy_vivo:Grant": [{}],
               "dc:subject_anzsrc:for": [
                 {
                   "name": "01 - MATHEMATICAL SCIENCES",
@@ -6633,9 +6380,7 @@
               "startDate": "",
               "endDate": "",
               "timePeriod": "",
-              "geolocations": [
-                ""
-              ],
+              "geolocations": [""],
               "geospatial": {},
               "accessRightsToggle": "",
               "dataLocations": [
@@ -6786,30 +6531,14 @@
             },
             "authorization": {
               "edit": [],
-              "view": [
-                "admin"
-              ],
+              "view": ["admin"],
               "editPending": [],
-              "viewPending": [
-                "synthetic@example.invalid",
-                "synthetic@example.invalid"
-              ],
-              "editRoles": [
-                "Admin",
-                "Librarians"
-              ],
-              "viewRoles": [
-                "Admin",
-                "Librarians"
-              ],
+              "viewPending": ["synthetic@example.invalid", "synthetic@example.invalid"],
+              "editRoles": ["Admin", "Librarians"],
+              "viewRoles": ["Admin", "Librarians"],
               "stored": {
-                "edit": [
-                  "admin"
-                ],
-                "editPending": [
-                  "synthetic@example.invalid",
-                  "synthetic@example.invalid"
-                ]
+                "edit": ["admin"],
+                "editPending": ["synthetic@example.invalid", "synthetic@example.invalid"]
               }
             },
             "previousWorkflow": {

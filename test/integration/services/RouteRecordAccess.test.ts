@@ -1,4 +1,4 @@
-const { portalFixture: fixture } = require("../../helpers/portalFixture.cjs");
+const { portalFixture: fixture } = require('../../helpers/portalFixture.cjs');
 import { fixtureCreate, fixtureRemove, fixtureRow } from '../../helpers/persistenceFixtures';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
@@ -34,10 +34,20 @@ describe('Route and record access checks', function () {
     admin = supertest.agent(app);
     const brand = fixture.services.BrandingService.getDefault();
     const user = await firstValueFrom<{ id: string }>(
-      fixture.services.UsersService.addLocalUser(username, 'Access test researcher', `${username}@example.edu.au`, 'RBTest123!')
+      fixture.services.UsersService.addLocalUser(
+        username,
+        'Access test researcher',
+        `${username}@example.edu.au`,
+        'RBTest123!'
+      )
     );
     userId = String(user.id);
-    await firstValueFrom(fixture.services.UsersService.updateUserRoles(user.id, fixture.services.RolesService.getRoleIds(brand.roles, ['Researcher'])));
+    await firstValueFrom(
+      fixture.services.UsersService.updateUserRoles(
+        user.id,
+        fixture.services.RolesService.getRoleIds(brand.roles, ['Researcher'])
+      )
+    );
     const target = await firstValueFrom<{ id: string }>(
       fixture.services.UsersService.addLocalUser(
         `access-target-${suffix}`,
@@ -47,7 +57,12 @@ describe('Route and record access checks', function () {
       )
     );
     targetId = String(target.id);
-    await firstValueFrom(fixture.services.UsersService.updateUserRoles(target.id, fixture.services.RolesService.getRoleIds(brand.roles, ['Researcher'])));
+    await firstValueFrom(
+      fixture.services.UsersService.updateUserRoles(
+        target.id,
+        fixture.services.RolesService.getRoleIds(brand.roles, ['Researcher'])
+      )
+    );
     await firstValueFrom(fixture.services.UsersService.setUserKey(targetId, 'initial-regression-token'));
 
     for (const [agent, loginUsername, password] of [
@@ -69,7 +84,7 @@ describe('Route and record access checks', function () {
     }
 
     for (const [kind, oid] of Object.entries(oids)) {
-      await fixtureCreate("Record", {
+      await fixtureCreate('Record', {
         redboxOid: oid,
         metaMetadata: { brandId: kind === 'foreign' ? 'another-brand' : brand.id, type: 'rdmp' },
         metadata: { title: `${kind} access test record` },
@@ -84,15 +99,18 @@ describe('Route and record access checks', function () {
   });
 
   after(async () => {
-    await fixtureRemove("Record", { redboxOid: Object.values(oids) });
+    await fixtureRemove('Record', { redboxOid: Object.values(oids) });
     const ids = [userId, targetId].filter(Boolean);
-    if (ids.length) await fixtureRemove("User", { id: ids });
+    if (ids.length) await fixtureRemove('User', { id: ids });
   });
 
   for (const actor of ['anonymous', 'researcher'] as const) {
     it(`blocks ${actor} access to mixed-case administrative user lists`, async () => {
       const agent = actor === 'anonymous' ? anonymous : researcher;
-      await agent.get('/default/rdmp/AdMiN/users/get').set('Content-Type', 'application/json').expect(actor === 'anonymous' ? 401 : 403);
+      await agent
+        .get('/default/rdmp/AdMiN/users/get')
+        .set('Content-Type', 'application/json')
+        .expect(actor === 'anonymous' ? 401 : 403);
     });
 
     for (const path of [
@@ -102,7 +120,7 @@ describe('Route and record access checks', function () {
     ]) {
       it(`blocks ${actor} credential issuance at ${path}`, async () => {
         const agent = actor === 'anonymous' ? anonymous : researcher;
-        const before = await fixtureRow("User", { id: targetId });
+        const before = await fixtureRow('User', { id: targetId });
         await agent
           .post(path)
           .set('X-Source', 'jsclient')
@@ -111,7 +129,7 @@ describe('Route and record access checks', function () {
             _csrf: await csrf(agent),
           })
           .expect(actor === 'anonymous' ? 401 : 403);
-        const after = await fixtureRow("User", { id: targetId });
+        const after = await fixtureRow('User', { id: targetId });
         assert.equal(after.token, before.token);
       });
     }

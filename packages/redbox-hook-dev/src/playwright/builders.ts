@@ -85,7 +85,13 @@ export function buildScenarioRegistration(scenarios: readonly PlaywrightScenario
     if (scenario.id === 'lifecycle-save-transition') {
       const submittedForm = { ...scenario.form(names), name: `${names.formName}-submitted` };
       submittedForm.componentDefinitions = submittedForm.componentDefinitions.filter(field => field.name !== 'submit');
-      submittedForm.componentDefinitions.unshift({ name: 'submittedStatus', component: { class: 'ContentComponent', config: { content: 'Submitted record', contentIsTranslationCode: false } } });
+      submittedForm.componentDefinitions.unshift({
+        name: 'submittedStatus',
+        component: {
+          class: 'ContentComponent',
+          config: { content: 'Submitted record', contentIsTranslationCode: false },
+        },
+      });
       forms[submittedForm.name] = submittedForm;
       stages.submitted = {
         config: {
@@ -100,7 +106,13 @@ export function buildScenarioRegistration(scenarios: readonly PlaywrightScenario
         const modeForm = { ...scenario.form(names), name: `${names.formName}-${mode}`, serverSyncOnSave: mode };
         modeForm.componentDefinitions = modeForm.componentDefinitions.filter(field => !field.name?.startsWith('mode-'));
         forms[modeForm.name] = modeForm;
-        stages[mode] = { config: { workflow: { stage: mode, stageLabel: mode }, authorization: { viewRoles: ['Admin'], editRoles: ['Admin'] }, form: modeForm.name } };
+        stages[mode] = {
+          config: {
+            workflow: { stage: mode, stageLabel: mode },
+            authorization: { viewRoles: ['Admin'], editRoles: ['Admin'] },
+            form: modeForm.name,
+          },
+        };
       }
     }
     workflow[names.recordType] = stages;

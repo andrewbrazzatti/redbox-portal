@@ -57,7 +57,14 @@ describe('legacy branding GridFS download ownership', () => {
       .stub(GridFSBucket.prototype, 'openDownloadStream')
       .returns(stream as unknown as ReturnType<GridFSBucket['openDownloadStream']>);
     const mongoDatabase = runtime.mongoDatabase as (owner: typeof app) => ReturnType<typeof runtime.mongoDatabase>;
-    const service = new Services.BrandingLogo({ repository: require('../helpers/serviceRepositories').brandingFixtures(), disk: () => disks.primaryDisk(), legacyDatabase: () => mongoDatabase(app), sanitize: (value: string) => value, config: {}, log: app.log } as unknown as ConstructorParameters<typeof Services.BrandingLogo>[0]);
+    const service = new Services.BrandingLogo({
+      repository: require('../helpers/serviceRepositories').brandingFixtures(),
+      disk: () => disks.primaryDisk(),
+      legacyDatabase: () => mongoDatabase(app),
+      sanitize: (value: string) => value,
+      config: {},
+      log: app.log,
+    } as unknown as ConstructorParameters<typeof Services.BrandingLogo>[0]);
     let completed = false,
       drained = false;
     const read = service.getBinaryAsync(new ObjectId().toHexString()).then(value => {
@@ -65,9 +72,12 @@ describe('legacy branding GridFS download ownership', () => {
       return value;
     });
     await closing;
-    const cleanup = service.close().then(() => runtime.cleanupPersistence(app)).then(() => {
-      drained = true;
-    });
+    const cleanup = service
+      .close()
+      .then(() => runtime.cleanupPersistence(app))
+      .then(() => {
+        drained = true;
+      });
     try {
       await new Promise<void>(resolve => setImmediate(resolve));
       assert.equal(stream.destroyed, true);

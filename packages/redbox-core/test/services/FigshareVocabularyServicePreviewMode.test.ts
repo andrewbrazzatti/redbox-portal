@@ -5,9 +5,9 @@ const require = createRequire(import.meta.url);
 
 let environment: any;
 import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
-import {stubVocabularyPersistence} from '../fixtures/vocabulary-stubs.js';
+import { stubVocabularyPersistence } from '../fixtures/vocabulary-stubs.js';
 let expect: Chai.ExpectStatic;
-import("chai").then(mod => expect = mod.expect);
+import('chai').then(mod => (expect = mod.expect));
 import * as sinon from 'sinon';
 
 const MODEL_GLOBALS = [
@@ -15,7 +15,7 @@ const MODEL_GLOBALS = [
   'FigshareVocabularyCrosswalk',
   'Vocabulary',
   'FigshareVocabularyCategory',
-  'VocabularyEntry'
+  'VocabularyEntry',
 ] as const;
 
 /**
@@ -36,14 +36,14 @@ describe('FigshareVocabularyService preview mode resolution', function () {
     branding: BRAND,
     scope: 'public',
     taxonomyId: '100',
-    vocabulary: 'mirror-1'
+    vocabulary: 'mirror-1',
   };
 
   const localVocabulary = {
     id: 'local-1',
     branding: BRAND,
     name: 'figgy',
-    source: 'local'
+    source: 'local',
   };
 
   function resolve(input: Record<string, unknown>) {
@@ -114,11 +114,13 @@ describe('FigshareVocabularyService preview mode resolution', function () {
 
     const mode = await resolve({ scope: 'public', taxonomyId: '100', localVocabularyId: 'local-1' });
 
-    expect(crosswalkFindOne.calledWithMatch({
-      branding: BRAND,
-      localVocabulary: 'local-1',
-      figshareSource: 'source-1'
-    })).to.equal(true);
+    expect(
+      crosswalkFindOne.calledWithMatch({
+        branding: BRAND,
+        localVocabulary: 'local-1',
+        figshareSource: 'source-1',
+      })
+    ).to.equal(true);
     expect(mode.crosswalk).to.deep.equal(existingCrosswalk);
   });
 

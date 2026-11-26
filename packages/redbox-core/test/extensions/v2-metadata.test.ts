@@ -49,7 +49,11 @@ const controllers = [...new Set(registrations.map(r => r.declaration.controller)
     },
   });
 });
-const core: ExtensionProviderV2 = { name: 'core', root: sourceDirectory(import.meta.dirname), declaration: { apiVersion: 2, controllers } };
+const core: ExtensionProviderV2 = {
+  name: 'core',
+  root: sourceDirectory(import.meta.dirname),
+  declaration: { apiVersion: 2, controllers },
+};
 const bindings = controllers.map(controller => bindControllerFactory(controller, undefined));
 const policyNames = [
   ...new Set(registrations.flatMap(r => r.effectivePolicies ?? []).filter((p): p is string => p !== false)),

@@ -22,9 +22,12 @@ export default defineConfig({
   use: {
     baseURL: process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:1500',
     browserName: 'chromium',
-    launchOptions: process.env.PLAYWRIGHT_HOST_BROWSER === 'true' ? {
-      args: ['--host-resolver-rules=MAP playwright-stubs 127.0.0.1'],
-    } : {},
+    launchOptions:
+      process.env.PLAYWRIGHT_HOST_BROWSER === 'true'
+        ? {
+            args: ['--host-resolver-rules=MAP playwright-stubs 127.0.0.1'],
+          }
+        : {},
     locale: 'en-AU',
     timezoneId: 'Australia/Brisbane',
     trace: 'retain-on-failure',

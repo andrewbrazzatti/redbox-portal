@@ -1,19 +1,19 @@
 import { createRequire } from 'node:module';
 import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
-import {stubVocabularyPersistence} from '../fixtures/vocabulary-stubs.js';
+import { stubVocabularyPersistence } from '../fixtures/vocabulary-stubs.js';
 import assert from 'node:assert/strict';
-import {createSinonStubLogger} from "../logger.test.js";
+import { createSinonStubLogger } from '../logger.test.js';
 
 const require = createRequire(import.meta.url);
 
 let expect: Chai.ExpectStatic;
-import("chai").then(mod => expect = mod.expect);
+import('chai').then(mod => (expect = mod.expect));
 import * as sinon from 'sinon';
 import lodash = require('lodash');
 import * as fs from 'node:fs/promises';
 import { Services as VocabularyServiceModule } from '../../src/services/VocabularyService.js';
 import type { VocabularyAttributes } from '../../src/persistence/rows/index.js';
-import { ILogger } from "@researchdatabox/sails-ng-common";
+import { ILogger } from '@researchdatabox/sails-ng-common';
 
 type ReaddirResult = Awaited<ReturnType<typeof fs.readdir>>;
 
@@ -47,14 +47,16 @@ type VocabularyEntryModelStub = {
   find: (...args: unknown[]) => {
     sort: (...args: unknown[]) => {
       skip: (...args: unknown[]) => {
-        limit: (...args: unknown[]) => Promise<Array<Record<string, unknown>>>
-      }
-    }
+        limit: (...args: unknown[]) => Promise<Array<Record<string, unknown>>>;
+      };
+    };
   };
   destroy: (...args: unknown[]) => Promise<void>;
   findOne: (...args: unknown[]) => Promise<null>;
   create: (...args: unknown[]) => { fetch: (...args: unknown[]) => Promise<{ id: string }> };
-  createEach?: (...args: unknown[]) => { fetch: (...args: unknown[]) => Promise<Array<{ id: string; identifier: string }>> };
+  createEach?: (...args: unknown[]) => {
+    fetch: (...args: unknown[]) => Promise<Array<{ id: string; identifier: string }>>;
+  };
   updateOne: (...args: unknown[]) => { set: (...args: unknown[]) => Promise<{ id: string }> };
 };
 
@@ -77,17 +79,21 @@ describe('VocabularyService', () => {
       config: { auth: { defaultBrand: 'default' } },
       collaborators: {
         brandingservice: { getDefault: sinon.stub().returns('default') },
-        rvaimportservice: { importRvaVocabulary: sinon.stub().resolves({ id: 'rva-v1' }) }
-      }
+        rvaimportservice: { importRvaVocabulary: sinon.stub().resolves({ id: 'rva-v1' }) },
+      },
     };
 
     repositoryFixtures.Vocabulary = {
       count: sinon.stub().resolves(1),
-      find: sinon.stub().returns({ sort: sinon.stub().returnsThis(), skip: sinon.stub().returnsThis(), limit: sinon.stub().resolves([{ id: 'v1', name: 'V1' }]) }),
+      find: sinon.stub().returns({
+        sort: sinon.stub().returnsThis(),
+        skip: sinon.stub().returnsThis(),
+        limit: sinon.stub().resolves([{ id: 'v1', name: 'V1' }]),
+      }),
       findOne: sinon.stub().resolves({ id: 'v1', name: 'V1', type: 'flat' }),
       create: sinon.stub().returns({ fetch: sinon.stub().resolves({ id: 'v1' }) }),
       updateOne: sinon.stub().returns({ set: sinon.stub().resolves({ id: 'v1' }) }),
-      destroyOne: sinon.stub().resolves()
+      destroyOne: sinon.stub().resolves(),
     };
 
     repositoryFixtures.VocabularyEntry = {
@@ -95,34 +101,44 @@ describe('VocabularyService', () => {
       find: sinon.stub().returns({
         sort: sinon.stub().returns({
           skip: sinon.stub().returns({
-            limit: sinon.stub().resolves([])
-          })
-        })
+            limit: sinon.stub().resolves([]),
+          }),
+        }),
       }),
       destroy: sinon.stub().resolves(),
       findOne: sinon.stub().resolves(null),
       create: sinon.stub().returns({ fetch: sinon.stub().resolves({ id: 'e1' }) }),
-      updateOne: sinon.stub().returns({ set: sinon.stub().resolves({ id: 'e1' }) })
+      updateOne: sinon.stub().returns({ set: sinon.stub().resolves({ id: 'e1' }) }),
     };
 
     const entries = [
       { id: 'e1', vocabulary: 'v1', label: 'Parent', value: 'parent', order: 0 },
-      { id: 'e2', vocabulary: 'v1', label: 'Child', value: 'child', parent: 'e1', order: 1 }
+      { id: 'e2', vocabulary: 'v1', label: 'Child', value: 'child', parent: 'e1', order: 1 },
     ];
     repositoryFixtures.VocabularyEntry.find = sinon.stub().returns({
       sort: sinon.stub().callsFake(() => ({
         skip: sinon.stub().returns({
-          limit: sinon.stub().resolves(entries)
-        })
-      }))
+          limit: sinon.stub().resolves(entries),
+        }),
+      })),
     });
 
-    service = new VocabularyServiceModule.VocabularyService({ repository: require('../../src/persistence/vocabulary/runtime').getVocabularyRepositories(),
-      get config() { return g.environment.config; }, log: g.environment.log as ILogger,
-      getBrand: name => g.BrandingService!.getBrand!(name), defaultBrand: () => (g.environment.collaborators.brandingservice as { getDefault(): any }).getDefault(),
-      get rva() { return g.environment.collaborators.rvaimportservice as ConstructorParameters<typeof VocabularyServiceModule.VocabularyService>[0]['rva']; } });
+    service = new VocabularyServiceModule.VocabularyService({
+      repository: require('../../src/persistence/vocabulary/runtime').getVocabularyRepositories(),
+      get config() {
+        return g.environment.config;
+      },
+      log: g.environment.log as ILogger,
+      getBrand: name => g.BrandingService!.getBrand!(name),
+      defaultBrand: () => (g.environment.collaborators.brandingservice as { getDefault(): any }).getDefault(),
+      get rva() {
+        return g.environment.collaborators.rvaimportservice as ConstructorParameters<
+          typeof VocabularyServiceModule.VocabularyService
+        >[0]['rva'];
+      },
+    });
     g.BrandingService = {
-      getBrand: sinon.stub().returns({ id: 'default' })
+      getBrand: sinon.stub().returns({ id: 'default' }),
     };
   });
 
@@ -156,7 +172,9 @@ describe('VocabularyService', () => {
     });
 
     it('allows a local vocabulary', async () => {
-      repositoryFixtures.Vocabulary.findOne = sinon.stub().resolves({ id: 'v1', name: 'V1', source: 'local' }) as unknown as VocabularyModelStub['findOne'];
+      repositoryFixtures.Vocabulary.findOne = sinon
+        .stub()
+        .resolves({ id: 'v1', name: 'V1', source: 'local' }) as unknown as VocabularyModelStub['findOne'];
       await service.assertMutableVocabulary('v1');
       expect(figshareSourceFindOne.called).to.be.false;
     });
@@ -168,7 +186,11 @@ describe('VocabularyService', () => {
     });
 
     it('rejects an external vocabulary that is still owned by a figshare source', async () => {
-      repositoryFixtures.Vocabulary.findOne = sinon.stub().resolves({ id: 'v-mirror', name: 'ANZSRC mirror', source: 'external' }) as unknown as VocabularyModelStub['findOne'];
+      repositoryFixtures.Vocabulary.findOne = sinon.stub().resolves({
+        id: 'v-mirror',
+        name: 'ANZSRC mirror',
+        source: 'external',
+      }) as unknown as VocabularyModelStub['findOne'];
       figshareSourceFindOne.resolves({ id: 'src-1', vocabulary: 'v-mirror' });
 
       let raised: Error | undefined;
@@ -185,7 +207,9 @@ describe('VocabularyService', () => {
     });
 
     it('allows an external vocabulary whose figshare source has been removed', async () => {
-      repositoryFixtures.Vocabulary.findOne = sinon.stub().resolves({ id: 'v-orphan', name: 'Orphan', source: 'external' }) as unknown as VocabularyModelStub['findOne'];
+      repositoryFixtures.Vocabulary.findOne = sinon
+        .stub()
+        .resolves({ id: 'v-orphan', name: 'Orphan', source: 'external' }) as unknown as VocabularyModelStub['findOne'];
       await service.assertMutableVocabulary('v-orphan');
       expect(figshareSourceFindOne.calledOnce).to.be.true;
     });
@@ -198,7 +222,7 @@ describe('VocabularyService', () => {
       value: ' SCI ',
       identifier: 'science',
       order: 0,
-      historical: true
+      historical: true,
     });
     expect(normalized.label).to.equal('Science');
     expect(normalized.value).to.equal('SCI');
@@ -209,8 +233,8 @@ describe('VocabularyService', () => {
     repositoryFixtures.VocabularyEntry.find = sinon.stub().returns({
       sort: sinon.stub().resolves([
         { id: 'e1', vocabulary: 'v1', label: 'Parent', value: 'parent', order: 0 },
-        { id: 'e2', vocabulary: 'v1', label: 'Child', value: 'child', parent: 'e1', order: 1 }
-      ])
+        { id: 'e2', vocabulary: 'v1', label: 'Child', value: 'child', parent: 'e1', order: 1 },
+      ]),
     }) as unknown as VocabularyEntryModelStub['find'];
     const tree = await service.getTree('v1');
     expect(tree).to.have.length(1);
@@ -220,7 +244,9 @@ describe('VocabularyService', () => {
   it('gets vocabulary by a valid id first then falls back to the tenant-scoped slug', async () => {
     const findOne = sinon.stub();
     findOne.onFirstCall().resolves(null);
-    findOne.onSecondCall().resolves({ id: 'v1', name: 'Access rights', type: 'flat', slug: '012345678901234567890123' });
+    findOne
+      .onSecondCall()
+      .resolves({ id: 'v1', name: 'Access rights', type: 'flat', slug: '012345678901234567890123' });
     repositoryFixtures.Vocabulary.findOne = findOne as unknown as VocabularyModelStub['findOne'];
     const result = await service.getByIdOrSlug('default', '012345678901234567890123');
     expect(result?.id).to.equal('v1');
@@ -242,7 +268,13 @@ describe('VocabularyService', () => {
   });
 
   it('gets entries with metadata and search filter', async () => {
-    repositoryFixtures.Vocabulary.findOne = sinon.stub().onFirstCall().resolves({ id: 'v1', name: 'Access rights', type: 'flat', slug: 'access-rights', branding: 'default' }) as unknown as VocabularyModelStub['findOne'];
+    repositoryFixtures.Vocabulary.findOne = sinon.stub().onFirstCall().resolves({
+      id: 'v1',
+      name: 'Access rights',
+      type: 'flat',
+      slug: 'access-rights',
+      branding: 'default',
+    }) as unknown as VocabularyModelStub['findOne'];
     const countStub = sinon.stub().resolves(2);
     repositoryFixtures.VocabularyEntry.count = countStub as unknown as VocabularyEntryModelStub['count'];
     const findStub = sinon.stub().returns({
@@ -250,10 +282,10 @@ describe('VocabularyService', () => {
         skip: sinon.stub().returns({
           limit: sinon.stub().resolves([
             { id: 'e1', label: 'Open', value: 'open' },
-            { id: 'e2', label: 'Closed', value: 'closed' }
-          ])
-        })
-      })
+            { id: 'e2', label: 'Closed', value: 'closed' },
+          ]),
+        }),
+      }),
     });
     repositoryFixtures.VocabularyEntry.find = findStub as unknown as VocabularyEntryModelStub['find'];
 
@@ -276,24 +308,30 @@ describe('VocabularyService', () => {
 
   it('getChildren returns direct root entries and hasChildren metadata', async () => {
     repositoryFixtures.Vocabulary.findOne = sinon.stub().resolves({
-      id: 'v1', name: 'ANZSRC', type: 'tree', slug: 'anzsrc-2020-for', branding: 'default'
+      id: 'v1',
+      name: 'ANZSRC',
+      type: 'tree',
+      slug: 'anzsrc-2020-for',
+      branding: 'default',
     }) as unknown as VocabularyModelStub['findOne'];
-    repositoryFixtures.VocabularyEntry.findOne = sinon.stub().resolves(null) as unknown as VocabularyEntryModelStub['findOne'];
+    repositoryFixtures.VocabularyEntry.findOne = sinon
+      .stub()
+      .resolves(null) as unknown as VocabularyEntryModelStub['findOne'];
     repositoryFixtures.VocabularyEntry.find = sinon.stub().callsFake((criteria: Record<string, unknown>) => {
       if (typeof criteria.parent === 'object' && criteria.parent !== null) {
         return Promise.resolve([
-          { id: 'e3', label: 'Pure Mathematics', value: '0101', identifier: '0101', parent: 'e1' }
+          { id: 'e3', label: 'Pure Mathematics', value: '0101', identifier: '0101', parent: 'e1' },
         ]);
       }
       return {
         sort: sinon.stub().resolves(
           criteria.parent === null
             ? [
-              { id: 'e1', label: 'Mathematical Sciences', value: '01', identifier: '01', parent: null },
-              { id: 'e2', label: 'Physical Sciences', value: '02', identifier: '02', parent: null }
-            ]
+                { id: 'e1', label: 'Mathematical Sciences', value: '01', identifier: '01', parent: null },
+                { id: 'e2', label: 'Physical Sciences', value: '02', identifier: '02', parent: null },
+              ]
             : []
-        )
+        ),
       };
     }) as unknown as VocabularyEntryModelStub['find'];
 
@@ -308,10 +346,18 @@ describe('VocabularyService', () => {
 
   it('getChildren returns only direct children for supplied parentId', async () => {
     repositoryFixtures.Vocabulary.findOne = sinon.stub().resolves({
-      id: 'v1', name: 'ANZSRC', type: 'tree', slug: 'anzsrc-2020-for', branding: 'default'
+      id: 'v1',
+      name: 'ANZSRC',
+      type: 'tree',
+      slug: 'anzsrc-2020-for',
+      branding: 'default',
     }) as unknown as VocabularyModelStub['findOne'];
     repositoryFixtures.VocabularyEntry.findOne = sinon.stub().resolves({
-      id: 'e1', vocabulary: 'v1', label: 'Mathematical Sciences', value: '01', parent: null
+      id: 'e1',
+      vocabulary: 'v1',
+      label: 'Mathematical Sciences',
+      value: '01',
+      parent: null,
     }) as unknown as VocabularyEntryModelStub['findOne'];
     repositoryFixtures.VocabularyEntry.find = sinon.stub().callsFake((criteria: Record<string, unknown>) => {
       if (typeof criteria.parent === 'object' && criteria.parent !== null) {
@@ -321,26 +367,32 @@ describe('VocabularyService', () => {
         sort: sinon.stub().resolves(
           criteria.parent === 'e1'
             ? [
-              { id: 'e3', label: 'Pure Mathematics', value: '0101', identifier: '0101', parent: 'e1' },
-              { id: 'e4', label: 'Applied Mathematics', value: '0102', identifier: '0102', parent: 'e1' }
-            ]
+                { id: 'e3', label: 'Pure Mathematics', value: '0101', identifier: '0101', parent: 'e1' },
+                { id: 'e4', label: 'Applied Mathematics', value: '0102', identifier: '0102', parent: 'e1' },
+              ]
             : []
-        )
+        ),
       };
     }) as unknown as VocabularyEntryModelStub['find'];
 
     const result = await service.getChildren('default', 'anzsrc-2020-for', 'e1');
 
     expect(result?.entries).to.have.length(2);
-    expect(result?.entries.every((entry) => entry.parent === 'e1')).to.equal(true);
+    expect(result?.entries.every(entry => entry.parent === 'e1')).to.equal(true);
     expect(result?.meta.parentId).to.equal('e1');
   });
 
   it('getChildren rejects with invalid-parent-id when parent does not belong to vocabulary', async () => {
     repositoryFixtures.Vocabulary.findOne = sinon.stub().resolves({
-      id: 'v1', name: 'ANZSRC', type: 'tree', slug: 'anzsrc-2020-for', branding: 'default'
+      id: 'v1',
+      name: 'ANZSRC',
+      type: 'tree',
+      slug: 'anzsrc-2020-for',
+      branding: 'default',
     }) as unknown as VocabularyModelStub['findOne'];
-    repositoryFixtures.VocabularyEntry.findOne = sinon.stub().resolves(null) as unknown as VocabularyEntryModelStub['findOne'];
+    repositoryFixtures.VocabularyEntry.findOne = sinon
+      .stub()
+      .resolves(null) as unknown as VocabularyEntryModelStub['findOne'];
 
     let thrown: unknown = null;
     try {
@@ -355,25 +407,29 @@ describe('VocabularyService', () => {
 
   it('getChildren tolerates orphan and cycle-like entries by returning direct rows only', async () => {
     repositoryFixtures.Vocabulary.findOne = sinon.stub().resolves({
-      id: 'v1', name: 'ANZSRC', type: 'tree', slug: 'anzsrc-2020-for', branding: 'default'
+      id: 'v1',
+      name: 'ANZSRC',
+      type: 'tree',
+      slug: 'anzsrc-2020-for',
+      branding: 'default',
     }) as unknown as VocabularyModelStub['findOne'];
     repositoryFixtures.VocabularyEntry.findOne = sinon.stub().resolves({
-      id: 'e1', vocabulary: 'v1', label: 'Node A', value: 'A', parent: 'e2'
+      id: 'e1',
+      vocabulary: 'v1',
+      label: 'Node A',
+      value: 'A',
+      parent: 'e2',
     }) as unknown as VocabularyEntryModelStub['findOne'];
     repositoryFixtures.VocabularyEntry.find = sinon.stub().callsFake((criteria: Record<string, unknown>) => {
       if (typeof criteria.parent === 'object' && criteria.parent !== null) {
-        return Promise.resolve([
-          { id: 'e1', label: 'Node A', value: 'A', identifier: 'A', parent: 'e2' }
-        ]);
+        return Promise.resolve([{ id: 'e1', label: 'Node A', value: 'A', identifier: 'A', parent: 'e2' }]);
       }
       return {
-        sort: sinon.stub().resolves(
-          criteria.parent === 'e1'
-            ? [
-              { id: 'e2', label: 'Node B', value: 'B', identifier: 'B', parent: 'e1' }
-            ]
-            : []
-        )
+        sort: sinon
+          .stub()
+          .resolves(
+            criteria.parent === 'e1' ? [{ id: 'e2', label: 'Node B', value: 'B', identifier: 'B', parent: 'e1' }] : []
+          ),
       };
     }) as unknown as VocabularyEntryModelStub['find'];
 
@@ -386,10 +442,19 @@ describe('VocabularyService', () => {
 
   it('getEntryByNotation resolves identifier and value matches within the vocabulary', async () => {
     repositoryFixtures.Vocabulary.findOne = sinon.stub().resolves({
-      id: 'v1', name: 'ANZSRC', type: 'tree', slug: 'anzsrc-2020-for', branding: 'default'
+      id: 'v1',
+      name: 'ANZSRC',
+      type: 'tree',
+      slug: 'anzsrc-2020-for',
+      branding: 'default',
     }) as unknown as VocabularyModelStub['findOne'];
     repositoryFixtures.VocabularyEntry.findOne = sinon.stub().resolves({
-      id: 'e1', vocabulary: 'v1', label: 'Pure Mathematics', value: '0101', identifier: '0101', parent: null
+      id: 'e1',
+      vocabulary: 'v1',
+      label: 'Pure Mathematics',
+      value: '0101',
+      identifier: '0101',
+      parent: null,
     }) as unknown as VocabularyEntryModelStub['findOne'];
 
     const result = await service.getEntryByNotation('default', 'anzsrc-2020-for', '0101');
@@ -400,17 +465,27 @@ describe('VocabularyService', () => {
 
   it('getAncestorChain returns root-to-leaf order', async () => {
     repositoryFixtures.Vocabulary.findOne = sinon.stub().resolves({
-      id: 'v1', name: 'ANZSRC', type: 'tree', slug: 'anzsrc-2020-for', branding: 'default'
+      id: 'v1',
+      name: 'ANZSRC',
+      type: 'tree',
+      slug: 'anzsrc-2020-for',
+      branding: 'default',
     }) as unknown as VocabularyModelStub['findOne'];
     const findOneStub = sinon.stub();
-    findOneStub.onCall(0).resolves({ id: 'e3', vocabulary: 'v1', label: 'Leaf', value: '010101', identifier: '010101', parent: 'e2' });
-    findOneStub.onCall(1).resolves({ id: 'e2', vocabulary: 'v1', label: 'Child', value: '0101', identifier: '0101', parent: 'e1' });
-    findOneStub.onCall(2).resolves({ id: 'e1', vocabulary: 'v1', label: 'Root', value: '01', identifier: '01', parent: null });
+    findOneStub
+      .onCall(0)
+      .resolves({ id: 'e3', vocabulary: 'v1', label: 'Leaf', value: '010101', identifier: '010101', parent: 'e2' });
+    findOneStub
+      .onCall(1)
+      .resolves({ id: 'e2', vocabulary: 'v1', label: 'Child', value: '0101', identifier: '0101', parent: 'e1' });
+    findOneStub
+      .onCall(2)
+      .resolves({ id: 'e1', vocabulary: 'v1', label: 'Root', value: '01', identifier: '01', parent: null });
     repositoryFixtures.VocabularyEntry.findOne = findOneStub as unknown as VocabularyEntryModelStub['findOne'];
 
     const chain = await service.getAncestorChain('default', 'anzsrc-2020-for', '010101');
 
-    expect(chain.map((entry) => entry.id)).to.deep.equal(['e1', 'e2', 'e3']);
+    expect(chain.map(entry => entry.id)).to.deep.equal(['e1', 'e2', 'e3']);
   });
 
   it('upserts entries with synthetic parent ids by remapping parents after create', async () => {
@@ -420,9 +495,12 @@ describe('VocabularyService', () => {
 
     const createFetchParent = sinon.stub().resolves({ id: 'db-parent' });
     const createFetchChild = sinon.stub().resolves({ id: 'db-child' });
-    repositoryFixtures.VocabularyEntry.create = sinon.stub()
-      .onFirstCall().returns({ fetch: createFetchParent })
-      .onSecondCall().returns({ fetch: createFetchChild }) as unknown as VocabularyEntryModelStub['create'];
+    repositoryFixtures.VocabularyEntry.create = sinon
+      .stub()
+      .onFirstCall()
+      .returns({ fetch: createFetchParent })
+      .onSecondCall()
+      .returns({ fetch: createFetchChild }) as unknown as VocabularyEntryModelStub['create'];
 
     repositoryFixtures.VocabularyEntry.findOne = sinon.stub().callsFake(async (criteria: Record<string, unknown>) => {
       if (criteria.id === 'db-parent') {
@@ -446,26 +524,36 @@ describe('VocabularyService', () => {
     expect(result.created).to.equal(2);
     expect(result.updated).to.equal(0);
     expect(result.skipped).to.equal(2);
-    const setPayloads = updateSetStub.getCalls().map((call) => call.args[0]);
-    expect(setPayloads.some((payload) => payload?.parent === 'db-parent')).to.equal(true);
+    const setPayloads = updateSetStub.getCalls().map(call => call.args[0]);
+    expect(setPayloads.some(payload => payload?.parent === 'db-parent')).to.equal(true);
   });
 
   describe('replacement entry creation', () => {
     it('bounds bulk creation and maps parents across batches independently of return order', async () => {
-      repositoryFixtures.Vocabulary.create = sinon.stub().returns({ fetch: sinon.stub().resolves({ id: 'v1', type: 'tree' }) });
+      repositoryFixtures.Vocabulary.create = sinon
+        .stub()
+        .returns({ fetch: sinon.stub().resolves({ id: 'v1', type: 'tree' }) });
       const createEach = sinon.stub().callsFake((records: Array<{ identifier: string }>) => ({
-        fetch: async () => records.map(record => ({ id: `db-${record.identifier}`, identifier: record.identifier })).reverse(),
+        fetch: async () =>
+          records.map(record => ({ id: `db-${record.identifier}`, identifier: record.identifier })).reverse(),
       }));
       repositoryFixtures.VocabularyEntry.createEach = createEach;
-      repositoryFixtures.VocabularyEntry.findOne = sinon.stub().resolves({ id: 'db-entry-0', vocabulary: 'v1', parent: null });
+      repositoryFixtures.VocabularyEntry.findOne = sinon
+        .stub()
+        .resolves({ id: 'db-entry-0', vocabulary: 'v1', parent: null });
       const set = sinon.stub().resolves({ id: 'db-entry-1000' });
       const updateOne = sinon.stub().returns({ set });
       repositoryFixtures.VocabularyEntry.updateOne = updateOne;
 
       await service.create({
-        name: 'Large vocabulary', branding: 'default', type: 'tree',
+        name: 'Large vocabulary',
+        branding: 'default',
+        type: 'tree',
         entries: Array.from({ length: 1001 }, (_, index) => ({
-          id: `entry-${index}`, identifier: `entry-${index}`, label: `Entry ${index}`, value: String(index),
+          id: `entry-${index}`,
+          identifier: `entry-${index}`,
+          label: `Entry ${index}`,
+          value: String(index),
           ...(index === 1000 ? { parent: 'entry-0' } : {}),
         })),
       });
@@ -476,7 +564,9 @@ describe('VocabularyService', () => {
     });
 
     it('maps fetched batch rows by identifier before linking parents', async () => {
-      repositoryFixtures.Vocabulary.create = sinon.stub().returns({ fetch: sinon.stub().resolves({ id: 'v1', type: 'tree' }) });
+      repositoryFixtures.Vocabulary.create = sinon
+        .stub()
+        .returns({ fetch: sinon.stub().resolves({ id: 'v1', type: 'tree' }) });
       const fetched = [
         { id: 'db-child', identifier: 'child' },
         { id: 'db-root', identifier: 'root' },
@@ -565,8 +655,12 @@ describe('VocabularyService', () => {
             { id: 'db-b', identifier: 'b' },
           ]),
       });
-      repositoryFixtures.VocabularyEntry.findOne = sinon.stub().returns(query({ id: 'db-root', vocabulary: 'v1', parent: null }));
-      repositoryFixtures.VocabularyEntry.updateOne = sinon.stub().returns({ set: () => query({ id: 'updated' }, true) });
+      repositoryFixtures.VocabularyEntry.findOne = sinon
+        .stub()
+        .returns(query({ id: 'db-root', vocabulary: 'v1', parent: null }));
+      repositoryFixtures.VocabularyEntry.updateOne = sinon
+        .stub()
+        .returns({ set: () => query({ id: 'updated' }, true) });
       await service.create({
         name: 'Sequential tree',
         branding: 'default',
@@ -589,7 +683,9 @@ describe('VocabularyService', () => {
     });
 
     it('settles in-flight parent writes before cleaning up after an import failure', async () => {
-      repositoryFixtures.Vocabulary.create = sinon.stub().returns({ fetch: sinon.stub().resolves({ id: 'v1', type: 'tree' }) });
+      repositoryFixtures.Vocabulary.create = sinon
+        .stub()
+        .returns({ fetch: sinon.stub().resolves({ id: 'v1', type: 'tree' }) });
       repositoryFixtures.VocabularyEntry.createEach = sinon.stub().returns({
         fetch: sinon.stub().resolves([
           { id: 'db-root', identifier: 'root' },
@@ -597,7 +693,9 @@ describe('VocabularyService', () => {
           { id: 'db-b', identifier: 'b' },
         ]),
       });
-      repositoryFixtures.VocabularyEntry.findOne = sinon.stub().resolves({ id: 'db-root', vocabulary: 'v1', parent: null });
+      repositoryFixtures.VocabularyEntry.findOne = sinon
+        .stub()
+        .resolves({ id: 'db-root', vocabulary: 'v1', parent: null });
       let finishLate: () => void = () => {
         throw new Error('late write was not started');
       };
@@ -651,7 +749,9 @@ describe('VocabularyService', () => {
     });
 
     it('keeps cycle validation serial for a graph that is not a forest', async () => {
-      repositoryFixtures.Vocabulary.create = sinon.stub().returns({ fetch: sinon.stub().resolves({ id: 'v1', type: 'tree' }) });
+      repositoryFixtures.Vocabulary.create = sinon
+        .stub()
+        .returns({ fetch: sinon.stub().resolves({ id: 'v1', type: 'tree' }) });
       repositoryFixtures.VocabularyEntry.createEach = sinon.stub().returns({
         fetch: sinon.stub().resolves([
           { id: 'db-a', identifier: 'a' },
@@ -662,7 +762,9 @@ describe('VocabularyService', () => {
         ['db-a', { id: 'db-a', vocabulary: 'v1', parent: null as string | null }],
         ['db-b', { id: 'db-b', vocabulary: 'v1', parent: null as string | null }],
       ]);
-      repositoryFixtures.VocabularyEntry.findOne = sinon.stub().callsFake(async (criteria: { id: string }) => records.get(criteria.id));
+      repositoryFixtures.VocabularyEntry.findOne = sinon
+        .stub()
+        .callsFake(async (criteria: { id: string }) => records.get(criteria.id));
       const updateOne = sinon.stub().callsFake((criteria: { id: string }) => ({
         set: async (values: { parent: string }) => {
           const row = records.get(criteria.id);
@@ -690,11 +792,15 @@ describe('VocabularyService', () => {
     });
 
     it('rejects a parent from another vocabulary after batch creation', async () => {
-      repositoryFixtures.Vocabulary.create = sinon.stub().returns({ fetch: sinon.stub().resolves({ id: 'v1', type: 'tree' }) });
+      repositoryFixtures.Vocabulary.create = sinon
+        .stub()
+        .returns({ fetch: sinon.stub().resolves({ id: 'v1', type: 'tree' }) });
       repositoryFixtures.VocabularyEntry.createEach = sinon
         .stub()
         .returns({ fetch: sinon.stub().resolves([{ id: 'db-child', identifier: 'child' }]) });
-      repositoryFixtures.VocabularyEntry.findOne = sinon.stub().resolves({ id: 'foreign-parent', vocabulary: 'other', parent: null });
+      repositoryFixtures.VocabularyEntry.findOne = sinon
+        .stub()
+        .resolves({ id: 'foreign-parent', vocabulary: 'other', parent: null });
       let rejected: unknown;
       try {
         await service.create({
@@ -733,7 +839,10 @@ describe('VocabularyService', () => {
   });
 
   it('retains an earlier reorder write when a later write fails', async () => {
-    const rows = [{ id: 'e1', vocabulary: 'v1', order: 0 }, { id: 'e2', vocabulary: 'v1', order: 1 }];
+    const rows = [
+      { id: 'e1', vocabulary: 'v1', order: 0 },
+      { id: 'e2', vocabulary: 'v1', order: 1 },
+    ];
     const failure = new Error('second reorder failed');
     Reflect.set(repositoryFixtures.VocabularyEntry, 'find', sinon.stub().resolves(rows));
     const writes: string[] = [];
@@ -744,10 +853,15 @@ describe('VocabularyService', () => {
         const row = rows.find(row => row.id === id)!;
         row.order = order;
         return row;
-      }
+      },
     }));
-    await assert.rejects(service.reorderEntries('v1', [{ id: 'e1', order: 10 }, { id: 'e2', order: 20 }]),
-      error => error === failure);
+    await assert.rejects(
+      service.reorderEntries('v1', [
+        { id: 'e1', order: 10 },
+        { id: 'e2', order: 20 },
+      ]),
+      error => error === failure
+    );
     expect(rows.map(row => row.order)).to.deep.equal([10, 1]);
     expect(writes).to.deep.equal(['e1', 'e2']);
     sinon.assert.notCalled(g.environment.log.warn as sinon.SinonStub);
@@ -757,13 +871,15 @@ describe('VocabularyService', () => {
     const stubBootstrapFileOps = (): { readdirStub: sinon.SinonStub; readFileStub: sinon.SinonStub } => {
       const readdirStub = sinon.stub();
       const readFileStub = sinon.stub();
-      sinon.stub(
-        service as unknown as { getBootstrapFileOps: () => Pick<typeof fs, 'readdir' | 'readFile'> },
-        'getBootstrapFileOps'
-      ).returns({
-        readdir: readdirStub as unknown as typeof fs.readdir,
-        readFile: readFileStub as unknown as typeof fs.readFile
-      });
+      sinon
+        .stub(
+          service as unknown as { getBootstrapFileOps: () => Pick<typeof fs, 'readdir' | 'readFile'> },
+          'getBootstrapFileOps'
+        )
+        .returns({
+          readdir: readdirStub as unknown as typeof fs.readdir,
+          readFile: readFileStub as unknown as typeof fs.readFile,
+        });
       return { readdirStub, readFileStub };
     };
 
@@ -781,15 +897,19 @@ describe('VocabularyService', () => {
     it('creates vocabulary from valid local bootstrap json when vocabulary does not exist', async () => {
       const { readdirStub, readFileStub } = stubBootstrapFileOps();
       readdirStub.resolves([{ isFile: () => true, name: 'local.json' }] as unknown as ReaddirResult);
-      readFileStub.resolves(JSON.stringify({
-        name: 'ANZSRC Type of Activity',
-        slug: 'anzsrc-toa',
-        description: 'desc',
-        type: 'flat',
-        entries: [{ label: 'A', value: 'a' }]
-      }));
+      readFileStub.resolves(
+        JSON.stringify({
+          name: 'ANZSRC Type of Activity',
+          slug: 'anzsrc-toa',
+          description: 'desc',
+          type: 'flat',
+          entries: [{ label: 'A', value: 'a' }],
+        })
+      );
       repositoryFixtures.Vocabulary.findOne = sinon.stub().resolves(null) as unknown as VocabularyModelStub['findOne'];
-      const createStub = sinon.stub(service, 'create').resolves({ id: 'v-created' } as unknown as Awaited<ReturnType<typeof service.create>>);
+      const createStub = sinon
+        .stub(service, 'create')
+        .resolves({ id: 'v-created' } as unknown as Awaited<ReturnType<typeof service.create>>);
 
       await service.bootstrapData();
 
@@ -804,7 +924,9 @@ describe('VocabularyService', () => {
       const { readdirStub, readFileStub } = stubBootstrapFileOps();
       readdirStub.resolves([{ isFile: () => true, name: 'local.json' }] as unknown as ReaddirResult);
       readFileStub.resolves(JSON.stringify({ name: 'Existing', slug: 'existing' }));
-      repositoryFixtures.Vocabulary.findOne = sinon.stub().resolves({ id: 'existing-id', name: 'Existing', type: 'flat' }) as unknown as VocabularyModelStub['findOne'];
+      repositoryFixtures.Vocabulary.findOne = sinon
+        .stub()
+        .resolves({ id: 'existing-id', name: 'Existing', type: 'flat' }) as unknown as VocabularyModelStub['findOne'];
       const createStub = sinon.stub(service, 'create');
 
       await service.bootstrapData();
@@ -816,13 +938,17 @@ describe('VocabularyService', () => {
       const { readdirStub, readFileStub } = stubBootstrapFileOps();
       readdirStub.resolves([
         { isFile: () => true, name: 'a-bad.json' },
-        { isFile: () => true, name: 'b-good.json' }
+        { isFile: () => true, name: 'b-good.json' },
       ] as unknown as ReaddirResult);
       readFileStub
-        .onFirstCall().resolves('{invalid json')
-        .onSecondCall().resolves(JSON.stringify({ name: 'Good', slug: 'good' }));
+        .onFirstCall()
+        .resolves('{invalid json')
+        .onSecondCall()
+        .resolves(JSON.stringify({ name: 'Good', slug: 'good' }));
       repositoryFixtures.Vocabulary.findOne = sinon.stub().resolves(null) as unknown as VocabularyModelStub['findOne'];
-      const createStub = sinon.stub(service, 'create').resolves({ id: 'good-id' } as unknown as Awaited<ReturnType<typeof service.create>>);
+      const createStub = sinon
+        .stub(service, 'create')
+        .resolves({ id: 'good-id' } as unknown as Awaited<ReturnType<typeof service.create>>);
 
       await service.bootstrapData();
 
@@ -845,14 +971,17 @@ describe('VocabularyService', () => {
     it('imports rva vocabularies when missing and skips existing ones', async () => {
       const { readdirStub, readFileStub } = stubBootstrapFileOps();
       readdirStub.resolves([{ isFile: () => true, name: 'rva-imports.json' }] as unknown as ReaddirResult);
-      readFileStub.resolves(JSON.stringify({
-        imports: [{ rvaId: '316' }, { rvaId: '317' }]
-      }));
+      readFileStub.resolves(
+        JSON.stringify({
+          imports: [{ rvaId: '316' }, { rvaId: '317' }],
+        })
+      );
       const findOneStub = sinon.stub();
       findOneStub.onFirstCall().resolves(null);
       findOneStub.onSecondCall().resolves({ id: 'existing-rva', name: 'Existing RVA', type: 'flat' });
       repositoryFixtures.Vocabulary.findOne = findOneStub as unknown as VocabularyModelStub['findOne'];
-      const importStub = (g.environment.collaborators.rvaimportservice as { importRvaVocabulary: sinon.SinonStub }).importRvaVocabulary;
+      const importStub = (g.environment.collaborators.rvaimportservice as { importRvaVocabulary: sinon.SinonStub })
+        .importRvaVocabulary;
 
       await service.bootstrapData();
 
@@ -865,7 +994,8 @@ describe('VocabularyService', () => {
       readdirStub.resolves([{ isFile: () => true, name: 'rva-imports.json' }] as unknown as ReaddirResult);
       readFileStub.resolves(JSON.stringify({ imports: [{ rvaId: '316' }] }));
       repositoryFixtures.Vocabulary.findOne = sinon.stub().resolves(null) as unknown as VocabularyModelStub['findOne'];
-      const importStub = (g.environment.collaborators.rvaimportservice as { importRvaVocabulary: sinon.SinonStub }).importRvaVocabulary;
+      const importStub = (g.environment.collaborators.rvaimportservice as { importRvaVocabulary: sinon.SinonStub })
+        .importRvaVocabulary;
       importStub.onFirstCall().rejects(new Error('RVA import timed out'));
       importStub.onSecondCall().resolves({ id: 'rva-316' });
 
@@ -885,7 +1015,8 @@ describe('VocabularyService', () => {
         findOneStub.onFirstCall().resolves(null);
         findOneStub.onSecondCall().resolves({ id: 'rva-316' });
         repositoryFixtures.Vocabulary.findOne = findOneStub as unknown as VocabularyModelStub['findOne'];
-        const importStub = (g.environment.collaborators.rvaimportservice as { importRvaVocabulary: sinon.SinonStub }).importRvaVocabulary;
+        const importStub = (g.environment.collaborators.rvaimportservice as { importRvaVocabulary: sinon.SinonStub })
+          .importRvaVocabulary;
         importStub.returns(new Promise(() => undefined));
 
         const bootstrap = service.bootstrapData();
@@ -905,7 +1036,8 @@ describe('VocabularyService', () => {
       readdirStub.resolves([{ isFile: () => true, name: 'rva-imports.json' }] as unknown as ReaddirResult);
       readFileStub.resolves(JSON.stringify({ imports: [{ rvaId: '316' }] }));
       repositoryFixtures.Vocabulary.findOne = sinon.stub().resolves(null) as unknown as VocabularyModelStub['findOne'];
-      const importStub = (g.environment.collaborators.rvaimportservice as { importRvaVocabulary: sinon.SinonStub }).importRvaVocabulary;
+      const importStub = (g.environment.collaborators.rvaimportservice as { importRvaVocabulary: sinon.SinonStub })
+        .importRvaVocabulary;
       importStub.rejects(new Error('RVA metadata is invalid'));
 
       await service.bootstrapData();
@@ -919,7 +1051,8 @@ describe('VocabularyService', () => {
       readdirStub.resolves([{ isFile: () => true, name: 'rva-imports.json' }] as unknown as ReaddirResult);
       readFileStub.resolves(JSON.stringify({ imports: [{ rvaId: '316' }] }));
       repositoryFixtures.Vocabulary.findOne = sinon.stub().resolves(null) as unknown as VocabularyModelStub['findOne'];
-      const importStub = (g.environment.collaborators.rvaimportservice as { importRvaVocabulary: sinon.SinonStub }).importRvaVocabulary;
+      const importStub = (g.environment.collaborators.rvaimportservice as { importRvaVocabulary: sinon.SinonStub })
+        .importRvaVocabulary;
       importStub.rejects(new Error('RVA import timed out'));
 
       await service.bootstrapData();
@@ -946,7 +1079,8 @@ describe('VocabularyService', () => {
           return null;
         });
         repositoryFixtures.Vocabulary.findOne = findOneStub as unknown as VocabularyModelStub['findOne'];
-        const importStub = (g.environment.collaborators.rvaimportservice as { importRvaVocabulary: sinon.SinonStub }).importRvaVocabulary;
+        const importStub = (g.environment.collaborators.rvaimportservice as { importRvaVocabulary: sinon.SinonStub })
+          .importRvaVocabulary;
         importStub.returns(originalImport);
 
         const bootstrap = service.bootstrapData();
@@ -964,8 +1098,11 @@ describe('VocabularyService', () => {
     it('fails a still-pending RVA import after the settlement timeout', async () => {
       const clock = sinon.useFakeTimers();
       try {
-        repositoryFixtures.Vocabulary.findOne = sinon.stub().resolves(null) as unknown as VocabularyModelStub['findOne'];
-        const importStub = (g.environment.collaborators.rvaimportservice as { importRvaVocabulary: sinon.SinonStub }).importRvaVocabulary;
+        repositoryFixtures.Vocabulary.findOne = sinon
+          .stub()
+          .resolves(null) as unknown as VocabularyModelStub['findOne'];
+        const importStub = (g.environment.collaborators.rvaimportservice as { importRvaVocabulary: sinon.SinonStub })
+          .importRvaVocabulary;
         importStub.returns(new Promise(() => undefined));
         const importBootstrap = Reflect.get(service, 'importRvaBootstrapVocabulary').bind(service) as (
           importService: typeof g.environment.collaborators.rvaimportservice,
@@ -975,9 +1112,17 @@ describe('VocabularyService', () => {
           sourceKey: string
         ) => Promise<VocabularyAttributes>;
 
-        const importResult = importBootstrap(g.environment.collaborators.rvaimportservice, '316', undefined, 'default', 'rva:316');
+        const importResult = importBootstrap(
+          g.environment.collaborators.rvaimportservice,
+          '316',
+          undefined,
+          'default',
+          'rva:316'
+        );
         let error: unknown;
-        importResult.catch((caughtError) => { error = caughtError; });
+        importResult.catch(caughtError => {
+          error = caughtError;
+        });
         await clock.runAllAsync();
 
         expect(error).to.be.instanceOf(Error);
@@ -993,7 +1138,8 @@ describe('VocabularyService', () => {
       const { readdirStub, readFileStub } = stubBootstrapFileOps();
       readdirStub.resolves([{ isFile: () => true, name: 'rva-imports.json' }] as unknown as ReaddirResult);
       readFileStub.resolves(JSON.stringify({ imports: [{ rvaId: '316' }] }));
-      const importStub = (g.environment.collaborators.rvaimportservice as { importRvaVocabulary: sinon.SinonStub }).importRvaVocabulary;
+      const importStub = (g.environment.collaborators.rvaimportservice as { importRvaVocabulary: sinon.SinonStub })
+        .importRvaVocabulary;
 
       await service.bootstrapData();
 
@@ -1005,18 +1151,23 @@ describe('VocabularyService', () => {
       readdirStub.resolves([
         { isFile: () => true, name: 'z.json' },
         { isFile: () => true, name: 'a.json' },
-        { isFile: () => true, name: 'm.json' }
+        { isFile: () => true, name: 'm.json' },
       ] as unknown as ReaddirResult);
       readFileStub
-        .onFirstCall().resolves(JSON.stringify({ name: 'A', slug: 'a' }))
-        .onSecondCall().resolves(JSON.stringify({ name: 'M', slug: 'm' }))
-        .onThirdCall().resolves(JSON.stringify({ name: 'Z', slug: 'z' }));
+        .onFirstCall()
+        .resolves(JSON.stringify({ name: 'A', slug: 'a' }))
+        .onSecondCall()
+        .resolves(JSON.stringify({ name: 'M', slug: 'm' }))
+        .onThirdCall()
+        .resolves(JSON.stringify({ name: 'Z', slug: 'z' }));
       repositoryFixtures.Vocabulary.findOne = sinon.stub().resolves(null) as unknown as VocabularyModelStub['findOne'];
-      sinon.stub(service, 'create').resolves({ id: 'created' } as unknown as Awaited<ReturnType<typeof service.create>>);
+      sinon
+        .stub(service, 'create')
+        .resolves({ id: 'created' } as unknown as Awaited<ReturnType<typeof service.create>>);
 
       await service.bootstrapData();
 
-      const readOrder = readFileStub.getCalls().map((call) => String(call.args[0]).split('/').pop());
+      const readOrder = readFileStub.getCalls().map(call => String(call.args[0]).split('/').pop());
       expect(readOrder).to.deep.equal(['a.json', 'm.json', 'z.json']);
     });
   });

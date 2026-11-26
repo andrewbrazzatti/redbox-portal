@@ -18,7 +18,7 @@
 // 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 import { from } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
-import { APP_BASE_HREF } from '@angular/common'; 
+import { APP_BASE_HREF } from '@angular/common';
 import { ConfigService } from './config.service';
 import { HttpClient } from '@angular/common/http';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
@@ -32,25 +32,33 @@ describe('UserService testing', () => {
   let httpClient: HttpClient;
   let userService: UserService;
 
-  const mockUserData = { id: '123', username: 'username', password: 'password', type: 'type', name: 'name', email: 'email', token: 'token',
-      roles: [], newRoles: [], roleStr: ''}
-  const mockUser:User = mockUserData as User;
+  const mockUserData = {
+    id: '123',
+    username: 'username',
+    password: 'password',
+    type: 'type',
+    name: 'name',
+    email: 'email',
+    token: 'token',
+    roles: [],
+    newRoles: [],
+    roleStr: '',
+  };
+  const mockUser: User = mockUserData as User;
 
   beforeEach(async function () {
     TestBed.configureTestingModule({
-      imports: [
-        HttpClientTestingModule
-      ],
+      imports: [HttpClientTestingModule],
       providers: [
         {
           provide: APP_BASE_HREF,
-          useValue: 'base'
+          useValue: 'base',
         },
         ConfigService,
         LoggerService,
         UtilityService,
-        UserService        
-      ]
+        UserService,
+      ],
     }).compileComponents();
     httpClient = TestBed.inject(HttpClient);
     httpTestingController = TestBed.inject(HttpTestingController);
@@ -60,20 +68,26 @@ describe('UserService testing', () => {
     userService = TestBed.inject(UserService);
 
     const mockCsrfData = { _csrf: 'testCsrfValue' };
-    const mockConfigData = { csrfToken: mockCsrfData._csrf, rootContext: '', someRandomKey: 'someRandomValue', portal: 'rdmp', branding: 'default' };
+    const mockConfigData = {
+      csrfToken: mockCsrfData._csrf,
+      rootContext: '',
+      someRandomKey: 'someRandomValue',
+      portal: 'rdmp',
+      branding: 'default',
+    };
 
     const csrfReq = httpTestingController.expectOne(configService.csrfTokenUrl);
     csrfReq.flush(mockCsrfData);
 
     const configReq = httpTestingController.expectOne(configService.configUrl);
-    configReq.flush(mockConfigData);  
+    configReq.flush(mockConfigData);
 
     await userService.waitForInit();
   });
 
   it('should return a valid user info object', async function () {
     const obs3 = from(userService.getInfo());
-    obs3.subscribe((user:any) => {
+    obs3.subscribe((user: any) => {
       console.log(`UserService returned info:`);
       console.log(JSON.stringify(user));
       expect(user).toEqual(mockUserData);
@@ -82,30 +96,29 @@ describe('UserService testing', () => {
 
     const userInfoReq = httpTestingController.expectOne(userService.getInfoUrl());
     expect(userInfoReq.request.method).toEqual('GET');
-    userInfoReq.flush(mockUserData);    
+    userInfoReq.flush(mockUserData);
   });
 
   it('should process success login', async function () {
-    const mockUserLoginResultSuccessData = {id: 'id', message: 'success', user: mockUserData, url: 'url' };
+    const mockUserLoginResultSuccessData = { id: 'id', message: 'success', user: mockUserData, url: 'url' };
     const mockUserLoginResultSuccess: UserLoginResult = mockUserLoginResultSuccessData as UserLoginResult;
 
     const obs1 = from(userService.loginLocal('username', 'correct_password'));
-    obs1.subscribe((loginOkRes:any) => {
+    obs1.subscribe((loginOkRes: any) => {
       expect(loginOkRes).toEqual(mockUserLoginResultSuccessData);
       expect(loginOkRes).toEqual(mockUserLoginResultSuccess);
     });
     const loginOkReq = httpTestingController.expectOne(userService.getLoginUrl());
     expect(loginOkReq.request.method).toEqual('POST');
-    loginOkReq.flush(mockUserLoginResultSuccessData);   
-
+    loginOkReq.flush(mockUserLoginResultSuccessData);
   });
 
   it('should process failure login', async function () {
-    const mockUserLoginResultFailData = {id: 'id', message: 'fail'};
+    const mockUserLoginResultFailData = { id: 'id', message: 'fail' };
     const mockUserLoginResultFail: UserLoginResult = mockUserLoginResultFailData as UserLoginResult;
 
     const obs2 = from(userService.loginLocal('username', 'wrong_password'));
-    obs2.subscribe((loginFailRes:any) => {
+    obs2.subscribe((loginFailRes: any) => {
       expect(loginFailRes).toEqual(mockUserLoginResultFailData);
       expect(loginFailRes).toEqual(mockUserLoginResultFail);
     });
@@ -113,17 +126,17 @@ describe('UserService testing', () => {
     const loginFailReq = httpTestingController.expectOne(userService.getLoginUrl());
     expect(loginFailReq.request.method).toEqual('POST');
     loginFailReq.flush(mockUserLoginResultFailData);
-
   });
 
   it('should call the admin link candidate endpoint', async function () {
     void userService.searchLinkCandidates('primary-1', 'candidate');
 
-    const req = httpTestingController.expectOne((request) =>
-      request.method === 'GET'
-      && request.urlWithParams.includes('/admin/users/link/candidates')
-      && request.urlWithParams.includes('primaryUserId=primary-1')
-      && request.urlWithParams.includes('query=candidate')
+    const req = httpTestingController.expectOne(
+      request =>
+        request.method === 'GET' &&
+        request.urlWithParams.includes('/admin/users/link/candidates') &&
+        request.urlWithParams.includes('primaryUserId=primary-1') &&
+        request.urlWithParams.includes('query=candidate')
     );
     expect(req.request.method).toEqual('GET');
     req.flush([]);
@@ -132,9 +145,8 @@ describe('UserService testing', () => {
   it('should call the admin user audit endpoint', async function () {
     void userService.getUserAudit('user-1');
 
-    const req = httpTestingController.expectOne((request) =>
-      request.method === 'GET'
-      && request.url.includes('/admin/users/user-1/audit')
+    const req = httpTestingController.expectOne(
+      request => request.method === 'GET' && request.url.includes('/admin/users/user-1/audit')
     );
     expect(req.request.method).toEqual('GET');
     req.flush({ user: mockUserData, records: [], summary: { returnedCount: 0, truncated: false } });
@@ -143,9 +155,8 @@ describe('UserService testing', () => {
   it('should call the admin disable user endpoint', async function () {
     void userService.disableUser('user-1');
 
-    const req = httpTestingController.expectOne((request) =>
-      request.method === 'POST'
-      && request.url.includes('/admin/users/user-1/disable')
+    const req = httpTestingController.expectOne(
+      request => request.method === 'POST' && request.url.includes('/admin/users/user-1/disable')
     );
     expect(req.request.method).toEqual('POST');
     req.flush({ status: true, message: 'User disabled successfully' });
@@ -154,15 +165,14 @@ describe('UserService testing', () => {
   it('should call the admin link accounts endpoint', async function () {
     void userService.linkAccounts('primary-1', 'secondary-1');
 
-    const req = httpTestingController.expectOne((request) =>
-      request.method === 'POST'
-      && request.url.includes('/admin/users/link')
+    const req = httpTestingController.expectOne(
+      request => request.method === 'POST' && request.url.includes('/admin/users/link')
     );
     expect(req.request.method).toEqual('POST');
     expect(req.request.body).toEqual({ primaryUserId: 'primary-1', secondaryUserId: 'secondary-1' });
     req.flush({ primary: mockUserData, linkedAccounts: [], impact: { rolesMerged: 0, recordsRewritten: 0 } });
   });
- 
+
   afterEach(() => {
     httpTestingController.verify();
   });

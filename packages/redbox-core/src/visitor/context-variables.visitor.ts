@@ -47,7 +47,10 @@ export class ContextVariablesFormConfigVisitor extends FormConfigVisitor {
     super(logger);
   }
 
-  public async applyContextVariables(form: FormConfigOutline, contextVariablesMap?: Record<string, unknown>): Promise<void> {
+  public async applyContextVariables(
+    form: FormConfigOutline,
+    contextVariablesMap?: Record<string, unknown>
+  ): Promise<void> {
     const normalizedMap = this.normalizeContextVariablesMap(contextVariablesMap);
     this.contextVariablesMap = normalizedMap;
     this.replacementRegex = this.buildReplacementRegex(Object.keys(normalizedMap));
@@ -67,7 +70,9 @@ export class ContextVariablesFormConfigVisitor extends FormConfigVisitor {
     }
   }
 
-  override async visitSimpleInputFormComponentDefinition(item: SimpleInputFormComponentDefinitionOutline): Promise<void> {
+  override async visitSimpleInputFormComponentDefinition(
+    item: SimpleInputFormComponentDefinitionOutline
+  ): Promise<void> {
     await item.model?.accept(this);
   }
 
@@ -75,7 +80,9 @@ export class ContextVariablesFormConfigVisitor extends FormConfigVisitor {
     await item.model?.accept(this);
   }
 
-  override async visitCheckboxInputFormComponentDefinition(item: CheckboxInputFormComponentDefinitionOutline): Promise<void> {
+  override async visitCheckboxInputFormComponentDefinition(
+    item: CheckboxInputFormComponentDefinitionOutline
+  ): Promise<void> {
     await item.model?.accept(this);
   }
 
@@ -83,11 +90,15 @@ export class ContextVariablesFormConfigVisitor extends FormConfigVisitor {
     await item.model?.accept(this);
   }
 
-  override async visitDropdownInputFormComponentDefinition(item: DropdownInputFormComponentDefinitionOutline): Promise<void> {
+  override async visitDropdownInputFormComponentDefinition(
+    item: DropdownInputFormComponentDefinitionOutline
+  ): Promise<void> {
     await item.model?.accept(this);
   }
 
-  override async visitTypeaheadInputFormComponentDefinition(item: TypeaheadInputFormComponentDefinitionOutline): Promise<void> {
+  override async visitTypeaheadInputFormComponentDefinition(
+    item: TypeaheadInputFormComponentDefinitionOutline
+  ): Promise<void> {
     await item.model?.accept(this);
   }
 
@@ -95,14 +106,18 @@ export class ContextVariablesFormConfigVisitor extends FormConfigVisitor {
     await item.model?.accept(this);
   }
 
-  override async visitRichTextEditorFormComponentDefinition(item: RichTextEditorFormComponentDefinitionOutline): Promise<void> {
+  override async visitRichTextEditorFormComponentDefinition(
+    item: RichTextEditorFormComponentDefinitionOutline
+  ): Promise<void> {
     await item.model?.accept(this);
   }
 
   override async visitContentFormComponentDefinition(item: ContentFormComponentDefinitionOutline): Promise<void> {
     await item.component?.accept(this);
   }
-  override async visitRelatedObjectDataFormComponentDefinition(item: import('@researchdatabox/sails-ng-common').RelatedObjectDataFormComponentDefinitionOutline): Promise<void> {
+  override async visitRelatedObjectDataFormComponentDefinition(
+    item: import('@researchdatabox/sails-ng-common').RelatedObjectDataFormComponentDefinitionOutline
+  ): Promise<void> {
     await item.component.accept(this);
   }
   override async visitGroupFormComponentDefinition(item: GroupFormComponentDefinitionOutline): Promise<void> {
@@ -122,7 +137,9 @@ export class ContextVariablesFormConfigVisitor extends FormConfigVisitor {
     await item.component?.accept(this);
   }
 
-  override async visitAccordionPanelFormComponentDefinition(item: AccordionPanelFormComponentDefinitionOutline): Promise<void> {
+  override async visitAccordionPanelFormComponentDefinition(
+    item: AccordionPanelFormComponentDefinitionOutline
+  ): Promise<void> {
     await item.component?.accept(this);
   }
 
@@ -159,7 +176,9 @@ export class ContextVariablesFormConfigVisitor extends FormConfigVisitor {
     await this.replaceModelConfigStringValues(item.config);
   }
 
-  override async visitTypeaheadInputFieldModelDefinition(item: TypeaheadInputFieldModelDefinitionOutline): Promise<void> {
+  override async visitTypeaheadInputFieldModelDefinition(
+    item: TypeaheadInputFieldModelDefinitionOutline
+  ): Promise<void> {
     await this.replaceModelConfigStringValues(item.config);
   }
 
@@ -167,7 +186,9 @@ export class ContextVariablesFormConfigVisitor extends FormConfigVisitor {
     await this.replaceModelConfigStringValues(item.config);
   }
 
-  override async visitRichTextEditorFieldModelDefinition(item: RichTextEditorFieldModelDefinitionOutline): Promise<void> {
+  override async visitRichTextEditorFieldModelDefinition(
+    item: RichTextEditorFieldModelDefinitionOutline
+  ): Promise<void> {
     await this.replaceModelConfigStringValues(item.config);
   }
 
@@ -176,11 +197,15 @@ export class ContextVariablesFormConfigVisitor extends FormConfigVisitor {
       item.config.content = this.replaceTokens(item.config.content);
     }
   }
-  override async visitRelatedObjectDataFieldComponentDefinition(item: RelatedObjectDataFieldComponentDefinitionOutline): Promise<void> {
+  override async visitRelatedObjectDataFieldComponentDefinition(
+    item: RelatedObjectDataFieldComponentDefinitionOutline
+  ): Promise<void> {
     if (!item.config) return;
-    if (typeof item.config.template === 'string') item.config.template = String(this.replaceTokens(item.config.template));
+    if (typeof item.config.template === 'string')
+      item.config.template = String(this.replaceTokens(item.config.template));
     if (typeof item.config.content === 'string') item.config.content = this.replaceTokens(item.config.content);
-    if (typeof item.config.dataPath === 'string') item.config.dataPath = String(this.replaceTokens(item.config.dataPath));
+    if (typeof item.config.dataPath === 'string')
+      item.config.dataPath = String(this.replaceTokens(item.config.dataPath));
     item.config.relatedFields = item.config.relatedFields?.map(field => String(this.replaceTokens(field)));
   }
   override async visitGroupFieldComponentDefinition(item: GroupFieldComponentDefinitionOutline): Promise<void> {
@@ -195,7 +220,9 @@ export class ContextVariablesFormConfigVisitor extends FormConfigVisitor {
     }
   }
 
-  override async visitTabContentFieldComponentDefinition(item: TabContentFieldComponentDefinitionOutline): Promise<void> {
+  override async visitTabContentFieldComponentDefinition(
+    item: TabContentFieldComponentDefinitionOutline
+  ): Promise<void> {
     for (const def of item.config?.componentDefinitions ?? []) {
       await def.accept(this);
     }
@@ -207,13 +234,17 @@ export class ContextVariablesFormConfigVisitor extends FormConfigVisitor {
     }
   }
 
-  override async visitAccordionPanelFieldComponentDefinition(item: AccordionPanelFieldComponentDefinitionOutline): Promise<void> {
+  override async visitAccordionPanelFieldComponentDefinition(
+    item: AccordionPanelFieldComponentDefinitionOutline
+  ): Promise<void> {
     for (const def of item.config?.componentDefinitions ?? []) {
       await def.accept(this);
     }
   }
 
-  override async visitRepeatableFieldComponentDefinition(item: RepeatableFieldComponentDefinitionOutline): Promise<void> {
+  override async visitRepeatableFieldComponentDefinition(
+    item: RepeatableFieldComponentDefinitionOutline
+  ): Promise<void> {
     await super.visitRepeatableFieldComponentDefinition(item);
   }
   private replaceTokens(value: unknown): unknown {

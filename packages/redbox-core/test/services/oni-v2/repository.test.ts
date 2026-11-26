@@ -71,7 +71,13 @@ describe('Oni v2 OCFL repository', () => {
       getDatastream: sinon.stub(),
     } as unknown as DatastreamService;
     const loadOcflModule = sinon.stub().resolves(ocflModule);
-    const repository = createOniRepository({ storageManager, log: { verbose() {} } }, config, site, datastreamService, loadOcflModule);
+    const repository = createOniRepository(
+      { storageManager, log: { verbose() {} } },
+      config,
+      site,
+      datastreamService,
+      loadOcflModule
+    );
     return {
       repository,
       storage,
@@ -93,7 +99,12 @@ describe('Oni v2 OCFL repository', () => {
     } as unknown as OniPublishingSiteConfig;
 
     expect(() =>
-      createOniRepository({ storageManager: {} as StorageManagerServices.StorageManager, log: { verbose() {} } }, config, invalidSite, {} as DatastreamService)
+      createOniRepository(
+        { storageManager: {} as StorageManagerServices.StorageManager, log: { verbose() {} } },
+        config,
+        invalidSite,
+        {} as DatastreamService
+      )
     ).to.throw("storage driver 'filesystem' is not supported");
   });
 

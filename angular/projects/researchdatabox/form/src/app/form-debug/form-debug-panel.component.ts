@@ -11,7 +11,7 @@ import { FormDebugStateService } from './form-debug-state.service';
   styleUrls: ['./form-debug-panel.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, FormDebugModelTabComponent, FormDebugConfigTabComponent, FormDebugEventsTabComponent],
-  standalone: true
+  standalone: true,
 })
 export class FormDebugPanelComponent implements OnInit {
   mode = signal<'dock' | 'overlay' | 'sheet'>('dock');

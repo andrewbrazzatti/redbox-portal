@@ -83,11 +83,11 @@ async function withRoutes(
 describe('Fastify source-derived route inventory', function () {
   this.timeout(180_000);
   it('reconciles the frozen FM-002 route baseline against current native composition', () => {
-    const result = spawnSync(
-      process.execPath,
-      [path.join(evidenceRoot, 'reconcile-FM-030.cjs'), '--check'],
-      { cwd: repositoryRoot, timeout: 180_000, encoding: 'utf8' }
-    );
+    const result = spawnSync(process.execPath, [path.join(evidenceRoot, 'reconcile-FM-030.cjs'), '--check'], {
+      cwd: repositoryRoot,
+      timeout: 180_000,
+      encoding: 'utf8',
+    });
     assert.ifError(result.error);
     assert.equal(result.status, 0, result.stdout + result.stderr);
     assert.match(result.stdout, /migrated/);

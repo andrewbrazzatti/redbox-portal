@@ -3,7 +3,10 @@ import { validateHandlebarsTemplate as validateDoiHandlebarsTemplate } from '../
 import { createFigshareBindings } from '../../../src/integrations/figshare/bindings.js';
 import { validateHandlebarsTemplate as validateOniHandlebarsTemplate } from '../../../src/services/oni-v2/bindings.js';
 
-const { validateHandlebarsTemplate: validateFigshareHandlebarsTemplate } = createFigshareBindings({ crosswalk: {}, log: { warn() {} } });
+const { validateHandlebarsTemplate: validateFigshareHandlebarsTemplate } = createFigshareBindings({
+  crosswalk: {},
+  log: { warn() {} },
+});
 
 describe('integration-v2 bindings', function () {
   const validators: Array<[string, (template: string) => void]> = [

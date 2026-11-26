@@ -1,12 +1,14 @@
 import {
-  FormConfigFrame, KeyValueStringNested, KeyValueStringProperty,
-  TabFieldComponentConfigFrame, TabFieldLayoutConfigFrame
+  FormConfigFrame,
+  KeyValueStringNested,
+  KeyValueStringProperty,
+  TabFieldComponentConfigFrame,
+  TabFieldLayoutConfigFrame,
 } from '@researchdatabox/sails-ng-common';
-import {SimpleInputComponent} from './simple-input.component';
-import {createFormAndWaitForReady, createTestbedModule} from "../helpers.spec";
-import {TestBed} from "@angular/core/testing";
+import { SimpleInputComponent } from './simple-input.component';
+import { createFormAndWaitForReady, createTestbedModule } from '../helpers.spec';
+import { TestBed } from '@angular/core/testing';
 import { TabComponent, TabContentComponent, TabSelectionErrorType } from './tab.component';
-
 
 let formConfig: FormConfigFrame;
 let formConfigNoSelectedTab: FormConfigFrame;
@@ -16,9 +18,9 @@ describe('TabComponent', () => {
   beforeEach(async () => {
     await createTestbedModule({
       declarations: {
-        "SimpleInputComponent,": SimpleInputComponent,
-        "TabComponent": TabComponent,
-      }
+        'SimpleInputComponent,': SimpleInputComponent,
+        TabComponent: TabComponent,
+      },
     });
 
     formConfig = {
@@ -28,19 +30,19 @@ describe('TabComponent', () => {
       defaultComponentConfig: {
         defaultComponentCssClasses: 'row',
       },
-      editCssClasses: "redbox-form form",
+      editCssClasses: 'redbox-form form',
       componentDefinitions: [
         {
           name: 'main_tab',
           layout: {
             class: 'TabLayout',
             config: {
-                // layout-specific config goes here
-                hostCssClasses: 'd-flex align-items-start',
-                buttonSectionCssClass: 'nav flex-column nav-pills me-5',
-                tabPaneCssClass: 'tab-pane fade',
-                tabPaneActiveCssClass: 'active show',
-            }
+              // layout-specific config goes here
+              hostCssClasses: 'd-flex align-items-start',
+              buttonSectionCssClass: 'nav flex-column nav-pills me-5',
+              tabPaneCssClass: 'tab-pane fade',
+              tabPaneActiveCssClass: 'active show',
+            },
           },
           component: {
             class: 'TabComponent',
@@ -53,7 +55,7 @@ describe('TabComponent', () => {
                     class: 'TabContentLayout',
                     config: {
                       buttonLabel: 'Tab 1',
-                    }
+                    },
                   },
                   component: {
                     class: 'TabContentComponent',
@@ -65,15 +67,15 @@ describe('TabComponent', () => {
                             class: 'SimpleInputModel',
                             config: {
                               value: 'Hello from Tab 1!',
-                            }
+                            },
                           },
                           component: {
-                            class: 'SimpleInputComponent'
-                          }
-                        }
-                      ]
-                    }
-                  }
+                            class: 'SimpleInputComponent',
+                          },
+                        },
+                      ],
+                    },
+                  },
                 },
                 {
                   name: 'tab2',
@@ -81,7 +83,7 @@ describe('TabComponent', () => {
                     class: 'TabContentLayout',
                     config: {
                       buttonLabel: 'Tab 2',
-                    }
+                    },
                   },
                   component: {
                     class: 'TabContentComponent',
@@ -94,21 +96,21 @@ describe('TabComponent', () => {
                             class: 'SimpleInputModel',
                             config: {
                               value: 'Hello from Tab 2!',
-                            }
+                            },
                           },
                           component: {
-                            class: 'SimpleInputComponent'
-                          }
-                        }
-                      ]
-                    }
-                  }
-                }
-              ]
-            }
-          }
-        }
-      ]
+                            class: 'SimpleInputComponent',
+                          },
+                        },
+                      ],
+                    },
+                  },
+                },
+              ],
+            },
+          },
+        },
+      ],
     };
     formConfigNoSelectedTab = {
       name: 'testing',
@@ -117,19 +119,19 @@ describe('TabComponent', () => {
       defaultComponentConfig: {
         defaultComponentCssClasses: 'row',
       },
-      editCssClasses: "redbox-form form",
+      editCssClasses: 'redbox-form form',
       componentDefinitions: [
         {
           name: 'main_tab',
           layout: {
             class: 'TabLayout',
             config: {
-                // layout-specific config goes here
-                hostCssClasses: 'd-flex align-items-start',
-                buttonSectionCssClass: 'nav flex-column nav-pills me-5',
-                tabPaneCssClass: 'tab-pane fade',
-                tabPaneActiveCssClass: 'active show',
-            }
+              // layout-specific config goes here
+              hostCssClasses: 'd-flex align-items-start',
+              buttonSectionCssClass: 'nav flex-column nav-pills me-5',
+              tabPaneCssClass: 'tab-pane fade',
+              tabPaneActiveCssClass: 'active show',
+            },
           },
           component: {
             class: 'TabComponent',
@@ -142,7 +144,7 @@ describe('TabComponent', () => {
                     class: 'TabContentLayout',
                     config: {
                       buttonLabel: 'Tab 1',
-                    }
+                    },
                   },
                   component: {
                     class: 'TabContentComponent',
@@ -154,15 +156,15 @@ describe('TabComponent', () => {
                             class: 'SimpleInputModel',
                             config: {
                               value: 'Hello from Tab 1!',
-                            }
+                            },
                           },
                           component: {
-                            class: 'SimpleInputComponent'
-                          }
-                        }
-                      ]
-                    }
-                  }
+                            class: 'SimpleInputComponent',
+                          },
+                        },
+                      ],
+                    },
+                  },
                 },
                 {
                   name: 'tab2',
@@ -170,12 +172,11 @@ describe('TabComponent', () => {
                     class: 'TabContentLayout',
                     config: {
                       buttonLabel: 'Tab 2',
-                    }
+                    },
                   },
                   component: {
                     class: 'TabContentComponent',
                     config: {
-
                       componentDefinitions: [
                         {
                           name: 'textfield_2',
@@ -183,21 +184,21 @@ describe('TabComponent', () => {
                             class: 'SimpleInputModel',
                             config: {
                               value: 'Hello from Tab 2!',
-                            }
+                            },
                           },
                           component: {
-                            class: 'SimpleInputComponent'
-                          }
-                        }
-                      ]
-                    }
-                  }
-                }
-              ]
-            }
-          }
-        }
-      ]
+                            class: 'SimpleInputComponent',
+                          },
+                        },
+                      ],
+                    },
+                  },
+                },
+              ],
+            },
+          },
+        },
+      ],
     };
 
     formConfigWithMinimalLayout = {
@@ -234,7 +235,6 @@ describe('TabComponent', () => {
         },
       ],
     };
-
   });
 
   afterEach(() => {
@@ -251,7 +251,7 @@ describe('TabComponent', () => {
 
   it('should render the tab with a text field component', async () => {
     // act
-    const {fixture} = await createFormAndWaitForReady(formConfig);
+    const { fixture } = await createFormAndWaitForReady(formConfig);
     // assert text field component is rendered with name 'textfield_1'
     const compiled = fixture.nativeElement as HTMLElement;
     let inputElements = compiled.querySelectorAll('input[type="text"]');
@@ -269,27 +269,38 @@ describe('TabComponent', () => {
     const tabContent2 = tab.formFieldCompMapEntries[1].component as TabContentComponent;
     expect(tabContent2.formFieldCompMapEntries.length).toBe(1);
     expect(tabContent2?.formFieldCompMapEntries[0]?.lineagePaths).toEqual({
-      angularComponents: ["main_tab", "tab2", "textfield_2"],
-      angularComponentsJsonPointer: "/main_tab/tab2/textfield_2",
-      layout: ["main_tab-layout", "tab2-layout", "textfield_2-layout"],
-      layoutJsonPointer: "/main_tab-layout/tab2-layout/textfield_2-layout",
-      dataModel: ["textfield_2"],
-      formConfig: ["componentDefinitions", 0, "component", "config", "tabs", 1, "component", "config", "componentDefinitions", 0],
+      angularComponents: ['main_tab', 'tab2', 'textfield_2'],
+      angularComponentsJsonPointer: '/main_tab/tab2/textfield_2',
+      layout: ['main_tab-layout', 'tab2-layout', 'textfield_2-layout'],
+      layoutJsonPointer: '/main_tab-layout/tab2-layout/textfield_2-layout',
+      dataModel: ['textfield_2'],
+      formConfig: [
+        'componentDefinitions',
+        0,
+        'component',
+        'config',
+        'tabs',
+        1,
+        'component',
+        'config',
+        'componentDefinitions',
+        0,
+      ],
     });
   });
 
   // check if the tab component's css classes are applied correctly
   it('should apply the correct CSS classes to the tab component', async () => {
-    const {fixture, componentDefinitions} = await createFormAndWaitForReady(formConfig);
+    const { fixture, componentDefinitions } = await createFormAndWaitForReady(formConfig);
 
     if (!componentDefinitions?.component) {
-      throw new Error("Component definition is not defined");
+      throw new Error('Component definition is not defined');
     }
 
     const compiled = fixture.nativeElement as HTMLElement;
 
-    const tabConfig =  componentDefinitions?.component?.config as TabFieldComponentConfigFrame;
-    const tabLayoutConfig= componentDefinitions?.layout?.config as TabFieldLayoutConfigFrame;
+    const tabConfig = componentDefinitions?.component?.config as TabFieldComponentConfigFrame;
+    const tabLayoutConfig = componentDefinitions?.layout?.config as TabFieldLayoutConfigFrame;
     expect(tabConfig).toBeDefined();
 
     // Get the element with the tab's id equal to the `formConfig.componentDefinitions[0].name`
@@ -302,7 +313,7 @@ describe('TabComponent', () => {
     let classList = splitClasses(mainTabElement?.className);
     let expectedClasses = splitClasses(tabLayoutConfig.hostCssClasses);
     // check if all expected classes are present in the class list
-    expectedClasses.forEach((expectedClass:string) => {
+    expectedClasses.forEach((expectedClass: string) => {
       expect(classList).toContain(expectedClass);
     });
     // query with 'role="tablist"' to find the button section
@@ -311,7 +322,7 @@ describe('TabComponent', () => {
     classList = splitClasses(buttonContainerElement?.className);
     expectedClasses = splitClasses(tabLayoutConfig.buttonSectionCssClass);
     // check if all expected classes are present in the class list
-    expectedClasses.forEach((expectedClass:string) => {
+    expectedClasses.forEach((expectedClass: string) => {
       expect(classList).toContain(expectedClass);
     });
     const tabContentContainerElement = compiled.querySelector(`#${componentDefinitions.name}_tab-content`);
@@ -319,7 +330,7 @@ describe('TabComponent', () => {
     classList = splitClasses(tabContentContainerElement?.className);
     expectedClasses = splitClasses(tabConfig.hostCssClasses);
     // check if all expected classes are present in the class list
-    expectedClasses.forEach((expectedClass:string) => {
+    expectedClasses.forEach((expectedClass: string) => {
       expect(classList).toContain(expectedClass);
     });
   });
@@ -339,20 +350,19 @@ describe('TabComponent', () => {
   });
 
   it('should select the last tab with an "selected" equal to true on init and do the same on the new tab selected', async () => {
-    const {fixture, formComponent, componentDefinitions} = await createFormAndWaitForReady(formConfig);
+    const { fixture, formComponent, componentDefinitions } = await createFormAndWaitForReady(formConfig);
     if (!componentDefinitions?.component) {
-      throw new Error("Component definition is not defined");
+      throw new Error('Component definition is not defined');
     }
 
     const compiled = fixture.nativeElement as HTMLElement;
 
-    const tabConfig =  componentDefinitions?.component?.config as TabFieldComponentConfigFrame;
+    const tabConfig = componentDefinitions?.component?.config as TabFieldComponentConfigFrame;
     expect(tabConfig).toBeDefined();
 
     const tabSelected = tabConfig.tabs?.find(tab => tab.component.config?.selected);
     expect(tabSelected).toBeDefined();
     expect(tabSelected?.name).toBe('tab2');
-
 
     // check if the second tab is selected
     const secondTabButton = compiled.querySelector(`#tab2-tab-button`);
@@ -362,22 +372,21 @@ describe('TabComponent', () => {
 
     // check if aria-selected is set to true
     expect(secondTabButton?.getAttribute('aria-selected')).toBe('true');
-
   });
 
   it('should have selectedTabId correctly set on initial load', async () => {
-    const {formComponent, componentDefinitions} = await createFormAndWaitForReady(formConfig);
+    const { formComponent, componentDefinitions } = await createFormAndWaitForReady(formConfig);
     if (!componentDefinitions?.component) {
-      throw new Error("Component definition is not defined");
+      throw new Error('Component definition is not defined');
     }
 
     const mainTabDef = formComponent.getComponentDefByName('main_tab');
     expect(mainTabDef).toBeDefined();
     if (mainTabDef === undefined) {
-      throw new Error("Main tab component is not defined");
+      throw new Error('Main tab component is not defined');
     }
 
-    const mainTab = (mainTabDef.component as TabComponent);
+    const mainTab = mainTabDef.component as TabComponent;
 
     // Verify that selectedTabId is set correctly after initialization
     expect(mainTab.selectedTabId).toBe('tab2');
@@ -389,7 +398,7 @@ describe('TabComponent', () => {
     url.search = '?focusTabId=tab1';
     window.history.replaceState({}, '', url.toString());
 
-    const {fixture, formComponent, componentDefinitions} = await createFormAndWaitForReady(formConfig);
+    const { fixture, formComponent, componentDefinitions } = await createFormAndWaitForReady(formConfig);
     if (!componentDefinitions?.component) {
       throw new Error('Component definition is not defined');
     }
@@ -418,7 +427,7 @@ describe('TabComponent', () => {
     url.search = '?focusTabId=unknown-tab';
     window.history.replaceState({}, '', url.toString());
 
-    const {formComponent, componentDefinitions} = await createFormAndWaitForReady(formConfig);
+    const { formComponent, componentDefinitions } = await createFormAndWaitForReady(formConfig);
     if (!componentDefinitions?.component) {
       throw new Error('Component definition is not defined');
     }
@@ -435,9 +444,9 @@ describe('TabComponent', () => {
   });
 
   it('should mark non-selected tabs as inactive on initial load', async () => {
-    const {fixture, componentDefinitions} = await createFormAndWaitForReady(formConfig);
+    const { fixture, componentDefinitions } = await createFormAndWaitForReady(formConfig);
     if (!componentDefinitions?.component) {
-      throw new Error("Component definition is not defined");
+      throw new Error('Component definition is not defined');
     }
 
     const compiled = fixture.nativeElement as HTMLElement;
@@ -460,9 +469,9 @@ describe('TabComponent', () => {
   });
 
   it('should have all tab buttons rendered on initial load', async () => {
-    const {fixture, componentDefinitions} = await createFormAndWaitForReady(formConfig);
+    const { fixture, componentDefinitions } = await createFormAndWaitForReady(formConfig);
     if (!componentDefinitions?.component) {
-      throw new Error("Component definition is not defined");
+      throw new Error('Component definition is not defined');
     }
 
     const compiled = fixture.nativeElement as HTMLElement;
@@ -473,7 +482,7 @@ describe('TabComponent', () => {
     expect(tabButtons.length).toBe(tabConfig.tabs?.length || 0);
 
     // Verify each button has correct attributes
-    tabConfig.tabs?.forEach((tab) => {
+    tabConfig.tabs?.forEach(tab => {
       const button = compiled.querySelector(`#${tab.name}-tab-button`);
       expect(button).toBeTruthy();
       expect(button?.getAttribute('role')).toBe('tab');
@@ -482,9 +491,9 @@ describe('TabComponent', () => {
   });
 
   it('should have exactly one tab selected despite no "selected" property on initial load', async () => {
-    const {fixture, componentDefinitions} = await createFormAndWaitForReady(formConfigNoSelectedTab);
+    const { fixture, componentDefinitions } = await createFormAndWaitForReady(formConfigNoSelectedTab);
     if (!componentDefinitions?.component) {
-      throw new Error("Component definition is not defined");
+      throw new Error('Component definition is not defined');
     }
 
     const compiled = fixture.nativeElement as HTMLElement;
@@ -502,9 +511,9 @@ describe('TabComponent', () => {
   });
 
   it('should have exactly one tab selected on initial load', async () => {
-    const {fixture, componentDefinitions} = await createFormAndWaitForReady(formConfig);
+    const { fixture, componentDefinitions } = await createFormAndWaitForReady(formConfig);
     if (!componentDefinitions?.component) {
-      throw new Error("Component definition is not defined");
+      throw new Error('Component definition is not defined');
     }
 
     const compiled = fixture.nativeElement as HTMLElement;
@@ -522,22 +531,22 @@ describe('TabComponent', () => {
   });
 
   it('should allow tab switching', async () => {
-    const {fixture, formComponent, componentDefinitions} = await createFormAndWaitForReady(formConfig);
+    const { fixture, formComponent, componentDefinitions } = await createFormAndWaitForReady(formConfig);
     if (!componentDefinitions?.component) {
-      throw new Error("Component definition is not defined");
+      throw new Error('Component definition is not defined');
     }
 
     const compiled = fixture.nativeElement as HTMLElement;
 
-    const tabConfig =  componentDefinitions?.component?.config as TabFieldComponentConfigFrame;
+    const tabConfig = componentDefinitions?.component?.config as TabFieldComponentConfigFrame;
     expect(tabConfig).toBeDefined();
 
     const mainTabDef = formComponent.getComponentDefByName('main_tab');
     expect(mainTabDef).toBeDefined();
     if (mainTabDef === undefined) {
-      throw new Error("Main tab component is not defined");
+      throw new Error('Main tab component is not defined');
     }
-    const mainTab = (mainTabDef.component as TabComponent);
+    const mainTab = mainTabDef.component as TabComponent;
     const selectionResult = mainTab?.selectTab('tab1');
     expect(selectionResult).toBeDefined();
     expect(selectionResult?.changed).toBe(true);
@@ -569,29 +578,27 @@ describe('TabComponent', () => {
   });
 
   it('should not allow tab switching with invalid tab IDs', async () => {
-    const {fixture, formComponent, componentDefinitions} = await createFormAndWaitForReady(formConfig);
+    const { fixture, formComponent, componentDefinitions } = await createFormAndWaitForReady(formConfig);
     if (!componentDefinitions?.component) {
-      throw new Error("Component definition is not defined");
+      throw new Error('Component definition is not defined');
     }
     const compiled = fixture.nativeElement as HTMLElement;
-    const tabConfig =  componentDefinitions?.component?.config as TabFieldComponentConfigFrame;
+    const tabConfig = componentDefinitions?.component?.config as TabFieldComponentConfigFrame;
     expect(tabConfig).toBeDefined();
 
     const mainTabDef = formComponent.getComponentDefByName('main_tab');
     expect(mainTabDef).toBeDefined();
     if (mainTabDef === undefined) {
-      throw new Error("Main tab component is not defined");
+      throw new Error('Main tab component is not defined');
     }
 
-    const mainTab = (mainTabDef.component as TabComponent);
+    const mainTab = mainTabDef.component as TabComponent;
     const selectionResult = mainTab?.selectTab('tab-invalid-id');
     expect(selectionResult).toBeDefined();
     expect(selectionResult?.changed).toBe(false);
     expect(selectionResult?.errorType).toBe(TabSelectionErrorType.INVALID_TAB);
     expect(selectionResult?.selectedWrapper).toBeNull();
-
   });
-
 });
 
 function splitClasses(classes: KeyValueStringNested | KeyValueStringProperty): string[] {

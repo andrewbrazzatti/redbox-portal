@@ -260,7 +260,10 @@ export type { PersistenceIndex, PersistenceIndexInspection } from './persistence
 export { inspectPersistenceIndex, ensurePersistenceIndex, requirePersistenceIndex } from './persistence/indexes.js';
 
 export { PersistenceError } from './persistence/errors.js';
-export type { MigrationExecution, MigrationLedgerRepository } from './persistence/migration/MigrationLedgerRepository.js';
+export type {
+  MigrationExecution,
+  MigrationLedgerRepository,
+} from './persistence/migration/MigrationLedgerRepository.js';
 export {
   initializeMigrationPersistence,
   getMigrationLedgerRepository,

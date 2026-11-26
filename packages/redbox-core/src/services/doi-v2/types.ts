@@ -22,8 +22,7 @@ export interface DoiRunContext {
   profileName?: string;
 }
 
-export interface DoiPublishing extends DoiPublishingConfigData {
-}
+export interface DoiPublishing extends DoiPublishingConfigData {}
 
 export interface ResolvedDoiProfile {
   name: string;

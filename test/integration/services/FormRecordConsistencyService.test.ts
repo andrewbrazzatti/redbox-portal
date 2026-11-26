@@ -1,21 +1,23 @@
-const { portalFixture: fixture } = require("../../helpers/portalFixture.cjs");
+const { portalFixture: fixture } = require('../../helpers/portalFixture.cjs');
 import { csrf } from '../../helpers/csrf';
 import { fixtureCreate, fixtureRemove } from '../../helpers/persistenceFixtures';
 import { Observable, of } from 'rxjs';
 import supertest from 'supertest';
-import { dataRecordProjectedMetadata, dataRecordProjectionForm } from '../../../packages/redbox-core/test/fixtures/metadata-projection.fixtures';
 import {
-  FormsService as FormsModule,
-} from '@researchdatabox/redbox-core';
+  dataRecordProjectedMetadata,
+  dataRecordProjectionForm,
+} from '../../../packages/redbox-core/test/fixtures/metadata-projection.fixtures';
+import { FormsService as FormsModule } from '@researchdatabox/redbox-core';
 import {
   AvailableFormComponentDefinitionFrames,
   FORM_VALIDATOR_EMAIL_REGEXP,
   FormConfigFrame,
   FormValidatorSummaryErrors,
 } from '@researchdatabox/sails-ng-common';
-type BasicRedboxRecord = Parameters<import('../../../packages/redbox-core/dist/forms/FormProjection').FormProjection['compareRecords']>[0];
+type BasicRedboxRecord = Parameters<
+  import('../../../packages/redbox-core/dist/forms/FormProjection').FormProjection['compareRecords']
+>[0];
 import { validateFormRecordValues } from '../../helpers/formValidation';
-
 
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
@@ -53,18 +55,18 @@ describe('The FormRecordConsistencyService', function () {
     ...formModelStandard,
   };
 
-  it("returns permitted Data Locations and Data Manager from the browser metadata endpoint", async function () {
+  it('returns permitted Data Locations and Data Manager from the browser metadata endpoint', async function () {
     const agent = supertest.agent(fixture.server);
     const loginCsrf = await csrf(agent);
     await agent
-      .post("/user/login_local")
+      .post('/user/login_local')
       .set('X-CSRF-Token', loginCsrf)
-      .set("X-Source", "jsclient")
+      .set('X-Source', 'jsclient')
       .send({
-        username: "admin",
-        password: "rbadmin",
-        branding: "default",
-        portal: "rdmp",
+        username: 'admin',
+        password: 'rbadmin',
+        branding: 'default',
+        portal: 'rdmp',
       })
       .expect(200);
 
@@ -72,20 +74,20 @@ describe('The FormRecordConsistencyService', function () {
     const oid = `data-location-projection-${Date.now()}`;
     const getFormByName = fixture.services.FormsService.getFormByName;
     try {
-      await fixtureCreate("Record", {
+      await fixtureCreate('Record', {
         redboxOid: oid,
         metadata: {
           ...dataRecordProjectedMetadata,
-          serverOnly: { internalNote: "never exposed" },
+          serverOnly: { internalNote: 'never exposed' },
         },
         metaMetadata: {
-          type: "dataRecord",
+          type: 'dataRecord',
           form: dataRecordProjectionForm.name,
           brandId: brand.id,
         },
         authorization: {
-          edit: ["admin"],
-          view: ["admin"],
+          edit: ['admin'],
+          view: ['admin'],
           editRoles: [],
           viewRoles: [],
         },
@@ -96,15 +98,12 @@ describe('The FormRecordConsistencyService', function () {
           : getFormByName.call(this, formName, ...args);
       };
 
-      const response = await agent
-        .get(`/default/rdmp/record/metadata/${oid}`)
-        .set("X-Source", "jsclient")
-        .expect(200);
+      const response = await agent.get(`/default/rdmp/record/metadata/${oid}`).set('X-Source', 'jsclient').expect(200);
 
       expect(response.body).to.deep.equal(dataRecordProjectedMetadata);
     } finally {
       fixture.services.FormsService.getFormByName = getFormByName;
-      await fixtureRemove("Record", { redboxOid: oid });
+      await fixtureRemove('Record', { redboxOid: oid });
     }
   });
 
@@ -470,9 +469,7 @@ describe('The FormRecordConsistencyService', function () {
           parent: {
             visible: 'included',
             omitted: 'excluded',
-            children: [
-              { visibleChild: 'included child', omittedChild: 'excluded child' },
-            ],
+            children: [{ visibleChild: 'included child', omittedChild: 'excluded child' }],
           },
         },
         clientFormConfig,
@@ -1005,7 +1002,9 @@ describe('The FormRecordConsistencyService', function () {
           },
         },
       };
-      const expected: (Omit<FormValidatorSummaryErrors, 'lineagePaths'> & { lineagePaths: Omit<FormValidatorSummaryErrors['lineagePaths'], 'layout'> })[] = [
+      const expected: (Omit<FormValidatorSummaryErrors, 'lineagePaths'> & {
+        lineagePaths: Omit<FormValidatorSummaryErrors['lineagePaths'], 'layout'>;
+      })[] = [
         {
           id: 'text_1',
           message: null,

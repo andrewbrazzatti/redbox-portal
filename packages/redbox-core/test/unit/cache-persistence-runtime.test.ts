@@ -36,8 +36,11 @@ describe('cache persistence selection and lifecycle', function () {
   beforeEach(() => {
     stubModule(runtime, 'prismaDatabase').resolves({ orm: {} } as any);
     stubModule(runtime, 'mongoDatabase').resolves({} as any);
-    stubModule(preflight, 'inspectCachePersistence')
-      .resolves({ index: 'ready', mongoMajor: 9, duplicateNameGroups: 0 } as any);
+    stubModule(preflight, 'inspectCachePersistence').resolves({
+      index: 'ready',
+      mongoMajor: 9,
+      duplicateNameGroups: 0,
+    } as any);
   });
   it('defaults to Prisma and rejects every obsolete explicit selector', () => {
     assertPersistenceConfiguration({});
@@ -76,15 +79,32 @@ describe('cache persistence selection and lifecycle', function () {
   });
 
   it('coalesces stop while a later module cleanup fails and retains the original cause', async () => {
-    const app = use(), failure = new Error('existing shutdown failure');
+    const app = use(),
+      failure = new Error('existing shutdown failure');
     let refuse = true;
-    const runtime = new ApplicationRuntime(app, [{ name: 'cacheConsumer', create: () => ({
-      initialize: async () => {}, close: async () => { if (refuse) throw failure; },
-    }) }], { preparePersistence: () => initializeCachePersistence(app) });
+    const runtime = new ApplicationRuntime(
+      app,
+      [
+        {
+          name: 'cacheConsumer',
+          create: () => ({
+            initialize: async () => {},
+            close: async () => {
+              if (refuse) throw failure;
+            },
+          }),
+        },
+      ],
+      { preparePersistence: () => initializeCachePersistence(app) }
+    );
     await runtime.initialize();
     const repository = getCacheEntryRepository(app);
-    const [first, second] = await Promise.all([runtime.stop().catch(error => error), runtime.stop().catch(error => error)]);
-    assert(first instanceof Error); assert.equal(second, first);
+    const [first, second] = await Promise.all([
+      runtime.stop().catch(error => error),
+      runtime.stop().catch(error => error),
+    ]);
+    assert(first instanceof Error);
+    assert.equal(second, first);
     assert.equal(runtime.status().cleanupPending, true);
     assert(runtime.status().persistence.resources.includes('module:cacheConsumer'));
     await assert.rejects(repository.findByName('stale'), /no longer active/);
@@ -95,23 +115,45 @@ describe('cache persistence selection and lifecycle', function () {
   });
 
   it('retains a thrown shutdown failure until retry and then completes cleanup', async () => {
-    const app = use(), failure = new Error('existing cleanup throw');
+    const app = use(),
+      failure = new Error('existing cleanup throw');
     let refuse = true;
-    const runtime = new ApplicationRuntime(app, [{ name: 'cacheConsumer', create: () => ({
-      initialize: async () => {}, close: async () => { if (refuse) throw failure; },
-    }) }], { preparePersistence: () => initializeCachePersistence(app) });
+    const runtime = new ApplicationRuntime(
+      app,
+      [
+        {
+          name: 'cacheConsumer',
+          create: () => ({
+            initialize: async () => {},
+            close: async () => {
+              if (refuse) throw failure;
+            },
+          }),
+        },
+      ],
+      { preparePersistence: () => initializeCachePersistence(app) }
+    );
     await runtime.initialize();
     await assert.rejects(runtime.stop());
     assert.equal(runtime.status().stopFailed, true);
-    refuse = false; await runtime.stop();
+    refuse = false;
+    await runtime.stop();
     assert.throws(() => getCacheEntryRepository(app), /not been initialized/);
   });
 
   it('initialization failure closes persistence before returning the original error', async () => {
-    const app = use(), failure = new Error('original extension failure');
+    const app = use(),
+      failure = new Error('original extension failure');
     const runtime = new ApplicationRuntime(app, [], {
       preparePersistence: () => initializeCachePersistence(app),
-      extensionBootstrap: [{ name: 'broken', run: async () => { throw failure; } }],
+      extensionBootstrap: [
+        {
+          name: 'broken',
+          run: async () => {
+            throw failure;
+          },
+        },
+      ],
     });
     await assert.rejects(runtime.initialize(), error => error === failure);
     assert.throws(() => getCacheEntryRepository(app), /not been initialized/);
@@ -125,7 +167,9 @@ describe('cache persistence selection and lifecycle', function () {
       const app = use();
       const runtime = new ApplicationRuntime(app, [], {
         preparePersistence: () => initializeCachePersistence(app),
-        migrations: async () => { throw failure; },
+        migrations: async () => {
+          throw failure;
+        },
       });
       await assert.rejects(runtime.initialize(), error => error === failure);
       assert.equal(invalid.cause, native);

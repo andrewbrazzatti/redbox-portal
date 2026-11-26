@@ -1,5 +1,5 @@
 import lodash from 'lodash';
-import {LineagePath, LineagePaths, LineagePathsPartial} from "../config/names/naming-helpers.js";
+import { LineagePath, LineagePaths, LineagePathsPartial } from '../config/names/naming-helpers.js';
 
 /**
  * The parameters for a validator error.
@@ -12,7 +12,7 @@ import {LineagePath, LineagePaths, LineagePathsPartial} from "../config/names/na
  */
 export type FormValidatorErrorParams = {
   [key: string]: unknown;
-}
+};
 
 /**
  * The map of validation errors.
@@ -91,20 +91,20 @@ export interface FormValidatorControl {
  * Do not use this on the client-side.
  */
 export class SimpleServerFormValidatorControl implements FormValidatorControl {
-    value: unknown;
+  value: unknown;
 
-    constructor(value: unknown) {
-        this.value = value;
-    }
+  constructor(value: unknown) {
+    this.value = value;
+  }
 
-    get<P extends string | LineagePath>(path: P): FormValidatorControl | null {
-        const result = lodash.get(this.value, path) ?? null;
+  get<P extends string | LineagePath>(path: P): FormValidatorControl | null {
+    const result = lodash.get(this.value, path) ?? null;
 
-        // For debugging:
-        // console.debug(`SimpleServerFormValidatorControl.get path ${JSON.stringify(path)} with result ${JSON.stringify(result)} from value ${JSON.stringify(this.value)}`);
+    // For debugging:
+    // console.debug(`SimpleServerFormValidatorControl.get path ${JSON.stringify(path)} with result ${JSON.stringify(result)} from value ${JSON.stringify(this.value)}`);
 
-        return result;
-    }
+    return result;
+  }
 }
 
 /**
@@ -115,7 +115,7 @@ export class SimpleServerFormValidatorControl implements FormValidatorControl {
  * This is similar to the angular form ValidatorFn interface.
  */
 export interface FormValidatorFn {
-    (control: FormValidatorControl): FormValidatorErrors | null;
+  (control: FormValidatorControl): FormValidatorErrors | null;
 }
 
 /**
@@ -129,7 +129,7 @@ export interface FormAsyncValidatorFn {
   (control: FormValidatorControl): Promise<FormValidatorErrors | null>;
 }
 
-export type FormValidatorFns = {syncDefs: FormValidatorFn[], asyncDefs: FormAsyncValidatorFn[]};
+export type FormValidatorFns = { syncDefs: FormValidatorFn[]; asyncDefs: FormAsyncValidatorFn[] };
 
 /**
  * The validation function creator.
@@ -232,8 +232,7 @@ export interface FormValidatorTargetField {
 /**
  * Form-level validator config that allows specifying a field to 'own' any validation failures.
  */
-export interface FormValidatorTargetFieldConfig extends FormValidatorConfig, FormValidatorTargetField {
-}
+export interface FormValidatorTargetFieldConfig extends FormValidatorConfig, FormValidatorTargetField {}
 
 /**
  * One validator error.
@@ -296,10 +295,10 @@ export interface FormValidatorSummaryErrors {
  * Form validation groups, where the key is the name, and the value is the definition.
  */
 export interface FormValidationGroups {
-    /**
-     * The key is the name of the validation group.
-     */
-    [key: string]: FormValidationGroup;
+  /**
+   * The key is the name of the validation group.
+   */
+  [key: string]: FormValidationGroup;
 }
 
 /**
@@ -307,16 +306,16 @@ export interface FormValidationGroups {
  * which describes the purpose or usage of the group and the initial membership of the group.
  */
 export interface FormValidationGroup {
-    /**
-     * A short description of the purpose or usage of the validation group.
-     */
-    description: string;
-    /**
-     * The approach this validation group uses to specify which validators are included.
-     *
-     * Default is "none".
-     */
-    initialMembership?: FormValidationGroupMembership;
+  /**
+   * A short description of the purpose or usage of the validation group.
+   */
+  description: string;
+  /**
+   * The approach this validation group uses to specify which validators are included.
+   *
+   * Default is "none".
+   */
+  initialMembership?: FormValidationGroupMembership;
 }
 
 /**
@@ -326,11 +325,11 @@ export interface FormValidationGroup {
  * - 'all': Every known / available validator.
  * - 'none': An empty array / no validators.
  */
-export const formValidationGroupMembership = ["all", "none"] as const;
+export const formValidationGroupMembership = ['all', 'none'] as const;
 /**
  * The type for the available form validation group membership approaches.
  */
-export type FormValidationGroupMembership = typeof formValidationGroupMembership[number];
+export type FormValidationGroupMembership = (typeof formValidationGroupMembership)[number];
 
 /**
  * Specify the validation groups to include or exclude.
@@ -338,18 +337,18 @@ export type FormValidationGroupMembership = typeof formValidationGroupMembership
  * The groups will be added or removed from some list of validation groups.
  */
 export interface FormFieldValidationGroup {
-    /**
-     * A list of the validation groups to include / add / enable.
-     *
-     * Default is empty array.
-     * Use when a validator should be included in a group with initial membership of none.
-     */
-    include?: string[];
-    /**
-     * A list of the validation groups to exclude / remove / disable.
-     *
-     * Default is empty array.
-     * Use when a validator should be excluded from a group with initial membership of all.
-     */
-    exclude?: string[];
+  /**
+   * A list of the validation groups to include / add / enable.
+   *
+   * Default is empty array.
+   * Use when a validator should be included in a group with initial membership of none.
+   */
+  include?: string[];
+  /**
+   * A list of the validation groups to exclude / remove / disable.
+   *
+   * Default is empty array.
+   * Use when a validator should be excluded from a group with initial membership of all.
+   */
+  exclude?: string[];
 }

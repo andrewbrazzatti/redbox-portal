@@ -51,9 +51,7 @@ function inlineValues(settings: unknown): ControlledValue[] | undefined {
 
 function isLicense(field: NormalisedField): boolean {
   if (isUnconstrained(lower(field.type))) return false;
-  return classificationTokens(field).some(token =>
-    ['license', 'licence', 'licenses', 'licences'].includes(token)
-  );
+  return classificationTokens(field).some(token => ['license', 'licence', 'licenses', 'licences'].includes(token));
 }
 
 function isCategory(field: NormalisedField): boolean {

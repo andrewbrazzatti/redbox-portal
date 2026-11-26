@@ -8,23 +8,16 @@ import { SiemAdminApiService } from './siem-admin-api.service';
 import { SiemAdminComponent } from './siem-admin.component';
 
 @NgModule({
-  declarations: [
-    SiemAdminComponent
-  ],
-  imports: [
-    BrowserModule,
-    FormsModule,
-    BrowserAnimationsModule,
-    RedboxPortalCoreServicesModule,
-  ],
+  declarations: [SiemAdminComponent],
+  imports: [BrowserModule, FormsModule, BrowserAnimationsModule, RedboxPortalCoreServicesModule],
   providers: [
     SiemAdminApiService,
     {
       provide: APP_BASE_HREF,
       useFactory: (s: PlatformLocation) => trimLastSlashFromUrl(s.getBaseHrefFromDOM()),
-      deps: [PlatformLocation]
-    }
+      deps: [PlatformLocation],
+    },
   ],
-  bootstrap: [SiemAdminComponent]
+  bootstrap: [SiemAdminComponent],
 })
-export class SiemAdminModule { }
+export class SiemAdminModule {}

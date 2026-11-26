@@ -1,7 +1,14 @@
 import { AvailableFieldLayoutDefinitionFrames, AvailableFieldLayoutDefinitionOutlines } from '../dictionary.outline.js';
 import { FieldComponentDefinitionFrame, FieldComponentDefinitionOutline } from '../field-component.outline.js';
 import { FormComponentDefinitionFrame, FormComponentDefinitionOutline } from '../form-component.outline.js';
-import { FieldComponentConfigFrameKindType, FieldComponentConfigKindType, FieldComponentDefinitionFrameKindType, FieldComponentDefinitionKindType, FormComponentDefinitionFrameKindType, FormComponentDefinitionKindType } from '../shared.outline.js';
+import {
+  FieldComponentConfigFrameKindType,
+  FieldComponentConfigKindType,
+  FieldComponentDefinitionFrameKindType,
+  FieldComponentDefinitionKindType,
+  FormComponentDefinitionFrameKindType,
+  FormComponentDefinitionKindType,
+} from '../shared.outline.js';
 import { ContentFieldComponentConfigFrame, ContentFieldComponentConfigOutline } from './content.outline.js';
 
 export const RelatedObjectDataComponentName = 'RelatedObjectDataComponent' as const;
@@ -22,14 +29,16 @@ export interface RelatedObjectDataFieldComponentConfigFrame extends ContentField
   failedOids?: string[];
 }
 
-export interface RelatedObjectDataFieldComponentConfigOutline extends RelatedObjectDataFieldComponentConfigFrame, ContentFieldComponentConfigOutline {}
+export interface RelatedObjectDataFieldComponentConfigOutline
+  extends RelatedObjectDataFieldComponentConfigFrame, ContentFieldComponentConfigOutline {}
 
 export interface RelatedObjectDataFieldComponentDefinitionFrame extends FieldComponentDefinitionFrame {
   class: RelatedObjectDataComponentNameType;
   config?: RelatedObjectDataFieldComponentConfigFrame;
 }
 
-export interface RelatedObjectDataFieldComponentDefinitionOutline extends RelatedObjectDataFieldComponentDefinitionFrame, FieldComponentDefinitionOutline {
+export interface RelatedObjectDataFieldComponentDefinitionOutline
+  extends RelatedObjectDataFieldComponentDefinitionFrame, FieldComponentDefinitionOutline {
   class: RelatedObjectDataComponentNameType;
   config?: RelatedObjectDataFieldComponentConfigOutline;
 }
@@ -40,7 +49,8 @@ export interface RelatedObjectDataFormComponentDefinitionFrame extends FormCompo
   layout?: AvailableFieldLayoutDefinitionFrames;
 }
 
-export interface RelatedObjectDataFormComponentDefinitionOutline extends RelatedObjectDataFormComponentDefinitionFrame, FormComponentDefinitionOutline {
+export interface RelatedObjectDataFormComponentDefinitionOutline
+  extends RelatedObjectDataFormComponentDefinitionFrame, FormComponentDefinitionOutline {
   component: RelatedObjectDataFieldComponentDefinitionOutline;
   model?: never;
   layout?: AvailableFieldLayoutDefinitionOutlines;

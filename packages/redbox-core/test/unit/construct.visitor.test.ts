@@ -306,8 +306,7 @@ describe('Construct Visitor', async () => {
       });
 
       const checkboxTreeConfig = actual.componentDefinitions?.[0]?.component?.config as
-        | Record<string, unknown>
-        | undefined;
+        Record<string, unknown> | undefined;
       expect(checkboxTreeConfig?.labelTemplate).to.equal("{{default (split notation '/' -1) notation}} - {{label}}");
     });
 
@@ -865,8 +864,7 @@ describe('Construct Visitor', async () => {
         const expectedOrcidConfig = expectedDefs.find(componentDef => componentDef.name === 'orcid')?.component
           ?.config as { componentDefinitions?: Array<{ name: string; component: { class: string } }> } | undefined;
         const actualOrcidConfig = actualDefs.find(componentDef => componentDef.name === 'orcid')?.component?.config as
-          | { componentDefinitions?: Array<{ name: string; component: { class: string } }> }
-          | undefined;
+          { componentDefinitions?: Array<{ name: string; component: { class: string } }> } | undefined;
         const expectedOrcidNested = expectedOrcidConfig?.componentDefinitions ?? [];
         const actualOrcidNested = actualOrcidConfig?.componentDefinitions ?? [];
 

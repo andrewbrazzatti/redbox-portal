@@ -28,23 +28,18 @@ import { TemplatePreviewService } from './template-preview/template-preview.serv
     FieldPickerComponent,
     RuleSetEditorComponent,
     RuleEditorComponent,
-    TemplatePreviewComponent
+    TemplatePreviewComponent,
   ],
-  imports: [
-    BrowserModule,
-    FormsModule,
-    RedboxPortalCoreServicesModule,
-    CommonModule
-  ],
+  imports: [BrowserModule, FormsModule, RedboxPortalCoreServicesModule, CommonModule],
   providers: [
     DashboardConfigApiService,
     TemplatePreviewService,
     {
       provide: APP_BASE_HREF,
       useFactory: (s: PlatformLocation) => trimLastSlashFromUrl(s.getBaseHrefFromDOM()),
-      deps: [PlatformLocation]
-    }
+      deps: [PlatformLocation],
+    },
   ],
-  bootstrap: [DashboardConfigEditorComponent]
+  bootstrap: [DashboardConfigEditorComponent],
 })
 export class DashboardConfigEditorModule {}

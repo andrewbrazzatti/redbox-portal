@@ -4,7 +4,11 @@ import { once } from 'node:events';
 import { io, type Socket } from 'socket.io-client';
 import { of } from 'rxjs';
 import { ProgressSockets } from '../../src/http/integrations/progressSockets.js';
-import { initializePersistence, cleanupPersistence, runAcceptedPersistenceWork } from '../../src/persistence/runtime.js';
+import {
+  initializePersistence,
+  cleanupPersistence,
+  runAcceptedPersistenceWork,
+} from '../../src/persistence/runtime.js';
 import type { AuthenticatedActor } from '../../src/authentication/HttpIdentity.js';
 import type { RecordModel } from '../../src/model/storage/RecordModel.js';
 

@@ -1,7 +1,4 @@
-import {
-  AvailableFieldLayoutDefinitionFrames,
-  AvailableFieldLayoutDefinitionOutlines,
-} from '../dictionary.outline.js';
+import { AvailableFieldLayoutDefinitionFrames, AvailableFieldLayoutDefinitionOutlines } from '../dictionary.outline.js';
 import {
   FieldComponentConfigFrame,
   FieldComponentConfigOutline,
@@ -24,8 +21,7 @@ export type RecordMetadataRetrieverComponentNameType = typeof RecordMetadataRetr
 export interface RecordMetadataRetrieverFieldComponentConfigFrame extends FieldComponentConfigFrame {}
 
 export interface RecordMetadataRetrieverFieldComponentConfigOutline
-  extends RecordMetadataRetrieverFieldComponentConfigFrame,
-    FieldComponentConfigOutline {}
+  extends RecordMetadataRetrieverFieldComponentConfigFrame, FieldComponentConfigOutline {}
 
 export interface RecordMetadataRetrieverFieldComponentDefinitionFrame extends FieldComponentDefinitionFrame {
   class: RecordMetadataRetrieverComponentNameType;
@@ -33,8 +29,7 @@ export interface RecordMetadataRetrieverFieldComponentDefinitionFrame extends Fi
 }
 
 export interface RecordMetadataRetrieverFieldComponentDefinitionOutline
-  extends RecordMetadataRetrieverFieldComponentDefinitionFrame,
-    FieldComponentDefinitionOutline {
+  extends RecordMetadataRetrieverFieldComponentDefinitionFrame, FieldComponentDefinitionOutline {
   class: RecordMetadataRetrieverComponentNameType;
   config?: RecordMetadataRetrieverFieldComponentConfigOutline;
 }
@@ -52,8 +47,7 @@ export interface RecordMetadataRetrieverFormComponentDefinitionFrame extends For
  * @see https://github.com/redbox-mint/redbox-portal/wiki/Configuring-Record-Forms
  */
 export interface RecordMetadataRetrieverFormComponentDefinitionOutline
-  extends RecordMetadataRetrieverFormComponentDefinitionFrame,
-    FormComponentDefinitionOutline {
+  extends RecordMetadataRetrieverFormComponentDefinitionFrame, FormComponentDefinitionOutline {
   component: RecordMetadataRetrieverFieldComponentDefinitionOutline;
   model?: never;
   layout?: AvailableFieldLayoutDefinitionOutlines;

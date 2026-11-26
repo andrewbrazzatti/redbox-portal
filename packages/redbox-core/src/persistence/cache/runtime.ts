@@ -8,9 +8,7 @@ import { inspectCachePersistence, requireCacheIndex } from './preflight.js';
 const group = definePersistenceGroup<CacheEntryRepository>('cache', async app => {
   requireCacheIndex(await inspectCachePersistence(app));
   const client = await prismaDatabase(app, 'mongodb');
-  const {
-    PrismaCacheEntryRepository,
-  } = await import('./PrismaCacheEntryRepository.js');
+  const { PrismaCacheEntryRepository } = await import('./PrismaCacheEntryRepository.js');
   return new PrismaCacheEntryRepository(client);
 });
 

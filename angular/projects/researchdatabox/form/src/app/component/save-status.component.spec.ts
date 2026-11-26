@@ -18,18 +18,21 @@ describe('SaveStatusComponent', () => {
   beforeEach(async () => {
     const { translationService } = await createTestbedModule({
       declarations: {
-        "SimpleInputComponent": SimpleInputComponent,
-        "SaveStatusComponent": SaveStatusComponent,
-      }
+        SimpleInputComponent: SimpleInputComponent,
+        SaveStatusComponent: SaveStatusComponent,
+      },
     });
     Object.assign(translationService.translationMap, {
       '@dmpt-form-save-error': 'Error while saving: ',
       '@dmpt-form-save-warning-create': 'The record was saved, but some follow-up processing could not be completed.',
-      '@dmpt-form-save-warning-update': 'Your changes were saved, but some follow-up processing could not be completed.',
+      '@dmpt-form-save-warning-update':
+        'Your changes were saved, but some follow-up processing could not be completed.',
       '@dmpt-form-save-schema-warning': 'Saved, but the record schema check reported a problem.',
       '@dmpt-form-save-advisory': 'Saved. The server reported these suggestions or adjustments:',
-      '@dmpt-form-save-unknown-update': 'We couldn’t confirm whether your changes were saved. Reference: {{requestId}}.',
-      '@storage-workspace-save-warning': 'The storage request could not be completed. Request ID: {{requestId}}. Please contact support for help.',
+      '@dmpt-form-save-unknown-update':
+        'We couldn’t confirm whether your changes were saved. Reference: {{requestId}}.',
+      '@storage-workspace-save-warning':
+        'The storage request could not be completed. Request ID: {{requestId}}. Please contact support for help.',
       '@record-save-save-not-applied': 'The changes were not saved.',
     });
     formConfig = {
@@ -47,23 +50,23 @@ describe('SaveStatusComponent', () => {
           model: {
             class: 'SimpleInputModel',
             config: {
-              value: 'hello world default!'
-            }
+              value: 'hello world default!',
+            },
           },
           component: {
-            class: 'SimpleInputComponent'
-          }
+            class: 'SimpleInputComponent',
+          },
         },
         {
           name: 'save_status',
           component: {
             class: 'SaveStatusComponent',
             config: {
-              successDisplayDurationMs: 3000
-            }
-          }
-        }
-      ]
+              successDisplayDurationMs: 3000,
+            },
+          },
+        },
+      ],
     };
   });
 
@@ -102,11 +105,13 @@ describe('SaveStatusComponent', () => {
 
     spyOn(formComponent, 'saveForm').and.returnValue(new Promise(() => {}));
     const store = TestBed.inject(Store);
-    store.dispatch(FormActions.submitForm({
-      force: true,
-      operation: 'publish',
-      enabledValidationGroups: ['all', 'publish'],
-    }));
+    store.dispatch(
+      FormActions.submitForm({
+        force: true,
+        operation: 'publish',
+        enabledValidationGroups: ['all', 'publish'],
+      })
+    );
     fixture.detectChanges();
     tick();
     fixture.detectChanges();
@@ -134,19 +139,23 @@ describe('SaveStatusComponent', () => {
     const store = TestBed.inject(Store);
     const eventBus = TestBed.inject(FormComponentEventBus);
     spyOn(formComponent, 'saveForm').and.returnValue(new Promise(() => {}));
-    store.dispatch(FormActions.submitForm({
-      force: true,
-      operation: 'publish',
-      enabledValidationGroups: ['all', 'publish'],
-    }));
+    store.dispatch(
+      FormActions.submitForm({
+        force: true,
+        operation: 'publish',
+        enabledValidationGroups: ['all', 'publish'],
+      })
+    );
     fixture.detectChanges();
     await fixture.whenStable();
 
-    eventBus.publish(createFormSaveSuccessEvent({
-      operation: 'create',
-      requestId: '88888888-8888-4888-8888-888888888888',
-      response: { outcome: 'saved-with-warnings' },
-    }));
+    eventBus.publish(
+      createFormSaveSuccessEvent({
+        operation: 'create',
+        requestId: '88888888-8888-4888-8888-888888888888',
+        response: { outcome: 'saved-with-warnings' },
+      })
+    );
     fixture.detectChanges();
     await fixture.whenStable();
 
@@ -165,13 +174,15 @@ describe('SaveStatusComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    eventBus.publish(createFormSaveSuccessEvent({
-      operation: 'update',
-      response: {
-        outcome: 'saved-with-warnings',
-        problems: [{ kind: 'validation', source: 'schema', phase: 'schema', issues: [{ message: 'Type mismatch' }] }],
-      },
-    }));
+    eventBus.publish(
+      createFormSaveSuccessEvent({
+        operation: 'update',
+        response: {
+          outcome: 'saved-with-warnings',
+          problems: [{ kind: 'validation', source: 'schema', phase: 'schema', issues: [{ message: 'Type mismatch' }] }],
+        },
+      })
+    );
     fixture.detectChanges();
     await fixture.whenStable();
 
@@ -189,16 +200,18 @@ describe('SaveStatusComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    eventBus.publish(createFormSaveSuccessEvent({
-      operation: 'update',
-      response: {
-        outcome: 'saved-with-warnings',
-        problems: [
-          { kind: 'validation', source: 'schema', phase: 'schema', issues: [{ message: 'Type mismatch' }] },
-          { kind: 'processing', phase: 'post-save', issues: [{ message: 'Hook failed' }] },
-        ],
-      },
-    }));
+    eventBus.publish(
+      createFormSaveSuccessEvent({
+        operation: 'update',
+        response: {
+          outcome: 'saved-with-warnings',
+          problems: [
+            { kind: 'validation', source: 'schema', phase: 'schema', issues: [{ message: 'Type mismatch' }] },
+            { kind: 'processing', phase: 'post-save', issues: [{ message: 'Hook failed' }] },
+          ],
+        },
+      })
+    );
     fixture.detectChanges();
     await fixture.whenStable();
 
@@ -217,13 +230,17 @@ describe('SaveStatusComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    eventBus.publish(createFormSaveSuccessEvent({
-      operation: 'create',
-      response: {
-        outcome: 'saved',
-        problems: [{ kind: 'validation', source: 'advisory', phase: 'pre-save', issues: [{ message: 'Consider a FoR code' }] }],
-      },
-    }));
+    eventBus.publish(
+      createFormSaveSuccessEvent({
+        operation: 'create',
+        response: {
+          outcome: 'saved',
+          problems: [
+            { kind: 'validation', source: 'advisory', phase: 'pre-save', issues: [{ message: 'Consider a FoR code' }] },
+          ],
+        },
+      })
+    );
     fixture.detectChanges();
     await fixture.whenStable();
 
@@ -243,12 +260,14 @@ describe('SaveStatusComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    eventBus.publish(createFormSaveFailureEvent({
-      error: 'The save could not be confirmed.',
-      operation: 'update',
-      requestId: '99999999-9999-4999-8999-999999999999',
-      response: { outcome: 'unknown' },
-    }));
+    eventBus.publish(
+      createFormSaveFailureEvent({
+        error: 'The save could not be confirmed.',
+        operation: 'update',
+        requestId: '99999999-9999-4999-8999-999999999999',
+        response: { outcome: 'unknown' },
+      })
+    );
     fixture.detectChanges();
     await fixture.whenStable();
 
@@ -270,11 +289,13 @@ describe('SaveStatusComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    eventBus.publish(createFormSaveSuccessEvent({
-      operation: 'create',
-      requestId: '77777777-7777-4777-8777-777777777777',
-      response: { outcome: 'saved-with-warnings' },
-    }));
+    eventBus.publish(
+      createFormSaveSuccessEvent({
+        operation: 'create',
+        requestId: '77777777-7777-4777-8777-777777777777',
+        response: { outcome: 'saved-with-warnings' },
+      })
+    );
     fixture.detectChanges();
     await fixture.whenStable();
 
@@ -288,11 +309,13 @@ describe('SaveStatusComponent', () => {
     const { fixture, formComponent } = await createFormAndWaitForReady(formConfig);
     const eventBus = TestBed.inject(FormComponentEventBus);
 
-    eventBus.publish(createFormSaveSuccessEvent({
-      formScopeId: formComponent.eventScopeId,
-      operation: 'update',
-      response: { outcome: 'saved' },
-    }));
+    eventBus.publish(
+      createFormSaveSuccessEvent({
+        formScopeId: formComponent.eventScopeId,
+        operation: 'update',
+        response: { outcome: 'saved' },
+      })
+    );
     fixture.detectChanges();
     await fixture.whenStable();
 

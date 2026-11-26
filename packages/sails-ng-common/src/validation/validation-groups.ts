@@ -1,8 +1,4 @@
-import {
-  FormFieldValidationGroup,
-  FormValidationGroups,
-  formValidationGroupMembership,
-} from './form.model.js';
+import { FormFieldValidationGroup, FormValidationGroups, formValidationGroupMembership } from './form.model.js';
 import { RecordValidationDiagnostic } from './record-validation.model.js';
 
 /** Initial source used by a validation-group change. */

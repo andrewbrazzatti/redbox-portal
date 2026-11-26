@@ -1,4 +1,9 @@
-import { preparePageRendering, renderPageShell, type PageRenderingInput, type PageRenderingFacts } from './rendering.js';
+import {
+  preparePageRendering,
+  renderPageShell,
+  type PageRenderingInput,
+  type PageRenderingFacts,
+} from './rendering.js';
 import type { Forms } from '../forms/Forms.js';
 import type { Services as Dashboards } from '../dashboards/DashboardTypes.js';
 import type { Services as Reports } from '../queries/Reports.js';
@@ -57,7 +62,11 @@ export const editPage: BrowserPageOperation = async (state): ReturnType<BrowserP
     state.title = 'Create ' + page.t(page.locals.recordType + '-title-label');
   }
 };
-export const dashboardViewPage: BrowserPageOperation = async ({ input, request, page }): ReturnType<BrowserPageOperation> => {
+export const dashboardViewPage: BrowserPageOperation = async ({
+  input,
+  request,
+  page,
+}): ReturnType<BrowserPageOperation> => {
   const definition = input.dashboards.getDashboardView(String(request.routeParameters.dashboardView));
   if (
     !definition?.name ||
@@ -95,7 +104,11 @@ export const dashboardPage: BrowserPageOperation = async ({ input, request, page
       : page.t('edit-dashboard') + ' ' + page.t(page.locals.recordType + '-title-label'),
   });
 };
-export const appConfigPage: BrowserPageOperation = async ({ input, request, page }): ReturnType<BrowserPageOperation> => {
+export const appConfigPage: BrowserPageOperation = async ({
+  input,
+  request,
+  page,
+}): ReturnType<BrowserPageOperation> => {
   const model = await input.configModel(String(request.routeParameters.appConfigId));
   if (!model) return page.error(404);
   Object.assign(page.locals, { configKey: request.routeParameters.appConfigId, formTitle: model.title });

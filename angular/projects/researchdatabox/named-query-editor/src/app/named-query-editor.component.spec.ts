@@ -22,19 +22,33 @@ class I18NextPipeStub implements PipeTransform {
 }
 
 class NamedQueryApiServiceStub {
-  async waitForInit(): Promise<this> { return this; }
-  async list(): Promise<NamedQueryDefinition[]> { return []; }
-  async getCollections(): Promise<string[]> { return ['record', 'user']; }
+  async waitForInit(): Promise<this> {
+    return this;
+  }
+  async list(): Promise<NamedQueryDefinition[]> {
+    return [];
+  }
+  async getCollections(): Promise<string[]> {
+    return ['record', 'user'];
+  }
   async get(_name: string): Promise<NamedQueryDefinition> {
     return { name: _name, collectionName: 'c1', mongoQuery: {}, queryParams: {}, resultObjectMapping: {} };
   }
-  async create(_data: NamedQueryDefinition): Promise<{ name: string }> { return { name: _data.name || '' }; }
-  async update(_name: string, _data: NamedQueryDefinition): Promise<{ name: string }> { return { name: _name }; }
-  async delete(_name: string): Promise<{ name: string }> { return { name: _name }; }
+  async create(_data: NamedQueryDefinition): Promise<{ name: string }> {
+    return { name: _data.name || '' };
+  }
+  async update(_name: string, _data: NamedQueryDefinition): Promise<{ name: string }> {
+    return { name: _name };
+  }
+  async delete(_name: string): Promise<{ name: string }> {
+    return { name: _name };
+  }
 }
 
 class TranslationServiceStub {
-  async waitForInit(): Promise<this> { return this; }
+  async waitForInit(): Promise<this> {
+    return this;
+  }
   t(value: string, defaultValue?: string, options?: Record<string, unknown>): string {
     const template = defaultValue || value;
     if (!options) {
@@ -58,15 +72,15 @@ describe('NamedQueryEditorComponent', () => {
         SortEditorComponent,
         MongoQueryEditorComponent,
         RelatedFilterEditorComponent,
-        I18NextPipeStub
+        I18NextPipeStub,
       ],
       imports: [FormsModule, A11yModule],
       providers: [
         { provide: APP_BASE_HREF, useValue: '/' },
         { provide: NamedQueryApiService, useClass: NamedQueryApiServiceStub },
         { provide: TranslationService, useClass: TranslationServiceStub },
-        LoggerService
-      ]
+        LoggerService,
+      ],
     }).compileComponents();
   });
 
@@ -90,7 +104,13 @@ describe('NamedQueryEditorComponent', () => {
   it('keeps a legacy collection value selectable in the detail dropdown', () => {
     const detail = new NqDetailComponent();
     detail.collections = ['record', 'user'];
-    detail.draft = { name: 'q', collectionName: 'legacyCollection', mongoQuery: {}, queryParams: {}, resultObjectMapping: {} };
+    detail.draft = {
+      name: 'q',
+      collectionName: 'legacyCollection',
+      mongoQuery: {},
+      queryParams: {},
+      resultObjectMapping: {},
+    };
     expect(detail.collectionOptions).toEqual(['legacyCollection', 'record', 'user']);
   });
 
@@ -102,7 +122,7 @@ describe('NamedQueryEditorComponent', () => {
     spyOn(api, 'list').and.resolveTo([
       { name: 'q1', collectionName: 'c1', mongoQuery: {}, queryParams: {}, resultObjectMapping: {} },
       { name: 'q2', collectionName: 'c1', mongoQuery: {}, queryParams: {}, resultObjectMapping: {} },
-      { name: 'q3', collectionName: 'c2', mongoQuery: {}, queryParams: {}, resultObjectMapping: {} }
+      { name: 'q3', collectionName: 'c2', mongoQuery: {}, queryParams: {}, resultObjectMapping: {} },
     ]);
 
     fixture.detectChanges();
@@ -119,7 +139,7 @@ describe('NamedQueryEditorComponent', () => {
 
     spyOn(api, 'list').and.resolveTo([
       { name: 'alpha', collectionName: 'c1', mongoQuery: {}, queryParams: {}, resultObjectMapping: {} },
-      { name: 'beta', collectionName: 'c2', mongoQuery: {}, queryParams: {}, resultObjectMapping: {} }
+      { name: 'beta', collectionName: 'c2', mongoQuery: {}, queryParams: {}, resultObjectMapping: {} },
     ]);
 
     fixture.detectChanges();
@@ -171,7 +191,13 @@ describe('NamedQueryEditorComponent', () => {
 
     component.isEditModalOpen = true;
     component.isNew = true;
-    component.draft = { name: 'foo/bar', collectionName: 'records', mongoQuery: {}, queryParams: {}, resultObjectMapping: {} };
+    component.draft = {
+      name: 'foo/bar',
+      collectionName: 'records',
+      mongoQuery: {},
+      queryParams: {},
+      resultObjectMapping: {},
+    };
     expect(component.canSave).toBeFalse();
 
     component.draft.name = 'valid_name-123';
@@ -188,7 +214,7 @@ describe('NamedQueryEditorComponent', () => {
       collectionName: 'c1',
       mongoQuery: { a: 1 },
       queryParams: { p: { type: 'string', path: 'path', whenUndefined: 'ignore' } },
-      resultObjectMapping: { r: 'v' }
+      resultObjectMapping: { r: 'v' },
     });
 
     fixture.detectChanges();
@@ -221,7 +247,7 @@ describe('NamedQueryEditorComponent', () => {
 
     const createSpy = spyOn(api, 'create').and.resolveTo({ name: 'new-query' });
     spyOn(api, 'list').and.resolveTo([
-      { name: 'new-query', collectionName: 'records', mongoQuery: {}, queryParams: {}, resultObjectMapping: {} }
+      { name: 'new-query', collectionName: 'records', mongoQuery: {}, queryParams: {}, resultObjectMapping: {} },
     ]);
 
     fixture.detectChanges();
@@ -244,7 +270,7 @@ describe('NamedQueryEditorComponent', () => {
 
     const updateSpy = spyOn(api, 'update').and.resolveTo({ name: 'existing' });
     spyOn(api, 'list').and.resolveTo([
-      { name: 'existing', collectionName: 'records', mongoQuery: {}, queryParams: {}, resultObjectMapping: {} }
+      { name: 'existing', collectionName: 'records', mongoQuery: {}, queryParams: {}, resultObjectMapping: {} },
     ]);
 
     fixture.detectChanges();
@@ -252,7 +278,13 @@ describe('NamedQueryEditorComponent', () => {
 
     component.isNew = false;
     component.isEditModalOpen = true;
-    component.draft = { name: 'existing', collectionName: 'records', mongoQuery: {}, queryParams: {}, resultObjectMapping: {} };
+    component.draft = {
+      name: 'existing',
+      collectionName: 'records',
+      mongoQuery: {},
+      queryParams: {},
+      resultObjectMapping: {},
+    };
     await component.save();
 
     expect(updateSpy).toHaveBeenCalledWith('existing', jasmine.any(Object));
@@ -281,7 +313,13 @@ describe('NamedQueryEditorComponent', () => {
 
     component.isNew = true;
     component.isEditModalOpen = true;
-    component.draft = { name: 'collections', collectionName: 'records', mongoQuery: {}, queryParams: {}, resultObjectMapping: {} };
+    component.draft = {
+      name: 'collections',
+      collectionName: 'records',
+      mongoQuery: {},
+      queryParams: {},
+      resultObjectMapping: {},
+    };
     await component.save();
 
     expect(component.error).toContain('reserved');
@@ -295,7 +333,13 @@ describe('NamedQueryEditorComponent', () => {
 
     component.isNew = true;
     component.isEditModalOpen = true;
-    component.draft = { name: 'foo/bar', collectionName: 'records', mongoQuery: {}, queryParams: {}, resultObjectMapping: {} };
+    component.draft = {
+      name: 'foo/bar',
+      collectionName: 'records',
+      mongoQuery: {},
+      queryParams: {},
+      resultObjectMapping: {},
+    };
     await component.save();
 
     expect(component.error).toContain('URL safe');
@@ -368,7 +412,13 @@ describe('NamedQueryEditorComponent', () => {
     fixture.detectChanges();
     await component.waitForInit();
 
-    component.selectedQuery = { name: 'q1', collectionName: 'c', mongoQuery: {}, queryParams: {}, resultObjectMapping: {} };
+    component.selectedQuery = {
+      name: 'q1',
+      collectionName: 'c',
+      mongoQuery: {},
+      queryParams: {},
+      resultObjectMapping: {},
+    };
     component.isEditModalOpen = true;
     component.requestDelete('q1');
     await component.confirmDelete();
@@ -494,7 +544,7 @@ describe('NamedQueryEditorComponent', () => {
     spyOn(api, 'list').and.resolveTo([
       { name: 'q1', collectionName: 'c1', mongoQuery: {}, queryParams: {}, resultObjectMapping: {} },
       { name: 'q2', collectionName: undefined as any, mongoQuery: {}, queryParams: {}, resultObjectMapping: {} },
-      { name: 'q3', collectionName: '', mongoQuery: {}, queryParams: {}, resultObjectMapping: {} }
+      { name: 'q3', collectionName: '', mongoQuery: {}, queryParams: {}, resultObjectMapping: {} },
     ]);
 
     fixture.detectChanges();
@@ -511,7 +561,13 @@ describe('NamedQueryEditorComponent', () => {
 
     component.isEditModalOpen = false;
     component.isNew = true;
-    component.draft = { name: 'test', collectionName: 'records', mongoQuery: {}, queryParams: {}, resultObjectMapping: {} };
+    component.draft = {
+      name: 'test',
+      collectionName: 'records',
+      mongoQuery: {},
+      queryParams: {},
+      resultObjectMapping: {},
+    };
     expect(component.canSave).toBeFalse();
   });
 
@@ -523,7 +579,13 @@ describe('NamedQueryEditorComponent', () => {
 
     component.isNew = false;
     component.isEditModalOpen = true;
-    component.draft = { name: 'existing', collectionName: '', mongoQuery: {}, queryParams: {}, resultObjectMapping: {} };
+    component.draft = {
+      name: 'existing',
+      collectionName: '',
+      mongoQuery: {},
+      queryParams: {},
+      resultObjectMapping: {},
+    };
     await component.save();
 
     expect(component.error).toContain('Collection name is required');
@@ -536,7 +598,7 @@ describe('NamedQueryEditorComponent', () => {
 
     spyOn(api, 'list').and.resolveTo([
       { name: 'alpha', collectionName: 'special', mongoQuery: {}, queryParams: {}, resultObjectMapping: {} },
-      { name: 'beta', collectionName: 'normal', mongoQuery: {}, queryParams: {}, resultObjectMapping: {} }
+      { name: 'beta', collectionName: 'normal', mongoQuery: {}, queryParams: {}, resultObjectMapping: {} },
     ]);
 
     fixture.detectChanges();
@@ -571,7 +633,7 @@ describe('NamedQueryEditorComponent', () => {
       queryParams: undefined,
       resultObjectMapping: undefined,
       sort: undefined,
-      relatedRecordFilters: undefined
+      relatedRecordFilters: undefined,
     });
     expect(result.mongoQuery).toEqual({});
     expect(result.queryParams).toEqual({});
@@ -594,7 +656,7 @@ describe('NamedQueryEditorComponent', () => {
       resultObjectMapping: undefined,
       sort: [],
       expandRelations: true,
-      relatedRecordFilters: []
+      relatedRecordFilters: [],
     });
     expect(result.name).toBeUndefined();
     expect(result.collectionName).toBe('');

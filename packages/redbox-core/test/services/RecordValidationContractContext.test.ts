@@ -38,10 +38,21 @@ const candidateDependentBranch = {
 describe('RecordValidationService contract-context parity', function () {
   let config: any;
   beforeEach(function () {
-    config = { recordValidation: { mode: 'enforce', timeoutMs: 5000 }, recordSchema: { enabled: true, unknownProperties: 'allow' } };
+    config = {
+      recordValidation: { mode: 'enforce', timeoutMs: 5000 },
+      recordSchema: { enabled: true, unknownProperties: 'allow' },
+    };
   });
   function createValidation(dependencies: any) {
-    return new RecordValidation({ config, log: console as any, readers: dependencies, html: { sanitizeWithProfile: value => value, htmlSanitizationMode: () => 'sanitize' } }, dependencies);
+    return new RecordValidation(
+      {
+        config,
+        log: console as any,
+        readers: dependencies,
+        html: { sanitizeWithProfile: value => value, htmlSanitizationMode: () => 'sanitize' },
+      },
+      dependencies
+    );
   }
 
   it('selects the same create form, stage, operation, and mode as validation', async function () {

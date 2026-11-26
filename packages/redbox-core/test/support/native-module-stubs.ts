@@ -8,16 +8,19 @@ const slots = new WeakMap<Function, Slot>();
 
 export function bindModuleMethod(original: Function, update: (method: Function) => void): void {
   // Reflect Sinon replacement and restoration into the ESM live binding.
-  const slot = new Proxy({ invoke: original }, {
-    defineProperty(target, key, descriptor) {
-      const updated = Reflect.defineProperty(target, key, descriptor);
-      if (updated && key === 'invoke') {
-        update(target.invoke);
-        slots.set(target.invoke, slot);
-      }
-      return updated;
-    },
-  });
+  const slot = new Proxy(
+    { invoke: original },
+    {
+      defineProperty(target, key, descriptor) {
+        const updated = Reflect.defineProperty(target, key, descriptor);
+        if (updated && key === 'invoke') {
+          update(target.invoke);
+          slots.set(target.invoke, slot);
+        }
+        return updated;
+      },
+    }
+  );
   slots.set(original, slot);
 }
 

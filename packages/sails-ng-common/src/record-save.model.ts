@@ -41,18 +41,12 @@ export type RecordSaveProblemKind = (typeof RECORD_SAVE_PROBLEM_KINDS)[number];
 export type RecordSaveProblemSource = 'schema';
 
 export type RecordSaveLifecyclePhase =
-  | 'pre-save'
-  | 'persistence'
-  | 'attachments'
-  | 'post-save'
-  | 'response'
-  | 'transport';
+  'pre-save' | 'persistence' | 'attachments' | 'post-save' | 'response' | 'transport';
 export type RecordSavePhase = 'schema' | RecordSaveLifecyclePhase;
 
 export type RecordSaveValidatorParameterPrimitive = string | number | boolean | null;
 export type RecordSaveValidatorParameterValue =
-  | RecordSaveValidatorParameterPrimitive
-  | RecordSaveValidatorParameterPrimitive[];
+  RecordSaveValidatorParameterPrimitive | RecordSaveValidatorParameterPrimitive[];
 export type RecordSaveValidatorParameters = Record<string, RecordSaveValidatorParameterValue>;
 
 export const RECORD_SAVE_VALIDATOR_PARAMETER_LIMITS = {
@@ -380,8 +374,10 @@ export function isRecordSaveComplete(result: Pick<RecordSaveResult, 'outcome' | 
   }
   if (result.outcome === 'saved') return true;
   if (result.outcome !== 'saved-with-warnings') return false;
-  return result.problems.length > 0 &&
-    result.problems.every(problem => problem.source === 'schema' || problem.source === 'advisory');
+  return (
+    result.problems.length > 0 &&
+    result.problems.every(problem => problem.source === 'schema' || problem.source === 'advisory')
+  );
 }
 
 export type StorageMutationApplicationState = 'applied' | 'not-applied' | 'unknown';

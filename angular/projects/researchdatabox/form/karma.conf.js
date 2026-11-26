@@ -10,7 +10,7 @@ module.exports = function (config) {
       require('karma-jasmine-html-reporter'),
       require('karma-junit-reporter'),
       require('karma-coverage'),
-      require('@angular-devkit/build-angular/plugins/karma')
+      require('@angular-devkit/build-angular/plugins/karma'),
     ],
     client: {
       // Set CI mode for reduced logging verbosity
@@ -24,22 +24,18 @@ module.exports = function (config) {
         // intermittently stall after all specs have reported success.
         random: !isCI,
       },
-      clearContext: false // leave Jasmine Spec Runner output visible in browser
+      clearContext: false, // leave Jasmine Spec Runner output visible in browser
     },
     jasmineHtmlReporter: {
-      suppressAll: true // removes the duplicated traces
+      suppressAll: true, // removes the duplicated traces
     },
     coverageReporter: {
       dir: require('path').join(__dirname, './coverage/'),
       subdir: '.',
-      reporters: [
-        { type: 'html' },
-        { type: 'text-summary' },
-        { type: 'json' }
-      ]
+      reporters: [{ type: 'html' }, { type: 'text-summary' }, { type: 'json' }],
     },
     junitReporter: {
-      outputDir: require('path').join(__dirname, '../../../../.tmp/junit/frontend-form')
+      outputDir: require('path').join(__dirname, '../../../../.tmp/junit/frontend-form'),
     },
     reporters: ['progress', 'kjhtml', 'junit'],
     port: 9876,
@@ -55,11 +51,19 @@ module.exports = function (config) {
         base: 'ChromeHeadless',
         // URL-driven form tests repeatedly call history.replaceState. Chromium
         // otherwise silently ignores updates after 200 rapid navigations.
-        flags: ['--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-ipc-flooding-protection']
-      }
+        flags: [
+          '--no-sandbox',
+          '--disable-gpu',
+          '--disable-dev-shm-usage',
+          '--disable-background-timer-throttling',
+          '--disable-backgrounding-occluded-windows',
+          '--disable-renderer-backgrounding',
+          '--disable-ipc-flooding-protection',
+        ],
+      },
     },
     browsers: isCI ? ['ChromeHeadlessNoSandbox'] : ['Chrome'],
     singleRun: isCI,
-    restartOnFileChange: !isCI
+    restartOnFileChange: !isCI,
   });
 };

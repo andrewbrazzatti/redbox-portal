@@ -22,7 +22,14 @@ describe('cache Prisma errors at the preview API boundary', function () {
     const reject = async () => {
       throw error;
     };
-    return { orm: { cacheentry: { where: () => ({ first: reject, updateAndCount: reject, deleteAndCount: reject }), create: reject } } } as unknown as CorePrismaClient;
+    return {
+      orm: {
+        cacheentry: {
+          where: () => ({ first: reject, updateAndCount: reject, deleteAndCount: reject }),
+          create: reject,
+        },
+      },
+    } as unknown as CorePrismaClient;
   };
   for (const [name, operation] of Object.entries(operations)) {
     for (const code of [18, 121]) {

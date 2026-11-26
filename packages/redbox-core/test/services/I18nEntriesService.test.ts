@@ -11,7 +11,12 @@ import('chai').then(mod => (expect = mod.expect));
 import * as sinon from 'sinon';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture, createQueryObject } from './testHelper.js';
+import {
+  installRepositoryFixtures,
+  restoreRepositoryFixtures,
+  createDomainFixture,
+  createQueryObject,
+} from './testHelper.js';
 
 describe('I18nEntriesService', function () {
   let fixture: any;
@@ -69,7 +74,23 @@ describe('I18nEntriesService', function () {
     };
 
     const { I18nEntries } = require('../../src/services/I18nEntriesService');
-    I18nEntriesService = new I18nEntries({ repository: configurationFixtures(), log: fixture.log, get allowedClasses() { return fixture.config.i18n.editor?.allowedClasses; }, localesDirectory: path.join(fixture.config.appPath, 'language-defaults'), get namespaces() { return fixture.config.i18n.next.init.ns; }, get supportedLanguages() { return fixture.config.i18n.next.init.supportedLngs; }, getBrand: (name: string) => collaborators.BrandingService.getBrand(name), getBrandById: (id: string) => collaborators.BrandingService.getBrandById(id), reloadResources: (id: string) => collaborators.TranslationService.reloadResources(id) });
+    I18nEntriesService = new I18nEntries({
+      repository: configurationFixtures(),
+      log: fixture.log,
+      get allowedClasses() {
+        return fixture.config.i18n.editor?.allowedClasses;
+      },
+      localesDirectory: path.join(fixture.config.appPath, 'language-defaults'),
+      get namespaces() {
+        return fixture.config.i18n.next.init.ns;
+      },
+      get supportedLanguages() {
+        return fixture.config.i18n.next.init.supportedLngs;
+      },
+      getBrand: (name: string) => collaborators.BrandingService.getBrand(name),
+      getBrandById: (id: string) => collaborators.BrandingService.getBrandById(id),
+      reloadResources: (id: string) => collaborators.TranslationService.reloadResources(id),
+    });
     testLocalesDir = path.join(fixture.config.appPath, 'language-defaults');
     fs.rmSync(fixture.config.appPath, { recursive: true, force: true });
   });
@@ -532,13 +553,25 @@ describe('I18nEntriesService', function () {
         expect(mockI18nBundle.findOne.calledOnceWithExactly({ uid: 'brand-1:en:ns' })).to.be.true;
         expect(mockI18nBundle.updateOne.calledOnceWithExactly({ id: 'stored-bundle' })).to.be.true;
         expect(mockI18nBundle.updateOne.firstCall.returnValue.set.firstCall.args[0].data).to.deep.equal({
-          section: { title: 'Custom', storedOnly: 'Keep', added: 'New', html: '<p>Safe</p>', nullish: 'section.nullish' },
+          section: {
+            title: 'Custom',
+            storedOnly: 'Keep',
+            added: 'New',
+            html: '<p>Safe</p>',
+            nullish: 'section.nullish',
+          },
           unrelated: 'Retained',
         });
         const records = mockI18nTranslation.createEach.firstCall.args[0];
-        expect(records.map((record: Record<string, any>) => record.key)).to.deep.equal(['section.added', 'section.html', 'section.nullish']);
+        expect(records.map((record: Record<string, any>) => record.key)).to.deep.equal([
+          'section.added',
+          'section.html',
+          'section.nullish',
+        ]);
         expect(records.every((record: Record<string, any>) => record.bundle === 'stored-bundle')).to.be.true;
-        expect(records.find((record: Record<string, any>) => record.key === 'section.html').value).to.equal('<p>Safe</p>');
+        expect(records.find((record: Record<string, any>) => record.key === 'section.html').value).to.equal(
+          '<p>Safe</p>'
+        );
         expect(stored.data.section).to.deep.equal({ title: 'Custom', storedOnly: 'Keep' });
         expect(data.section.html).to.contain('onclick=');
       });
@@ -549,14 +582,26 @@ describe('I18nEntriesService', function () {
       mockI18nTranslation.find.resolves([]);
 
       await I18nEntriesService.syncEntriesFromBundle({
-        branding: 'brand-1', locale: 'en', namespace: 'ns', data: { key: 'Value', empty: '' },
+        branding: 'brand-1',
+        locale: 'en',
+        namespace: 'ns',
+        data: { key: 'Value', empty: '' },
       });
 
-      expect(mockI18nBundle.create.calledOnceWithExactly({
-        branding: 'brand-1', locale: 'en', namespace: 'ns', data: { key: 'Value', empty: '' },
-      })).to.be.true;
+      expect(
+        mockI18nBundle.create.calledOnceWithExactly({
+          branding: 'brand-1',
+          locale: 'en',
+          namespace: 'ns',
+          data: { key: 'Value', empty: '' },
+        })
+      ).to.be.true;
       expect(mockI18nBundle.create.calledBefore(mockI18nTranslation.createEach)).to.be.true;
-      expect(mockI18nTranslation.createEach.firstCall.args[0].every((record: Record<string, any>) => record.bundle === 'new-bundle')).to.be.true;
+      expect(
+        mockI18nTranslation.createEach.firstCall.args[0].every(
+          (record: Record<string, any>) => record.bundle === 'new-bundle'
+        )
+      ).to.be.true;
       expect(mockI18nBundle.updateOne.called).to.be.false;
     });
 
@@ -570,13 +615,17 @@ describe('I18nEntriesService', function () {
       };
       sinon.stub(I18nEntriesService, 'loadCentralizedMeta').resolves({ html: { contentFormat: 'html' } });
       mockI18nBundle.findOne.resolves(stored);
-      mockI18nBundle.updateOne.returns({ set: sinon.stub().callsFake(async ({ data }) => {
-        stored.data = data;
-        return stored;
-      }) });
-      mockI18nTranslation.find.onFirstCall().resolves([]).onSecondCall().resolves([
-        { key: 'html', value: '<p>Safe</p>', contentFormat: 'html' },
-      ]);
+      mockI18nBundle.updateOne.returns({
+        set: sinon.stub().callsFake(async ({ data }) => {
+          stored.data = data;
+          return stored;
+        }),
+      });
+      mockI18nTranslation.find
+        .onFirstCall()
+        .resolves([])
+        .onSecondCall()
+        .resolves([{ key: 'html', value: '<p>Safe</p>', contentFormat: 'html' }]);
       const failure = new Error('private-entry-provider-secret');
       mockI18nTranslation.createEach.onFirstCall().rejects(failure).onSecondCall().resolves([]);
       let rejected: unknown;
@@ -586,12 +635,18 @@ describe('I18nEntriesService', function () {
         rejected = error;
       }
       expect(rejected).to.equal(failure);
-      expect(['warn', 'debug'].flatMap(level => fixture.log[level].getCalls()).some(call => call.args.some((arg: any) => String(arg).includes('private-entry-provider-secret')))).to.equal(false);
+      expect(
+        ['warn', 'debug']
+          .flatMap(level => fixture.log[level].getCalls())
+          .some(call => call.args.some((arg: any) => String(arg).includes('private-entry-provider-secret')))
+      ).to.equal(false);
       expect(stored.data).to.deep.equal({ html: '<p>Safe</p>', nullish: 'nullish' });
 
       await I18nEntriesService.syncEntriesFromBundle(stored);
 
-      expect(mockI18nTranslation.createEach.secondCall.args[0].map((record: Record<string, any>) => record.key)).to.deep.equal(['nullish']);
+      expect(
+        mockI18nTranslation.createEach.secondCall.args[0].map((record: Record<string, any>) => record.key)
+      ).to.deep.equal(['nullish']);
       expect(mockI18nBundle.updateOne.calledOnce).to.be.true;
       expect(stored.data.html).to.equal('<p>Safe</p>');
     });
@@ -611,7 +666,10 @@ describe('I18nEntriesService', function () {
         let rejected: unknown;
         try {
           await I18nEntriesService.syncEntriesFromBundle({
-            branding: 'brand-1', locale: 'en', namespace: 'ns', data: { added: 'New' },
+            branding: 'brand-1',
+            locale: 'en',
+            namespace: 'ns',
+            data: { added: 'New' },
           });
         } catch (error) {
           rejected = error;
@@ -777,7 +835,7 @@ describe('I18nEntriesService', function () {
       }
       const calls = (fixture.log.warn as sinon.SinonStub).getCalls();
       expect(calls.length).to.equal(2);
-      expect(calls.some((call) => call.args.some((arg) => String(arg).includes('secret-entry')))).to.equal(false);
+      expect(calls.some(call => call.args.some(arg => String(arg).includes('secret-entry')))).to.equal(false);
     } finally {
       for (const filename of ['meta.json', 'language-names.json'])
         fs.rmSync(path.join(testLocalesDir, filename), { force: true });

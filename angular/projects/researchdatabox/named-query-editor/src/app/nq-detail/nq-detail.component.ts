@@ -8,7 +8,7 @@ export type NqDetailTab = 'basics' | 'mongo' | 'params' | 'mappings' | 'sort';
   templateUrl: './nq-detail.component.html',
   styleUrls: ['./nq-detail.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class NqDetailComponent {
   @Input() draft!: NamedQueryDefinition;

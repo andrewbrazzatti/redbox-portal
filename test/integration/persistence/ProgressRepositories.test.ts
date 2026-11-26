@@ -1,4 +1,4 @@
-const { portalFixture: fixture } = require("../../helpers/portalFixture.cjs");
+const { portalFixture: fixture } = require('../../helpers/portalFixture.cjs');
 import assert from 'node:assert/strict';
 import { firstValueFrom } from 'rxjs';
 import { getProgressRepositories } from '@researchdatabox/redbox-core';
@@ -25,7 +25,10 @@ describe('J1 progress/workspace persistence through the selected backend', () =>
       assert.equal(read[0].relatedRecordId, 'p5-opaque-oid');
       assert.equal(read[0].currentIdx, 0);
       await firstValueFrom(
-        fixture.services.AsynchsService.update({ id }, { currentIdx: 2, metadata: { result: { done: true }, failures: [] } })
+        fixture.services.AsynchsService.update(
+          { id },
+          { currentIdx: 2, metadata: { result: { done: true }, failures: [] } }
+        )
       );
       const finished = await firstValueFrom(fixture.services.AsynchsService.finish(id));
       assert.equal(finished[0].status, 'finished');
@@ -50,9 +53,16 @@ describe('J1 progress/workspace persistence through the selected backend', () =>
     const id = String(row.id);
     try {
       await workspaces.reviseStatus(id, { status: 'pending' });
-      assert((await firstValueFrom<{ id: string }[]>(fixture.services.WorkspaceAsyncService.pending())).some(r => r.id === id));
+      assert(
+        (await firstValueFrom<{ id: string }[]>(fixture.services.WorkspaceAsyncService.pending())).some(
+          r => r.id === id
+        )
+      );
       const rows = await firstValueFrom(
-        fixture.services.WorkspaceAsyncService.update(id, { status: 'finished', message: { result: false, failures: [] } })
+        fixture.services.WorkspaceAsyncService.update(id, {
+          status: 'finished',
+          message: { result: false, failures: [] },
+        })
       );
       assert.equal(rows[0].status, 'finished');
       assert(rows[0].date_completed);

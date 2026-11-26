@@ -1,4 +1,4 @@
-const { portalFixture: fixture } = require("../../helpers/portalFixture.cjs");
+const { portalFixture: fixture } = require('../../helpers/portalFixture.cjs');
 import assert from 'node:assert/strict';
 import { getHarvestRepositories, createRecordSaveContext } from '@researchdatabox/redbox-core';
 
@@ -13,7 +13,11 @@ describe('J2 harvest lineage through the selected backend', () => {
       sourceRunId: `p5-${Date.now()}`,
       startedAt: new Date().toISOString(),
     });
-    try { assert.equal((await repo.findRun({ id: row.id, brandId: brand.id }))?.id, row.id); } finally { await repo.removeRun(row.id!); }
+    try {
+      assert.equal((await repo.findRun({ id: row.id, brandId: brand.id }))?.id, row.id);
+    } finally {
+      await repo.removeRun(row.id!);
+    }
   });
   it('keeps tracked failure/retry lineage and increments the duplicate count without reprocessing records', async () => {
     const brand = fixture.services.BrandingService.getDefault();

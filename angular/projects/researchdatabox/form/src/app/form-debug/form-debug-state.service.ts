@@ -5,19 +5,19 @@ import { LineagePaths } from '@researchdatabox/sails-ng-common';
 import { FormComponentEvent, FormComponentEventType } from '../form-state/events/form-component-event.types';
 
 export type DebugInfo = {
-  id: string,
-  kind: 'form' | 'layout' | 'component',
-  class: string,
-  status: string,
-  name: string,
-  lineagePaths?: LineagePaths,
-  componentAttributes?: Record<string, unknown>,
-  layoutAttributes?: Record<string, unknown>,
-  modelAttributes?: Record<string, unknown>,
-  componentsLoaded?: boolean,
-  viewInitialised?: boolean,
-  isReady?: boolean,
-  children?: DebugInfo[]
+  id: string;
+  kind: 'form' | 'layout' | 'component';
+  class: string;
+  status: string;
+  name: string;
+  lineagePaths?: LineagePaths;
+  componentAttributes?: Record<string, unknown>;
+  layoutAttributes?: Record<string, unknown>;
+  modelAttributes?: Record<string, unknown>;
+  componentsLoaded?: boolean;
+  viewInitialised?: boolean;
+  isReady?: boolean;
+  children?: DebugInfo[];
 };
 
 export type DebugEventItem = {
@@ -81,14 +81,24 @@ export class FormDebugStateService implements OnDestroy {
     const sourceFilter = this.debugEventFilterSourceId().trim().toLowerCase();
     const sortField = this.debugEventSortField();
     const sortDirection = this.debugEventSortDirection();
-    const filtered = this.debugEvents().filter((event) => {
+    const filtered = this.debugEvents().filter(event => {
       if (typeFilter && event.type !== typeFilter) {
         return false;
       }
-      if (fieldFilter && !String(event.fieldId ?? '').toLowerCase().includes(fieldFilter)) {
+      if (
+        fieldFilter &&
+        !String(event.fieldId ?? '')
+          .toLowerCase()
+          .includes(fieldFilter)
+      ) {
         return false;
       }
-      if (sourceFilter && !String(event.sourceId ?? '').toLowerCase().includes(sourceFilter)) {
+      if (
+        sourceFilter &&
+        !String(event.sourceId ?? '')
+          .toLowerCase()
+          .includes(sourceFilter)
+      ) {
         return false;
       }
       return true;
@@ -133,7 +143,9 @@ export class FormDebugStateService implements OnDestroy {
       : this.debugModelPrevious();
     this.debugModelPrevious.set(this.safePlainObjectSnapshot(previousSnapshot));
     this.debugModelCurrent.set(currentSnapshot);
-    this.debugModelChangedPaths.set(this.computeChangedPaths(previousSnapshot, currentSnapshot, { maxDepth: 5, maxPaths: 200 }));
+    this.debugModelChangedPaths.set(
+      this.computeChangedPaths(previousSnapshot, currentSnapshot, { maxDepth: 5, maxPaths: 200 })
+    );
   }
 
   setFormValueSnapshots(formValues: unknown, rawFormValues: unknown): void {
@@ -160,7 +172,7 @@ export class FormDebugStateService implements OnDestroy {
     const current = this.debugExpandedRows();
     this.debugExpandedRows.set({
       ...current,
-      [rowId]: !current[rowId]
+      [rowId]: !current[rowId],
     });
   }
 
@@ -181,7 +193,7 @@ export class FormDebugStateService implements OnDestroy {
       type: String(event.type ?? ''),
       sourceId: _isString(event.sourceId) ? event.sourceId : undefined,
       fieldId: _isString(event.fieldId) ? event.fieldId : undefined,
-      payload: this.extractDebugEventPayload(event)
+      payload: this.extractDebugEventPayload(event),
     };
 
     this.appendDebugEvent(eventItem);
@@ -208,7 +220,7 @@ export class FormDebugStateService implements OnDestroy {
     const current = this.debugExpandedEventRows();
     this.debugExpandedEventRows.set({
       ...current,
-      [id]: !current[id]
+      [id]: !current[id],
     });
   }
 
@@ -262,11 +274,7 @@ export class FormDebugStateService implements OnDestroy {
     return !!(item.componentAttributes || item.layoutAttributes || item.modelAttributes || item.lineagePaths);
   }
 
-  computeChangedPaths(
-    previous: unknown,
-    current: unknown,
-    opts?: { maxDepth?: number; maxPaths?: number }
-  ): string[] {
+  computeChangedPaths(previous: unknown, current: unknown, opts?: { maxDepth?: number; maxPaths?: number }): string[] {
     const maxDepth = opts?.maxDepth ?? 5;
     const maxPaths = opts?.maxPaths ?? 200;
     const changedPaths: string[] = [];
@@ -324,8 +332,8 @@ export class FormDebugStateService implements OnDestroy {
       const leftIsObject = !!left && typeof left === 'object';
       const rightIsObject = !!right && typeof right === 'object';
       if (leftIsObject || rightIsObject) {
-        const leftObject = leftIsObject ? left as Record<string, unknown> : {};
-        const rightObject = rightIsObject ? right as Record<string, unknown> : {};
+        const leftObject = leftIsObject ? (left as Record<string, unknown>) : {};
+        const rightObject = rightIsObject ? (right as Record<string, unknown>) : {};
         const keys = new Set([...Object.keys(leftObject), ...Object.keys(rightObject)]);
         for (const key of keys) {
           const nextPath = path ? `${path}.${key}` : key;
@@ -436,7 +444,7 @@ export class FormDebugStateService implements OnDestroy {
     }
     this.debugBroadcastChannel.postMessage({
       scope: this.debugScope,
-      event: eventItem
+      event: eventItem,
     } as FormDebugBridgeMessage);
   }
 
@@ -492,7 +500,7 @@ export class FormDebugStateService implements OnDestroy {
   }
 
   private pruneDebugExpandedEventRows(events: DebugEventItem[]): void {
-    const validIds = new Set(events.map((item) => item.id));
+    const validIds = new Set(events.map(item => item.id));
     const expandedRows = this.debugExpandedEventRows();
     const prunedExpandedRows: Record<string, boolean> = {};
     for (const [id, expanded] of Object.entries(expandedRows)) {
@@ -530,9 +538,7 @@ export class FormDebugStateService implements OnDestroy {
     visited.add(asObject);
 
     if (Array.isArray(value)) {
-      return value
-        .map(item => this.stripNonSerializable(item, visited))
-        .filter(item => !_isUndefined(item));
+      return value.map(item => this.stripNonSerializable(item, visited)).filter(item => !_isUndefined(item));
     }
 
     const candidate = value as Record<string, unknown>;

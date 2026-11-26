@@ -130,8 +130,12 @@ export class DeletedRecordsComponent extends BaseComponent implements RecordSour
 
   // Record list data
   private readonly deletedResults = signal<ReportResultDto>(null as any);
-  get deletedRecordsResult(): ReportResultDto { return this.deletedResults(); }
-  set deletedRecordsResult(value: ReportResultDto) { this.deletedResults.set(value); }
+  get deletedRecordsResult(): ReportResultDto {
+    return this.deletedResults();
+  }
+  set deletedRecordsResult(value: ReportResultDto) {
+    this.deletedResults.set(value);
+  }
 
   // destroy record confirm modal
   currentDestroyRecordModalOid: string | undefined;

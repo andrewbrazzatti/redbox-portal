@@ -1,6 +1,6 @@
 /**
  * Shims for backward compatibility
- * 
+ *
  * These shims provide compatibility layers for migrating from older libraries
  * to modern alternatives.
  */

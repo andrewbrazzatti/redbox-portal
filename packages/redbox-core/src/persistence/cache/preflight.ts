@@ -48,7 +48,6 @@ async function cacheIndex(app: PersistenceOwner, ensure: boolean): Promise<Cache
     throw safePersistenceFailure(error);
   }
 }
-export const inspectCachePersistence = (app: PersistenceOwner): Promise<CacheIndexInspection> =>
-  cacheIndex(app, false);
+export const inspectCachePersistence = (app: PersistenceOwner): Promise<CacheIndexInspection> => cacheIndex(app, false);
 export const ensureCachePersistenceIndex = (app: PersistenceOwner): Promise<CacheIndexInspection> =>
   cacheIndex(app, true);

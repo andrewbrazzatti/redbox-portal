@@ -20,7 +20,6 @@ import { Injectable } from '@angular/core';
 import { HttpInterceptor, HttpRequest, HttpHandler, HttpContextToken } from '@angular/common/http';
 import { get as _get, isEmpty as _isEmpty, set as _set, clone as _clone } from 'lodash-es';
 
-
 export const RB_HTTP_INTERCEPTOR_AUTH_CSRF = new HttpContextToken(() => '');
 export const RB_HTTP_INTERCEPTOR_SKIP_JSON_CONTENT_TYPE = new HttpContextToken(() => false);
 /**
@@ -29,13 +28,13 @@ export const RB_HTTP_INTERCEPTOR_SKIP_JSON_CONTENT_TYPE = new HttpContextToken((
  * Author: <a href='https://github.com/shilob' target='_blank'>Shilo Banihit</a>
  */
 
- @Injectable()
- export class CsrfInterceptor implements HttpInterceptor {
+@Injectable()
+export class CsrfInterceptor implements HttpInterceptor {
   private headers: any;
   constructor() {
     this.headers = {
       'X-Source': 'jsclient',
-      'Content-Type': 'application/json;charset=utf-8'
+      'Content-Type': 'application/json;charset=utf-8',
     };
   }
 
@@ -43,21 +42,21 @@ export const RB_HTTP_INTERCEPTOR_SKIP_JSON_CONTENT_TYPE = new HttpContextToken((
     const headers = _clone(this.headers);
     const csrfToken = req.context.get(RB_HTTP_INTERCEPTOR_AUTH_CSRF);
     const skipJsonContentType = req.context.get(RB_HTTP_INTERCEPTOR_SKIP_JSON_CONTENT_TYPE);
-    
+
     if (!_isEmpty(csrfToken) && _isEmpty(_get(this.headers, 'X-CSRF-Token'))) {
       _set(headers, 'X-CSRF-Token', csrfToken);
     }
-    
+
     // For FormData uploads, don't set the JSON content-type
     if (skipJsonContentType || req.body instanceof FormData) {
       delete headers['Content-Type'];
     }
-    
+
     const authReq = req.clone({
-      setHeaders: headers
+      setHeaders: headers,
     });
 
     // send cloned request with header to the next handler.
     return next.handle(authReq);
   }
- }
+}

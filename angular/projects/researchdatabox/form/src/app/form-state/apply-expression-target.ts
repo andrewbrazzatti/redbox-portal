@@ -77,16 +77,19 @@ export async function applyExpressionTarget(
     // The model.value property must be handled specially.
     if (host.model?.formControl && !isEqual(host.model.formControl.value, targetValue)) {
       const control = host.model.formControl;
-      await withExpressionValueNotifications(control, async options => {
-        // Validate once, retaining Angular's asynchronous validation events.
-        await setControlValue(control, targetValue, options);
-      }, ctx.cause);
+      await withExpressionValueNotifications(
+        control,
+        async options => {
+          // Validate once, retaining Angular's asynchronous validation events.
+          await setControlValue(control, targetValue, options);
+        },
+        ctx.cause
+      );
       await syncComponentDisplayFromModel(host.displayComponent ?? host.component);
       // Propagate populated values to dependent fields, then refresh form status
       // after asynchronous custom-control/display updates have completed.
       ctx.broadcastFormStatus?.();
     }
-
   } else if (target === FormExpressionsTargetModelDisabled) {
     // The model.disabled property must be handled specially.
     const disabled = toBoolean(targetValue);
@@ -97,21 +100,17 @@ export async function applyExpressionTarget(
     if (control && control.disabled !== wasDisabled) {
       ctx.broadcastFormStatus?.();
     }
-
   } else if (target.startsWith(FormExpressionsTargetLayoutPrefix)) {
     const name = target.substring(FormExpressionsTargetLayoutPrefix.length);
     host.layout?.setProperty?.(name, targetValue);
-
   } else if (target.startsWith(FormExpressionsTargetComponentPrefix)) {
     const name = target.substring(FormExpressionsTargetComponentPrefix.length);
     host.component?.setProperty?.(name, targetValue);
-
   } else if (target === FormExpressionsTargetFieldVisible) {
     const name = 'visible';
     const visible = toBoolean(targetValue);
     host.component?.setProperty?.(name, visible);
     host.layout?.setProperty?.(name, visible);
-
   } else if (target === FormExpressionsTargetFieldDisabled) {
     const name = 'disabled';
     const disabled = toBoolean(targetValue);
@@ -124,22 +123,22 @@ export async function applyExpressionTarget(
     if (control && control.disabled !== wasDisabled) {
       ctx.broadcastFormStatus?.();
     }
-
   } else if (target === FormExpressionsTargetValidationGroups) {
     if (isTypeFormValidationGroupsChangeRequestInfo(targetValue)) {
-      ctx.eventBus.publish(createFormValidationGroupsChangeRequestEvent({
-        // Create a broadcast event, as this event is intended as a general broadcast.
-        sourceId: '*',
-        fieldId: ctx.eventFieldId,
-        ...targetValue,
-      }));
+      ctx.eventBus.publish(
+        createFormValidationGroupsChangeRequestEvent({
+          // Create a broadcast event, as this event is intended as a general broadcast.
+          sourceId: '*',
+          fieldId: ctx.eventFieldId,
+          ...targetValue,
+        })
+      );
     } else {
       ctx.logger.error(
         `applyExpressionTarget: Invalid value '${targetValue}' for expression target ${FormExpressionsTargetValidationGroups}, expected {initial?: '[value]', groups: {include?: string[], exclude?: string[]}}.`,
         { target, targetValue }
       );
     }
-
   } else {
     ctx.logger.warn(`applyExpressionTarget: Unknown target '${target}' in expression config.`, { target, targetValue });
   }

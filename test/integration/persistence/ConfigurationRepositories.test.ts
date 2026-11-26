@@ -1,4 +1,4 @@
-const { portalFixture: fixture } = require("../../helpers/portalFixture.cjs");
+const { portalFixture: fixture } = require('../../helpers/portalFixture.cjs');
 import assert from 'node:assert/strict';
 import { getConfigurationRepositories } from '@researchdatabox/redbox-core';
 
@@ -33,11 +33,14 @@ describe('Q best-effort synchronization and secret lease failures', () => {
     const sinon = require('sinon');
     const send = sinon.stub(SecretsManagerClient.prototype, 'send');
     const leases = getConfigurationRepositories(fixture.owner).secretLeases;
-    const store = new AppConfigSecrets({
-      provider: 'aws-secrets-manager',
-      region: 'ap-southeast-2',
-      namePrefix: 'q-integration',
-    }, { leases: () => leases, log: fixture.log });
+    const store = new AppConfigSecrets(
+      {
+        provider: 'aws-secrets-manager',
+        region: 'ap-southeast-2',
+        namePrefix: 'q-integration',
+      },
+      { leases: () => leases, log: fixture.log }
+    );
     let name: string | undefined;
     try {
       await assert.rejects(

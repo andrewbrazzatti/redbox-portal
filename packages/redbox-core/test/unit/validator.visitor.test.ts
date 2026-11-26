@@ -15,7 +15,12 @@ import { formConfigExample1 } from './example-data.js';
 import { createSinonStubLogger } from '../logger.test.js';
 import * as sinon from 'sinon';
 
-const DomSanitizerService = new Services.DomSanitizer({ get config() { return environment.config; }, log: consoleLogger });
+const DomSanitizerService = new Services.DomSanitizer({
+  get config() {
+    return environment.config;
+  },
+  log: consoleLogger,
+});
 
 let environment: any = { config: {} };
 function createValidatorVisitor(log: any) {

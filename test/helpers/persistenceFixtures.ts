@@ -1,4 +1,4 @@
-const { portalFixture: fixture } = require("./portalFixture.cjs");
+const { portalFixture: fixture } = require('./portalFixture.cjs');
 import { escapeRegExp } from 'lodash';
 import {
   prismaDatabase,
@@ -14,7 +14,10 @@ import {
 const aliases: Record<string, string> = { RBReport: 'report' };
 const collection = (name: string) => aliases[name] ?? name.toLowerCase();
 async function model(name: string): Promise<any> {
-  const database = prismaDatabase as (owner: typeof fixture.owner, name: 'mongodb' | 'redboxStorage') => ReturnType<typeof prismaDatabase>;
+  const database = prismaDatabase as (
+    owner: typeof fixture.owner,
+    name: 'mongodb' | 'redboxStorage'
+  ) => ReturnType<typeof prismaDatabase>;
   return (
     await database(
       fixture.owner,
@@ -78,7 +81,9 @@ function order(value: any): any {
 }
 export async function fixtureRows(name: string, where: any = {}, options: any = {}): Promise<any[]> {
   if (options.populate && ['User', 'Role'].includes(name))
-    return getIdentityRepositories(fixture.owner).list(collection(name) as any, where, { populate: [options.populate] });
+    return getIdentityRepositories(fixture.owner).list(collection(name) as any, where, {
+      populate: [options.populate],
+    });
   let query = (await model(name)).where(prismaModelFilter(predicate(where)));
   if (options.sort ?? where.sort) query = query.orderBy(order(options.sort ?? where.sort));
   if (options.skip) query = query.offset(options.skip);

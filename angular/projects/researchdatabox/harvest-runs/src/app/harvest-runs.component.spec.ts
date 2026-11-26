@@ -2,7 +2,12 @@ import { PaginationModule } from 'ngx-bootstrap/pagination';
 import { APP_BASE_HREF } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { LoggerService, RedboxPortalCoreServicesModule, TranslationService, getStubTranslationService } from '@researchdatabox/portal-ng-common';
+import {
+  LoggerService,
+  RedboxPortalCoreServicesModule,
+  TranslationService,
+  getStubTranslationService,
+} from '@researchdatabox/portal-ng-common';
 import { HarvestRunApiService } from './harvest-run-api.service';
 import { HarvestRunsComponent } from './harvest-runs.component';
 
@@ -12,22 +17,93 @@ describe('HarvestRunsComponent', () => {
   let apiService: jasmine.SpyObj<HarvestRunApiService>;
 
   beforeEach(async () => {
-    apiService = jasmine.createSpyObj<HarvestRunApiService>('HarvestRunApiService', ['waitForInit', 'listRuns', 'getRun', 'listRunEvents', 'getBrandingAndPortalUrl']);
+    apiService = jasmine.createSpyObj<HarvestRunApiService>('HarvestRunApiService', [
+      'waitForInit',
+      'listRuns',
+      'getRun',
+      'listRunEvents',
+      'getBrandingAndPortalUrl',
+    ]);
     apiService.waitForInit.and.resolveTo(apiService);
     apiService.getBrandingAndPortalUrl.and.returnValue('base/default/rdmp');
     apiService.listRuns.and.resolveTo({
       summary: { numFound: 1, page: 1, start: 0 },
-      records: [{ id: 'run-1', sourceRunId: 'run-a', sourceName: 'source-a', recordType: 'rdmp', status: 'running', totalProcessed: 2, created: 1, updated: 1, deleted: 0, unchanged: 0, failed: 0, chunksProcessed: 1, duplicateChunks: 0 }]
+      records: [
+        {
+          id: 'run-1',
+          sourceRunId: 'run-a',
+          sourceName: 'source-a',
+          recordType: 'rdmp',
+          status: 'running',
+          totalProcessed: 2,
+          created: 1,
+          updated: 1,
+          deleted: 0,
+          unchanged: 0,
+          failed: 0,
+          chunksProcessed: 1,
+          duplicateChunks: 0,
+        },
+      ],
     });
     apiService.getRun.and.resolveTo({
-      run: { id: 'run-1', sourceRunId: 'run-a', sourceName: 'source-a', recordType: 'rdmp', status: 'running', totalProcessed: 2, created: 1, updated: 1, deleted: 0, unchanged: 0, failed: 0, chunksProcessed: 1, duplicateChunks: 0 },
-      chunks: [{ id: 'chunk-1', contentHash: 'hash-1', status: 'processed', recordCount: 2, totalProcessed: 2, created: 1, updated: 1, deleted: 0, unchanged: 0, failed: 0, duplicate: false, submittedAt: '2026-05-25T10:00:00Z' }],
+      run: {
+        id: 'run-1',
+        sourceRunId: 'run-a',
+        sourceName: 'source-a',
+        recordType: 'rdmp',
+        status: 'running',
+        totalProcessed: 2,
+        created: 1,
+        updated: 1,
+        deleted: 0,
+        unchanged: 0,
+        failed: 0,
+        chunksProcessed: 1,
+        duplicateChunks: 0,
+      },
+      chunks: [
+        {
+          id: 'chunk-1',
+          contentHash: 'hash-1',
+          status: 'processed',
+          recordCount: 2,
+          totalProcessed: 2,
+          created: 1,
+          updated: 1,
+          deleted: 0,
+          unchanged: 0,
+          failed: 0,
+          duplicate: false,
+          submittedAt: '2026-05-25T10:00:00Z',
+        },
+      ],
       events: [],
-      aggregateCounts: { totalProcessed: 2, created: 1, updated: 1, deleted: 0, unchanged: 0, failed: 0, chunksProcessed: 1, duplicateChunks: 0 }
+      aggregateCounts: {
+        totalProcessed: 2,
+        created: 1,
+        updated: 1,
+        deleted: 0,
+        unchanged: 0,
+        failed: 0,
+        chunksProcessed: 1,
+        duplicateChunks: 0,
+      },
     });
     apiService.listRunEvents.and.resolveTo({
       summary: { numFound: 1, page: 1, start: 0 },
-      records: [{ id: 'event-1', harvestId: 'harvest-1', oid: 'oid-1', operation: 'upsert', outcome: 'updated', status: true, message: 'Updated successfully', createdAt: '2026-05-25T10:01:00Z' }]
+      records: [
+        {
+          id: 'event-1',
+          harvestId: 'harvest-1',
+          oid: 'oid-1',
+          operation: 'upsert',
+          outcome: 'updated',
+          status: true,
+          message: 'Updated successfully',
+          createdAt: '2026-05-25T10:01:00Z',
+        },
+      ],
     });
 
     await TestBed.configureTestingModule({
@@ -37,7 +113,7 @@ describe('HarvestRunsComponent', () => {
         LoggerService,
         {
           provide: APP_BASE_HREF,
-          useValue: 'base'
+          useValue: 'base',
         },
         {
           provide: TranslationService,
@@ -59,14 +135,14 @@ describe('HarvestRunsComponent', () => {
             'harvest-runs-col-unchanged': 'Unchanged',
             'harvest-runs-col-chunks-processed': 'Chunks processed',
             'harvest-runs-col-duplicate-chunks': 'Duplicate chunks',
-            'harvest-runs-status-running': 'Running'
-          })
+            'harvest-runs-status-running': 'Running',
+          }),
         },
         {
           provide: HarvestRunApiService,
-          useValue: apiService
-        }
-      ]
+          useValue: apiService,
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(HarvestRunsComponent);
@@ -106,7 +182,7 @@ describe('HarvestRunsComponent', () => {
       dateFrom: '',
       dateTo: '',
       page: 1,
-      pageSize: 20
+      pageSize: 20,
     });
   });
 

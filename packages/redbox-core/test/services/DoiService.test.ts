@@ -151,14 +151,23 @@ describe('DoiService', function () {
       responseSummary: {},
     });
 
-    const input = { configuration: (name: string) => fixture.config.brandingAware(name).doiPublishing,
-      brandById: (id: string) => collaborators.BrandingService.getBrandById(id), env: process.env };
-    service = new Services.Doi({ log: fixture.log, programs,
-      translate: (key: string) => collaborators.TranslationService.t(key), records: collaborators.RecordsService,
-      audit: doiAudit(collaborators.IntegrationAuditService), configuration: {
-        record: (record: Parameters<typeof configuration.resolveDoiPublishingConfig>[1]) => configuration.resolveDoiPublishingConfig(input, record),
+    const input = {
+      configuration: (name: string) => fixture.config.brandingAware(name).doiPublishing,
+      brandById: (id: string) => collaborators.BrandingService.getBrandById(id),
+      env: process.env,
+    };
+    service = new Services.Doi({
+      log: fixture.log,
+      programs,
+      translate: (key: string) => collaborators.TranslationService.t(key),
+      records: collaborators.RecordsService,
+      audit: doiAudit(collaborators.IntegrationAuditService),
+      configuration: {
+        record: (record: Parameters<typeof configuration.resolveDoiPublishingConfig>[1]) =>
+          configuration.resolveDoiPublishingConfig(input, record),
         brand: (brand: any) => configuration.resolveDoiPublishingConfigForBrand(input, brand),
-      } });
+      },
+    });
   });
 
   afterEach(function () {
@@ -640,9 +649,9 @@ describe('DoiService', function () {
       expect(caught).to.equal(failure);
       const calls = (fixture.log.error as sinon.SinonStub).getCalls();
       expect(
-        calls.some((call) => call.args.some((arg) => arg === failure || String(arg).includes(failure.message))),
+        calls.some(call => call.args.some(arg => arg === failure || String(arg).includes(failure.message)))
       ).to.equal(false);
-      expect(calls.some((call) => String(call.args[0]).includes('Failed to persist DOI metadata'))).to.equal(true);
+      expect(calls.some(call => String(call.args[0]).includes('Failed to persist DOI metadata'))).to.equal(true);
     });
 
     it('threads the initiating hook actor into the detached DOI metadata writeback', async function () {

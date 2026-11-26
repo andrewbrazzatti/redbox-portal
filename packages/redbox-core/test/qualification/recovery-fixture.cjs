@@ -31,22 +31,35 @@ async function main() {
       assert.equal((await fetch(base + '/default/rdmp/home')).status, 200);
       const csrf = v6 ? await fetch(base + '/csrfToken') : undefined;
       if (csrf) assert.equal(csrf.status, 200);
-      const cookie = csrf?.headers.getSetCookie().map(value => value.split(';')[0]).join('; ');
+      const cookie = csrf?.headers
+        .getSetCookie()
+        .map(value => value.split(';')[0])
+        .join('; ');
       const token = csrf ? (await csrf.json())._csrf : undefined;
       const login = await fetch(base + '/user/login_local', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-Source': 'jsclient', ...(cookie ? { Cookie: cookie, 'X-CSRF-Token': token } : {}) },
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          'X-Source': 'jsclient',
+          ...(cookie ? { Cookie: cookie, 'X-CSRF-Token': token } : {}),
+        },
         redirect: 'manual',
         body: JSON.stringify({ username: 'admin', password: 'rbadmin', branding: 'default', portal: 'rdmp' }),
       });
       assert.equal(login.status, 200);
       assert.equal((await login.json()).user.username, 'admin');
-      let records = 0, forms = 0, workflows = 0;
+      let records = 0,
+        forms = 0,
+        workflows = 0;
       if (v6) {
         assert.equal((await fetch(base + '/healthz')).status, 200);
         assert.equal((await fetch(base + '/readyz')).status, 200);
       }
-      const loginCookie = login.headers.getSetCookie().map(value => value.split(';')[0]).join('; ');
+      const loginCookie = login.headers
+        .getSetCookie()
+        .map(value => value.split(';')[0])
+        .join('; ');
       assert(loginCookie, 'fresh login must issue a session');
       if (v6) assert(loginCookie.includes('redbox.v6.sid='));
       const browser = { Cookie: loginCookie, Accept: 'application/json', 'X-Source': 'jsclient' };
@@ -58,10 +71,16 @@ async function main() {
         assert.equal(read.status, 200, 'released record metadata');
         assert(JSON.stringify(await read.json()).includes(record.metadata.title));
         records++;
-        const form = await fetch(base + '/default/rdmp/api/forms/get?name=' + encodeURIComponent(record.metaMetadata.form), { headers });
+        const form = await fetch(
+          base + '/default/rdmp/api/forms/get?name=' + encodeURIComponent(record.metaMetadata.form),
+          { headers }
+        );
         assert.equal(form.status, 200, 'released form');
         forms++;
-        const workflow = await fetch(base + '/default/rdmp/record/wfSteps/' + encodeURIComponent(record.metaMetadata.type), { headers: browser });
+        const workflow = await fetch(
+          base + '/default/rdmp/record/wfSteps/' + encodeURIComponent(record.metaMetadata.type),
+          { headers: browser }
+        );
         assert.equal(workflow.status, 200, 'released workflow');
         assert((await workflow.json()).length > 0);
         workflows++;
@@ -90,7 +109,10 @@ async function main() {
           home: 200,
           localLogin: 200,
           formsRequests: times.length,
-          records, forms, workflows, pages: records,
+          records,
+          forms,
+          workflows,
+          pages: records,
           ...(v6 ? { health: 200, ready: 200, freshCsrfLogin: true, sessionVersion: 6 } : {}),
           formsLatencyMs: { p50: times[9], p95: times[18], max: times[19] },
         })
@@ -261,7 +283,8 @@ async function main() {
             preservedRoles: user.roles.length,
             localPassword: true,
             partialFailure: true,
-            scope: 'Bundled storage migrations and deliberate partial-failure injection after the full candidate HTTP cutover.',
+            scope:
+              'Bundled storage migrations and deliberate partial-failure injection after the full candidate HTTP cutover.',
           })
         );
       } finally {

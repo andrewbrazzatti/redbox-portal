@@ -1,4 +1,12 @@
-import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  OnChanges,
+  SimpleChanges,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 
 interface NamedQueryParam {
   type: string;
@@ -19,7 +27,7 @@ interface ParamEntry extends NamedQueryParam {
   selector: 'query-param-editor',
   templateUrl: './query-param-editor.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class QueryParamEditorComponent implements OnChanges {
   @Input() queryParams: Record<string, NamedQueryParam> = {};
@@ -111,7 +119,7 @@ export class QueryParamEditorComponent implements OnChanges {
       whenUndefined: val.whenUndefined,
       defaultValue: val.defaultValue,
       format: val.format,
-      template: val.template
+      template: val.template,
     }));
   }
 
@@ -125,7 +133,7 @@ export class QueryParamEditorComponent implements OnChanges {
       queryType: '',
       defaultValue: '',
       format: 'days',
-      template: ''
+      template: '',
     };
   }
 

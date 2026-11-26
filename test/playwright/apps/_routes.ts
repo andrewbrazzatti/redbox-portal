@@ -11,7 +11,8 @@ export async function routeForEntry(
 ): Promise<string> {
   if (!['A03', 'A04', 'A07'].includes(id)) return route;
   const record = await createRecord(page, csrfToken, resources, 'rdmp', {
-    title: resources.name(id, 'audit-record'), description: 'Playwright audit coverage record',
+    title: resources.name(id, 'audit-record'),
+    description: 'Playwright audit coverage record',
   });
   return id === 'A07' ? route.replace('e2e-playwright-audit', record.oid) : route;
 }

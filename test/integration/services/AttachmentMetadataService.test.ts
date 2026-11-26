@@ -1,10 +1,19 @@
 import { fixtureBuild } from '../../helpers/fixtureBuild';
-const { portalFixture: fixture } = require("../../helpers/portalFixture.cjs");
-import { fixtureRemove, fixtureRows, fixtureCount, fixtureCreate, fixturePatchOne } from '../../helpers/persistenceFixtures';
+const { portalFixture: fixture } = require('../../helpers/portalFixture.cjs');
+import {
+  fixtureRemove,
+  fixtureRows,
+  fixtureCount,
+  fixtureCreate,
+  fixturePatchOne,
+} from '../../helpers/persistenceFixtures';
 import { expect } from 'chai';
 import * as sinon from 'sinon';
 import { inspect } from 'node:util';
-const { Services: AttachmentMetadataServices } = fixtureBuild('redbox-core', 'services/AttachmentMetadataService') as typeof import('../../../packages/redbox-core/dist/services/AttachmentMetadataService');
+const { Services: AttachmentMetadataServices } = fixtureBuild(
+  'redbox-core',
+  'services/AttachmentMetadataService'
+) as typeof import('../../../packages/redbox-core/dist/services/AttachmentMetadataService');
 import { getStorageRepositories } from '@researchdatabox/redbox-core';
 import type { AttachmentAccessAuditAttributes } from '../../../packages/redbox-core/dist/persistence/rows';
 
@@ -12,12 +21,14 @@ describe('AttachmentMetadataService integration', function () {
   let service: InstanceType<typeof AttachmentMetadataServices.AttachmentMetadataService>;
 
   before(function () {
-    service = new AttachmentMetadataServices.AttachmentMetadataService(getStorageRepositories(fixture.owner).attachments);
+    service = new AttachmentMetadataServices.AttachmentMetadataService(
+      getStorageRepositories(fixture.owner).attachments
+    );
   });
 
   beforeEach(async function () {
-    await fixtureRemove("AttachmentAccessAudit", {});
-    await fixtureRemove("AttachmentMetadata", {});
+    await fixtureRemove('AttachmentAccessAudit', {});
+    await fixtureRemove('AttachmentMetadata', {});
   });
 
   it('upserts insert and update paths and can query by oid', async function () {
@@ -74,7 +85,11 @@ describe('AttachmentMetadataService integration', function () {
       accessedBy: 'alice',
     });
 
-    const audits = await fixtureRows("AttachmentAccessAudit", { oid: 'oid-1' }, {sort: [{ createdAt: 'ASC' }]}) as AttachmentAccessAuditAttributes[];
+    const audits = (await fixtureRows(
+      'AttachmentAccessAudit',
+      { oid: 'oid-1' },
+      { sort: [{ createdAt: 'ASC' }] }
+    )) as AttachmentAccessAuditAttributes[];
     const row = await service.findOneByStorageKey('attachments/oid-1/file-1');
 
     expect(audits).to.have.length(2);
@@ -146,7 +161,7 @@ describe('AttachmentMetadataService integration', function () {
       updateOneStub.restore();
     }
 
-    const audits = await fixtureRows("AttachmentAccessAudit", { oid: 'oid-1' }) as AttachmentAccessAuditAttributes[];
+    const audits = (await fixtureRows('AttachmentAccessAudit', { oid: 'oid-1' })) as AttachmentAccessAuditAttributes[];
     const row = await service.findOneByStorageKey('attachments/oid-1/file-1');
 
     expect(audits).to.have.length(0);
@@ -164,7 +179,12 @@ describe('AttachmentMetadataService integration', function () {
       errInfo: { document: 'private audit document' },
       cause: new Error('private audit credentials'),
     });
-    const createStub = sinon.stub(Reflect.get(getStorageRepositories(fixture.owner).attachments, 'client').orm.attachmentaccessaudit, 'create').throws(failure);
+    const createStub = sinon
+      .stub(
+        Reflect.get(getStorageRepositories(fixture.owner).attachments, 'client').orm.attachmentaccessaudit,
+        'create'
+      )
+      .throws(failure);
 
     try {
       await baselineService.recordAccess({ oid: 'oid-1', action: 'list' });
@@ -176,11 +196,15 @@ describe('AttachmentMetadataService integration', function () {
     } finally {
       createStub.restore();
     }
-    expect(await fixtureCount("AttachmentAccessAudit", { oid: 'oid-1' })).to.equal(0);
+    expect(await fixtureCount('AttachmentAccessAudit', { oid: 'oid-1' })).to.equal(0);
   });
 
   it('rejects blank attachment identifiers through the service', async () => {
-    try { await service.upsert({ oid: '   ', fileId: 'file-1', storageKey: 'attachments/invalid' }); expect.fail('Expected rejection'); }
-    catch (error) { expect(error).to.have.property('code', 'storage-validation'); }
+    try {
+      await service.upsert({ oid: '   ', fileId: 'file-1', storageKey: 'attachments/invalid' });
+      expect.fail('Expected rejection');
+    } catch (error) {
+      expect(error).to.have.property('code', 'storage-validation');
+    }
   });
 });

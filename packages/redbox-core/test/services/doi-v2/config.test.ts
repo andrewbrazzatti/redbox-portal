@@ -2,7 +2,11 @@ let expect: Chai.ExpectStatic;
 import * as sinon from 'sinon';
 import { brandingConfigurationDefaults } from '../../../src/config/brandingConfigurationDefaults.config.js';
 import { DoiPublishing } from '../../../src/configmodels/DoiPublishing.js';
-import { resolveDoiPublishingConfig, resolveDoiPublishingConfigAsync, resolveDoiPublishingConfigForBrand } from '../../../src/integrations/doi/config.js';
+import {
+  resolveDoiPublishingConfig,
+  resolveDoiPublishingConfigAsync,
+  resolveDoiPublishingConfigForBrand,
+} from '../../../src/integrations/doi/config.js';
 import type { DoiConfigurationInput } from '../../../src/integrations/doi/config.js';
 
 describe('doi-v2 config', function () {
@@ -17,9 +21,11 @@ describe('doi-v2 config', function () {
   beforeEach(function () {
     originalEnv = { ...process.env };
     configuration = sinon.stub().returns({ doiPublishing: null });
-    input = { configuration: name => configuration(name).doiPublishing,
-      brandById: sinon.stub().returns({ id: 'brand-1', name: 'default' }), env: process.env };
-
+    input = {
+      configuration: name => configuration(name).doiPublishing,
+      brandById: sinon.stub().returns({ id: 'brand-1', name: 'default' }),
+      env: process.env,
+    };
   });
 
   afterEach(function () {
@@ -40,8 +46,8 @@ describe('doi-v2 config', function () {
       ...brandingConfigurationDefaults.doiPublishing,
       connection: {
         ...brandingConfigurationDefaults.doiPublishing?.connection,
-        password: 'pwd'
-      }
+        password: 'pwd',
+      },
     };
     configuration.withArgs('default').returns({ doiPublishing });
 
@@ -59,8 +65,8 @@ describe('doi-v2 config', function () {
       connection: {
         ...brandingConfigurationDefaults.doiPublishing?.connection,
         username: 'runtime-user',
-        password: 'runtime-password'
-      }
+        password: 'runtime-password',
+      },
     };
     configuration.withArgs('default').returns({ doiPublishing });
 
@@ -76,8 +82,8 @@ describe('doi-v2 config', function () {
       ...brandingConfigurationDefaults.doiPublishing,
       connection: {
         ...brandingConfigurationDefaults.doiPublishing?.connection,
-        password: ''
-      }
+        password: '',
+      },
     };
     process.env.DOI_CONNECTION_PASSWORD = 'env-password';
     configuration.withArgs('default').returns({ doiPublishing });
@@ -93,8 +99,8 @@ describe('doi-v2 config', function () {
       connection: {
         ...brandingConfigurationDefaults.doiPublishing?.connection,
         username: 'brand-user',
-        password: 'brand-password'
-      }
+        password: 'brand-password',
+      },
     };
     configuration.withArgs('default').returns({ doiPublishing });
 

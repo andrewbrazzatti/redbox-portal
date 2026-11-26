@@ -30,17 +30,26 @@ describe('RecordTableComponent template readiness', () => {
 
   function create() {
     const fixture = TestBed.createComponent(RecordTableComponent);
-    fixture.componentInstance.columnConfig = [{ property: 'content', label: 'Content', hide: false, multivalue: false,
-      template: '{{{markdownToHtml content "markdown"}}}' }];
+    fixture.componentInstance.columnConfig = [
+      {
+        property: 'content',
+        label: 'Content',
+        hide: false,
+        multivalue: false,
+        template: '{{{markdownToHtml content "markdown"}}}',
+      },
+    ];
     fixture.componentInstance.reportName = 'report';
-    fixture.componentInstance.dataSource = { getCurrentPage: () => ({ records: [{ content: '**raw**' }], total: 0 }) } as any;
+    fixture.componentInstance.dataSource = {
+      getCurrentPage: () => ({ records: [{ content: '**raw**' }], total: 0 }),
+    } as any;
     fixture.autoDetectChanges();
     return fixture;
   }
 
   it('keeps report cells hidden until Markdown preparation completes', async () => {
     let ready!: () => void;
-    templates.prepareTemplates.and.returnValue(new Promise<void>(resolve => ready = resolve));
+    templates.prepareTemplates.and.returnValue(new Promise<void>(resolve => (ready = resolve)));
     const fixture = create();
     for (let i = 0; i < 10 && !templates.prepareTemplates.calls.count(); i++) await Promise.resolve();
     expect(templates.prepareTemplates).toHaveBeenCalled();

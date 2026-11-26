@@ -344,7 +344,9 @@ describe('app-scoped non-model resource ownership', function () {
   });
 
   it('retains an errored GridFS client and a failed close for app cleanup retry', async () => {
-    const { GridFSDriver }: typeof import('../../src/storage/GridFSDriver.js') = require('../../src/storage/GridFSDriver');
+    const {
+      GridFSDriver,
+    }: typeof import('../../src/storage/GridFSDriver.js') = require('../../src/storage/GridFSDriver');
     const application = app({ datastores: { mongodb: { url: 'mongodb://fixture/error' } } });
     await initializePersistence(application);
     const close = sinon.stub(MongoClient.prototype, 'close');
@@ -365,7 +367,6 @@ describe('app-scoped non-model resource ownership', function () {
     await cleanupPersistence(application);
     assert.equal(close.callCount, 2);
   });
-
 });
 
 describe('shared repository groups', () => {

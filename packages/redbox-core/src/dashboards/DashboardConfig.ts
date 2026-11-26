@@ -41,7 +41,10 @@ import {
   labelForFieldPath,
 } from '../configmodels/DashboardFieldCatalogue.js';
 import type { FormRecordAccessContext } from '../forms/Forms.js';
-import type { DescribeRecordStageSchemaRequest, DescribeRecordStageSchemaResult } from '../recordSchema/RecordSchema.js';
+import type {
+  DescribeRecordStageSchemaRequest,
+  DescribeRecordStageSchemaResult,
+} from '../recordSchema/RecordSchema.js';
 import {
   type LegacyCaptureInput,
   type LegacyConversionResult,

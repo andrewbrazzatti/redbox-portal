@@ -2,7 +2,14 @@ import { sendPageError } from '../fastify/pages.js';
 import type { FastifyRequest, FastifyReply } from 'fastify';
 import { defineController } from '../controllers.js';
 import { runNativePage, type PageControllerInput } from './PageController.js';
-import { shellPage, editPage, dashboardPage, dashboardViewPage, appConfigPage, reportsPage } from '../../pages/browser.js';
+import {
+  shellPage,
+  editPage,
+  dashboardPage,
+  dashboardViewPage,
+  appConfigPage,
+  reportsPage,
+} from '../../pages/browser.js';
 import type { NativeAuthenticationActions } from '../fastify/authentication.js';
 import * as m from './MutationControllers.js';
 import * as i from './IntegrationControllers.js';

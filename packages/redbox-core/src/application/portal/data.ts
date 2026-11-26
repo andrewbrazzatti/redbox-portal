@@ -35,7 +35,11 @@ import {
   getHarvestRepositories,
 } from '../../persistence/runtime.js';
 import { runAcceptedPersistenceWork } from '../../persistence/runtime.js';
-import { drainHttpRequests, hasActiveHttpRequest, retainHttpRequestFollowup } from '../../middleware/requestLifetime.js';
+import {
+  drainHttpRequests,
+  hasActiveHttpRequest,
+  retainHttpRequestFollowup,
+} from '../../middleware/requestLifetime.js';
 import { portalReferencePlan } from './reference.js';
 import { portalDomain, noDomainResources, type PortalDomainPlan } from './domain.js';
 

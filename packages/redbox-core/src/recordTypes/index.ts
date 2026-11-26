@@ -4,7 +4,11 @@ export {
   type RecordTypesConfiguration,
   type RecordTypesDependencies,
 } from './RecordTypes.js';
-export { convertBuiltinRecordHook, convertBuiltinRecordHooks, convertBuiltinRecordTypeHooks } from './RecordHookNames.js';
+export {
+  convertBuiltinRecordHook,
+  convertBuiltinRecordHooks,
+  convertBuiltinRecordTypeHooks,
+} from './RecordHookNames.js';
 export {
   migrateRecordHooks,
   RECORD_HOOK_OPERATIONS_MIGRATION_NAME,

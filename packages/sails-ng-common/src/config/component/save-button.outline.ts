@@ -1,19 +1,23 @@
 import {
-    FieldComponentConfigFrame, FieldComponentConfigOutline,
-    FieldComponentDefinitionFrame,
-    FieldComponentDefinitionOutline
-} from "../field-component.outline.js";
-import {FormComponentDefinitionFrame, FormComponentDefinitionOutline} from "../form-component.outline.js";
-import {AvailableFieldLayoutDefinitionFrames, AvailableFieldLayoutDefinitionOutlines} from "../dictionary.outline.js";
+  FieldComponentConfigFrame,
+  FieldComponentConfigOutline,
+  FieldComponentDefinitionFrame,
+  FieldComponentDefinitionOutline,
+} from '../field-component.outline.js';
+import { FormComponentDefinitionFrame, FormComponentDefinitionOutline } from '../form-component.outline.js';
+import { AvailableFieldLayoutDefinitionFrames, AvailableFieldLayoutDefinitionOutlines } from '../dictionary.outline.js';
 import {
-    FieldComponentConfigFrameKindType, FieldComponentConfigKindType,
-    FieldComponentDefinitionFrameKindType, FieldComponentDefinitionKindType,
-    FormComponentDefinitionFrameKindType, FormComponentDefinitionKindType
-} from "../shared.outline.js";
+  FieldComponentConfigFrameKindType,
+  FieldComponentConfigKindType,
+  FieldComponentDefinitionFrameKindType,
+  FieldComponentDefinitionKindType,
+  FormComponentDefinitionFrameKindType,
+  FormComponentDefinitionKindType,
+} from '../shared.outline.js';
 
 /* Save Button Component */
 
-export const SaveButtonComponentName = "SaveButtonComponent" as const;
+export const SaveButtonComponentName = 'SaveButtonComponent' as const;
 export type SaveButtonComponentNameType = typeof SaveButtonComponentName;
 
 export interface SaveButtonFieldComponentConfigFrame extends FieldComponentConfigFrame {
@@ -61,26 +65,26 @@ export interface SaveButtonFieldComponentConfigFrame extends FieldComponentConfi
   redirectDelaySeconds?: number;
 }
 
-export interface SaveButtonFieldComponentConfigOutline extends SaveButtonFieldComponentConfigFrame, FieldComponentConfigOutline {
-}
+export interface SaveButtonFieldComponentConfigOutline
+  extends SaveButtonFieldComponentConfigFrame, FieldComponentConfigOutline {}
 
 export interface SaveButtonFieldComponentDefinitionFrame extends FieldComponentDefinitionFrame {
-    class: SaveButtonComponentNameType;
-    config?: SaveButtonFieldComponentConfigFrame;
+  class: SaveButtonComponentNameType;
+  config?: SaveButtonFieldComponentConfigFrame;
 }
 
-export interface SaveButtonFieldComponentDefinitionOutline extends SaveButtonFieldComponentDefinitionFrame, FieldComponentDefinitionOutline {
-    class: SaveButtonComponentNameType;
-    config?: SaveButtonFieldComponentConfigOutline;
+export interface SaveButtonFieldComponentDefinitionOutline
+  extends SaveButtonFieldComponentDefinitionFrame, FieldComponentDefinitionOutline {
+  class: SaveButtonComponentNameType;
+  config?: SaveButtonFieldComponentConfigOutline;
 }
-
 
 /* Save Button Form Component */
 
 export interface SaveButtonFormComponentDefinitionFrame extends FormComponentDefinitionFrame {
-    component: SaveButtonFieldComponentDefinitionFrame;
-    model?: never;
-    layout?: AvailableFieldLayoutDefinitionFrames;
+  component: SaveButtonFieldComponentDefinitionFrame;
+  model?: never;
+  layout?: AvailableFieldLayoutDefinitionFrames;
 }
 
 /**
@@ -89,17 +93,17 @@ export interface SaveButtonFormComponentDefinitionFrame extends FormComponentDef
  * @extensionPoint Use `SaveButtonComponent` in form action areas and configure its supported label and save behaviour.
  * @see https://github.com/redbox-mint/redbox-portal/wiki/Configuring-Record-Forms
  */
-export interface SaveButtonFormComponentDefinitionOutline extends SaveButtonFormComponentDefinitionFrame, FormComponentDefinitionOutline {
-    component: SaveButtonFieldComponentDefinitionOutline;
-    model?: never;
-    layout?: AvailableFieldLayoutDefinitionOutlines;
+export interface SaveButtonFormComponentDefinitionOutline
+  extends SaveButtonFormComponentDefinitionFrame, FormComponentDefinitionOutline {
+  component: SaveButtonFieldComponentDefinitionOutline;
+  model?: never;
+  layout?: AvailableFieldLayoutDefinitionOutlines;
 }
 
 export type SaveButtonTypes =
-    | { kind: FieldComponentConfigFrameKindType, class: SaveButtonFieldComponentConfigFrame }
-    | { kind: FieldComponentDefinitionFrameKindType, class: SaveButtonFieldComponentDefinitionFrame }
-    | { kind: FormComponentDefinitionFrameKindType, class: SaveButtonFormComponentDefinitionFrame }
-    | { kind: FieldComponentConfigKindType, class: SaveButtonFieldComponentConfigOutline }
-    | { kind: FieldComponentDefinitionKindType, class: SaveButtonFieldComponentDefinitionOutline }
-    | { kind: FormComponentDefinitionKindType, class: SaveButtonFormComponentDefinitionOutline }
-    ;
+  | { kind: FieldComponentConfigFrameKindType; class: SaveButtonFieldComponentConfigFrame }
+  | { kind: FieldComponentDefinitionFrameKindType; class: SaveButtonFieldComponentDefinitionFrame }
+  | { kind: FormComponentDefinitionFrameKindType; class: SaveButtonFormComponentDefinitionFrame }
+  | { kind: FieldComponentConfigKindType; class: SaveButtonFieldComponentConfigOutline }
+  | { kind: FieldComponentDefinitionKindType; class: SaveButtonFieldComponentDefinitionOutline }
+  | { kind: FormComponentDefinitionKindType; class: SaveButtonFormComponentDefinitionOutline };

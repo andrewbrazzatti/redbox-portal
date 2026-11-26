@@ -183,7 +183,9 @@ describe('SIEM receiver and delivery regression tests', function () {
     it(`preserves HTTP ${code} and bounded safe diagnostics through Effect`, async function () {
       status = code;
       response = { token: 'secret', message: 'x'.repeat(10000) };
-      const result = await new Services.SiemForwardingService(siemForwardingInput(collaborators)).testDestination({ destination: destination(endpoint) });
+      const result = await new Services.SiemForwardingService(siemForwardingInput(collaborators)).testDestination({
+        destination: destination(endpoint),
+      });
       expect(result.status).to.equal('failed');
       expect(result.httpStatusCode).to.equal(code);
       expect(JSON.stringify(result)).not.to.contain('secret');
@@ -247,9 +249,9 @@ describe('SIEM receiver and delivery regression tests', function () {
       if (!process.env.SIEM_TEST_MONGO_URL) this.skip();
       client = await MongoClient.connect(process.env.SIEM_TEST_MONGO_URL!);
       db = client.db(`siem_delivery_test_${randomUUID().replace(/-/g, '')}`);
-      for (const key of ['BrandingService', 'AppConfigService'])
-        originals.set(key, Reflect.get(collaborators, key));
-      const uri = new URL(process.env.SIEM_TEST_MONGO_URL!); uri.pathname = '/' + db.databaseName;
+      for (const key of ['BrandingService', 'AppConfigService']) originals.set(key, Reflect.get(collaborators, key));
+      const uri = new URL(process.env.SIEM_TEST_MONGO_URL!);
+      uri.pathname = '/' + db.databaseName;
       owner = createDomainFixture({ config: { datastores: { mongodb: { url: uri.toString() } } } });
       await persistence.initializePersistence(owner);
       await persistence.ensureSiemPersistenceIndexes(owner);
@@ -335,7 +337,9 @@ describe('SIEM receiver and delivery regression tests', function () {
       const event = sample();
       await db.collection('securityevent').insertOne(event);
       await Promise.all(
-        Array.from({ length: 8 }, () => new Services.SiemForwardingService(siemForwardingInput(collaborators)).forwardSecurityEvents(job))
+        Array.from({ length: 8 }, () =>
+          new Services.SiemForwardingService(siemForwardingInput(collaborators)).forwardSecurityEvents(job)
+        )
       );
       expect(received).to.have.length(1);
       expect((await db.collection('securityevent').findOne({ eventId: event.eventId }))?.deliveryState).to.equal(

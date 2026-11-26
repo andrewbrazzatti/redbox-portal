@@ -1257,13 +1257,11 @@ export namespace Services {
               return throwError(new Error('Please assign at least one role'));
             }
             const q = async () => {
-              if (brandId === undefined)
-                return this.input.repository.replaceMemberships('user', user.id, newRoleIds);
+              if (brandId === undefined) return this.input.repository.replaceMemberships('user', user.id, newRoleIds);
               const brandRoles = await this.input.repository.list('role', { branding: brandId });
               const brandRoleIds = brandRoles.map(role => role.id);
               const allowed = new Set(brandRoleIds.map(String));
-              if (newRoleIds.some(roleId => !allowed.has(String(roleId))))
-                throw new Error('Unknown role for brand');
+              if (newRoleIds.some(roleId => !allowed.has(String(roleId)))) throw new Error('Unknown role for brand');
               // Never replay foreign memberships from a request's earlier snapshot.
               await this.input.repository.removeMemberships('user', user.id, brandRoleIds);
               await this.input.repository.addMemberships('user', user.id, newRoleIds);

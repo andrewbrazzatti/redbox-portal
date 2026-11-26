@@ -2,17 +2,17 @@ import {
   QuestionTreeFieldComponentDefinitionOutline,
   QuestionTreeMeta,
   QuestionTreeQuestion,
-  QuestionTreeQuestionRules
-} from "./question-tree.outline.js";
-import {AvailableFormComponentDefinitionFrames} from "../dictionary.outline.js";
-import {ReusableFormComponentDefinitionFrame} from "./reusable.outline.js";
-import {LineagePaths} from "../names/naming-helpers.js";
-import {ILogger} from "../../logger.model.js";
-import {guessType} from "../helpers.js";
+  QuestionTreeQuestionRules,
+} from './question-tree.outline.js';
+import { AvailableFormComponentDefinitionFrames } from '../dictionary.outline.js';
+import { ReusableFormComponentDefinitionFrame } from './reusable.outline.js';
+import { LineagePaths } from '../names/naming-helpers.js';
+import { ILogger } from '../../logger.model.js';
+import { guessType } from '../helpers.js';
 
 export class QuestionTreeHelper {
-  private readonly logName = "QuestionTreeHelper";
-  private readonly defaultQuestionTreeLabelPrefix = "questiontree";
+  private readonly logName = 'QuestionTreeHelper';
+  private readonly defaultQuestionTreeLabelPrefix = 'questiontree';
   private readonly logger: ILogger;
 
   constructor(logger: ILogger) {
@@ -31,7 +31,7 @@ export class QuestionTreeHelper {
       errors.push(`Question ids must be unique, these were not ${Array.from(duplicateQuestionIds).sort().join(', ')}.`);
     }
 
-    return {errors, questionAnswerValuesMap}
+    return { errors, questionAnswerValuesMap };
   }
 
   /**
@@ -48,7 +48,7 @@ export class QuestionTreeHelper {
     questionIndex: number,
     availableOutcomeValues: string[],
     availableMeta: QuestionTreeMeta,
-    questionAnswerValuesMap: { [k: string]: string[] },
+    questionAnswerValuesMap: { [k: string]: string[] }
   ): string[] {
     const id = question.id;
     const answersMin = question.answersMin;
@@ -65,7 +65,9 @@ export class QuestionTreeHelper {
 
     const msgQ = `Question ${questionIndex + 1} '${id}'`;
     if (answersMin < 1 || answersMin > answersMax) {
-      errors.push(`${msgQ} answer min (${answersMin}) must be 1 or greater and equal or less than max (${answersMax}).`);
+      errors.push(
+        `${msgQ} answer min (${answersMin}) must be 1 or greater and equal or less than max (${answersMax}).`
+      );
     }
     if (answersMax < 1 || answersMin > answersMax || answersMax > answers.length) {
       errors.push(
@@ -77,7 +79,7 @@ export class QuestionTreeHelper {
     }
     if (Object.keys(rules).length === 0) {
       // Must have at least one rule - add a rule that always matches, so the question always shows.
-      rules.op = "true";
+      rules.op = 'true';
     }
 
     // All answer outcome property keys and values must match a defined outcome.
@@ -112,15 +114,15 @@ export class QuestionTreeHelper {
         continue;
       }
       switch (currentRule.op) {
-        case "true":
+        case 'true':
           continue;
-        case "and":
-        case "or":
+        case 'and':
+        case 'or':
           rulesToCheck.push(...currentRule.args);
           break;
-        case "in":
-        case "notin":
-        case "only":
+        case 'in':
+        case 'notin':
+        case 'only':
           if (!(currentRule.q in questionAnswerValuesMap)) {
             errors.push(`${msgQ} rule op '${currentRule.op}' references an invalid question id '${currentRule.q}'.`);
           }
@@ -161,12 +163,16 @@ export class QuestionTreeHelper {
     item: QuestionTreeFieldComponentDefinitionOutline,
     modelData: unknown,
     questionId: string,
-    questions: QuestionTreeQuestion[],
+    questions: QuestionTreeQuestion[]
   ): ReusableFormComponentDefinitionFrame {
     if (!lineagePath.angularComponentsJsonPointer) {
-      throw new Error(`${this.logName}: Did not provide lineage path JSON pointer ${JSON.stringify({
-        name, lineagePath, item
-      })}`);
+      throw new Error(
+        `${this.logName}: Did not provide lineage path JSON pointer ${JSON.stringify({
+          name,
+          lineagePath,
+          item,
+        })}`
+      );
     }
     if (modelData !== undefined && (guessType(modelData) !== 'object' || typeof modelData !== 'object')) {
       throw new Error(`${this.logName}: Expected model data to be an object, but got ${modelData}`);
@@ -185,44 +191,45 @@ export class QuestionTreeHelper {
     // build reusable component
     const hasOneAnswer = answersMax === 1;
     const componentOptions = answers.map(a => {
-      return {value: a.value, label: this.questionAnswerLabelKey(name, id, a.value, a.label)};
+      return { value: a.value, label: this.questionAnswerLabelKey(name, id, a.value, a.label) };
     });
     const questionLabel = this.questionLabelKey(name, id, question.label);
     const questionHelpText = this.questionHelpKey(name, id);
     const componentAnswerOne: AvailableFormComponentDefinitionFrames = {
-      overrides: {reusableFormName: "questiontree-answer-one"},
-      name: "",
+      overrides: { reusableFormName: 'questiontree-answer-one' },
+      name: '',
       component: {
-        class: "ReusableComponent", config: {
+        class: 'ReusableComponent',
+        config: {
           componentDefinitions: [
             {
-              name: "questiontree_answer_one",
-              overrides: {replaceName: id},
+              name: 'questiontree_answer_one',
+              overrides: { replaceName: id },
               layout: {
-                class: "DefaultLayout",
-                config: {label: questionLabel, helpText: questionHelpText, visible: isVisible}
+                class: 'DefaultLayout',
+                config: { label: questionLabel, helpText: questionHelpText, visible: isVisible },
               },
-              component: {class: "RadioInputComponent", config: {options: componentOptions, visible: isVisible}},
+              component: { class: 'RadioInputComponent', config: { options: componentOptions, visible: isVisible } },
             },
           ],
         },
       },
     };
     const componentAnswerMore: AvailableFormComponentDefinitionFrames = {
-      overrides: {reusableFormName: "questiontree-answer-one-more"},
-      name: "",
+      overrides: { reusableFormName: 'questiontree-answer-one-more' },
+      name: '',
       component: {
         class: 'ReusableComponent',
         config: {
           componentDefinitions: [
             {
               name: 'questiontree_answer_one_more',
-              overrides: {replaceName: id},
+              overrides: { replaceName: id },
               layout: {
                 class: 'DefaultLayout',
-                config: {label: questionLabel, helpText: questionHelpText, visible: isVisible}
+                config: { label: questionLabel, helpText: questionHelpText, visible: isVisible },
               },
-              component: {class: 'CheckboxInputComponent', config: {options: componentOptions, visible: isVisible}},
+              component: { class: 'CheckboxInputComponent', config: { options: componentOptions, visible: isVisible } },
             },
           ],
         },
@@ -232,7 +239,7 @@ export class QuestionTreeHelper {
   }
 
   private questionLabelPrefix(componentName: string) {
-    return (componentName ?? "").trim().replace(/^@+/, "") || this.defaultQuestionTreeLabelPrefix;
+    return (componentName ?? '').trim().replace(/^@+/, '') || this.defaultQuestionTreeLabelPrefix;
   }
 
   private questionLabelKey(componentName: string, questionId: string, questionLabel: string | undefined): string {
@@ -249,7 +256,12 @@ export class QuestionTreeHelper {
     return `@${keyPrefix}-item-${questionId}-help`;
   }
 
-  private questionAnswerLabelKey(componentName: string, questionId: string, answerValue: string, answerLabel: string | null | undefined) {
+  private questionAnswerLabelKey(
+    componentName: string,
+    questionId: string,
+    answerValue: string,
+    answerLabel: string | null | undefined
+  ) {
     if (!!answerLabel?.trim()) {
       return answerLabel;
     }
@@ -257,7 +269,6 @@ export class QuestionTreeHelper {
     const keyPrefix = this.questionLabelPrefix(componentName);
     return `@${keyPrefix}-item-${questionId}-${answerValue}-label`;
   }
-
 }
 
 /**
@@ -268,7 +279,11 @@ export class QuestionTreeHelper {
  * @param questions The questions config.
  * @param data The current question tree form data.
  */
-export function isQuestionTreeQuestionActivated(questionId: string, questions: QuestionTreeQuestion[], data: Record<string, unknown>): boolean {
+export function isQuestionTreeQuestionActivated(
+  questionId: string,
+  questions: QuestionTreeQuestion[],
+  data: Record<string, unknown>
+): boolean {
   const questionIdsToCheck = [questionId];
   while (questionIdsToCheck.length > 0) {
     const currentQuestionId = questionIdsToCheck.shift();
@@ -288,17 +303,17 @@ export function isQuestionTreeQuestionActivated(questionId: string, questions: Q
         return false;
       }
       switch (currentRule?.op) {
-        case "true":
+        case 'true':
           continue;
-        case "and":
+        case 'and':
           rulesToCheck.push(...currentRule.args);
           continue;
-        case "or":
+        case 'or':
           rulesToCheck.push(...currentRule.args.filter(rule => isQuestionTreeQuestionRuleTrue(rule, data)));
           continue;
-        case "in":
-        case "notin":
-        case "only":
+        case 'in':
+        case 'notin':
+        case 'only':
           if (currentRule.q) {
             questionIdsToCheck.push(currentRule.q);
           }
@@ -316,36 +331,41 @@ export function isQuestionTreeQuestionActivated(questionId: string, questions: Q
  * @param rule The question tree question rule to check.
  * @param data The question tree data.
  */
-export function isQuestionTreeQuestionRuleTrue(rule: QuestionTreeQuestionRules, data: Record<string, unknown>): boolean {
+export function isQuestionTreeQuestionRuleTrue(
+  rule: QuestionTreeQuestionRules,
+  data: Record<string, unknown>
+): boolean {
   switch (rule.op) {
-    case "true":
+    case 'true':
       return true;
 
-    case "and":
+    case 'and':
       return rule.args.every(rule => isQuestionTreeQuestionRuleTrue(rule, data));
 
-    case "or":
+    case 'or':
       return rule.args.some(rule => isQuestionTreeQuestionRuleTrue(rule, data));
 
-    case "in":
-      const valueIn = data?.[rule.q] ?? "";
+    case 'in':
+      const valueIn = data?.[rule.q] ?? '';
       const actualIn = Array.isArray(valueIn) ? valueIn : [valueIn];
       const expectedIn = Array.isArray(rule.a) ? rule.a : [rule.a];
       return expectedIn.every(e => actualIn.filter(a => !!a).includes(e));
 
-    case "notin":
-      const valueNotIn = data?.[rule.q] ?? "";
+    case 'notin':
+      const valueNotIn = data?.[rule.q] ?? '';
       const actualNotIn = Array.isArray(valueNotIn) ? valueNotIn : [valueNotIn];
       const expectedNotIn = Array.isArray(rule.a) ? rule.a : [rule.a];
       return expectedNotIn.every(e => !actualNotIn.filter(a => !!a).includes(e));
 
-    case "only":
-      const valueOnly = data?.[rule.q] ?? "";
+    case 'only':
+      const valueOnly = data?.[rule.q] ?? '';
       const actualOnly = Array.isArray(valueOnly) ? valueOnly : [valueOnly];
       const expectedOnly = Array.isArray(rule.a) ? rule.a : [rule.a];
-      return actualOnly.length === expectedOnly.length &&
+      return (
+        actualOnly.length === expectedOnly.length &&
         expectedOnly.every(e => actualOnly.filter(a => !!a).includes(e)) &&
-        actualOnly.every(a => expectedOnly.filter(e => !!e).includes(a));
+        actualOnly.every(a => expectedOnly.filter(e => !!e).includes(a))
+      );
 
     default:
       throw new Error(`Unknown question tree question rule ${JSON.stringify(rule)}.`);

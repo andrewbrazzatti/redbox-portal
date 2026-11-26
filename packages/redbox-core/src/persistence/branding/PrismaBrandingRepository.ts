@@ -151,8 +151,8 @@ export function prismaBrandingRepository(
       }),
     listBrands: roles =>
       operation(async () => {
-        const rows = (await application.orm.brandingconfig.all().toArray()).map(
-          row => decodeBranding<BrandRow>(row, false)!
+        const rows = (await application.orm.brandingconfig.all().toArray()).map(row =>
+          decodeBranding<BrandRow>(row, false)!
         );
         return roles ? Promise.all(rows.map(async row => (await withRoles(row))!)) : rows;
       }),

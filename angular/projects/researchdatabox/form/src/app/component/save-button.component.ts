@@ -1,14 +1,14 @@
-import {Component, computed, effect, signal, ChangeDetectionStrategy} from '@angular/core';
-import {SaveButtonComponentName, SaveButtonFieldComponentDefinitionOutline} from '@researchdatabox/sails-ng-common';
-import {FormFieldCompMapEntry} from '@researchdatabox/portal-ng-common';
-import {FormComponentEventType, createFormSaveRequestedEvent} from '../form-state';
-import {ButtonBaseComponent} from "./button-base.component";
+import { Component, computed, effect, signal, ChangeDetectionStrategy } from '@angular/core';
+import { SaveButtonComponentName, SaveButtonFieldComponentDefinitionOutline } from '@researchdatabox/sails-ng-common';
+import { FormFieldCompMapEntry } from '@researchdatabox/portal-ng-common';
+import { FormComponentEventType, createFormSaveRequestedEvent } from '../form-state';
+import { ButtonBaseComponent } from './button-base.component';
 
 @Component({
   selector: 'redbox-form-save-button',
   template: `
     @if (isVisible) {
-      <ng-container *ngTemplateOutlet="getTemplateRef('before')"/>
+      <ng-container *ngTemplateOutlet="getTemplateRef('before')" />
       <div class="rb-form-save-button">
         <button
           type="button"
@@ -18,11 +18,11 @@ import {ButtonBaseComponent} from "./button-base.component";
           [disabled]="disabled()"
         ></button>
       </div>
-      <ng-container *ngTemplateOutlet="getTemplateRef('after')"/>
+      <ng-container *ngTemplateOutlet="getTemplateRef('after')" />
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class SaveButtonComponent extends ButtonBaseComponent {
   public override logName = SaveButtonComponentName;
@@ -86,8 +86,9 @@ export class SaveButtonComponent extends ButtonBaseComponent {
           closeOnSave: this.componentDefinition?.config?.closeOnSave,
           redirectLocation: await this.resolveRedirectLocation(redirectLocation),
           redirectDelaySeconds: this.componentDefinition?.config?.redirectDelaySeconds,
-          enabledValidationGroups: this.componentDefinition?.config?.enabledValidationGroups ?? this.getFormComponent.enabledValidationGroups,
-          sourceId: this.name ?? undefined
+          enabledValidationGroups:
+            this.componentDefinition?.config?.enabledValidationGroups ?? this.getFormComponent.enabledValidationGroups,
+          sourceId: this.name ?? undefined,
         })
       );
     } else {

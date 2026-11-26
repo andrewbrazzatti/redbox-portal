@@ -15,16 +15,16 @@ describe('HarvestRunApiService', () => {
       providers: [
         {
           provide: APP_BASE_HREF,
-          useValue: 'base'
+          useValue: 'base',
         },
         {
           provide: ConfigService,
-          useValue: getStubConfigService()
+          useValue: getStubConfigService(),
         },
         LoggerService,
         UtilityService,
-        HarvestRunApiService
-      ]
+        HarvestRunApiService,
+      ],
     });
 
     httpTestingController = TestBed.inject(HttpTestingController);
@@ -42,22 +42,55 @@ describe('HarvestRunApiService', () => {
     const responsePromise = service.listRuns({ status: 'running', page: 2, pageSize: 10, sourceName: 'source-a' });
     await Promise.resolve();
 
-    const request = httpTestingController.expectOne(req =>
-      req.method === 'GET'
-      && req.url.includes('/default/rdmp/api/harvest-runs')
-      && req.params.get('status') === 'running'
-      && req.params.get('page') === '2'
-      && req.params.get('pageSize') === '10'
-      && req.params.get('sourceName') === 'source-a'
+    const request = httpTestingController.expectOne(
+      req =>
+        req.method === 'GET' &&
+        req.url.includes('/default/rdmp/api/harvest-runs') &&
+        req.params.get('status') === 'running' &&
+        req.params.get('page') === '2' &&
+        req.params.get('pageSize') === '10' &&
+        req.params.get('sourceName') === 'source-a'
     );
     request.flush({
       summary: { numFound: 1, page: 2, start: 10 },
-      records: [{ id: 'run-1', sourceRunId: 'run-a', sourceName: 'source-a', recordType: 'rdmp', status: 'running', totalProcessed: 3, created: 1, updated: 1, deleted: 0, unchanged: 1, failed: 0, chunksProcessed: 1, duplicateChunks: 0 }]
+      records: [
+        {
+          id: 'run-1',
+          sourceRunId: 'run-a',
+          sourceName: 'source-a',
+          recordType: 'rdmp',
+          status: 'running',
+          totalProcessed: 3,
+          created: 1,
+          updated: 1,
+          deleted: 0,
+          unchanged: 1,
+          failed: 0,
+          chunksProcessed: 1,
+          duplicateChunks: 0,
+        },
+      ],
     });
 
     await expectAsync(responsePromise).toBeResolvedTo({
       summary: { numFound: 1, page: 2, start: 10 },
-      records: [{ id: 'run-1', sourceRunId: 'run-a', sourceName: 'source-a', recordType: 'rdmp', status: 'running', totalProcessed: 3, created: 1, updated: 1, deleted: 0, unchanged: 1, failed: 0, chunksProcessed: 1, duplicateChunks: 0 }]
+      records: [
+        {
+          id: 'run-1',
+          sourceRunId: 'run-a',
+          sourceName: 'source-a',
+          recordType: 'rdmp',
+          status: 'running',
+          totalProcessed: 3,
+          created: 1,
+          updated: 1,
+          deleted: 0,
+          unchanged: 1,
+          failed: 0,
+          chunksProcessed: 1,
+          duplicateChunks: 0,
+        },
+      ],
     });
   });
 
@@ -65,22 +98,70 @@ describe('HarvestRunApiService', () => {
     const responsePromise = service.getRun('run-1');
     await Promise.resolve();
 
-    const request = httpTestingController.expectOne(req => req.method === 'GET' && req.url.includes('/default/rdmp/api/harvest-runs/run-1'));
+    const request = httpTestingController.expectOne(
+      req => req.method === 'GET' && req.url.includes('/default/rdmp/api/harvest-runs/run-1')
+    );
     expect(request.request.method).toBe('GET');
     request.flush({
       data: {
-        run: { id: 'run-1', sourceRunId: 'run-a', sourceName: 'source-a', recordType: 'rdmp', status: 'running', totalProcessed: 1, created: 1, updated: 0, deleted: 0, unchanged: 0, failed: 0, chunksProcessed: 1, duplicateChunks: 0 },
+        run: {
+          id: 'run-1',
+          sourceRunId: 'run-a',
+          sourceName: 'source-a',
+          recordType: 'rdmp',
+          status: 'running',
+          totalProcessed: 1,
+          created: 1,
+          updated: 0,
+          deleted: 0,
+          unchanged: 0,
+          failed: 0,
+          chunksProcessed: 1,
+          duplicateChunks: 0,
+        },
         chunks: [],
         events: [],
-        aggregateCounts: { totalProcessed: 1, created: 1, updated: 0, deleted: 0, unchanged: 0, failed: 0, chunksProcessed: 1, duplicateChunks: 0 }
-      }
+        aggregateCounts: {
+          totalProcessed: 1,
+          created: 1,
+          updated: 0,
+          deleted: 0,
+          unchanged: 0,
+          failed: 0,
+          chunksProcessed: 1,
+          duplicateChunks: 0,
+        },
+      },
     });
 
     await expectAsync(responsePromise).toBeResolvedTo({
-      run: { id: 'run-1', sourceRunId: 'run-a', sourceName: 'source-a', recordType: 'rdmp', status: 'running', totalProcessed: 1, created: 1, updated: 0, deleted: 0, unchanged: 0, failed: 0, chunksProcessed: 1, duplicateChunks: 0 },
+      run: {
+        id: 'run-1',
+        sourceRunId: 'run-a',
+        sourceName: 'source-a',
+        recordType: 'rdmp',
+        status: 'running',
+        totalProcessed: 1,
+        created: 1,
+        updated: 0,
+        deleted: 0,
+        unchanged: 0,
+        failed: 0,
+        chunksProcessed: 1,
+        duplicateChunks: 0,
+      },
       chunks: [],
       events: [],
-      aggregateCounts: { totalProcessed: 1, created: 1, updated: 0, deleted: 0, unchanged: 0, failed: 0, chunksProcessed: 1, duplicateChunks: 0 }
+      aggregateCounts: {
+        totalProcessed: 1,
+        created: 1,
+        updated: 0,
+        deleted: 0,
+        unchanged: 0,
+        failed: 0,
+        chunksProcessed: 1,
+        duplicateChunks: 0,
+      },
     });
   });
 
@@ -88,21 +169,40 @@ describe('HarvestRunApiService', () => {
     const responsePromise = service.listRunEvents('run-1', { page: 3, pageSize: 5, harvestId: 'harvest-1' });
     await Promise.resolve();
 
-    const request = httpTestingController.expectOne(req =>
-      req.method === 'GET'
-      && req.url.includes('/default/rdmp/api/harvest-runs/run-1/events')
-      && req.params.get('page') === '3'
-      && req.params.get('pageSize') === '5'
-      && req.params.get('harvestId') === 'harvest-1'
+    const request = httpTestingController.expectOne(
+      req =>
+        req.method === 'GET' &&
+        req.url.includes('/default/rdmp/api/harvest-runs/run-1/events') &&
+        req.params.get('page') === '3' &&
+        req.params.get('pageSize') === '5' &&
+        req.params.get('harvestId') === 'harvest-1'
     );
     request.flush({
       summary: { numFound: 1, page: 3, start: 10 },
-      records: [{ id: 'event-1', harvestId: 'harvest-1', operation: 'upsert', outcome: 'updated', status: true, createdAt: '2026-05-25T10:00:00Z' }]
+      records: [
+        {
+          id: 'event-1',
+          harvestId: 'harvest-1',
+          operation: 'upsert',
+          outcome: 'updated',
+          status: true,
+          createdAt: '2026-05-25T10:00:00Z',
+        },
+      ],
     });
 
     await expectAsync(responsePromise).toBeResolvedTo({
       summary: { numFound: 1, page: 3, start: 10 },
-      records: [{ id: 'event-1', harvestId: 'harvest-1', operation: 'upsert', outcome: 'updated', status: true, createdAt: '2026-05-25T10:00:00Z' }]
+      records: [
+        {
+          id: 'event-1',
+          harvestId: 'harvest-1',
+          operation: 'upsert',
+          outcome: 'updated',
+          status: true,
+          createdAt: '2026-05-25T10:00:00Z',
+        },
+      ],
     });
   });
 });

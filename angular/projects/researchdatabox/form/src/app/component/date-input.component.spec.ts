@@ -75,15 +75,19 @@ describe('DateInputComponent', () => {
   });
 
   async function clickCalendarDay(fixture: ComponentFixture<FormComponent>, day: number): Promise<void> {
-    const component = fixture.debugElement.query(By.directive(DateInputComponent)).componentInstance as DateInputComponent;
+    const component = fixture.debugElement.query(By.directive(DateInputComponent))
+      .componentInstance as DateInputComponent;
     const shown = firstValueFrom(component.datepicker.onShown);
     (fixture.nativeElement.querySelector('.date-input-addon') as HTMLElement).click();
     await shown;
     fixture.detectChanges();
     fixture.debugElement.injector.get(ApplicationRef).tick();
-    const target = Array.from(document.querySelectorAll<HTMLElement>('bs-datepicker-container td span:not(.is-other-month)'))
-      .find(element => element.textContent?.trim() === String(day))!;
-    expect(target).withContext(`day ${day}: ${document.querySelector('bs-datepicker-container')?.textContent}`).toBeDefined();
+    const target = Array.from(
+      document.querySelectorAll<HTMLElement>('bs-datepicker-container td span:not(.is-other-month)')
+    ).find(element => element.textContent?.trim() === String(day))!;
+    expect(target)
+      .withContext(`day ${day}: ${document.querySelector('bs-datepicker-container')?.textContent}`)
+      .toBeDefined();
     target.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
     target.click();
     fixture.detectChanges();
@@ -91,19 +95,30 @@ describe('DateInputComponent', () => {
   }
 
   for (const month of ['2026-10', '2027-04']) {
-    for (const [from, day] of [[3, 4], [4, 5], [5, 3]]) {
+    for (const [from, day] of [
+      [3, 4],
+      [4, 5],
+      [5, 3],
+    ]) {
       it(`keeps real calendar selection ${month}-0${from} to day ${day} at UTC midnight`, async () => {
         const { fixture, formComponent } = await createFormAndWaitForReady({
-          name: 'date-picker-writeback', componentDefinitions: [{ name: 'date',
-            model: { class: 'DateInputModel', config: { value: `${month}-0${from}T00:00:00.000Z` } },
-            component: { class: 'DateInputComponent', config: { dateFormat: 'YYYY-MM-DD' } },
-          }],
+          name: 'date-picker-writeback',
+          componentDefinitions: [
+            {
+              name: 'date',
+              model: { class: 'DateInputModel', config: { value: `${month}-0${from}T00:00:00.000Z` } },
+              component: { class: 'DateInputComponent', config: { dateFormat: 'YYYY-MM-DD' } },
+            },
+          ],
         });
-        const component = fixture.debugElement.query(By.directive(DateInputComponent)).componentInstance as DateInputComponent;
+        const component = fixture.debugElement.query(By.directive(DateInputComponent))
+          .componentInstance as DateInputComponent;
         const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
         const control = component.formControl;
         const observed: string[] = [];
-        control.valueChanges.subscribe(value => observed.push(value instanceof Date ? value.toISOString() : String(value)));
+        control.valueChanges.subscribe(value =>
+          observed.push(value instanceof Date ? value.toISOString() : String(value))
+        );
         await clickCalendarDay(fixture, day);
         const expected = `${month}-0${day}`;
         expect(input.value).toBe(expected);
@@ -131,12 +146,17 @@ describe('DateInputComponent', () => {
     it(`preserves timestamp clock time for an explicitly configured picker ${JSON.stringify(config)}`, async () => {
       const initial = new Date('2026-10-03T00:00:00.000Z');
       const { fixture } = await createFormAndWaitForReady({
-        name: 'configured-date-picker', componentDefinitions: [{ name: 'date',
-          model: { class: 'DateInputModel', config: { value: initial } },
-          component: { class: 'DateInputComponent', config: { dateFormat: 'YYYY-MM-DD', ...config } },
-        }],
+        name: 'configured-date-picker',
+        componentDefinitions: [
+          {
+            name: 'date',
+            model: { class: 'DateInputModel', config: { value: initial } },
+            component: { class: 'DateInputComponent', config: { dateFormat: 'YYYY-MM-DD', ...config } },
+          },
+        ],
       });
-      const component = fixture.debugElement.query(By.directive(DateInputComponent)).componentInstance as DateInputComponent;
+      const component = fixture.debugElement.query(By.directive(DateInputComponent))
+        .componentInstance as DateInputComponent;
       const utcPicker = 'bsFullConfig' in config && config.bsFullConfig?.useUtc;
       // Explicit useUtc retains ngx's existing UTC-as-local value conversion.
       const displayedInitial = utcPicker
@@ -145,9 +165,13 @@ describe('DateInputComponent', () => {
       expect(component.formControl.value).toEqual(displayedInitial);
       expect(component.formControl.pristine).toBeTrue();
       await clickCalendarDay(fixture, 4);
-      const expected = new Date(2026, 9, 4,
+      const expected = new Date(
+        2026,
+        9,
+        4,
         utcPicker ? initial.getUTCHours() : initial.getHours(),
-        utcPicker ? initial.getUTCMinutes() : initial.getMinutes());
+        utcPicker ? initial.getUTCMinutes() : initial.getMinutes()
+      );
       expect(component.formControl.value).toEqual(expected);
       expect(component.enableTimePicker).toBe(!!('enableTimePicker' in config && config.enableTimePicker));
     });
@@ -156,12 +180,17 @@ describe('DateInputComponent', () => {
   it('preserves full programmatic timestamps and their local clock time on a calendar edit', async () => {
     const initial = new Date('2026-10-03T10:15:00.000Z');
     const { fixture } = await createFormAndWaitForReady({
-      name: 'timestamp-date-picker', componentDefinitions: [{ name: 'date',
-        model: { class: 'DateInputModel', config: { value: initial } },
-        component: { class: 'DateInputComponent', config: { dateFormat: 'YYYY-MM-DD' } },
-      }],
+      name: 'timestamp-date-picker',
+      componentDefinitions: [
+        {
+          name: 'date',
+          model: { class: 'DateInputModel', config: { value: initial } },
+          component: { class: 'DateInputComponent', config: { dateFormat: 'YYYY-MM-DD' } },
+        },
+      ],
     });
-    const component = fixture.debugElement.query(By.directive(DateInputComponent)).componentInstance as DateInputComponent;
+    const component = fixture.debugElement.query(By.directive(DateInputComponent))
+      .componentInstance as DateInputComponent;
     const written = '2026-10-03T10:15:00.789Z';
     await setControlValue(component.formControl, written, { emitEvent: false });
     fixture.detectChanges();
@@ -177,10 +206,14 @@ describe('DateInputComponent', () => {
       const original = new Date(2026, 9, 3);
       const saved = new Date(2026, 9, serverDay);
       const { fixture, formComponent } = await createFormAndWaitForReady({
-        name: 'date-writeback', componentDefinitions: [{ name: 'date',
-          model: { class: 'DateInputModel', config: { value: original } },
-          component: { class: 'DateInputComponent' },
-        }],
+        name: 'date-writeback',
+        componentDefinitions: [
+          {
+            name: 'date',
+            model: { class: 'DateInputModel', config: { value: original } },
+            component: { class: 'DateInputComponent' },
+          },
+        ],
       });
       const control = formComponent.form!.get('date')!;
       const changes: unknown[] = [];
@@ -683,7 +716,7 @@ describe('DateInputComponent', () => {
     spyOnProperty(dateInputComp.datepicker, 'isOpen').and.returnValue(true);
     dateInputComp.onDocumentMouseDown({
       target: {
-        closest: (selector: string) => selector === 'bs-datepicker-container, .bs-datepicker' ? {} : null,
+        closest: (selector: string) => (selector === 'bs-datepicker-container, .bs-datepicker' ? {} : null),
       },
     } as unknown as MouseEvent);
     inputElement.dispatchEvent(new FocusEvent('blur', { bubbles: true }));
@@ -722,9 +755,11 @@ describe('DateInputComponent', () => {
     const dateInputComp = dateInputDebug.componentInstance as DateInputComponent;
     const eventBus = TestBed.inject(FormComponentEventBus) as FormComponentEventBus;
     const emittedEvents: any[] = [];
-    const subscription = eventBus.select$(FormComponentEventType.FORM_STATUS_DIRTY_REQUEST).subscribe((event: unknown) => {
-      emittedEvents.push(event);
-    });
+    const subscription = eventBus
+      .select$(FormComponentEventType.FORM_STATUS_DIRTY_REQUEST)
+      .subscribe((event: unknown) => {
+        emittedEvents.push(event);
+      });
 
     expect(formComponent.form?.dirty).toBeFalse();
     expect(dateInputComp.model?.formControl?.dirty).toBeFalse();
@@ -732,7 +767,7 @@ describe('DateInputComponent', () => {
     spyOnProperty(dateInputComp.datepicker, 'isOpen').and.returnValue(true);
     dateInputComp.onDocumentMouseDown({
       target: {
-        closest: (selector: string) => selector === 'bs-datepicker-container, .bs-datepicker' ? {} : null,
+        closest: (selector: string) => (selector === 'bs-datepicker-container, .bs-datepicker' ? {} : null),
       },
     } as unknown as MouseEvent);
     dateInputComp.onDatepickerValueChange(new Date(Date.UTC(2026, 5, 10)));
@@ -785,7 +820,7 @@ describe('DateInputComponent', () => {
     // so when the user later clicks a date the input is already unfocused.
     dateInputComp.onDocumentMouseDown({
       target: {
-        closest: (selector: string) => selector === 'bs-datepicker-container, .bs-datepicker' ? {} : null,
+        closest: (selector: string) => (selector === 'bs-datepicker-container, .bs-datepicker' ? {} : null),
       },
     } as unknown as MouseEvent);
 

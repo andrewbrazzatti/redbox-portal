@@ -22,24 +22,17 @@ import { FigshareMappingPickerComponent } from './crosswalks/figshare-mapping-pi
     FigshareSyncPreviewComponent,
     FigshareCrosswalkListComponent,
     FigshareCrosswalkEditorComponent,
-    FigshareMappingPickerComponent
+    FigshareMappingPickerComponent,
   ],
-  imports: [
-    BrowserModule,
-    A11yModule,
-    FormsModule,
-    ReactiveFormsModule,
-    RedboxPortalCoreServicesModule,
-    CommonModule
-  ],
+  imports: [BrowserModule, A11yModule, FormsModule, ReactiveFormsModule, RedboxPortalCoreServicesModule, CommonModule],
   providers: [
     FigshareVocabularyApiService,
     {
       provide: APP_BASE_HREF,
       useFactory: (s: PlatformLocation) => trimLastSlashFromUrl(s.getBaseHrefFromDOM()),
-      deps: [PlatformLocation]
-    }
+      deps: [PlatformLocation],
+    },
   ],
-  bootstrap: [AdminFigshareVocabularyComponent]
+  bootstrap: [AdminFigshareVocabularyComponent],
 })
 export class AdminFigshareVocabularyModule {}

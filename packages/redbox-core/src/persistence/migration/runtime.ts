@@ -6,9 +6,7 @@ const group = definePersistenceGroup<MigrationLedgerRepository>('migration', asy
   const { inspectMigrationPersistence } = await import('./preflight.js');
   const { requirePersistenceIndex } = await import('../indexes.js');
   requirePersistenceIndex(await inspectMigrationPersistence(app));
-  const {
-    PrismaMigrationLedgerRepository,
-  } = await import('./PrismaMigrationLedgerRepository.js');
+  const { PrismaMigrationLedgerRepository } = await import('./PrismaMigrationLedgerRepository.js');
   const concrete: MigrationLedgerRepository = new PrismaMigrationLedgerRepository(await prismaDatabase(app, 'mongodb'));
   return concrete;
 });

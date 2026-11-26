@@ -46,9 +46,7 @@ export namespace Services {
     user?: Record<string, unknown> | null;
   };
   type ServiceLookupErrorCode =
-    | 'service-lookup-not-configured'
-    | 'service-lookup-invalid-target'
-    | 'service-lookup-invalid-response';
+    'service-lookup-not-configured' | 'service-lookup-invalid-target' | 'service-lookup-invalid-response';
   type FormVocabularyErrorCode =
     | 'external-vocab-invalid-config'
     | 'external-vocab-not-configured'

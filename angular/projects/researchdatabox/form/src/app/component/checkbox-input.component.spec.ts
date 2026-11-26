@@ -8,7 +8,9 @@ describe('CheckboxInputComponent', () => {
   let translationService: any;
 
   beforeEach(async () => {
-    ({ translationService } = await createTestbedModule({ declarations: { "CheckboxInputComponent": CheckboxInputComponent } }));
+    ({ translationService } = await createTestbedModule({
+      declarations: { CheckboxInputComponent: CheckboxInputComponent },
+    }));
     translationService.getCurrentLanguage = jasmine.createSpy('getCurrentLanguage').and.returnValue('en');
   });
 
@@ -217,9 +219,7 @@ describe('CheckboxInputComponent', () => {
           component: {
             class: 'CheckboxInputComponent',
             config: {
-              options: [
-                { label: '@checkbox-language-label', value: 'en' },
-              ],
+              options: [{ label: '@checkbox-language-label', value: 'en' }],
             },
           },
         },
@@ -302,7 +302,8 @@ describe('CheckboxInputComponent', () => {
     };
 
     const { fixture, formComponent } = await createFormAndWaitForReady(formConfig);
-    const component = fixture.debugElement.query(By.directive(CheckboxInputComponent)).componentInstance as CheckboxInputComponent;
+    const component = fixture.debugElement.query(By.directive(CheckboxInputComponent))
+      .componentInstance as CheckboxInputComponent;
     const compiled = fixture.nativeElement as HTMLElement;
     const activeInput = compiled.querySelector<HTMLInputElement>('#checkbox_field_disabled_test-active');
     const legacyInput = compiled.querySelector<HTMLInputElement>('#checkbox_field_disabled_test-legacy');
@@ -349,7 +350,8 @@ describe('CheckboxInputComponent', () => {
     };
 
     const { fixture, formComponent } = await createFormAndWaitForReady(formConfig);
-    const component = fixture.debugElement.query(By.directive(CheckboxInputComponent)).componentInstance as CheckboxInputComponent;
+    const component = fixture.debugElement.query(By.directive(CheckboxInputComponent))
+      .componentInstance as CheckboxInputComponent;
     const compiled = fixture.nativeElement as HTMLElement;
     const activeInput = compiled.querySelector<HTMLInputElement>('#checkbox_field_set_test-active');
     const legacyInput = compiled.querySelector<HTMLInputElement>('#checkbox_field_set_test-legacy');
@@ -395,7 +397,8 @@ describe('CheckboxInputComponent', () => {
     };
 
     const { fixture } = await createFormAndWaitForReady(formConfig);
-    const component = fixture.debugElement.query(By.directive(CheckboxInputComponent)).componentInstance as CheckboxInputComponent;
+    const component = fixture.debugElement.query(By.directive(CheckboxInputComponent))
+      .componentInstance as CheckboxInputComponent;
 
     component.setProperty('options', [
       { label: 'Alpha', value: 'a' },
@@ -413,5 +416,4 @@ describe('CheckboxInputComponent', () => {
     ]);
     expect(checkboxInputs[0].title).toEqual('updated tooltip');
   });
-
 });

@@ -13,7 +13,10 @@ describe('FM-026 production mutation scope and bindings', () => {
   it('binds the 55 inventory declarations once, excludes other tasks, and preserves request metadata', async () => {
     const inventory = JSON.parse(
       readFileSync(
-        path.resolve(sourceDirectory(import.meta.dirname), '../../../../../support/specs/fastify-migration/evidence/FM-002.inventory.json'),
+        path.resolve(
+          sourceDirectory(import.meta.dirname),
+          '../../../../../support/specs/fastify-migration/evidence/FM-002.inventory.json'
+        ),
         'utf8'
       )
     );

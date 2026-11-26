@@ -334,8 +334,7 @@ export class FormComponent extends BaseComponent implements OnDestroy {
    * Reference container for dynamic components injection
    */
   @ViewChild('componentsContainer', { read: ViewContainerRef, static: false }) componentsContainer!:
-    | ViewContainerRef
-    | undefined;
+    ViewContainerRef | undefined;
   /**
    * Record service
    */
@@ -449,8 +448,13 @@ export class FormComponent extends BaseComponent implements OnDestroy {
       this.debugPanelTaskCleanup = undefined;
     });
     effect(() => {
-      if (this.debugState.isDebugEnabled() && this.componentsLoaded() &&
-          this.componentDefArr.length > 0 && !this.debugPanelComponent() && !this.debugPanelLoading) {
+      if (
+        this.debugState.isDebugEnabled() &&
+        this.componentsLoaded() &&
+        this.componentDefArr.length > 0 &&
+        !this.debugPanelComponent() &&
+        !this.debugPanelLoading
+      ) {
         this.debugPanelLoading = true;
         this.debugPanelTaskCleanup = this.debugPanelPendingTasks.add();
         void (async () => {
@@ -1597,13 +1601,14 @@ export class FormComponent extends BaseComponent implements OnDestroy {
               ? '@dmpt-form-save-unknown-create'
               : '@dmpt-form-save-unknown-update';
             // Retained conflict review state must not mask a different retry failure.
-            const failureMessage = this.formConflictState() && this.isRecordRevisionStaleConflict(response)
-              ? '@form-conflict-stale-title'
-              : response.outcome === 'unknown'
-                ? unknownMessageKey
-                : String(_get(response, 'message') ?? '').startsWith('@')
-                  ? String(_get(response, 'message'))
-                  : '@record-save-failed';
+            const failureMessage =
+              this.formConflictState() && this.isRecordRevisionStaleConflict(response)
+                ? '@form-conflict-stale-title'
+                : response.outcome === 'unknown'
+                  ? unknownMessageKey
+                  : String(_get(response, 'message') ?? '').startsWith('@')
+                    ? String(_get(response, 'message'))
+                    : '@record-save-failed';
             // Emit failure event
             this.eventBus.publish(
               createFormSaveFailureEvent({
@@ -2565,8 +2570,11 @@ export class FormComponent extends BaseComponent implements OnDestroy {
 
   public canRetryFormLevelServerErrors(): boolean {
     const errors = Object.keys(this.form?.errors ?? {});
-    return errors.length > 0 && errors.every(key => key.startsWith('server#')) &&
-      Object.values(this.form?.controls ?? {}).every(control => control.valid || control.disabled);
+    return (
+      errors.length > 0 &&
+      errors.every(key => key.startsWith('server#')) &&
+      Object.values(this.form?.controls ?? {}).every(control => control.valid || control.disabled)
+    );
   }
 
   private clearServerSaveProblems(): void {

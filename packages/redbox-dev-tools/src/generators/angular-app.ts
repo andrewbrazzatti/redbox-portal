@@ -4,7 +4,12 @@ import { Project } from 'ts-morph';
 import { Generator, GeneratorOptions } from '../utils/generator.js';
 import { RedboxPaths } from '../utils/paths.js';
 import { identifier } from '../utils/identifier.js';
-import { updateRoutes, updateAuth, updateControllerIndex, updateControllerRegistration } from '../utils/config-helper.js';
+import {
+  updateRoutes,
+  updateAuth,
+  updateControllerIndex,
+  updateControllerRegistration,
+} from '../utils/config-helper.js';
 
 export interface AngularAppGeneratorOptions extends GeneratorOptions {
   name: string;

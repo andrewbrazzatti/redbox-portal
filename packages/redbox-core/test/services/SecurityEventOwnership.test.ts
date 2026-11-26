@@ -16,14 +16,7 @@ import { createDomainFixture } from './testHelper.js';
 
 describe('SIEM ownership and primitive privacy boundaries', () => {
   const originals = new Map<string, unknown>();
-  const keys = [
-    '_',
-    'sails',
-    'BrandingService',
-    'AppConfigService',
-    'AgendaQueueService',
-    'RecordsService',
-  ];
+  const keys = ['_', 'sails', 'BrandingService', 'AppConfigService', 'AgendaQueueService', 'RecordsService'];
   let capture: Capture.SecurityEventService;
   let queued: Array<{ event: SecurityEventAttributes }>;
   let lookup: sinon.SinonStub;
@@ -104,12 +97,13 @@ describe('SIEM ownership and primitive privacy boundaries', () => {
     });
     expect(redactForSiem(value, { ...DEFAULT_SIEM_REDACTION, includeActorEmail: true })).to.deep.equal(value);
   });
-  it('resolves record ownership through the configured record service seam',async()=>{
-    const getMeta=sinon.stub().resolves({metaMetadata:{brandId:'other-id'}});
-    Reflect.set(collaborators,'RecordsService',{getMeta});
-    await capture.emitFromAttachmentAudit({redboxOid:'stored-record',action:'download',status:'success'});
+  it('resolves record ownership through the configured record service seam', async () => {
+    const getMeta = sinon.stub().resolves({ metaMetadata: { brandId: 'other-id' } });
+    Reflect.set(collaborators, 'RecordsService', { getMeta });
+    await capture.emitFromAttachmentAudit({ redboxOid: 'stored-record', action: 'download', status: 'success' });
     expect(getMeta.calledOnceWithExactly('stored-record')).to.equal(true);
-    expect(queued).to.have.length(1);expect(queued[0].event.brandId).to.equal('other-id');
+    expect(queued).to.have.length(1);
+    expect(queued[0].event.brandId).to.equal('other-id');
   });
   it('never sends a stored unknown-brand event to the inherited default collector', async () => {
     let requests = 0;
@@ -135,9 +129,9 @@ describe('SIEM ownership and primitive privacy boundaries', () => {
           ],
         },
       });
-      const physicalId=new ObjectId();
-      const stored: SecurityEventAttributes & {_id:ObjectId} = {
-        _id:physicalId,
+      const physicalId = new ObjectId();
+      const stored: SecurityEventAttributes & { _id: ObjectId } = {
+        _id: physicalId,
         id: 'stored',
         eventId: 'event-unknown',
         brandId: 'unknown',
@@ -151,10 +145,15 @@ describe('SIEM ownership and primitive privacy boundaries', () => {
       repositoryFixtures.siem = {
         readyEvents: async () => [stored],
         claimDelivery: async () => stored,
-        saveDelivery: async (_event: unknown, values: object) => { Object.assign(stored, values); return true; },
+        saveDelivery: async (_event: unknown, values: object) => {
+          Object.assign(stored, values);
+          return true;
+        },
         cleanupDeadLetters: async () => {},
       };
-      await new Forwarding.SiemForwardingService(siemForwardingInput(collaborators)).forwardSecurityEvents({ attrs: { data: { brandId: 'unknown' } } });
+      await new Forwarding.SiemForwardingService(siemForwardingInput(collaborators)).forwardSecurityEvents({
+        attrs: { data: { brandId: 'unknown' } },
+      });
       expect(lookup.called).to.equal(false);
       expect(requests).to.equal(0);
       expect(stored.deliveryState).to.equal('ignored');

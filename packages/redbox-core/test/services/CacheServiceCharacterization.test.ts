@@ -29,7 +29,6 @@ describe('CacheService persistence characterization (P0)', function () {
   const now = 1_792_339_200;
 
   beforeEach(function () {
-
     sinon.useFakeTimers({ now: now * 1000, toFake: ['Date'] });
     const fixture = createDomainFixture({ config: { custom_cache: { cacheExpiry: 60 } } });
     errors = fixture.log.error;
@@ -38,7 +37,11 @@ describe('CacheService persistence characterization (P0)', function () {
     find = repo.findByName;
     create = repo.create;
     update = repo.updateByName;
-    cache = new CharacterizedCache({ entries: () => repo, config: { ...fixture.config, appPath: '/app' }, log: fixture.log });
+    cache = new CharacterizedCache({
+      entries: () => repo,
+      config: { ...fixture.config, appPath: '/app' },
+      log: fixture.log,
+    });
   });
 
   afterEach(async function () {

@@ -22,9 +22,10 @@ const require = createRequire(import.meta.url);
 
 const execute = promisify(execFile);
 const root = path.resolve(sourceDirectory(import.meta.dirname), '../../../../..');
-const { migratedDeclarations } = require('../../../../support/specs/fastify-migration/evidence/reconcile-FM-028.cjs') as {
-  migratedDeclarations: readonly ApiRouteSource[];
-};
+const { migratedDeclarations } =
+  require('../../../../support/specs/fastify-migration/evidence/reconcile-FM-028.cjs') as {
+    migratedDeclarations: readonly ApiRouteSource[];
+  };
 
 describe('FM-028 existing complete P3 Bruno API profiles on Fastify', function () {
   this.timeout(900000);

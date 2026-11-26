@@ -9,10 +9,14 @@ describe('DropdownInputComponent', () => {
   let translationService: any;
 
   beforeEach(async () => {
-    ({ translationService } = await createTestbedModule({ declarations: { "DropdownInputComponent": DropdownInputComponent } }));
+    ({ translationService } = await createTestbedModule({
+      declarations: { DropdownInputComponent: DropdownInputComponent },
+    }));
     translationService.getCurrentLanguage = jasmine.createSpy('getCurrentLanguage').and.returnValue('en');
     translationService.translationMap = translationService.translationMap || {};
-    translationService.t = jasmine.createSpy('t').and.callFake((key: string) => translationService.translationMap[key] ?? key);
+    translationService.t = jasmine
+      .createSpy('t')
+      .and.callFake((key: string) => translationService.translationMap[key] ?? key);
   });
 
   it('should create component', () => {
@@ -72,10 +76,16 @@ describe('DropdownInputComponent', () => {
         },
       });
     }
-    i18next.addResourceBundle('en', 'translation', {
-      '@dropdown-placeholder': 'Choose one',
-      '@dropdown-label-en': 'English Label',
-    }, true, true);
+    i18next.addResourceBundle(
+      'en',
+      'translation',
+      {
+        '@dropdown-placeholder': 'Choose one',
+        '@dropdown-label-en': 'English Label',
+      },
+      true,
+      true
+    );
     await i18next.changeLanguage('en');
 
     translationService.translationMap['@dropdown-placeholder'] = 'Choose one';
@@ -101,9 +111,7 @@ describe('DropdownInputComponent', () => {
             class: 'DropdownInputComponent',
             config: {
               placeholder: '@dropdown-placeholder',
-              options: [
-                { label: '@dropdown-label-en', value: 'en' },
-              ],
+              options: [{ label: '@dropdown-label-en', value: 'en' }],
             },
           },
         },
@@ -226,7 +234,8 @@ describe('DropdownInputComponent', () => {
     };
 
     const { fixture } = await createFormAndWaitForReady(formConfig);
-    const component = fixture.debugElement.query(By.directive(DropdownInputComponent)).componentInstance as DropdownInputComponent;
+    const component = fixture.debugElement.query(By.directive(DropdownInputComponent))
+      .componentInstance as DropdownInputComponent;
 
     component.setProperty('options', [
       { label: 'Chief investigator', value: 'Chief investigator' },
@@ -237,10 +246,7 @@ describe('DropdownInputComponent', () => {
     await fixture.whenStable();
 
     const selectEl = fixture.nativeElement.querySelector('select') as HTMLSelectElement;
-    expect(Array.from(selectEl.options).map(option => option.text)).toEqual([
-      'Chief investigator',
-      'Supervisor',
-    ]);
+    expect(Array.from(selectEl.options).map(option => option.text)).toEqual(['Chief investigator', 'Supervisor']);
     expect(selectEl.title).toEqual('updated tooltip');
   });
 });

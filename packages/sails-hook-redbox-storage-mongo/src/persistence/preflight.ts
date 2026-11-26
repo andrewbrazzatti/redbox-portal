@@ -6,10 +6,7 @@ import {
   requirePersistenceIndex,
   PersistenceError,
 } from '@researchdatabox/redbox-core/extensions/storage';
-import type {
-  PersistenceIndex,
-  PersistenceIndexInspection,
-} from '@researchdatabox/redbox-core/extensions/storage';
+import type { PersistenceIndex, PersistenceIndexInspection } from '@researchdatabox/redbox-core/extensions/storage';
 import {
   mongoDatabase,
   persistenceCollections,

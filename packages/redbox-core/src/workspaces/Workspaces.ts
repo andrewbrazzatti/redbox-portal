@@ -17,7 +17,6 @@ function isActor(value: unknown): value is Record<string, unknown> {
 
 export namespace Services {
   export class WorkspaceService {
-
     constructor(protected readonly input: WorkspaceInput) {}
 
     protected getObservable<T>(operation: () => Promise<T>): Observable<T> {

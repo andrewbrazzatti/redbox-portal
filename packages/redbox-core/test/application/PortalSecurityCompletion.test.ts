@@ -3,7 +3,11 @@ import assert from 'node:assert/strict';
 import sinon from 'sinon';
 import { nothingLogger } from '@researchdatabox/sails-ng-common';
 import { portalProviderPlan } from '../../src/application/portal/providers.js';
-import { initializePersistence, cleanupPersistence, runAcceptedPersistenceWork } from '../../src/persistence/runtime.js';
+import {
+  initializePersistence,
+  cleanupPersistence,
+  runAcceptedPersistenceWork,
+} from '../../src/persistence/runtime.js';
 import * as siem from '../../src/persistence/siem/runtime.js';
 
 describe('production security completion ownership', () => {

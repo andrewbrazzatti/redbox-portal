@@ -7,7 +7,12 @@ import { BrandingModel } from '../../src/model/storage/BrandingModel.js';
 describe('Record relationship authorization', () => {
   const brand = Object.assign(new BrandingModel(), { id: 'brand-1', name: 'default' });
   const getRelatedRecords = sinon.stub();
-  const record = (redboxOid: string) => ({ redboxOid, metaMetadata: { brandId: brand.id, type: 'rdmp' }, metadata: { title: `Private metadata for ${redboxOid}` }, authorization: { view: ['alice'], viewRoles: ['Researcher'] } });
+  const record = (redboxOid: string) => ({
+    redboxOid,
+    metaMetadata: { brandId: brand.id, type: 'rdmp' },
+    metadata: { title: `Private metadata for ${redboxOid}` },
+    authorization: { view: ['alice'], viewRoles: ['Researcher'] },
+  });
   it('enforces root authorization in the shared domain filter too', async () => {
     const candidate = { ...record('root'), authorization: {} };
     const graph = { rootOid: 'root', relatedObjects: { rdmp: [candidate] }, edges: [], omittedByAccess: {} };
@@ -17,5 +22,4 @@ describe('Record relationship authorization', () => {
     assert.deepEqual(result.relatedObjects, {});
     sinon.assert.notCalled(getRelatedRecords);
   });
-
 });

@@ -270,11 +270,15 @@ export class ValidatorFormConfigVisitor extends FormConfigVisitor {
 
   /* SimpleInput */
 
-  override async visitSimpleInputFieldComponentDefinition(_item: SimpleInputFieldComponentDefinitionOutline): Promise<void> {}
+  override async visitSimpleInputFieldComponentDefinition(
+    _item: SimpleInputFieldComponentDefinitionOutline
+  ): Promise<void> {}
 
   override async visitSimpleInputFieldModelDefinition(_item: SimpleInputFieldModelDefinitionOutline): Promise<void> {}
 
-  override async visitSimpleInputFormComponentDefinition(item: SimpleInputFormComponentDefinitionOutline): Promise<void> {
+  override async visitSimpleInputFormComponentDefinition(
+    item: SimpleInputFormComponentDefinitionOutline
+  ): Promise<void> {
     await this.acceptFormComponentDefinition(item);
   }
 
@@ -300,7 +304,9 @@ export class ValidatorFormConfigVisitor extends FormConfigVisitor {
 
   /* Repeatable  */
 
-  override async visitRepeatableFieldComponentDefinition(_item: RepeatableFieldComponentDefinitionOutline): Promise<void> {}
+  override async visitRepeatableFieldComponentDefinition(
+    _item: RepeatableFieldComponentDefinitionOutline
+  ): Promise<void> {}
 
   override async visitRepeatableFieldModelDefinition(_item: RepeatableFieldModelDefinitionOutline): Promise<void> {}
 
@@ -386,7 +392,9 @@ export class ValidatorFormConfigVisitor extends FormConfigVisitor {
     await this.acceptFormComponentDefinition(item);
   }
 
-  override async visitSaveStatusFieldComponentDefinition(_item: SaveStatusFieldComponentDefinitionOutline): Promise<void> {}
+  override async visitSaveStatusFieldComponentDefinition(
+    _item: SaveStatusFieldComponentDefinitionOutline
+  ): Promise<void> {}
 
   override async visitSaveStatusFormComponentDefinition(item: SaveStatusFormComponentDefinitionOutline): Promise<void> {
     await this.acceptFormComponentDefinition(item);
@@ -404,7 +412,9 @@ export class ValidatorFormConfigVisitor extends FormConfigVisitor {
     await this.acceptFormComponentDefinition(item);
   }
 
-  override async visitWorkspaceFieldComponentDefinition(_item: WorkspaceFieldComponentDefinitionOutline): Promise<void> {}
+  override async visitWorkspaceFieldComponentDefinition(
+    _item: WorkspaceFieldComponentDefinitionOutline
+  ): Promise<void> {}
 
   override async visitWorkspaceFormComponentDefinition(item: WorkspaceFormComponentDefinitionOutline): Promise<void> {
     await this.acceptFormComponentDefinition(item);
@@ -474,15 +484,21 @@ export class ValidatorFormConfigVisitor extends FormConfigVisitor {
     }
   }
 
-  override async visitAccordionPanelFieldLayoutDefinition(_item: AccordionPanelFieldLayoutDefinitionOutline): Promise<void> {}
+  override async visitAccordionPanelFieldLayoutDefinition(
+    _item: AccordionPanelFieldLayoutDefinitionOutline
+  ): Promise<void> {}
 
-  override async visitAccordionPanelFormComponentDefinition(item: AccordionPanelFormComponentDefinitionOutline): Promise<void> {
+  override async visitAccordionPanelFormComponentDefinition(
+    item: AccordionPanelFormComponentDefinitionOutline
+  ): Promise<void> {
     await this.acceptFormComponentDefinition(item);
   }
 
   /*  Tab Content */
 
-  override async visitTabContentFieldComponentDefinition(item: TabContentFieldComponentDefinitionOutline): Promise<void> {
+  override async visitTabContentFieldComponentDefinition(
+    item: TabContentFieldComponentDefinitionOutline
+  ): Promise<void> {
     for (const [index, componentDefinition] of (item.config?.componentDefinitions ?? []).entries()) {
       // Visit children
       await this.formPathHelper.acceptFormPath(
@@ -500,7 +516,9 @@ export class ValidatorFormConfigVisitor extends FormConfigVisitor {
 
   /* Save Button  */
 
-  override async visitSaveButtonFieldComponentDefinition(_item: SaveButtonFieldComponentDefinitionOutline): Promise<void> {}
+  override async visitSaveButtonFieldComponentDefinition(
+    _item: SaveButtonFieldComponentDefinitionOutline
+  ): Promise<void> {}
 
   override async visitSaveButtonFormComponentDefinition(item: SaveButtonFormComponentDefinitionOutline): Promise<void> {
     await this.acceptFormComponentDefinition(item);
@@ -508,23 +526,35 @@ export class ValidatorFormConfigVisitor extends FormConfigVisitor {
 
   /* Cancel Button  */
 
-  override async visitCancelButtonFieldComponentDefinition(_item: CancelButtonFieldComponentDefinitionOutline): Promise<void> {}
+  override async visitCancelButtonFieldComponentDefinition(
+    _item: CancelButtonFieldComponentDefinitionOutline
+  ): Promise<void> {}
 
-  override async visitCancelButtonFormComponentDefinition(item: CancelButtonFormComponentDefinitionOutline): Promise<void> {
+  override async visitCancelButtonFormComponentDefinition(
+    item: CancelButtonFormComponentDefinitionOutline
+  ): Promise<void> {
     await this.acceptFormComponentDefinition(item);
   }
 
-  override async visitDeleteButtonFieldComponentDefinition(_item: DeleteButtonFieldComponentDefinitionOutline): Promise<void> {}
+  override async visitDeleteButtonFieldComponentDefinition(
+    _item: DeleteButtonFieldComponentDefinitionOutline
+  ): Promise<void> {}
 
-  override async visitDeleteButtonFormComponentDefinition(item: DeleteButtonFormComponentDefinitionOutline): Promise<void> {
+  override async visitDeleteButtonFormComponentDefinition(
+    item: DeleteButtonFormComponentDefinitionOutline
+  ): Promise<void> {
     await this.acceptFormComponentDefinition(item);
   }
 
   /* Tab Nav Button  */
 
-  override async visitTabNavButtonFieldComponentDefinition(_item: TabNavButtonFieldComponentDefinitionOutline): Promise<void> {}
+  override async visitTabNavButtonFieldComponentDefinition(
+    _item: TabNavButtonFieldComponentDefinitionOutline
+  ): Promise<void> {}
 
-  override async visitTabNavButtonFormComponentDefinition(item: TabNavButtonFormComponentDefinitionOutline): Promise<void> {
+  override async visitTabNavButtonFormComponentDefinition(
+    item: TabNavButtonFormComponentDefinitionOutline
+  ): Promise<void> {
     await this.acceptFormComponentDefinition(item);
   }
 
@@ -548,15 +578,21 @@ export class ValidatorFormConfigVisitor extends FormConfigVisitor {
     _item: CheckboxInputFieldComponentDefinitionOutline
   ): Promise<void> {}
 
-  override async visitCheckboxInputFieldModelDefinition(_item: CheckboxInputFieldModelDefinitionOutline): Promise<void> {}
+  override async visitCheckboxInputFieldModelDefinition(
+    _item: CheckboxInputFieldModelDefinitionOutline
+  ): Promise<void> {}
 
-  override async visitCheckboxInputFormComponentDefinition(item: CheckboxInputFormComponentDefinitionOutline): Promise<void> {
+  override async visitCheckboxInputFormComponentDefinition(
+    item: CheckboxInputFormComponentDefinitionOutline
+  ): Promise<void> {
     await this.acceptFormComponentDefinition(item);
   }
 
   /* Question Tree */
 
-  override async visitQuestionTreeFieldComponentDefinition(item: QuestionTreeFieldComponentDefinitionOutline): Promise<void> {
+  override async visitQuestionTreeFieldComponentDefinition(
+    item: QuestionTreeFieldComponentDefinitionOutline
+  ): Promise<void> {
     for (const [index, componentDefinition] of (item.config?.componentDefinitions ?? []).entries()) {
       await this.formPathHelper.acceptFormPath(
         componentDefinition,
@@ -567,17 +603,23 @@ export class ValidatorFormConfigVisitor extends FormConfigVisitor {
 
   override async visitQuestionTreeFieldModelDefinition(_item: QuestionTreeFieldModelDefinitionOutline): Promise<void> {}
 
-  override async visitQuestionTreeFormComponentDefinition(item: QuestionTreeFormComponentDefinitionOutline): Promise<void> {
+  override async visitQuestionTreeFormComponentDefinition(
+    item: QuestionTreeFormComponentDefinitionOutline
+  ): Promise<void> {
     await this.acceptFormComponentDefinition(item);
   }
 
   /* Checkbox Tree */
 
-  override async visitCheckboxTreeFieldComponentDefinition(_item: CheckboxTreeFieldComponentDefinitionOutline): Promise<void> {}
+  override async visitCheckboxTreeFieldComponentDefinition(
+    _item: CheckboxTreeFieldComponentDefinitionOutline
+  ): Promise<void> {}
 
   override async visitCheckboxTreeFieldModelDefinition(_item: CheckboxTreeFieldModelDefinitionOutline): Promise<void> {}
 
-  override async visitCheckboxTreeFormComponentDefinition(item: CheckboxTreeFormComponentDefinitionOutline): Promise<void> {
+  override async visitCheckboxTreeFormComponentDefinition(
+    item: CheckboxTreeFormComponentDefinitionOutline
+  ): Promise<void> {
     await this.acceptFormComponentDefinition(item);
   }
 
@@ -585,9 +627,13 @@ export class ValidatorFormConfigVisitor extends FormConfigVisitor {
     _item: RecordSelectorFieldComponentDefinitionOutline
   ): Promise<void> {}
 
-  override async visitRecordSelectorFieldModelDefinition(_item: RecordSelectorFieldModelDefinitionOutline): Promise<void> {}
+  override async visitRecordSelectorFieldModelDefinition(
+    _item: RecordSelectorFieldModelDefinitionOutline
+  ): Promise<void> {}
 
-  override async visitRecordSelectorFormComponentDefinition(item: RecordSelectorFormComponentDefinitionOutline): Promise<void> {
+  override async visitRecordSelectorFormComponentDefinition(
+    item: RecordSelectorFormComponentDefinitionOutline
+  ): Promise<void> {
     await this.acceptFormComponentDefinition(item);
   }
 
@@ -597,9 +643,13 @@ export class ValidatorFormConfigVisitor extends FormConfigVisitor {
     _item: DropdownInputFieldComponentDefinitionOutline
   ): Promise<void> {}
 
-  override async visitDropdownInputFieldModelDefinition(_item: DropdownInputFieldModelDefinitionOutline): Promise<void> {}
+  override async visitDropdownInputFieldModelDefinition(
+    _item: DropdownInputFieldModelDefinitionOutline
+  ): Promise<void> {}
 
-  override async visitDropdownInputFormComponentDefinition(item: DropdownInputFormComponentDefinitionOutline): Promise<void> {
+  override async visitDropdownInputFormComponentDefinition(
+    item: DropdownInputFormComponentDefinitionOutline
+  ): Promise<void> {
     await this.acceptFormComponentDefinition(item);
   }
 
@@ -677,9 +727,13 @@ export class ValidatorFormConfigVisitor extends FormConfigVisitor {
     }
   }
 
-  override async visitTypeaheadInputFieldModelDefinition(_item: TypeaheadInputFieldModelDefinitionOutline): Promise<void> {}
+  override async visitTypeaheadInputFieldModelDefinition(
+    _item: TypeaheadInputFieldModelDefinitionOutline
+  ): Promise<void> {}
 
-  override async visitTypeaheadInputFormComponentDefinition(item: TypeaheadInputFormComponentDefinitionOutline): Promise<void> {
+  override async visitTypeaheadInputFormComponentDefinition(
+    item: TypeaheadInputFormComponentDefinitionOutline
+  ): Promise<void> {
     await this.acceptFormComponentDefinition(item);
   }
 
@@ -689,7 +743,9 @@ export class ValidatorFormConfigVisitor extends FormConfigVisitor {
     _item: RichTextEditorFieldComponentDefinitionOutline
   ): Promise<void> {}
 
-  override async visitRichTextEditorFieldModelDefinition(_item: RichTextEditorFieldModelDefinitionOutline): Promise<void> {}
+  override async visitRichTextEditorFieldModelDefinition(
+    _item: RichTextEditorFieldModelDefinitionOutline
+  ): Promise<void> {}
 
   private sanitizeRichTextValue(item: RichTextEditorFormComponentDefinitionOutline): void {
     const value = item.model?.config?.value;
@@ -757,7 +813,9 @@ export class ValidatorFormConfigVisitor extends FormConfigVisitor {
     }
   }
 
-  override async visitRichTextEditorFormComponentDefinition(item: RichTextEditorFormComponentDefinitionOutline): Promise<void> {
+  override async visitRichTextEditorFormComponentDefinition(
+    item: RichTextEditorFormComponentDefinitionOutline
+  ): Promise<void> {
     this.sanitizeRichTextValue(item);
     await this.acceptFormComponentDefinition(item);
   }
@@ -797,7 +855,9 @@ export class ValidatorFormConfigVisitor extends FormConfigVisitor {
 
   /* File Upload */
 
-  override async visitFileUploadFieldComponentDefinition(_item: FileUploadFieldComponentDefinitionOutline): Promise<void> {}
+  override async visitFileUploadFieldComponentDefinition(
+    _item: FileUploadFieldComponentDefinitionOutline
+  ): Promise<void> {}
 
   override async visitFileUploadFieldModelDefinition(_item: FileUploadFieldModelDefinitionOutline): Promise<void> {}
 
@@ -825,11 +885,15 @@ export class ValidatorFormConfigVisitor extends FormConfigVisitor {
 
   /* Data Location */
 
-  override async visitDataLocationFieldComponentDefinition(_item: DataLocationFieldComponentDefinitionOutline): Promise<void> {}
+  override async visitDataLocationFieldComponentDefinition(
+    _item: DataLocationFieldComponentDefinitionOutline
+  ): Promise<void> {}
 
   override async visitDataLocationFieldModelDefinition(_item: DataLocationFieldModelDefinitionOutline): Promise<void> {}
 
-  override async visitDataLocationFormComponentDefinition(item: DataLocationFormComponentDefinitionOutline): Promise<void> {
+  override async visitDataLocationFormComponentDefinition(
+    item: DataLocationFormComponentDefinitionOutline
+  ): Promise<void> {
     await this.acceptFormComponentDefinition(item);
   }
 
@@ -861,7 +925,9 @@ export class ValidatorFormConfigVisitor extends FormConfigVisitor {
 
   /* Radio Input */
 
-  override async visitRadioInputFieldComponentDefinition(_item: RadioInputFieldComponentDefinitionOutline): Promise<void> {}
+  override async visitRadioInputFieldComponentDefinition(
+    _item: RadioInputFieldComponentDefinitionOutline
+  ): Promise<void> {}
 
   override async visitRadioInputFieldModelDefinition(_item: RadioInputFieldModelDefinitionOutline): Promise<void> {}
 
@@ -871,7 +937,9 @@ export class ValidatorFormConfigVisitor extends FormConfigVisitor {
 
   /* Date Input */
 
-  override async visitDateInputFieldComponentDefinition(_item: DateInputFieldComponentDefinitionOutline): Promise<void> {}
+  override async visitDateInputFieldComponentDefinition(
+    _item: DateInputFieldComponentDefinitionOutline
+  ): Promise<void> {}
 
   override async visitDateInputFieldModelDefinition(_item: DateInputFieldModelDefinitionOutline): Promise<void> {}
 

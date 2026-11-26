@@ -34,10 +34,7 @@ function collectPathEntries(projectDir: string, entries: Array<string | null | u
 }
 
 function getHookCompilerOptions(projectDir: string, projectTsconfig: string): HookCompilerOptions {
-  const anchors = [
-    projectTsconfig,
-    ...getResolutionPaths().map(directory => path.join(directory, 'package.json')),
-  ];
+  const anchors = [projectTsconfig, ...getResolutionPaths().map(directory => path.join(directory, 'package.json'))];
   const devToolsDirectory = path.resolve(import.meta.dirname, '..', '..');
   const devToolsRequire = createRequire(path.join(devToolsDirectory, 'package.json'));
   const localNodeTypes = path.join(projectDir, 'node_modules', '@types');
@@ -46,7 +43,15 @@ function getHookCompilerOptions(projectDir: string, projectTsconfig: string): Ho
   const options = { module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext };
   const declarations = new Set<string>([ts.Extension.Dts, ts.Extension.Dcts, ts.Extension.Dmts]);
   const resolveType = (specifier: string, anchor: string) => {
-    const result = ts.resolveModuleName(specifier, anchor, options, ts.sys, undefined, undefined, ts.ModuleKind.CommonJS);
+    const result = ts.resolveModuleName(
+      specifier,
+      anchor,
+      options,
+      ts.sys,
+      undefined,
+      undefined,
+      ts.ModuleKind.CommonJS
+    );
     const entry = result.resolvedModule;
     return entry && declarations.has(entry.extension) ? entry.resolvedFileName : undefined;
   };
@@ -55,7 +60,7 @@ function getHookCompilerOptions(projectDir: string, projectTsconfig: string): Ho
     const lookups = anchors.map(anchor => {
       const directory = resolvePackageDir(createRequire(anchor), name);
       const exports: Record<string, { types?: unknown; require?: { types?: unknown } }> = directory
-        ? JSON.parse(fs.readFileSync(path.join(directory, 'package.json'), 'utf8')).exports ?? {}
+        ? (JSON.parse(fs.readFileSync(path.join(directory, 'package.json'), 'utf8')).exports ?? {})
         : {};
       return { anchor, directory, exports };
     });

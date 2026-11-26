@@ -42,8 +42,7 @@ export interface AccordionFieldComponentConfigFrame extends FieldComponentConfig
 }
 
 export interface AccordionFieldComponentConfigOutline
-  extends AccordionFieldComponentConfigFrame,
-    FieldComponentConfigOutline {
+  extends AccordionFieldComponentConfigFrame, FieldComponentConfigOutline {
   panels: AccordionPanelFormComponentDefinitionOutline[];
 }
 
@@ -53,8 +52,7 @@ export interface AccordionFieldComponentDefinitionFrame extends FieldComponentDe
 }
 
 export interface AccordionFieldComponentDefinitionOutline
-  extends AccordionFieldComponentDefinitionFrame,
-    FieldComponentDefinitionOutline {
+  extends AccordionFieldComponentDefinitionFrame, FieldComponentDefinitionOutline {
   class: AccordionComponentNameType;
   config?: AccordionFieldComponentConfigOutline;
 }
@@ -69,8 +67,7 @@ export interface AccordionPanelFieldComponentConfigFrame extends FieldComponentC
 }
 
 export interface AccordionPanelFieldComponentConfigOutline
-  extends AccordionPanelFieldComponentConfigFrame,
-    FieldComponentConfigOutline {
+  extends AccordionPanelFieldComponentConfigFrame, FieldComponentConfigOutline {
   componentDefinitions: AvailableFormComponentDefinitionOutlines[];
 }
 
@@ -80,8 +77,7 @@ export interface AccordionPanelFieldComponentDefinitionFrame extends FieldCompon
 }
 
 export interface AccordionPanelFieldComponentDefinitionOutline
-  extends AccordionPanelFieldComponentDefinitionFrame,
-    FieldComponentDefinitionOutline {
+  extends AccordionPanelFieldComponentDefinitionFrame, FieldComponentDefinitionOutline {
   class: AccordionPanelComponentNameType;
   config?: AccordionPanelFieldComponentConfigOutline;
 }
@@ -93,9 +89,7 @@ export type AccordionLayoutNameType = typeof AccordionLayoutName;
 
 export interface AccordionFieldLayoutConfigFrame extends FieldLayoutConfigFrame {}
 
-export interface AccordionFieldLayoutConfigOutline
-  extends AccordionFieldLayoutConfigFrame,
-    FieldLayoutConfigOutline {}
+export interface AccordionFieldLayoutConfigOutline extends AccordionFieldLayoutConfigFrame, FieldLayoutConfigOutline {}
 
 export interface AccordionFieldLayoutDefinitionFrame extends FieldLayoutDefinitionFrame {
   class: AccordionLayoutNameType;
@@ -103,8 +97,7 @@ export interface AccordionFieldLayoutDefinitionFrame extends FieldLayoutDefiniti
 }
 
 export interface AccordionFieldLayoutDefinitionOutline
-  extends AccordionFieldLayoutDefinitionFrame,
-    FieldLayoutDefinitionOutline {
+  extends AccordionFieldLayoutDefinitionFrame, FieldLayoutDefinitionOutline {
   class: AccordionLayoutNameType;
   config?: AccordionFieldLayoutConfigOutline;
 }
@@ -119,8 +112,7 @@ export interface AccordionPanelFieldLayoutConfigFrame extends FieldLayoutConfigF
 }
 
 export interface AccordionPanelFieldLayoutConfigOutline
-  extends AccordionPanelFieldLayoutConfigFrame,
-    FieldLayoutConfigOutline {}
+  extends AccordionPanelFieldLayoutConfigFrame, FieldLayoutConfigOutline {}
 
 export interface AccordionPanelFieldLayoutDefinitionFrame extends FieldLayoutDefinitionFrame {
   class: AccordionPanelLayoutNameType;
@@ -128,8 +120,7 @@ export interface AccordionPanelFieldLayoutDefinitionFrame extends FieldLayoutDef
 }
 
 export interface AccordionPanelFieldLayoutDefinitionOutline
-  extends AccordionPanelFieldLayoutDefinitionFrame,
-    FieldLayoutDefinitionOutline {
+  extends AccordionPanelFieldLayoutDefinitionFrame, FieldLayoutDefinitionOutline {
   class: AccordionPanelLayoutNameType;
   config?: AccordionPanelFieldLayoutConfigOutline;
 }
@@ -149,8 +140,7 @@ export interface AccordionFormComponentDefinitionFrame extends FormComponentDefi
  * @see https://github.com/redbox-mint/redbox-portal/wiki/Configuring-Record-Forms
  */
 export interface AccordionFormComponentDefinitionOutline
-  extends AccordionFormComponentDefinitionFrame,
-    FormComponentDefinitionOutline {
+  extends AccordionFormComponentDefinitionFrame, FormComponentDefinitionOutline {
   component: AccordionFieldComponentDefinitionOutline;
   model?: never;
   layout?: AccordionFieldLayoutDefinitionOutline;
@@ -169,8 +159,7 @@ export interface AccordionPanelFormComponentDefinitionFrame extends FormComponen
  * @see https://github.com/redbox-mint/redbox-portal/wiki/Configuring-Record-Forms
  */
 export interface AccordionPanelFormComponentDefinitionOutline
-  extends AccordionPanelFormComponentDefinitionFrame,
-    FormComponentDefinitionOutline {
+  extends AccordionPanelFormComponentDefinitionFrame, FormComponentDefinitionOutline {
   component: AccordionPanelFieldComponentDefinitionOutline;
   model?: never;
   layout?: AccordionPanelFieldLayoutDefinitionOutline;

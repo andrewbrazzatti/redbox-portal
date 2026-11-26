@@ -74,7 +74,6 @@ describe('Audit security follow-ups during drain', () => {
     } as any);
   }
   for (const producer of ['record', 'attachment-prisma']) {
-
     for (const lookupFailure of [false, true]) {
       it(`retains the ${producer} producer through ${lookupFailure ? 'failed' : 'successful'} asynchronous security follow-up`, async () => {
         const app = createDomainFixture();

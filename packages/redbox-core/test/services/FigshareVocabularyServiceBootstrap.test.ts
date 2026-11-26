@@ -5,16 +5,12 @@ const require = createRequire(import.meta.url);
 
 let environment: any;
 import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
-import {stubVocabularyPersistence} from '../fixtures/vocabulary-stubs.js';
+import { stubVocabularyPersistence } from '../fixtures/vocabulary-stubs.js';
 let expect: Chai.ExpectStatic;
-import("chai").then(mod => expect = mod.expect);
+import('chai').then(mod => (expect = mod.expect));
 import * as sinon from 'sinon';
 
-const MODEL_GLOBALS = [
-  'FigshareVocabularySource',
-  'FigshareVocabularySyncRun',
-  'FigshareVocabularyCrosswalk'
-] as const;
+const MODEL_GLOBALS = ['FigshareVocabularySource', 'FigshareVocabularySyncRun', 'FigshareVocabularyCrosswalk'] as const;
 
 /**
  * Covers the declarative Figshare import driven by
@@ -52,14 +48,14 @@ describe('FigshareVocabularyService bootstrap data', function () {
     scope: 'public',
     taxonomyId: '100',
     localCloneName: 'Figshare Categories (FOR)',
-    localCloneSlug: 'figshare-categories-for'
+    localCloneSlug: 'figshare-categories-for',
   };
 
   /** Two preselected identity proposals plus one that must not be auto-approved. */
   const RUN_PROPOSALS = [
     { proposalId: 'clone:100.1', preselected: true },
     { proposalId: 'clone:100.2', preselected: true },
-    { proposalId: 'label:100.3', preselected: false }
+    { proposalId: 'label:100.3', preselected: false },
   ];
 
   function writeManifest(imports: unknown): void {
@@ -82,12 +78,11 @@ describe('FigshareVocabularyService bootstrap data', function () {
     repositoryFixtures.FigshareVocabularySyncRun = { findOne: syncRunFindOne };
     repositoryFixtures.FigshareVocabularyCrosswalk = {
       findOne: crosswalkFindOne,
-      updateOne: crosswalkUpdateOne
+      updateOne: crosswalkUpdateOne,
     };
 
     // Each suite constructs its own explicit domain environment.
     environment = createDomainFixture();
-
 
     savedVocabConfig = environment.config.vocab;
     savedBootstrapConfig = environment.config.bootstrap;
@@ -105,7 +100,7 @@ describe('FigshareVocabularyService bootstrap data', function () {
     configModule = require('../../src/services/figshare-v2/config');
     environment.configuration = sinon.stub().returns({
       connection: { baseUrl: 'https://api.figshare.com/v2', token: 'tok' },
-      runtime: { mode: 'fixture' }
+      runtime: { mode: 'fixture' },
     });
 
     delete require.cache[require.resolve('../../src/services/FigshareVocabularyService')];
@@ -117,11 +112,11 @@ describe('FigshareVocabularyService bootstrap data', function () {
 
     createPreview = sinon.stub(service, 'createPreview').resolves({
       runId: 'run-1',
-      remoteHash: 'hash-1'
+      remoteHash: 'hash-1',
     });
     applyPreview = sinon.stub(service, 'applyPreview').resolves({
       crosswalkId: 'crosswalk-1',
-      crosswalkRevision: 1
+      crosswalkRevision: 1,
     });
     approveCrosswalk = sinon.stub(service, 'approveCrosswalk').resolves({ id: 'crosswalk-1' });
   });
@@ -137,7 +132,6 @@ describe('FigshareVocabularyService bootstrap data', function () {
     }
     savedFixtures.clear();
 
-
     sinon.restore();
   });
 
@@ -150,7 +144,7 @@ describe('FigshareVocabularyService bootstrap data', function () {
       taxonomyId: '100',
       createLocalClone: true,
       localCloneName: 'Figshare Categories (FOR)',
-      localCloneSlug: 'figshare-categories-for'
+      localCloneSlug: 'figshare-categories-for',
     });
     expect(createPreview.firstCall.args[1]).to.deep.equal({ brandId: BRAND, userId: 'bootstrap-data' });
 
@@ -169,10 +163,7 @@ describe('FigshareVocabularyService bootstrap data', function () {
   it('approves only the preselected identity proposals', async function () {
     await service.bootstrapData();
 
-    expect(applyPreview.firstCall.args[1].approvedProposalIds).to.deep.equal([
-      'clone:100.1',
-      'clone:100.2'
-    ]);
+    expect(applyPreview.firstCall.args[1].approvedProposalIds).to.deep.equal(['clone:100.1', 'clone:100.2']);
   });
 
   it('renames the crosswalk when the manifest supplies a name', async function () {
@@ -183,7 +174,7 @@ describe('FigshareVocabularyService bootstrap data', function () {
     expect(crosswalkUpdateOne.calledOnceWith({ id: 'crosswalk-1' })).to.equal(true);
     expect(crosswalkSet.firstCall.args[0]).to.deep.equal({
       name: 'ANZSRC FOR → Figshare',
-      updatedBy: 'bootstrap-data'
+      updatedBy: 'bootstrap-data',
     });
   });
 
@@ -263,7 +254,7 @@ describe('FigshareVocabularyService bootstrap data', function () {
     writeManifest([
       { ...IMPORT_ITEM, scope: 'private' },
       { ...IMPORT_ITEM, taxonomyId: '' },
-      { ...IMPORT_ITEM, localCloneName: '' }
+      { ...IMPORT_ITEM, localCloneName: '' },
     ]);
 
     await service.bootstrapData();
@@ -275,7 +266,7 @@ describe('FigshareVocabularyService bootstrap data', function () {
   it('does not let one failing import abort the remaining items', async function () {
     writeManifest([
       { ...IMPORT_ITEM, taxonomyId: '100' },
-      { ...IMPORT_ITEM, taxonomyId: '200' }
+      { ...IMPORT_ITEM, taxonomyId: '200' },
     ]);
     createPreview.onFirstCall().rejects(new Error('figshare unreachable'));
 

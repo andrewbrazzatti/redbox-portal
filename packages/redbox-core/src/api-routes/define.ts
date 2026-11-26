@@ -8,17 +8,17 @@ export function defineApiRoute(route: ApiRouteDefinition): ApiRouteDefinition {
     responses: route.responses ? { ...route.responses } : undefined,
     request: route.request
       ? {
-        ...route.request,
-        files: route.request.files ? { ...route.request.files } : undefined,
-        legacyParamFallbacks: route.request.legacyParamFallbacks
-          ? Object.fromEntries(
-            Object.entries(route.request.legacyParamFallbacks).map(([fieldName, fallbacks]) => [
-              fieldName,
-              [...(fallbacks ?? [])],
-            ])
-          )
-          : undefined,
-      }
+          ...route.request,
+          files: route.request.files ? { ...route.request.files } : undefined,
+          legacyParamFallbacks: route.request.legacyParamFallbacks
+            ? Object.fromEntries(
+                Object.entries(route.request.legacyParamFallbacks).map(([fieldName, fallbacks]) => [
+                  fieldName,
+                  [...(fallbacks ?? [])],
+                ])
+              )
+            : undefined,
+        }
       : undefined,
     extensions: route.extensions ? { ...route.extensions } : undefined,
   });

@@ -266,10 +266,18 @@ describe('RecordService', () => {
   });
 
   it('keeps saved advisory issues without treating them as incomplete work', () => {
-    const result = RecordActionResult.fromResponse({ meta: {
-      outcome: 'saved',
-      problems: [{ kind: 'validation', source: 'advisory', phase: 'pre-save', issues: [{ message: 'Suggestion' }] }],
-    } }, 200, '11111111-1111-4111-8111-111111111111');
+    const result = RecordActionResult.fromResponse(
+      {
+        meta: {
+          outcome: 'saved',
+          problems: [
+            { kind: 'validation', source: 'advisory', phase: 'pre-save', issues: [{ message: 'Suggestion' }] },
+          ],
+        },
+      },
+      200,
+      '11111111-1111-4111-8111-111111111111'
+    );
 
     expect(result.isComplete()).toBeTrue();
     expect(result.problems).toEqual([
@@ -278,10 +286,16 @@ describe('RecordService', () => {
   });
 
   it('keeps a saved result with partial attachment completion safe and incomplete', () => {
-    const result = RecordActionResult.fromResponse({ meta: {
-      outcome: 'saved',
-      completion: {},
-    } }, 200, '11111111-1111-4111-8111-111111111111');
+    const result = RecordActionResult.fromResponse(
+      {
+        meta: {
+          outcome: 'saved',
+          completion: {},
+        },
+      },
+      200,
+      '11111111-1111-4111-8111-111111111111'
+    );
 
     expect(result.wasPersisted()).toBeTrue();
     expect(result.completion.attachments).toEqual({ status: 'unknown', items: [] });
@@ -290,15 +304,25 @@ describe('RecordService', () => {
 
   it('allows a schema-only warning to be complete but keeps post-save failures incomplete', () => {
     const schema = { kind: 'validation', source: 'schema', phase: 'schema', issues: [{ message: 'Type mismatch' }] };
-    const response = (problems: unknown[]) => RecordActionResult.fromResponse({ meta: {
-      outcome: 'saved-with-warnings', problems,
-      completion: { attachments: { status: 'not-required', items: [] } },
-    } }, 200, '11111111-1111-4111-8111-111111111111');
+    const response = (problems: unknown[]) =>
+      RecordActionResult.fromResponse(
+        {
+          meta: {
+            outcome: 'saved-with-warnings',
+            problems,
+            completion: { attachments: { status: 'not-required', items: [] } },
+          },
+        },
+        200,
+        '11111111-1111-4111-8111-111111111111'
+      );
 
     const schemaOnly = response([schema]);
     expect(schemaOnly.isComplete()).toBeTrue();
     expect(schemaOnly.problems[0].source).toBe('schema');
-    expect(response([schema, { kind: 'processing', phase: 'post-save', issues: [{ message: 'Hook failed' }] }]).isComplete()).toBeFalse();
+    expect(
+      response([schema, { kind: 'processing', phase: 'post-save', issues: [{ message: 'Hook failed' }] }]).isComplete()
+    ).toBeFalse();
   });
 
   it('normalises only bounded concurrency result metadata', async () => {
@@ -621,69 +645,77 @@ describe('RecordService', () => {
     expect(result.completion.attachments.status).toBe('completed');
   });
 
-  it("normalises a legacy post-save warning as persisted but incomplete", () => {
-    const result = RecordActionResult.fromResponse({
-      success: true,
-      oid: "oid-warning",
-      metadata: { postSaveSyncWarning: "true" }
-    }, 200, "33333333-3333-4333-8333-333333333333");
+  it('normalises a legacy post-save warning as persisted but incomplete', () => {
+    const result = RecordActionResult.fromResponse(
+      {
+        success: true,
+        oid: 'oid-warning',
+        metadata: { postSaveSyncWarning: 'true' },
+      },
+      200,
+      '33333333-3333-4333-8333-333333333333'
+    );
 
-    expect(result.outcome).toBe("saved-with-warnings");
+    expect(result.outcome).toBe('saved-with-warnings');
     expect(result.wasPersisted()).toBeTrue();
     expect(result.isComplete()).toBeFalse();
-    expect(result.completion.attachments.status).toBe("unknown");
-    expect(result.requestId).toBe("33333333-3333-4333-8333-333333333333");
+    expect(result.completion.attachments.status).toBe('unknown');
+    expect(result.requestId).toBe('33333333-3333-4333-8333-333333333333');
   });
 
-  it("keeps malformed dispatched responses uncertain and maps safe issue fields", () => {
-    const result = RecordActionResult.fromResponse({
-      errors: [
-        { title: "Title is invalid", field: "title" },
-        { detail: "Pointer is invalid", pointer: "/metadata/description", code: "invalid" },
-        { detail: "Nested pointer is invalid", source: { pointer: "/metadata/summary" } },
-        { detail: "Ignored unsafe fields", field: 42, pointer: null }
-      ]
-    }, 500, "request-malformed");
+  it('keeps malformed dispatched responses uncertain and maps safe issue fields', () => {
+    const result = RecordActionResult.fromResponse(
+      {
+        errors: [
+          { title: 'Title is invalid', field: 'title' },
+          { detail: 'Pointer is invalid', pointer: '/metadata/description', code: 'invalid' },
+          { detail: 'Nested pointer is invalid', source: { pointer: '/metadata/summary' } },
+          { detail: 'Ignored unsafe fields', field: 42, pointer: null },
+        ],
+      },
+      500,
+      'request-malformed'
+    );
 
-    expect(result.outcome).toBe("unknown");
-    expect(result.problems[0].kind).toBe("system");
+    expect(result.outcome).toBe('unknown');
+    expect(result.problems[0].kind).toBe('system');
     expect(result.problems[0].issues).toEqual([
-      { message: "Title is invalid", field: "title" },
-      { message: "Pointer is invalid", code: "invalid", pointer: "/metadata/description" },
-      { message: "Nested pointer is invalid", pointer: "/metadata/summary" },
-      { message: "Ignored unsafe fields" }
+      { message: 'Title is invalid', field: 'title' },
+      { message: 'Pointer is invalid', code: 'invalid', pointer: '/metadata/description' },
+      { message: 'Nested pointer is invalid', pointer: '/metadata/summary' },
+      { message: 'Ignored unsafe fields' },
     ]);
   });
 
-  it("uses a safe fallback message for an error without detail or title", () => {
-    const result = RecordActionResult.fromResponse({ errors: [{ field: "title" }] }, 500, "request-fallback");
+  it('uses a safe fallback message for an error without detail or title', () => {
+    const result = RecordActionResult.fromResponse({ errors: [{ field: 'title' }] }, 500, 'request-fallback');
 
-    expect(result.outcome).toBe("unknown");
-    expect(result.problems[0].issues).toEqual([{ message: "The submitted value is invalid.", field: "title" }]);
+    expect(result.outcome).toBe('unknown');
+    expect(result.problems[0].issues).toEqual([{ message: 'The submitted value is invalid.', field: 'title' }]);
   });
 
-  it("normalises an update transport error as an uncertain save", async () => {
-    const updatePromise = recordService.update("oid-transport", { title: "Test record" });
+  it('normalises an update transport error as an uncertain save', async () => {
+    const updatePromise = recordService.update('oid-transport', { title: 'Test record' });
     const request = httpTestingController.expectOne(`${recordService.brandingAndPortalUrl}/recordmeta/oid-transport`);
-    request.error(new ProgressEvent("network error"));
+    request.error(new ProgressEvent('network error'));
 
     const result = await updatePromise;
-    expect(result.outcome).toBe("unknown");
-    expect(result.problems[0].kind).toBe("network");
+    expect(result.outcome).toBe('unknown');
+    expect(result.problems[0].kind).toBe('network');
   });
 
-  it("normalises pre-dispatch failures and non-HTTP errors", () => {
-    const notDispatched = RecordActionResult.notDispatched("Could not build request", "oid-1", "request-1");
-    expect(notDispatched.outcome).toBe("not-saved");
-    expect(notDispatched.oid).toBe("oid-1");
-    expect(notDispatched.message).toBe("Could not build request");
-    expect(notDispatched.requestId).toBe("request-1");
-    expect(notDispatched.problems[0].phase).toBe("transport");
+  it('normalises pre-dispatch failures and non-HTTP errors', () => {
+    const notDispatched = RecordActionResult.notDispatched('Could not build request', 'oid-1', 'request-1');
+    expect(notDispatched.outcome).toBe('not-saved');
+    expect(notDispatched.oid).toBe('oid-1');
+    expect(notDispatched.message).toBe('Could not build request');
+    expect(notDispatched.requestId).toBe('request-1');
+    expect(notDispatched.problems[0].phase).toBe('transport');
 
-    const nonHttpError = RecordActionResult.fromHttpError(new Error("request failed"), "request-2");
-    expect(nonHttpError.outcome).toBe("not-saved");
-    expect(nonHttpError.requestId).toBe("request-2");
-    expect(nonHttpError.problems[0].kind).toBe("system");
+    const nonHttpError = RecordActionResult.fromHttpError(new Error('request failed'), 'request-2');
+    expect(nonHttpError.outcome).toBe('not-saved');
+    expect(nonHttpError.requestId).toBe('request-2');
+    expect(nonHttpError.problems[0].kind).toBe('system');
   });
 
   it('uses selected list revisions to fetch and send exact lifecycle entity tags', async () => {

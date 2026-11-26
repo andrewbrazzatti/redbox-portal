@@ -4,15 +4,9 @@
     "verbatimModuleSyntax": false,
     "composite": false,
     "rootDir": "../..",
-    "types": [
-      "node",
-      "mocha",
-      "chai"
-    ],
+    "types": ["node", "mocha", "chai"],
     "paths": {
-      "@researchdatabox/redbox-core": [
-        "../src/index.ts"
-      ]
+      "@researchdatabox/redbox-core": ["../src/index.ts"]
     },
     "outDir": "../dist-scripts",
     "tsBuildInfoFile": "../dist-scripts/tsconfig.tsbuildinfo",

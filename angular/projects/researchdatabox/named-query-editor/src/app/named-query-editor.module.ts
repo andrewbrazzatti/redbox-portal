@@ -24,23 +24,17 @@ import { RelatedFilterEditorComponent } from './related-filter-editor/related-fi
     ResultMappingEditorComponent,
     SortEditorComponent,
     MongoQueryEditorComponent,
-    RelatedFilterEditorComponent
+    RelatedFilterEditorComponent,
   ],
-  imports: [
-    BrowserModule,
-    A11yModule,
-    FormsModule,
-    RedboxPortalCoreServicesModule,
-    CommonModule
-  ],
+  imports: [BrowserModule, A11yModule, FormsModule, RedboxPortalCoreServicesModule, CommonModule],
   providers: [
     NamedQueryApiService,
     {
       provide: APP_BASE_HREF,
       useFactory: (s: PlatformLocation) => trimLastSlashFromUrl(s.getBaseHrefFromDOM()),
-      deps: [PlatformLocation]
-    }
+      deps: [PlatformLocation],
+    },
   ],
-  bootstrap: [NamedQueryEditorComponent]
+  bootstrap: [NamedQueryEditorComponent],
 })
 export class NamedQueryEditorModule {}

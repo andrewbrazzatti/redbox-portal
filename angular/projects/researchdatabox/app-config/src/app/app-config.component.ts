@@ -21,7 +21,13 @@ import { Component, ElementRef, Inject, ChangeDetectionStrategy } from '@angular
 import { DOCUMENT } from '@angular/common';
 import { FormGroup, Validators, FormBuilder } from '@angular/forms';
 
-import { BaseComponent, UtilityService, LoggerService, TranslationService, AppConfigService } from '@researchdatabox/portal-ng-common';
+import {
+  BaseComponent,
+  UtilityService,
+  LoggerService,
+  TranslationService,
+  AppConfigService,
+} from '@researchdatabox/portal-ng-common';
 import { FormlyFieldConfig } from '@ngx-formly/core';
 import { FormlyJsonschema } from '@ngx-formly/core/json-schema';
 import { JSONSchema7 } from 'json-schema';
@@ -31,24 +37,20 @@ import { AppConfig } from '@researchdatabox/portal-ng-common';
  *
  */
 @Component({
-    selector: 'app-config',
-    templateUrl: './app-config.component.html',
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    standalone: false
+  selector: 'app-config',
+  templateUrl: './app-config.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false,
 })
 export class AppConfigComponent extends BaseComponent {
-
   window: any;
   form = new FormGroup({});
   model = {};
-  fields: FormlyFieldConfig[] = [
-   
-  ];
+  fields: FormlyFieldConfig[] = [];
   configKey: any;
   formSaving: boolean = false;
   formSaveSuccessful: boolean = false;
   formSaveUnsuccessful: boolean = false;
-
 
   constructor(
     @Inject(LoggerService) private loggerService: LoggerService,
@@ -69,7 +71,7 @@ export class AppConfigComponent extends BaseComponent {
   }
 
   protected override async initComponent(): Promise<void> {
-    let result: AppConfig = await this.appConfigService.getAppConfigForm(this.configKey)
+    let result: AppConfig = await this.appConfigService.getAppConfigForm(this.configKey);
     const jsonObject: JSONSchema7 = result.schema as JSONSchema7;
     const fieldOrder = result.fieldOrder;
     const originalProperties = jsonObject.properties ? { ...jsonObject.properties } : undefined;
@@ -91,10 +93,10 @@ export class AppConfigComponent extends BaseComponent {
 
     this.fields = [generatedField];
     this.applyCheckboxType(this.fields);
-    
+
     // Apply custom widget types for specific config models
     this.applyCustomWidgetTypes(this.fields);
-    
+
     this.model = result.model;
     this.loggerService.debug(`AppConfig initialised.`);
   }
@@ -131,7 +133,7 @@ export class AppConfigComponent extends BaseComponent {
       this.applyWidgetTypeToField(fields, 'items', 'menu-editor');
       this.hideFieldByKey(fields, 'showSearch');
     }
-    
+
     // Admin sidebar config: Use admin-sidebar-editor for the header field
     // The editor handles all three fields (header, sections, footerLinks) in a unified UI
     if (this.configKey === 'adminSidebar') {

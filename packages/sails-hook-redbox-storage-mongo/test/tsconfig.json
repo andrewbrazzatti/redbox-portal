@@ -3,11 +3,7 @@
   "compilerOptions": {
     "composite": false,
     "rootDir": "..",
-    "types": [
-      "node",
-      "mocha",
-      "chai"
-    ],
+    "types": ["node", "mocha", "chai"],
     "outDir": "../dist-test",
     "tsBuildInfoFile": "../dist-test/tsconfig.tsbuildinfo",
     "incremental": true,
@@ -17,13 +13,6 @@
     "inlineSourceMap": true,
     "inlineSources": true
   },
-  "include": [
-    "./**/*.ts",
-    "../src/**/*.ts"
-  ],
-  "exclude": [
-    "../node_modules",
-    "../dist",
-    "../dist-test"
-  ]
+  "include": ["./**/*.ts", "../src/**/*.ts"],
+  "exclude": ["../node_modules", "../dist", "../dist-test"]
 }

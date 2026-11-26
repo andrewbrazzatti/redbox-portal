@@ -3,7 +3,14 @@ import { ManageUsersComponent } from './manage-users.component';
 import { ApplicationRef, ChangeDetectorRef, Injector, NgZone, runInInjectionContext } from '@angular/core';
 import { APP_BASE_HREF } from '@angular/common';
 import { FormsModule, FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { UtilityService, LoggerService, TranslationService, ConfigService, UserService, I18NextPipe } from '@researchdatabox/portal-ng-common';
+import {
+  UtilityService,
+  LoggerService,
+  TranslationService,
+  ConfigService,
+  UserService,
+  I18NextPipe,
+} from '@researchdatabox/portal-ng-common';
 import { getStubConfigService, getStubTranslationService, getStubUserService } from '@researchdatabox/portal-ng-common';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -18,8 +25,8 @@ const password = 'very-scary-password';
 const baseRolesData = [
   {
     name: 'Admin',
-    id: '123'
-  }
+    id: '123',
+  },
 ];
 
 const baseUsersData = [
@@ -37,9 +44,9 @@ const baseUsersData = [
     roles: [
       {
         name: 'Admin',
-        id: '123'
-      }
-    ]
+        id: '123',
+      },
+    ],
   },
   {
     name: 'Alias User',
@@ -52,8 +59,8 @@ const baseUsersData = [
     linkedPrimaryUserId: 'ABC123',
     effectivePrimaryUsername: 'admin',
     passwords: { password: '', confirmPassword: '' },
-    roles: []
-  }
+    roles: [],
+  },
 ];
 
 const baseAuditRecords = [
@@ -65,7 +72,7 @@ const baseAuditRecords = [
     details: 'User logged in',
     parsedAdditionalContext: { ip: '127.0.0.1' },
     rawAdditionalContext: '{"ip":"127.0.0.1"}',
-    parseError: false
+    parseError: false,
   },
   {
     id: 'audit-2',
@@ -75,7 +82,7 @@ const baseAuditRecords = [
     details: 'This account was chosen as the primary account during account linking',
     parsedAdditionalContext: { primaryUserId: 'ABC123', secondaryUserId: 'ALIAS123' },
     rawAdditionalContext: '{"primaryUserId":"ABC123","secondaryUserId":"ALIAS123"}',
-    parseError: false
+    parseError: false,
   },
   {
     id: 'audit-3',
@@ -85,8 +92,8 @@ const baseAuditRecords = [
     details: 'Account linking event',
     parsedAdditionalContext: null,
     rawAdditionalContext: '[REDACTED_UNPARSEABLE_AUDIT_CONTEXT]',
-    parseError: true
-  }
+    parseError: true,
+  },
 ];
 
 let rolesData: any[];
@@ -124,45 +131,40 @@ describe('ManageUsersComponent', () => {
       'manage-users-link-success-roles-merged': '{{count}} roles merged',
       'manage-users-link-success-records-rewritten': '{{count}} records rewritten',
       'manage-users-disable-success': 'User disabled successfully.',
-      'manage-users-enable-success': 'User enabled successfully.'
+      'manage-users-enable-success': 'User enabled successfully.',
     });
     userService = getStubUserService(username, password, {}, usersData, rolesData);
-    userService.getUserAudit = jasmine.createSpy('getUserAudit').and.callFake((userId: string) => Promise.resolve({
-      user: usersData.find((user) => user.id === userId) || usersData[0],
-      records: auditRecords,
-      summary: { returnedCount: auditRecords.length, truncated: false }
-    }));
+    userService.getUserAudit = jasmine.createSpy('getUserAudit').and.callFake((userId: string) =>
+      Promise.resolve({
+        user: usersData.find(user => user.id === userId) || usersData[0],
+        records: auditRecords,
+        summary: { returnedCount: auditRecords.length, truncated: false },
+      })
+    );
     const testModule = TestBed.configureTestingModule({
-      declarations: [
-        ManageUsersComponent
-      ],
-      imports: [
-        FormsModule,
-        ReactiveFormsModule,
-        I18NextPipe,
-        ModalModule
-      ],
+      declarations: [ManageUsersComponent],
+      imports: [FormsModule, ReactiveFormsModule, I18NextPipe, ModalModule],
       providers: [
         FormBuilder,
         {
           provide: APP_BASE_HREF,
-          useValue: 'base'
+          useValue: 'base',
         },
         LoggerService,
         UtilityService,
         {
           provide: TranslationService,
-          useValue: translationService
+          useValue: translationService,
         },
         {
           provide: ConfigService,
-          useValue: configService
+          useValue: configService,
         },
         {
           provide: UserService,
-          useValue: userService
-        }
-      ]
+          useValue: userService,
+        },
+      ],
     });
 
     TestBed.inject(FormBuilder);
@@ -194,7 +196,10 @@ describe('ManageUsersComponent', () => {
     return fixture;
   }
 
-  async function createComponent(): Promise<{ fixture: ComponentFixture<ManageUsersComponent>, app: ManageUsersComponent }> {
+  async function createComponent(): Promise<{
+    fixture: ComponentFixture<ManageUsersComponent>;
+    app: ManageUsersComponent;
+  }> {
     const fixture = createFixture();
     const app = fixture.componentInstance;
     fixture.detectChanges();
@@ -211,44 +216,58 @@ describe('ManageUsersComponent', () => {
           provide: ChangeDetectorRef,
           useValue: {
             detectChanges: () => undefined,
-            markForCheck: () => undefined
-          }
+            markForCheck: () => undefined,
+          },
         },
         {
           provide: ApplicationRef,
           useValue: {
             destroyed: false,
-            tick: () => undefined
-          }
+            tick: () => undefined,
+          },
         },
         {
           provide: NgZone,
-          useValue: TestBed.inject(NgZone)
-        }
+          useValue: TestBed.inject(NgZone),
+        },
       ],
-      parent: TestBed.inject(Injector)
+      parent: TestBed.inject(Injector),
     });
 
-    return runInInjectionContext(injector, () => new ManageUsersComponent(
-      TestBed.inject(LoggerService),
-      TestBed.inject(TranslationService),
-      TestBed.inject(UserService),
-      TestBed.inject(FormBuilder)
-    ));
+    return runInInjectionContext(
+      injector,
+      () =>
+        new ManageUsersComponent(
+          TestBed.inject(LoggerService),
+          TestBed.inject(TranslationService),
+          TestBed.inject(UserService),
+          TestBed.inject(FormBuilder)
+        )
+    );
   }
 
   for (const status of [0, 400, 403, 500]) {
     for (const action of ['genKey', 'revokeKey', 'updateUserDetails', 'addLocalUser']) {
       it(`displays a completed failure for ${action} HTTP ${status} without losing the draft`, async () => {
         const app = createBareComponent();
-        const user = { ...cloneTestData(baseUsersData[0]), accountLinkState: 'active' as const, password: '', token: '', newRoles: [], roleStr: '', roles: [{ id: '123', name: 'Admin', users: [], hasRole: true }] };
+        const user = {
+          ...cloneTestData(baseUsersData[0]),
+          accountLinkState: 'active' as const,
+          password: '',
+          token: '',
+          newRoles: [],
+          roleStr: '',
+          roles: [{ id: '123', name: 'Admin', users: [], hasRole: true }],
+        };
         app.currentUser = user;
         app.isDetailsModalShown = true;
         app.isNewUserModalShown = true;
-        userService[action] = jasmine.createSpy(action).and.rejectWith(new HttpErrorResponse({
-          status,
-          error: status ? { message: 'User administration failed.' } : new ProgressEvent('error'),
-        }));
+        userService[action] = jasmine.createSpy(action).and.rejectWith(
+          new HttpErrorResponse({
+            status,
+            error: status ? { message: 'User administration failed.' } : new ProgressEvent('error'),
+          })
+        );
         if (action === 'genKey' || action === 'revokeKey') {
           await app[action](user.id);
         } else if (action === 'updateUserDetails') {
@@ -309,11 +328,11 @@ describe('ManageUsersComponent', () => {
   });
 
   it('shows a generated API key, then removes it after revocation', async () => {
-    const {fixture, app} = await createComponent();
+    const { fixture, app } = await createComponent();
     app.editUser('admin');
     fixture.detectChanges();
-    const generate = spyOn(userService, 'genKey').and.resolveTo({status: true, message: 'generated-token'});
-    const revoke = spyOn(userService, 'revokeKey').and.resolveTo({status: true, message: 'revoked'});
+    const generate = spyOn(userService, 'genKey').and.resolveTo({ status: true, message: 'generated-token' });
+    const revoke = spyOn(userService, 'revokeKey').and.resolveTo({ status: true, message: 'revoked' });
 
     await app.genKey('ABC123');
     await fixture.whenStable();
@@ -334,11 +353,11 @@ describe('ManageUsersComponent', () => {
   });
 
   it('keeps the current token and reports an API key failure', async () => {
-    const {fixture, app} = await createComponent();
+    const { fixture, app } = await createComponent();
     app.editUser('admin');
     app.currentUser!.token = 'existing-token';
-    spyOn(userService, 'genKey').and.resolveTo({status: false, message: 'Generation denied'});
-    spyOn(userService, 'revokeKey').and.resolveTo({status: false, message: 'Revocation denied'});
+    spyOn(userService, 'genKey').and.resolveTo({ status: false, message: 'Generation denied' });
+    spyOn(userService, 'revokeKey').and.resolveTo({ status: false, message: 'Revocation denied' });
 
     await app.genKey('ABC123');
     await fixture.whenStable();
@@ -368,19 +387,24 @@ describe('ManageUsersComponent', () => {
   it('should render loading, empty, truncated, and error audit states', async () => {
     const { fixture, app } = await createComponent();
     let resolveAudit!: (response: any) => void;
-    userService.getUserAudit.and.returnValue(new Promise(resolve => { resolveAudit = resolve; }));
-    const button = Array.from(fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>)
-      .find(item => item.textContent?.includes('manage-users-audit-action'))!;
+    userService.getUserAudit.and.returnValue(
+      new Promise(resolve => {
+        resolveAudit = resolve;
+      })
+    );
+    const button = Array.from(fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>).find(
+      item => item.textContent?.includes('manage-users-audit-action')
+    )!;
     button.click();
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('manage-users-audit-loading');
 
-    resolveAudit({records: [], summary: {returnedCount: 0, truncated: false}});
+    resolveAudit({ records: [], summary: { returnedCount: 0, truncated: false } });
     await fixture.whenStable();
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('manage-users-audit-empty');
 
-    userService.getUserAudit.and.resolveTo({records: [], summary: {returnedCount: 100, truncated: true}});
+    userService.getUserAudit.and.resolveTo({ records: [], summary: { returnedCount: 100, truncated: true } });
     await app.viewAudit(usersData[0] as any);
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('manage-users-audit-truncated');
@@ -401,7 +425,8 @@ describe('ManageUsersComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('manage-users-audit-raw-toggle');
 
     Array.from(fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>)
-      .find(item => item.textContent?.includes('manage-users-audit-raw-toggle'))!.click();
+      .find(item => item.textContent?.includes('manage-users-audit-raw-toggle'))!
+      .click();
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('manage-users-audit-raw-label');
@@ -413,14 +438,18 @@ describe('ManageUsersComponent', () => {
     const app = createBareComponent();
     const secondaryLinkRecord = {
       ...auditRecords[1],
-      details: 'This account was linked as a secondary alias to another account'
+      details: 'This account was linked as a secondary alias to another account',
     };
 
     app.auditModalUser = usersData[0] as any;
-    expect(app.getAuditDetailsLabel(auditRecords[1] as any)).toBe('This account was chosen as the primary account during account linking');
+    expect(app.getAuditDetailsLabel(auditRecords[1] as any)).toBe(
+      'This account was chosen as the primary account during account linking'
+    );
 
     app.auditModalUser = usersData[1] as any;
-    expect(app.getAuditDetailsLabel(secondaryLinkRecord as any)).toBe('This account was linked as a secondary alias to another account');
+    expect(app.getAuditDetailsLabel(secondaryLinkRecord as any)).toBe(
+      'This account was linked as a secondary alias to another account'
+    );
 
     expect(app.getAuditDetailsLabel(auditRecords[2] as any)).toBe('Account linking event');
   });
@@ -433,7 +462,7 @@ describe('ManageUsersComponent', () => {
 
     const linkedAliasUser = {
       accountLinkState: 'linked-alias',
-      effectivePrimaryUsername: 'admin'
+      effectivePrimaryUsername: 'admin',
     };
     expect(app.getAccountStatusBadge(linkedAliasUser as any)).toContain('Linked');
     expect(app.getAccountStatusContext(linkedAliasUser as any)).toContain('admin');
@@ -451,7 +480,7 @@ describe('ManageUsersComponent', () => {
       type: 'local',
       accountLinkState: 'linked-alias',
       effectivePrimaryUsername: 'admin',
-      roles: []
+      roles: [],
     } as any;
     app.setupForms(false);
     app.isDetailsModalShown = true;
@@ -484,7 +513,7 @@ describe('ManageUsersComponent', () => {
     const app = createBareComponent();
     const roles = [
       { key: '123', value: 'Admin', checked: true },
-      { key: '456', value: 'User', checked: false }
+      { key: '456', value: 'User', checked: false },
     ];
     const mapped = app.mapRoles(roles);
     expect(mapped).not.toBeNull();
@@ -574,15 +603,31 @@ describe('ManageUsersComponent', () => {
     spyOn(userService, 'getUsers').and.resolveTo(usersData);
     spyOn(userService, 'getUserLinks').and.resolveTo({
       primary: usersData[0],
-      linkedAccounts: [{ id: 'ALIAS123', username: 'alias', name: 'Alias User', email: 'alias@example.com', type: 'local' }]
+      linkedAccounts: [
+        { id: 'ALIAS123', username: 'alias', name: 'Alias User', email: 'alias@example.com', type: 'local' },
+      ],
     });
     spyOn(userService, 'searchLinkCandidates').and.resolveTo([
-      { id: 'candidate-1', username: 'candidate', name: 'Candidate User', email: 'candidate@example.com', type: 'local' }
+      {
+        id: 'candidate-1',
+        username: 'candidate',
+        name: 'Candidate User',
+        email: 'candidate@example.com',
+        type: 'local',
+      },
     ]);
     spyOn(userService, 'linkAccounts').and.resolveTo({
       primary: usersData[0],
-      linkedAccounts: [{ id: 'candidate-1', username: 'candidate', name: 'Candidate User', email: 'candidate@example.com', type: 'local' }],
-      impact: { rolesMerged: 2, recordsRewritten: 3 }
+      linkedAccounts: [
+        {
+          id: 'candidate-1',
+          username: 'candidate',
+          name: 'Candidate User',
+          email: 'candidate@example.com',
+          type: 'local',
+        },
+      ],
+      impact: { rolesMerged: 2, recordsRewritten: 3 },
     });
 
     await app.manageLinks('admin');
@@ -676,10 +721,18 @@ describe('ManageUsersComponent', () => {
     expect(app.auditRecords).toEqual([]);
     expect(app.auditSummary).toEqual({ returnedCount: 0, truncated: false });
     expect(app.isAuditLoading).toBeFalse();
-    expect(app.getAuditDetailsLabel({ action: 'logout', details: 'fallback', actor: { username: 'admin' } } as any)).toBe('User logged out');
-    expect(app.getAuditDetailsLabel({ action: 'disable-user', details: 'fallback', actor: { username: 'admin' } } as any)).toBe('Admin disabled this account');
-    expect(app.getAuditDetailsLabel({ action: 'enable-user', details: 'fallback', actor: { username: 'admin' } } as any)).toBe('Admin enabled this account');
-    expect(app.getAuditDetailsLabel({ action: 'other', details: 'fallback', actor: { username: 'admin' } } as any)).toBe('fallback');
+    expect(
+      app.getAuditDetailsLabel({ action: 'logout', details: 'fallback', actor: { username: 'admin' } } as any)
+    ).toBe('User logged out');
+    expect(
+      app.getAuditDetailsLabel({ action: 'disable-user', details: 'fallback', actor: { username: 'admin' } } as any)
+    ).toBe('Admin disabled this account');
+    expect(
+      app.getAuditDetailsLabel({ action: 'enable-user', details: 'fallback', actor: { username: 'admin' } } as any)
+    ).toBe('Admin enabled this account');
+    expect(
+      app.getAuditDetailsLabel({ action: 'other', details: 'fallback', actor: { username: 'admin' } } as any)
+    ).toBe('fallback');
   });
 
   it('should toggle disabled users and handle enable and disable actions', async () => {
@@ -718,10 +771,10 @@ describe('ManageUsersComponent', () => {
     app.setupForms(false);
     app.setupForms(true);
 
-    const updatePasswords = ((app.updateUserForm as any).controls['passwords']);
+    const updatePasswords = (app.updateUserForm as any).controls['passwords'];
     updatePasswords.setErrors({ passwordStrengthDetails: { errors: ['Too short'] } });
     updatePasswords.controls['confirmPassword'].markAsTouched();
-    const newPasswords = ((app.newUserForm as any).controls['passwords']);
+    const newPasswords = (app.newUserForm as any).controls['passwords'];
     newPasswords.setErrors({ passwordStrengthDetails: { errors: ['Need symbol'] } });
     expect(app.isUpdateUserFormConfirmPasswordTouched()).toBeTrue();
     expect(app.getUpdateUserPasswordErrors()).toEqual(['Too short']);
@@ -737,7 +790,7 @@ describe('ManageUsersComponent', () => {
       ...cloneTestData(baseUsersData[0]),
       effectiveLoginDisabled: true,
       loginDisabled: false,
-      disabledByPrimaryUsername: 'admin'
+      disabledByPrimaryUsername: 'admin',
     } as any;
 
     expect(app.isEffectivelyDisabled(disabledViaPrimaryUser)).toBeTrue();
@@ -760,7 +813,7 @@ describe('ManageUsersComponent', () => {
     app.searchFilter.prevName = 'Admin';
     app.searchFilter.users = [
       { value: null, label: 'Any', checked: false },
-      { value: 'Local Admin', label: 'Local Admin', checked: true }
+      { value: 'Local Admin', label: 'Local Admin', checked: true },
     ];
 
     app.resetFilter();

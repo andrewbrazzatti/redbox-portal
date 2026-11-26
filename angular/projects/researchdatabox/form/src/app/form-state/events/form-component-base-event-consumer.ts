@@ -1,9 +1,5 @@
 import { FormComponentEventBus } from './form-component-event-bus.service';
-import {
-  FormComponentEvent,
-  FormComponentEventType,
-  FormComponentEventTypeValue,
-} from './form-component-event.types';
+import { FormComponentEvent, FormComponentEventType, FormComponentEventTypeValue } from './form-component-event.types';
 import {
   FormComponentEventBaseProducerConsumer,
   FormComponentEventBindingOptions,
@@ -199,7 +195,7 @@ export abstract class FormComponentEventBaseConsumer extends FormComponentEventB
         runtimeContext,
       };
 
-      return await compiledItems.evaluate(templateKey, context, { libraries: {jsonata: jsonataDecodeCompile} });
+      return await compiledItems.evaluate(templateKey, context, { libraries: { jsonata: jsonataDecodeCompile } });
     } catch (error) {
       this.loggerService.error(`${this.constructor.name}: Error evaluating expression template.`, error);
       return (event as { value?: unknown }).value;

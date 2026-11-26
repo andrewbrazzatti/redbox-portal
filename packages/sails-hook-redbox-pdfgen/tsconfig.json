@@ -10,7 +10,5 @@
   },
   "include": ["src/**/*.ts", "src/**/*.d.ts"],
   "exclude": ["dist/**/*.ts", "dist/**/*.d.ts"],
-  "references": [
-    { "path": "../redbox-core" }
-  ]
+  "references": [{ "path": "../redbox-core" }]
 }

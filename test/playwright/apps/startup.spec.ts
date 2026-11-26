@@ -59,7 +59,10 @@ async function assertDelayedStartup(
     const navigation = page.goto(route, { waitUntil: 'domcontentloaded' });
     await gate.waitForCapture();
     await revealCollapsedLogin(page, id);
-    await expect(page.locator(selectors[selectors.length - 1]).first(), `${id} final content must wait for configuration`).not.toBeVisible();
+    await expect(
+      page.locator(selectors[selectors.length - 1]).first(),
+      `${id} final content must wait for configuration`
+    ).not.toBeVisible();
     await gate.release();
     await navigation;
     for (const selector of selectors) await expect(page.locator(`${selector}:visible`).first()).toBeVisible();

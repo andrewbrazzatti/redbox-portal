@@ -552,7 +552,7 @@ export const handlebarsHelperDefinitions = {
     if (!lodash.isArray(arr)) {
       return [];
     }
-    return arr.map((item) => lodash.get(item, path, ''));
+    return arr.map(item => lodash.get(item, path, ''));
   },
 
   /**
@@ -616,7 +616,7 @@ export const handlebarsHelperDefinitions = {
 
     return text
       .split('/')
-      .map((segment) => encodeURIComponent(segment))
+      .map(segment => encodeURIComponent(segment))
       .join('/');
   },
 
@@ -700,12 +700,7 @@ export const handlebarsHelperDefinitions = {
    *
    * @example {{attachmentDownloadUrl this oid branding portal}}
    */
-  attachmentDownloadUrl: function (
-    attachment: unknown,
-    oid: unknown,
-    branding: unknown,
-    portal: unknown
-  ): string {
+  attachmentDownloadUrl: function (attachment: unknown, oid: unknown, branding: unknown, portal: unknown): string {
     return buildAttachmentDownloadUrl(attachment, oid, branding, portal);
   },
 };

@@ -125,23 +125,22 @@ export interface UserAuditResponse {
 }
 
 /**
- * User-centric functions. 
- * 
+ * User-centric functions.
+ *
  * Note: functions will be ported over as these are consumed by the apps/
  *
  * Author: <a href='https://github.com/shilob' target='_blank'>Shilo Banihit</a>
  *
- * 
+ *
  */
 @Injectable()
 export class UserService extends HttpClientService {
+  protected infoUrl: string = '';
+  protected loginUrl: string = '';
+  private requestOptions: any = null as any;
 
-  protected infoUrl: string = "";
-  protected loginUrl: string = "";
-  private requestOptions:any = null as any;
-  
-  constructor( 
-    @Inject(HttpClient) protected override http: HttpClient, 
+  constructor(
+    @Inject(HttpClient) protected override http: HttpClient,
     @Inject(APP_BASE_HREF) public override rootContext: string,
     @Inject(UtilityService) protected override utilService: UtilityService,
     @Inject(ConfigService) protected override configService: ConfigService,
@@ -150,21 +149,27 @@ export class UserService extends HttpClientService {
     super(http, rootContext, utilService, configService);
   }
   public getInfo(): Promise<User> {
-    const req = this.http.get<User>(this.infoUrl, {responseType: 'json', observe: 'body', context: this.httpContext});
+    const req = this.http.get<User>(this.infoUrl, { responseType: 'json', observe: 'body', context: this.httpContext });
     req.pipe(
-      map((data:any) => {
+      map((data: any) => {
         return data as User;
       })
     );
     return firstValueFrom(req);
-  } 
+  }
 
   loginLocal(username: string, password: string): Promise<any> {
-    this.loggerService.debug(`Logging in locally using brand: ${this.config.branding}, portal: ${this.config.portal}:: ${this.loginUrl}`);
-    const req = this.http.post(this.loginUrl, {username: username, password:password, branding:this.config.branding, portal: this.config.portal}, {responseType: 'json', observe: 'body', context: this.httpContext});
+    this.loggerService.debug(
+      `Logging in locally using brand: ${this.config.branding}, portal: ${this.config.portal}:: ${this.loginUrl}`
+    );
+    const req = this.http.post(
+      this.loginUrl,
+      { username: username, password: password, branding: this.config.branding, portal: this.config.portal },
+      { responseType: 'json', observe: 'body', context: this.httpContext }
+    );
     req.pipe(
       map((data: any) => {
-        return data as UserLoginResult
+        return data as UserLoginResult;
       })
     );
     return firstValueFrom(req);
@@ -176,7 +181,7 @@ export class UserService extends HttpClientService {
     this.loginUrl = `${this.baseUrlWithContext}/user/login_local`;
     this.requestOptions = this.reqOptsJsonBodyOnly;
     this.enableCsrfHeader();
-    _merge(this.requestOptions, {context: this.httpContext});
+    _merge(this.requestOptions, { context: this.httpContext });
     return this;
   }
 
@@ -198,114 +203,141 @@ export class UserService extends HttpClientService {
       url += '?includeDisabled=true';
     }
     const result$ = this.http.get(url, this.requestOptions).pipe(map(res => res));
-    let result =  await firstValueFrom(result$);
+    let result = await firstValueFrom(result$);
     return result; // old function in angular legacy returned User[]
   }
 
   public async updateUserDetails(userid: any, details: any) {
     let url = `${this.brandingAndPortalUrl}/admin/users/update`;
-    const result$ = this.http.post(url, {userid: userid, details:details}, this.requestOptions).pipe(map(res => res));
-    let result =  await firstValueFrom(result$);
+    const result$ = this.http
+      .post(url, { userid: userid, details: details }, this.requestOptions)
+      .pipe(map(res => res));
+    let result = await firstValueFrom(result$);
     return result; // old function in angular legacy returned SaveResult[]
   }
 
   public async addLocalUser(username: any, details: any) {
     let url = `${this.brandingAndPortalUrl}/admin/users/newUser`;
-    const result$ =  this.http.post(url, {username: username, details:details}, this.requestOptions).pipe(map(res => res));
-    let result =  await firstValueFrom(result$);
+    const result$ = this.http
+      .post(url, { username: username, details: details }, this.requestOptions)
+      .pipe(map(res => res));
+    let result = await firstValueFrom(result$);
     return result; // old function in angular legacy returned SaveResult[]
   }
 
   public async genKey(userid: any) {
     let url = `${this.brandingAndPortalUrl}/admin/users/genKey`;
-    const result$ = this.http.post(url, {userid: userid}, this.requestOptions).pipe(map(res => res));
-    let result =  await firstValueFrom(result$);
+    const result$ = this.http.post(url, { userid: userid }, this.requestOptions).pipe(map(res => res));
+    let result = await firstValueFrom(result$);
     return result; // old function in angular legacy returned SaveResult[]
   }
 
   public async revokeKey(userid: any) {
     let url = `${this.brandingAndPortalUrl}/admin/users/revokeKey`;
-    const result$ = this.http.post(url, {userid: userid}, this.requestOptions).pipe(map(res => res));
-    let result =  await firstValueFrom(result$);
+    const result$ = this.http.post(url, { userid: userid }, this.requestOptions).pipe(map(res => res));
+    let result = await firstValueFrom(result$);
     return result; // old function in angular legacy returned SaveResult[]
   }
 
   public async getBrandRoles() {
     let url = `${this.brandingAndPortalUrl}/admin/roles/get`;
-    const result$ = this.http.get(url,this.requestOptions).pipe(map(res => res));
-    let result =  await firstValueFrom(result$);
+    const result$ = this.http.get(url, this.requestOptions).pipe(map(res => res));
+    let result = await firstValueFrom(result$);
     return result; // old function in angular legacy returned Role[]
   }
 
   public async updateUserRoles(userid: any, roleIds: any) {
     let url = `${this.brandingAndPortalUrl}/admin/roles/user`;
-    const result$ = this.http.post(url, {userid: userid, roles:roleIds},this.requestOptions).pipe(map(res => res));
-    let result =  await firstValueFrom(result$);
+    const result$ = this.http.post(url, { userid: userid, roles: roleIds }, this.requestOptions).pipe(map(res => res));
+    let result = await firstValueFrom(result$);
     return result; // old function in angular legacy returned SaveResult[]
   }
 
   public async searchLinkCandidates(primaryUserId: string, query: string): Promise<UserLinkCandidate[]> {
     const url = `${this.brandingAndPortalUrl}/admin/users/link/candidates`;
-    const result$ = this.http.get<UserLinkCandidate[]>(url, {
-      responseType: 'json',
-      observe: 'body',
-      context: this.httpContext,
-      params: {
-        primaryUserId,
-        query
-      }
-    }).pipe(map(res => res));
+    const result$ = this.http
+      .get<UserLinkCandidate[]>(url, {
+        responseType: 'json',
+        observe: 'body',
+        context: this.httpContext,
+        params: {
+          primaryUserId,
+          query,
+        },
+      })
+      .pipe(map(res => res));
     return await firstValueFrom(result$);
   }
 
   public async getUserLinks(primaryUserId: string): Promise<UserLinkResponse> {
     const url = `${this.brandingAndPortalUrl}/admin/users/${primaryUserId}/links`;
-    const result$ = this.http.get<UserLinkResponse>(url, {
-      responseType: 'json',
-      observe: 'body',
-      context: this.httpContext
-    }).pipe(map(res => res));
+    const result$ = this.http
+      .get<UserLinkResponse>(url, {
+        responseType: 'json',
+        observe: 'body',
+        context: this.httpContext,
+      })
+      .pipe(map(res => res));
     return await firstValueFrom(result$);
   }
 
   public async getUserAudit(userId: string): Promise<UserAuditResponse> {
     const url = `${this.brandingAndPortalUrl}/admin/users/${userId}/audit`;
-    const result$ = this.http.get<UserAuditResponse>(url, {
-      responseType: 'json',
-      observe: 'body',
-      context: this.httpContext
-    }).pipe(map(res => res));
+    const result$ = this.http
+      .get<UserAuditResponse>(url, {
+        responseType: 'json',
+        observe: 'body',
+        context: this.httpContext,
+      })
+      .pipe(map(res => res));
     return await firstValueFrom(result$);
   }
 
   public async disableUser(userId: string): Promise<SaveResult> {
     const url = `${this.brandingAndPortalUrl}/admin/users/${userId}/disable`;
-    const result$ = this.http.post<SaveResult>(url, {}, {
-      responseType: 'json',
-      observe: 'body',
-      context: this.httpContext
-    }).pipe(map(res => res));
+    const result$ = this.http
+      .post<SaveResult>(
+        url,
+        {},
+        {
+          responseType: 'json',
+          observe: 'body',
+          context: this.httpContext,
+        }
+      )
+      .pipe(map(res => res));
     return await firstValueFrom(result$);
   }
 
   public async enableUser(userId: string): Promise<SaveResult> {
     const url = `${this.brandingAndPortalUrl}/admin/users/${userId}/enable`;
-    const result$ = this.http.post<SaveResult>(url, {}, {
-      responseType: 'json',
-      observe: 'body',
-      context: this.httpContext
-    }).pipe(map(res => res));
+    const result$ = this.http
+      .post<SaveResult>(
+        url,
+        {},
+        {
+          responseType: 'json',
+          observe: 'body',
+          context: this.httpContext,
+        }
+      )
+      .pipe(map(res => res));
     return await firstValueFrom(result$);
   }
 
   public async linkAccounts(primaryUserId: string, secondaryUserId: string): Promise<UserLinkResponse> {
     const url = `${this.brandingAndPortalUrl}/admin/users/link`;
-    const result$ = this.http.post<UserLinkResponse>(url, { primaryUserId, secondaryUserId }, {
-      responseType: 'json',
-      observe: 'body',
-      context: this.httpContext
-    }).pipe(map(res => res));
+    const result$ = this.http
+      .post<UserLinkResponse>(
+        url,
+        { primaryUserId, secondaryUserId },
+        {
+          responseType: 'json',
+          observe: 'body',
+          context: this.httpContext,
+        }
+      )
+      .pipe(map(res => res));
     return await firstValueFrom(result$);
   }
-  
 }

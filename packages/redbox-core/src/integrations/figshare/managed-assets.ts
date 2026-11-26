@@ -174,7 +174,10 @@ export function createFigshareManagedAssets(
           const uploadFileId = String(descriptor.id);
           fileId = uploadFileId;
           state = await checkpoint(s => {
-            Object.assign(s.receipts.find(r => r.key === key)!, { fileId: uploadFileId, state: 'uploading' });
+            Object.assign(
+              s.receipts.find(r => r.key === key)!,
+              { fileId: uploadFileId, state: 'uploading' }
+            );
           });
           const parts = (await client.getLocation(descriptor.upload_url)).parts ?? [];
           const source = await disk.getStream(stagingKey);
@@ -204,11 +207,14 @@ export function createFigshareManagedAssets(
           const interrupted = fileId;
           if (interrupted)
             state = await checkpoint(s => {
-              Object.assign(s.receipts.find(r => r.key === key)!, {
-                fileId: interrupted,
-                state: 'uploading',
-                resumeApproved: true,
-              });
+              Object.assign(
+                s.receipts.find(r => r.key === key)!,
+                {
+                  fileId: interrupted,
+                  state: 'uploading',
+                  resumeApproved: true,
+                }
+              );
             });
           throw error;
         }
@@ -218,12 +224,15 @@ export function createFigshareManagedAssets(
         if (Number(remote.size) !== size)
           throw new FigshareRepairRequired('Uploaded file size does not match staged content');
         state = await checkpoint(s => {
-          Object.assign(s.receipts.find(r => r.key === key)!, {
-            state: 'available',
-            completedAt: new Date().toISOString(),
-            ...(remote.download_url !== undefined ? { downloadUrl: remote.download_url } : {}),
-            ...(fingerprint ? { fingerprint } : {}),
-          });
+          Object.assign(
+            s.receipts.find(r => r.key === key)!,
+            {
+              state: 'available',
+              completedAt: new Date().toISOString(),
+              ...(remote.download_url !== undefined ? { downloadUrl: remote.download_url } : {}),
+              ...(fingerprint ? { fingerprint } : {}),
+            }
+          );
         });
       } finally {
         // Only temporary staging objects are removed. Source attachment bytes remain.
@@ -263,11 +272,14 @@ export function createFigshareManagedAssets(
       const fileId = String(init.entity_id ?? init.id ?? /\/files\/(\d+)(?:$|\?)/.exec(init.location)?.[1] ?? '');
       if (!fileId) throw new FigshareRepairRequired('Linked file response did not identify the created file');
       state = await checkpoint(s => {
-        Object.assign(s.receipts.find(r => r.key === key)!, {
-          fileId,
-          state: 'available',
-          completedAt: new Date().toISOString(),
-        });
+        Object.assign(
+          s.receipts.find(r => r.key === key)!,
+          {
+            fileId,
+            state: 'available',
+            completedAt: new Date().toISOString(),
+          }
+        );
       });
     }
     for (const receipt of state.receipts) {
@@ -275,7 +287,10 @@ export function createFigshareManagedAssets(
       if (!receipt.fileId || !['available', 'deleting'].includes(receipt.state))
         throw new FigshareRepairRequired('Unresolved managed upload cannot be deleted');
       state = await checkpoint(s => {
-        Object.assign(s.receipts.find(r => r.key === receipt.key)!, { desired: false, state: 'deleting' });
+        Object.assign(
+          s.receipts.find(r => r.key === receipt.key)!,
+          { desired: false, state: 'deleting' }
+        );
       });
       if (files.some(f => String(f.id) === receipt.fileId)) await client.deleteArticleFile(articleId, receipt.fileId);
       state = await checkpoint(s => {

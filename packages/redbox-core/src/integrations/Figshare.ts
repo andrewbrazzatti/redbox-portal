@@ -23,7 +23,6 @@ import type {
 
 export namespace Services {
   export class FigshareService {
-
     public init(): void {}
     constructor(protected readonly input: FigshareInput) {}
     protected metTriggerCondition(...args: Parameters<typeof metTriggerCondition>): string {

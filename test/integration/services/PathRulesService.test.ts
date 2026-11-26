@@ -1,4 +1,4 @@
-const { portalFixture: fixture } = require("../../helpers/portalFixture.cjs");
+const { portalFixture: fixture } = require('../../helpers/portalFixture.cjs');
 describe('The PathRulesService', function () {
   before(function (done) {
     done();
@@ -8,7 +8,7 @@ describe('The PathRulesService', function () {
     var brand = fixture.services.BrandingService.getDefault();
     var rules = fixture.services.PathRulesService.getRulesFromPath('/default/rdmp/home', brand);
     expect(rules).to.have.lengthOf(1);
-    fixture.services.RolesService.getRolesWithBrand(brand).subscribe(function(roles) {
+    fixture.services.RolesService.getRolesWithBrand(brand).subscribe(function (roles) {
       var guestRoles = [fixture.services.RolesService.getDefUnathenticatedRole(brand)];
       expect(fixture.services.PathRulesService.canRead(rules, guestRoles, brand.name)).to.be.true;
       expect(fixture.services.PathRulesService.canWrite(rules, guestRoles, brand.name)).to.be.false;
@@ -31,5 +31,4 @@ describe('The PathRulesService', function () {
     expect(fixture.services.PathRulesService.canWrite(rules, adminRoles, brand.name)).to.be.true;
     done();
   });
-
 });

@@ -1,55 +1,58 @@
 import {
-    FieldComponentConfigFrame,
-    FieldComponentConfigOutline,
-    FieldComponentDefinitionFrame, FieldComponentDefinitionOutline
-} from "../field-component.outline.js";
-import {FormComponentDefinitionFrame, FormComponentDefinitionOutline} from "../form-component.outline.js";
-import {AvailableFieldLayoutDefinitionFrames, AvailableFieldLayoutDefinitionOutlines} from "../dictionary.outline.js";
+  FieldComponentConfigFrame,
+  FieldComponentConfigOutline,
+  FieldComponentDefinitionFrame,
+  FieldComponentDefinitionOutline,
+} from '../field-component.outline.js';
+import { FormComponentDefinitionFrame, FormComponentDefinitionOutline } from '../form-component.outline.js';
+import { AvailableFieldLayoutDefinitionFrames, AvailableFieldLayoutDefinitionOutlines } from '../dictionary.outline.js';
 import {
-    FieldComponentConfigFrameKindType, FieldComponentConfigKindType,
-    FieldComponentDefinitionFrameKindType, FieldComponentDefinitionKindType,
-    FormComponentDefinitionFrameKindType, FormComponentDefinitionKindType
-} from "../shared.outline.js";
+  FieldComponentConfigFrameKindType,
+  FieldComponentConfigKindType,
+  FieldComponentDefinitionFrameKindType,
+  FieldComponentDefinitionKindType,
+  FormComponentDefinitionFrameKindType,
+  FormComponentDefinitionKindType,
+} from '../shared.outline.js';
 
 /*  Validation Summary Component */
 
-export const ValidationSummaryComponentName = "ValidationSummaryComponent" as const;
+export const ValidationSummaryComponentName = 'ValidationSummaryComponent' as const;
 export type ValidationSummaryComponentNameType = typeof ValidationSummaryComponentName;
 
 export interface ValidationSummaryFieldComponentConfigFrame extends FieldComponentConfigFrame {
-    /**
-     * Whether to include tab labels in validation summary labels.
-     * Group labels are always included.
-     */
-    includeTabLabel?: boolean;
-    /**
-     * Whether to render the informational success message when the form has no validation errors.
-     * Defaults to false.
-     */
-    showWhenValid?: boolean;
+  /**
+   * Whether to include tab labels in validation summary labels.
+   * Group labels are always included.
+   */
+  includeTabLabel?: boolean;
+  /**
+   * Whether to render the informational success message when the form has no validation errors.
+   * Defaults to false.
+   */
+  showWhenValid?: boolean;
 }
 
-export interface ValidationSummaryFieldComponentConfigOutline extends ValidationSummaryFieldComponentConfigFrame, FieldComponentConfigOutline {
-
-}
+export interface ValidationSummaryFieldComponentConfigOutline
+  extends ValidationSummaryFieldComponentConfigFrame, FieldComponentConfigOutline {}
 
 export interface ValidationSummaryFieldComponentDefinitionFrame extends FieldComponentDefinitionFrame {
-    class: ValidationSummaryComponentNameType;
-    config?: ValidationSummaryFieldComponentConfigFrame;
+  class: ValidationSummaryComponentNameType;
+  config?: ValidationSummaryFieldComponentConfigFrame;
 }
 
-export interface ValidationSummaryFieldComponentDefinitionOutline extends ValidationSummaryFieldComponentDefinitionFrame, FieldComponentDefinitionOutline {
-    class: ValidationSummaryComponentNameType;
-    config?: ValidationSummaryFieldComponentConfigOutline;
+export interface ValidationSummaryFieldComponentDefinitionOutline
+  extends ValidationSummaryFieldComponentDefinitionFrame, FieldComponentDefinitionOutline {
+  class: ValidationSummaryComponentNameType;
+  config?: ValidationSummaryFieldComponentConfigOutline;
 }
 
 /* Validation Summary Form Component */
 export interface ValidationSummaryFormComponentDefinitionFrame extends FormComponentDefinitionFrame {
-    component: ValidationSummaryFieldComponentDefinitionFrame;
-    model?: never;
-    layout?: AvailableFieldLayoutDefinitionFrames;
+  component: ValidationSummaryFieldComponentDefinitionFrame;
+  model?: never;
+  layout?: AvailableFieldLayoutDefinitionFrames;
 }
-
 
 /**
  * Displays the form's current blocking validation errors.
@@ -57,17 +60,17 @@ export interface ValidationSummaryFormComponentDefinitionFrame extends FormCompo
  * @extensionPoint Use `ValidationSummaryComponent` to provide a consolidated accessible validation summary.
  * @see https://github.com/redbox-mint/redbox-portal/wiki/Configuring-Record-Forms
  */
-export interface ValidationSummaryFormComponentDefinitionOutline extends ValidationSummaryFormComponentDefinitionFrame, FormComponentDefinitionOutline {
-    component: ValidationSummaryFieldComponentDefinitionOutline;
-    model?: never;
-    layout?: AvailableFieldLayoutDefinitionOutlines;
+export interface ValidationSummaryFormComponentDefinitionOutline
+  extends ValidationSummaryFormComponentDefinitionFrame, FormComponentDefinitionOutline {
+  component: ValidationSummaryFieldComponentDefinitionOutline;
+  model?: never;
+  layout?: AvailableFieldLayoutDefinitionOutlines;
 }
 
 export type ValidationSummaryTypes =
-    { kind: FieldComponentConfigFrameKindType, class: ValidationSummaryFieldComponentConfigFrame }
-    | { kind: FieldComponentDefinitionFrameKindType, class: ValidationSummaryFieldComponentDefinitionFrame }
-    | { kind: FormComponentDefinitionFrameKindType, class: ValidationSummaryFormComponentDefinitionFrame }
-    | { kind: FieldComponentConfigKindType, class: ValidationSummaryFieldComponentConfigOutline }
-    | { kind: FieldComponentDefinitionKindType, class: ValidationSummaryFieldComponentDefinitionOutline }
-    | { kind: FormComponentDefinitionKindType, class: ValidationSummaryFormComponentDefinitionOutline }
-    ;
+  | { kind: FieldComponentConfigFrameKindType; class: ValidationSummaryFieldComponentConfigFrame }
+  | { kind: FieldComponentDefinitionFrameKindType; class: ValidationSummaryFieldComponentDefinitionFrame }
+  | { kind: FormComponentDefinitionFrameKindType; class: ValidationSummaryFormComponentDefinitionFrame }
+  | { kind: FieldComponentConfigKindType; class: ValidationSummaryFieldComponentConfigOutline }
+  | { kind: FieldComponentDefinitionKindType; class: ValidationSummaryFieldComponentDefinitionOutline }
+  | { kind: FormComponentDefinitionKindType; class: ValidationSummaryFormComponentDefinitionOutline };

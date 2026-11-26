@@ -1,4 +1,4 @@
-const { portalFixture: fixture } = require("../../helpers/portalFixture.cjs");
+const { portalFixture: fixture } = require('../../helpers/portalFixture.cjs');
 import { expect } from 'chai';
 import { Readable } from 'node:stream';
 import { Datastream } from '@researchdatabox/redbox-core';
@@ -78,7 +78,12 @@ describe('StandardDatastreamService', function () {
       delete: async (_key: string) => {
         calls.delete += 1;
       },
-      getMetaData: async (_key: string) => ({ contentType: 'text/plain', contentLength: 4, etag: 'stage-etag', lastModified: diskLastModified }),
+      getMetaData: async (_key: string) => ({
+        contentType: 'text/plain',
+        contentLength: 4,
+        etag: 'stage-etag',
+        lastModified: diskLastModified,
+      }),
       listAll: async (_prefix?: string) => ({ objects: [] }),
     };
 
@@ -98,16 +103,14 @@ describe('StandardDatastreamService', function () {
           contentType: 'text/plain',
           contentLength: 4,
           etag: `etag-${_key}`,
-          lastModified: diskLastModified
+          lastModified: diskLastModified,
         };
       },
       listAll: async (_prefix?: string) => {
         calls.listAll += 1;
         recordedKeys.listPrefix = _prefix;
         return {
-          objects: primaryFiles
-            .filter(key => !_prefix || key.startsWith(_prefix))
-            .map(key => ({ key }))
+          objects: primaryFiles.filter(key => !_prefix || key.startsWith(_prefix)).map(key => ({ key })),
         };
       },
       delete: async (_key: string) => {
@@ -164,7 +167,8 @@ describe('StandardDatastreamService', function () {
           if (row) {
             row.lastAccessedAt = new Date().toISOString();
             row.lastAccessedBy = event.accessedBy;
-            row.accessCount = Number(row.accessCount ?? 0) + (event.action === 'download' || event.action === 'access' ? 1 : 0);
+            row.accessCount =
+              Number(row.accessCount ?? 0) + (event.action === 'download' || event.action === 'access' ? 1 : 0);
           }
         }
       },
@@ -184,7 +188,12 @@ describe('StandardDatastreamService', function () {
 
   it('promotes files from staging to primary without cross-disk move', async function () {
     const service = new StandardDatastreamServices.StandardDatastream(datastreamInput);
-    const ds = new Datastream({ fileId: 'file-1', name: 'Paper.pdf', mimeType: 'application/pdf', attachmentField: 'files' });
+    const ds = new Datastream({
+      fileId: 'file-1',
+      name: 'Paper.pdf',
+      mimeType: 'application/pdf',
+      attachmentField: 'files',
+    });
 
     await service.addDatastream('oid-1', ds);
 

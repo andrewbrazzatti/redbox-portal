@@ -20,11 +20,22 @@ function resolutionStems(root, target) {
   const [prefix, suffix] = target.require.default.split('*');
   const directory = path.resolve(root, prefix);
   const forwarders = path.resolve(root, target.import.default.split('*')[0]);
-  return fs.readdirSync(directory, { recursive: true, withFileTypes: true })
-    .filter(entry => entry.isFile() && entry.name.endsWith(suffix) &&
-      !entry.parentPath.startsWith(forwarders + path.sep) && entry.parentPath !== forwarders)
-    .map(entry => path.relative(directory, path.join(entry.parentPath, entry.name))
-      .split(path.sep).join('/').slice(0, -suffix.length));
+  return fs
+    .readdirSync(directory, { recursive: true, withFileTypes: true })
+    .filter(
+      entry =>
+        entry.isFile() &&
+        entry.name.endsWith(suffix) &&
+        !entry.parentPath.startsWith(forwarders + path.sep) &&
+        entry.parentPath !== forwarders
+    )
+    .map(entry =>
+      path
+        .relative(directory, path.join(entry.parentPath, entry.name))
+        .split(path.sep)
+        .join('/')
+        .slice(0, -suffix.length)
+    );
 }
 
 // Node uses one implementation. The import entry exposes the default object

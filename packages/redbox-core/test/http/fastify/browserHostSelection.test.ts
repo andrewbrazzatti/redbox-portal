@@ -11,7 +11,12 @@ const { assertStartedHost } = require(path.join(root, 'support/integration-testi
 describe('tested-image Fastify executable', () => {
   it('launches the production CLI through the public package entry point', () => {
     const executable = pathToFileURL(path.join(root, 'app.mjs')).href;
-    const result = spawnSync(process.execPath, ['--input-type=module', '--eval', `
+    const result = spawnSync(
+      process.execPath,
+      [
+        '--input-type=module',
+        '--eval',
+        `
       import { registerHooks } from 'node:module';
       registerHooks({
         resolve(specifier, context, next) {
@@ -25,7 +30,10 @@ describe('tested-image Fastify executable', () => {
         }
       });
       await import(${JSON.stringify(executable)});
-    `], { encoding: 'utf8', timeout: 3000 });
+    `,
+      ],
+      { encoding: 'utf8', timeout: 3000 }
+    );
     assert.equal(result.status, 0, result.stderr);
     assert.equal(JSON.parse(result.stdout), root);
   });

@@ -27,7 +27,10 @@ import type { RecordTypeDefinition } from '../config/recordtype.config.js';
 import type { RecordTypeRepository } from '../persistence/reference/ReferenceRepositories.js';
 import type { BrandingModel } from '../model/storage/BrandingModel.js';
 import type { RecordTypeModel } from '../model/storage/RecordTypeModel.js';
-import { assertStorageConcurrencyCapabilityForMode, type StorageCapabilityProvider } from '../RecordStorageConcurrency.js';
+import {
+  assertStorageConcurrencyCapabilityForMode,
+  type StorageCapabilityProvider,
+} from '../RecordStorageConcurrency.js';
 import {
   isRecordSchemaEnabled,
   validateRecordTypeRecordSchemaConfig,
@@ -50,8 +53,7 @@ export class RecordTypeRecordSchemaConfigurationError extends TypeError {
 }
 
 export type RecordTypeConfiguration =
-  | (RecordTypeDefinition & { searchCore?: string })
-  | (RecordTypeModel & { dashboard?: unknown });
+  (RecordTypeDefinition & { searchCore?: string }) | (RecordTypeModel & { dashboard?: unknown });
 
 export interface RecordTypesConfiguration {
   readonly appmode: { readonly bootstrapAlways?: boolean };

@@ -1,15 +1,27 @@
 import { LOCALE_ID, inject as inject_1, provideAppInitializer } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { APP_BASE_HREF } from '@angular/common'; 
-import { RedboxPortalCoreServicesModule, RedboxPortalReportsModule, RedboxPortalRecordTableModule, UtilityService, LoggerService, TranslationService, ConfigService, ReportService, getStubConfigService, getStubTranslationService, getStubReportService } from '@researchdatabox/portal-ng-common';
+import { APP_BASE_HREF } from '@angular/common';
+import {
+  RedboxPortalCoreServicesModule,
+  RedboxPortalReportsModule,
+  RedboxPortalRecordTableModule,
+  UtilityService,
+  LoggerService,
+  TranslationService,
+  ConfigService,
+  ReportService,
+  getStubConfigService,
+  getStubTranslationService,
+  getStubReportService,
+} from '@researchdatabox/portal-ng-common';
 import { ReportFilterDto, ReportDto, ReportResultDto, RecordPropViewMetaDto } from '@researchdatabox/sails-ng-common';
 import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
-import { FormsModule } from "@angular/forms";
+import { FormsModule } from '@angular/forms';
 import { PaginationModule } from 'ngx-bootstrap/pagination';
 import { ReportComponent } from './report.component';
 
 describe('ReportComponent', () => {
-  let configService:any;
+  let configService: any;
   let reportService: any;
   let translationService: any;
   let mockReportData: any;
@@ -22,78 +34,78 @@ describe('ReportComponent', () => {
       name: 'mock-report',
       filter: [
         {
-          "paramName": "dateObjectModifiedRange",
-          "type": "date-range",
-          "property": "date_object_modified",
-          "message": "Filter by date modified"
+          paramName: 'dateObjectModifiedRange',
+          type: 'date-range',
+          property: 'date_object_modified',
+          message: 'Filter by date modified',
         },
         {
-          "paramName": "title",
-          "type": "text",
-          "property": "title",
-          "message": "Filter by title"
-        }
+          paramName: 'title',
+          type: 'text',
+          property: 'title',
+          message: 'Filter by title',
+        },
       ] as ReportFilterDto[],
       columns: [
         {
-          "label": "Chief Investigator",
-          "property": "contributor_ci.text_full_name",
-          "template" : "${ data['contributor_ci.text_full_name'] }"
-        }
-      ] as RecordPropViewMetaDto[]
+          label: 'Chief Investigator',
+          property: 'contributor_ci.text_full_name',
+          template: "${ data['contributor_ci.text_full_name'] }",
+        },
+      ] as RecordPropViewMetaDto[],
     } as ReportDto;
     let pageNum = 1;
     const mockReportResult = {
       records: [
         {
           id: '123',
-          "contributor_ci.text_full_name": "John Doe"
-        }
+          'contributor_ci.text_full_name': 'John Doe',
+        },
       ],
       total: 10,
       pageNum: pageNum,
-      recordsPerPage: 1
+      recordsPerPage: 1,
     } as ReportResultDto;
     mockReportData = {
       reportConfig: mockReportConfigData,
-      reportResult: mockReportResult
+      reportResult: mockReportResult,
     };
     reportService = getStubReportService(mockReportData);
     const testModule = await TestBed.configureTestingModule({
-      declarations: [
-        ReportComponent
-      ],
+      declarations: [ReportComponent],
       imports: [
         FormsModule,
         BsDatepickerModule,
         PaginationModule,
-        RedboxPortalCoreServicesModule, RedboxPortalReportsModule, RedboxPortalRecordTableModule
+        RedboxPortalCoreServicesModule,
+        RedboxPortalReportsModule,
+        RedboxPortalRecordTableModule,
       ],
       providers: [
         {
           provide: APP_BASE_HREF,
-          useValue: 'base'
+          useValue: 'base',
         },
         LoggerService,
         UtilityService,
         {
           provide: TranslationService,
-          useValue: translationService
+          useValue: translationService,
         },
         {
           provide: ConfigService,
-          useValue: configService
+          useValue: configService,
         },
         {
           provide: ReportService,
-          useValue: reportService
-        }
-      ]
+          useValue: reportService,
+        },
+      ],
     });
     await testModule.compileComponents();
   });
 
-  it('should create the app, and apply report filters', async function() {
+  it('should create the app, and apply report filters', async function () {
     const fixture = TestBed.createComponent(ReportComponent);
     fixture.debugElement.nativeElement.setAttribute('reportName', mockReportData.reportConfig.name);
     const app = fixture.componentInstance;
@@ -105,13 +117,13 @@ describe('ReportComponent', () => {
     await fixture.whenStable();
 
     expect(app.reportResult.total).toEqual(mockReportData.reportResult.total);
-    
+
     mockReportData.reportResult.total = 2;
     // apply filter
     app.filterParams['dateObjectModifiedRange_fromDate'] = new Date(2023, 0, 1);
     app.filterParams['dateObjectModifiedRange_toDate'] = new Date(2023, 1, 1);
     app.filterParams['title'] = 'test';
-    await app.filter(); 
+    await app.filter();
     expect(app.reportResult.total).toEqual(mockReportData.reportResult.total);
     // test download url
     const downloadUrl = app.getDownloadCSVUrl();

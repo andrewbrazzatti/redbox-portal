@@ -35,7 +35,10 @@ const declarations = [
 ];
 const ordering = JSON.parse(
   readFileSync(
-    path.resolve(sourceDirectory(import.meta.dirname), '../../../../../support/specs/fastify-migration/evidence/FM-004.ordering.json'),
+    path.resolve(
+      sourceDirectory(import.meta.dirname),
+      '../../../../../support/specs/fastify-migration/evidence/FM-004.ordering.json'
+    ),
     'utf8'
   )
 );
@@ -272,7 +275,8 @@ describe('FM-016 FM-002 inventory differential against production PortalHttp com
           // The historical ALL browser rendering aliases remain read-only.
           const canWrite =
             (familyOf(row) !== 'pages' && !['GET', 'HEAD', 'OPTIONS'].includes(method)) ||
-            (row.controller?.endsWith('RecordSchemaController') && (row.action === 'create' || row.action === 'update'));
+            (row.controller?.endsWith('RecordSchemaController') &&
+              (row.action === 'create' || row.action === 'update'));
           const mutatingDenial = canWrite && status >= 400;
           const send = () => observe(fixture, inventoryUrl(row.original.path), method, token, csrf);
           const result =

@@ -1,4 +1,4 @@
-const { portalFixture: fixture } = require("../../helpers/portalFixture.cjs");
+const { portalFixture: fixture } = require('../../helpers/portalFixture.cjs');
 import { fixtureRow, fixtureCreate, fixtureRemove } from '../../helpers/persistenceFixtures';
 import assert from 'node:assert/strict';
 
@@ -10,7 +10,7 @@ describe('P5 portal cache selection and preview compatibility', function () {
   let draftRevision: number;
   before(async () => {
     assert.equal(repository().constructor.name, 'PrismaCacheEntryRepository');
-    const brand = await fixtureRow("BrandingConfig", { name: 'default' });
+    const brand = await fixtureRow('BrandingConfig', { name: 'default' });
     draftRevision = brand.draftRevision || 0;
   });
 
@@ -26,7 +26,10 @@ describe('P5 portal cache selection and preview compatibility', function () {
     assert.equal(data.branding, 'default');
     assert.equal(await repository().findByName(name), null);
     await assert.rejects(fixture.services.BrandingService.fetchPreview(preview.token), /^Error: preview-not-found$/);
-    await assert.rejects(fixture.services.BrandingService.fetchPreview('missing-p5-token'), /^Error: preview-not-found$/);
+    await assert.rejects(
+      fixture.services.BrandingService.fetchPreview('missing-p5-token'),
+      /^Error: preview-not-found$/
+    );
   });
 
   it('deletes an expired preview before returning the unchanged expiry error', async () => {
@@ -73,21 +76,21 @@ describe('P5 portal cache selection and preview compatibility', function () {
   });
 
   it('previews retained versions without changing the draft and rejects versions belonging to another brand', async () => {
-    const brand = await fixtureRow("BrandingConfig", { name: 'default' });
-    const foreignBrand = await fixtureCreate("BrandingConfig", {
+    const brand = await fixtureRow('BrandingConfig', { name: 'default' });
+    const foreignBrand = await fixtureCreate('BrandingConfig', {
       name: 'p5-foreign-brand',
       css: '',
       hash: '',
       version: 0,
     });
-    const own = await fixtureCreate("BrandingConfigHistory", {
+    const own = await fixtureCreate('BrandingConfigHistory', {
       branding: brand.id,
       version: 501,
       css: '',
       hash: 'p5',
       variables: { 'site-branding-area-background-color': '#123456' },
     });
-    const other = await fixtureCreate("BrandingConfigHistory", {
+    const other = await fixtureCreate('BrandingConfigHistory', {
       branding: foreignBrand.id,
       version: 1,
       css: '',
@@ -95,7 +98,11 @@ describe('P5 portal cache selection and preview compatibility', function () {
       variables: {},
     });
     try {
-      const preview = await fixture.services.BrandingService.previewVersion({ branding: 'default', portal: 'rdmp', versionId: own.id });
+      const preview = await fixture.services.BrandingService.previewVersion({
+        branding: 'default',
+        portal: 'rdmp',
+        versionId: own.id,
+      });
       const data = await fixture.services.BrandingService.fetchPreview(preview.token);
       assert.equal(data.versionId, own.id);
       assert.equal(data.branding, 'default');
@@ -113,12 +120,12 @@ describe('P5 portal cache selection and preview compatibility', function () {
         fixture.services.BrandingService.preview('p5-missing-brand', 'rdmp', 0),
         error => (error as { code: string }).code === 'branding-not-found'
       );
-      const after = await fixtureRow("BrandingConfig", { id: brand.id });
+      const after = await fixtureRow('BrandingConfig', { id: brand.id });
       assert.deepEqual(after.variables, brand.variables);
       assert.equal(after.draftRevision, brand.draftRevision);
     } finally {
-      await fixtureRemove("BrandingConfigHistory", { id: [own.id, other.id] });
-      await fixtureRemove("BrandingConfig", { id: foreignBrand.id });
+      await fixtureRemove('BrandingConfigHistory', { id: [own.id, other.id] });
+      await fixtureRemove('BrandingConfig', { id: foreignBrand.id });
     }
   });
 });

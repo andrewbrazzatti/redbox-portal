@@ -4,7 +4,10 @@ import {
   type ApplicationInitialization,
   type ApplicationModule,
 } from '../../src/application/index.js';
-import { initializeMigrationPersistence, getMigrationLedgerRepository } from '../../src/persistence/migration/runtime.js';
+import {
+  initializeMigrationPersistence,
+  getMigrationLedgerRepository,
+} from '../../src/persistence/migration/runtime.js';
 import type { PersistenceOwner } from '../../src/persistence/owner.js';
 import type { ExtensionFactory, ExtensionWork } from '../../src/extensions/contract.js';
 import type { ResolvedExtensionData, ResolvedRegistration } from '../../src/extensions/resolution.js';

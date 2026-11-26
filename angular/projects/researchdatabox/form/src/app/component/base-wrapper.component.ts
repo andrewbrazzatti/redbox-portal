@@ -1,4 +1,15 @@
-import { Component, Type, Input, ViewChild, OnDestroy, inject, Injector, Signal, HostBinding, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  Type,
+  Input,
+  ViewChild,
+  OnDestroy,
+  inject,
+  Injector,
+  Signal,
+  HostBinding,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { FormBaseWrapperDirective } from './base-wrapper.directive';
 
 import { set as _set, get as _get } from 'lodash-es';
@@ -17,7 +28,7 @@ import { FormComponentUIAttributeChangeEventProducer } from '../form-state/event
 import { FormComponentUIAttributeChangeEventConsumer } from '../form-state/events/form-component-ui-attribute-change-event-consumer';
 import { FormComponentItemSelectEventProducer } from '../form-state/events/form-component-item-select-event-producer';
 import { FormComponentItemSelectEventConsumer } from '../form-state/events/form-component-item-select-event-consumer';
-import {FormComponent} from "../form.component";
+import { FormComponent } from '../form.component';
 
 const VALUE_CHANGE_CONSUMER_EXCLUDED_COMPONENTS = new Set<string>([
   RecordMetadataRetrieverComponentName,
@@ -89,7 +100,10 @@ export class FormBaseWrapperComponent<ValueType> extends FormFieldBaseComponent<
     // Store the form field details.
     this.formFieldCompMapEntry = formFieldCompMapEntry;
     const componentName = this.formFieldConfigName();
-    this.loggerService.debug(`${this.logName}: Starting initWrapperComponent for '${componentName}'.`, this.formFieldCompMapEntry);
+    this.loggerService.debug(
+      `${this.logName}: Starting initWrapperComponent for '${componentName}'.`,
+      this.formFieldCompMapEntry
+    );
     this.componentClass = this.formFieldCompMapEntry.componentClass as typeof FormFieldBaseComponent<ValueType>;
 
     // If the wrapper has already been initialised, provide the component instance.
@@ -156,14 +170,14 @@ export class FormBaseWrapperComponent<ValueType> extends FormFieldBaseComponent<
       this.syncSourceEventConsumer.bind({
         isLayout: isLayout,
         component: compRef.instance,
-        definition: this.formFieldCompMapEntry
+        definition: this.formFieldCompMapEntry,
       });
     } else if (this.shouldAttachValueChangeConsumer(this.formFieldCompMapEntry, compRef.instance)) {
       this.valueChangeEventConsumer.formComponent = this.getFormComponent;
       this.valueChangeEventConsumer.bind({
         isLayout: isLayout,
         component: compRef.instance,
-        definition: this.formFieldCompMapEntry
+        definition: this.formFieldCompMapEntry,
       });
     }
 
@@ -201,11 +215,14 @@ export class FormBaseWrapperComponent<ValueType> extends FormFieldBaseComponent<
       this.uiAttributeChangeEventConsumer.bind({
         isLayout: isLayout,
         component: compRef.instance,
-        definition: this.formFieldCompMapEntry
+        definition: this.formFieldCompMapEntry,
       });
     }
 
-    this.loggerService.debug(`${this.logName}: Finished initComponent for '${componentName}'.`, this.formFieldCompMapEntry);
+    this.loggerService.debug(
+      `${this.logName}: Finished initComponent for '${componentName}'.`,
+      this.formFieldCompMapEntry
+    );
 
     // Set the host binding CSS classes for the wrapper element.
     const wrapperCssClasses = this.formFieldCompMapEntry.compConfigJson?.component?.config?.wrapperCssClasses;
@@ -272,9 +289,7 @@ export class FormBaseWrapperComponent<ValueType> extends FormFieldBaseComponent<
     }
     // These components publish synthetic/broadcast events themselves rather than
     // participating in the default model-driven value producer wiring.
-    return !VALUE_CHANGE_CONSUMER_EXCLUDED_COMPONENTS.has(
-      entry.compConfigJson?.component?.class ?? ''
-    );
+    return !VALUE_CHANGE_CONSUMER_EXCLUDED_COMPONENTS.has(entry.compConfigJson?.component?.class ?? '');
   }
 
   /**
@@ -294,15 +309,15 @@ export class FormBaseWrapperComponent<ValueType> extends FormFieldBaseComponent<
   }
 
   /**
- *
- * Returns true for both component and layout, as both can have UI attributes that need to be listened to.
- *
- * TODO: Improve to have more explicit control over when to attach the producer.
- *
- * @param entry
- * @param instance
- * @returns
- */
+   *
+   * Returns true for both component and layout, as both can have UI attributes that need to be listened to.
+   *
+   * TODO: Improve to have more explicit control over when to attach the producer.
+   *
+   * @param entry
+   * @param instance
+   * @returns
+   */
   private shouldAttachUIAttributeChangeProducer(
     entry: FormFieldCompMapEntry | undefined,
     instance: FormFieldBaseComponent<ValueType>

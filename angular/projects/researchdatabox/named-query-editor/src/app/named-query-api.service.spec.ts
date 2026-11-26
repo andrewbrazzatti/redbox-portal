@@ -17,8 +17,8 @@ describe('NamedQueryApiService', () => {
         LoggerService,
         UtilityService,
         { provide: ConfigService, useValue: stubConfig },
-        { provide: APP_BASE_HREF, useValue: '/base' }
-      ]
+        { provide: APP_BASE_HREF, useValue: '/base' },
+      ],
     });
 
     service = TestBed.inject(NamedQueryApiService);
@@ -43,11 +43,11 @@ describe('NamedQueryApiService', () => {
   it('should list named queries', async () => {
     await service.waitForInit();
     const mockQueries: NamedQueryDefinition[] = [
-      { name: 'q1', collectionName: 'c1', mongoQuery: {}, queryParams: {}, resultObjectMapping: {} }
+      { name: 'q1', collectionName: 'c1', mongoQuery: {}, queryParams: {}, resultObjectMapping: {} },
     ];
 
     const promise = service.list();
-    const req = httpMock.expectOne((request) => request.url.includes('/api/named-query'));
+    const req = httpMock.expectOne(request => request.url.includes('/api/named-query'));
     expect(req.request.method).toBe('GET');
     req.flush({ data: mockQueries });
 
@@ -58,11 +58,15 @@ describe('NamedQueryApiService', () => {
   it('should get a named query by name', async () => {
     await service.waitForInit();
     const mockQuery: NamedQueryDefinition = {
-      name: 'q1', collectionName: 'c1', mongoQuery: {}, queryParams: {}, resultObjectMapping: {}
+      name: 'q1',
+      collectionName: 'c1',
+      mongoQuery: {},
+      queryParams: {},
+      resultObjectMapping: {},
     };
 
     const promise = service.get('q1');
-    const req = httpMock.expectOne((request) => request.url.includes('/api/named-query/q1'));
+    const req = httpMock.expectOne(request => request.url.includes('/api/named-query/q1'));
     expect(req.request.method).toBe('GET');
     req.flush({ data: mockQuery });
 
@@ -73,11 +77,15 @@ describe('NamedQueryApiService', () => {
   it('should create a named query', async () => {
     await service.waitForInit();
     const payload: NamedQueryDefinition = {
-      name: 'q1', collectionName: 'c1', mongoQuery: {}, queryParams: {}, resultObjectMapping: {}
+      name: 'q1',
+      collectionName: 'c1',
+      mongoQuery: {},
+      queryParams: {},
+      resultObjectMapping: {},
     };
 
     const promise = service.create(payload);
-    const req = httpMock.expectOne((request) => request.url.includes('/api/named-query'));
+    const req = httpMock.expectOne(request => request.url.includes('/api/named-query'));
     expect(req.request.method).toBe('POST');
     req.flush({ data: { name: 'q1' } });
 
@@ -88,11 +96,15 @@ describe('NamedQueryApiService', () => {
   it('should update a named query', async () => {
     await service.waitForInit();
     const payload: NamedQueryDefinition = {
-      name: 'q1', collectionName: 'c1', mongoQuery: {}, queryParams: {}, resultObjectMapping: {}
+      name: 'q1',
+      collectionName: 'c1',
+      mongoQuery: {},
+      queryParams: {},
+      resultObjectMapping: {},
     };
 
     const promise = service.update('q1', payload);
-    const req = httpMock.expectOne((request) => request.url.includes('/api/named-query/q1'));
+    const req = httpMock.expectOne(request => request.url.includes('/api/named-query/q1'));
     expect(req.request.method).toBe('PUT');
     req.flush({ data: { name: 'q1' } });
 
@@ -103,7 +115,7 @@ describe('NamedQueryApiService', () => {
   it('should delete a named query', async () => {
     await service.waitForInit();
     const promise = service.delete('q1');
-    const req = httpMock.expectOne((request) => request.url.includes('/api/named-query/q1'));
+    const req = httpMock.expectOne(request => request.url.includes('/api/named-query/q1'));
     expect(req.request.method).toBe('DELETE');
     req.flush({ data: { name: 'q1' } });
 
@@ -114,11 +126,15 @@ describe('NamedQueryApiService', () => {
   it('should unwrap unwrapped responses', async () => {
     await service.waitForInit();
     const mockQuery: NamedQueryDefinition = {
-      name: 'q1', collectionName: 'c1', mongoQuery: {}, queryParams: {}, resultObjectMapping: {}
+      name: 'q1',
+      collectionName: 'c1',
+      mongoQuery: {},
+      queryParams: {},
+      resultObjectMapping: {},
     };
 
     const promise = service.get('q1');
-    const req = httpMock.expectOne((request) => request.url.includes('/api/named-query/q1'));
+    const req = httpMock.expectOne(request => request.url.includes('/api/named-query/q1'));
     req.flush(mockQuery);
 
     const result = await promise;
@@ -128,11 +144,13 @@ describe('NamedQueryApiService', () => {
   it('should encode special characters in query names', async () => {
     await service.waitForInit();
     const promise = service.get('test/query');
-    const req = httpMock.expectOne((request) =>
+    const req = httpMock.expectOne(request =>
       request.url.includes('/api/named-query/' + encodeURIComponent('test/query'))
     );
     expect(req.request.method).toBe('GET');
-    req.flush({ data: { name: 'test/query', collectionName: 'c', mongoQuery: {}, queryParams: {}, resultObjectMapping: {} } });
+    req.flush({
+      data: { name: 'test/query', collectionName: 'c', mongoQuery: {}, queryParams: {}, resultObjectMapping: {} },
+    });
     await promise;
   });
 });

@@ -18,7 +18,17 @@ import type { CounterRepository } from '../persistence/storage/StorageRepositori
 // with this program; if not, write to the Free Software Foundation, Inc.,
 // 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
-import { type Observable, type ObservableInput, of, from, zip, throwError, isObservable, firstValueFrom, defer } from 'rxjs';
+import {
+  type Observable,
+  type ObservableInput,
+  of,
+  from,
+  zip,
+  throwError,
+  isObservable,
+  firstValueFrom,
+  defer,
+} from 'rxjs';
 import { mergeMap as flatMap } from 'rxjs/operators';
 import _ from 'lodash';
 import { logAtLevel, type ILogger } from '@researchdatabox/sails-ng-common';
@@ -489,16 +499,22 @@ export class RecordTriggers {
       };
       let submission: Promise<unknown> | undefined;
       return defer(() => {
-        submission ??= Promise.resolve().then(async () => {
-          this.updateChronicle({ rdmpTriggerOid: oid, rdmpTriggerJobName: jobName, rdmpTriggerPhase: 'enqueueing' });
-          if (!this.input.queue || typeof this.input.queue.now !== 'function') throw new Error('Record trigger queue is unavailable.');
-          const queued = await this.input.queue.now(jobName, queueMessage);
-          this.updateChronicle({ rdmpTriggerOid: oid, rdmpTriggerJobName: jobName, rdmpTriggerPhase: 'enqueued' });
-          return queued;
-        }).catch(error => {
-          this.updateChronicle({ rdmpTriggerOid: oid, rdmpTriggerJobName: jobName, rdmpTriggerPhase: 'enqueue-failed' }, [error]);
-          throw error;
-        });
+        submission ??= Promise.resolve()
+          .then(async () => {
+            this.updateChronicle({ rdmpTriggerOid: oid, rdmpTriggerJobName: jobName, rdmpTriggerPhase: 'enqueueing' });
+            if (!this.input.queue || typeof this.input.queue.now !== 'function')
+              throw new Error('Record trigger queue is unavailable.');
+            const queued = await this.input.queue.now(jobName, queueMessage);
+            this.updateChronicle({ rdmpTriggerOid: oid, rdmpTriggerJobName: jobName, rdmpTriggerPhase: 'enqueued' });
+            return queued;
+          })
+          .catch(error => {
+            this.updateChronicle(
+              { rdmpTriggerOid: oid, rdmpTriggerJobName: jobName, rdmpTriggerPhase: 'enqueue-failed' },
+              [error]
+            );
+            throw error;
+          });
         return this.getObservable(() => submission!).pipe(flatMap(() => of(record)));
       });
     }

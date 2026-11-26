@@ -4,10 +4,10 @@ const require = createRequire(import.meta.url);
 
 const collaborators: any = {};
 import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
-import {createSinonStubLogger} from "../logger.test.js";
+import { createSinonStubLogger } from '../logger.test.js';
 
 let expect: Chai.ExpectStatic;
-import("chai").then(mod => expect = mod.expect);
+import('chai').then(mod => (expect = mod.expect));
 import * as sinon from 'sinon';
 import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture } from './testHelper.js';
 
@@ -27,17 +27,17 @@ describe('TranslationService', function () {
               fallbackLng: ['en'],
               supportedLngs: ['en', 'de', 'fr'],
               ns: ['translation'],
-              defaultNS: 'translation'
-            }
-          }
-        }
+              defaultNS: 'translation',
+            },
+          },
+        },
       },
       log: createSinonStubLogger(sinon),
     });
 
     mockI18nBundle = {
       findOne: sinon.stub().resolves(null),
-      find: sinon.stub().resolves([])
+      find: sinon.stub().resolves([]),
     };
 
     mockI18nextInstance = {
@@ -47,8 +47,8 @@ describe('TranslationService', function () {
       languages: ['en'],
       options: {
         supportedLngs: ['en'],
-        preload: ['en']
-      }
+        preload: ['en'],
+      },
     };
 
     installRepositoryFixtures();
@@ -56,7 +56,7 @@ describe('TranslationService', function () {
     collaborators.BrandingService = {
       getBrand: sinon.stub().returns({ id: 'brand-1', name: 'default' }),
       getBrandNameFromReq: sinon.stub().returns('default'),
-      getAvailable: sinon.stub().returns(['default'])
+      getAvailable: sinon.stub().returns(['default']),
     };
 
     // Mock i18next module
@@ -68,7 +68,13 @@ describe('TranslationService', function () {
 
     // Import after mocks are set up
     const { Services } = require('../../src/services/TranslationService');
-    TranslationService = new Services.Translation({ repository: configurationFixtures(), log: fixture.log, config: fixture.config, getBrand: (name: string) => collaborators.BrandingService.getBrand(name), availableBrands: () => collaborators.BrandingService.getAvailable() });
+    TranslationService = new Services.Translation({
+      repository: configurationFixtures(),
+      log: fixture.log,
+      config: fixture.config,
+      getBrand: (name: string) => collaborators.BrandingService.getBrand(name),
+      availableBrands: () => collaborators.BrandingService.getAvailable(),
+    });
   });
 
   afterEach(function () {
@@ -95,7 +101,7 @@ describe('TranslationService', function () {
         param: sinon.stub().returns(null),
         session: {},
         options: { locals: {} },
-        params: { branding: 'new' }
+        params: { branding: 'new' },
       };
       const res = { cookie: sinon.stub() };
       const next = sinon.stub();
@@ -132,7 +138,7 @@ describe('TranslationService', function () {
       // First, set up an instance
       TranslationService.i18nextInstances = {
         'brand-1': { mock: 'instance1' },
-        'brand-2': { mock: 'instance2' }
+        'brand-2': { mock: 'instance2' },
       };
 
       await TranslationService.clearInstances('brand-1');
@@ -144,7 +150,7 @@ describe('TranslationService', function () {
     it('should clear all instances when no branding specified', async function () {
       TranslationService.i18nextInstances = {
         'brand-1': { mock: 'instance1' },
-        'brand-2': { mock: 'instance2' }
+        'brand-2': { mock: 'instance2' },
       };
 
       await TranslationService.clearInstances();
@@ -165,7 +171,7 @@ describe('TranslationService', function () {
       mockI18nBundle.find.resolves([
         { locale: 'en' },
         { locale: 'de' },
-        { locale: 'es' } // Additional language from DB
+        { locale: 'es' }, // Additional language from DB
       ]);
 
       const result = await TranslationService.getAvailableLanguagesForBranding(branding);
@@ -179,11 +185,7 @@ describe('TranslationService', function () {
 
     it('should sort languages alphabetically', async function () {
       const branding = { id: 'brand-1', name: 'default' };
-      mockI18nBundle.find.resolves([
-        { locale: 'fr' },
-        { locale: 'de' },
-        { locale: 'en' }
-      ]);
+      mockI18nBundle.find.resolves([{ locale: 'fr' }, { locale: 'de' }, { locale: 'en' }]);
 
       const result = await TranslationService.getAvailableLanguagesForBranding(branding);
 
@@ -201,7 +203,9 @@ describe('TranslationService', function () {
       expect(result).to.be.an('array');
       expect(result.length).to.be.greaterThan(0);
       const calls = ['warn', 'debug', 'verbose'].flatMap(level => fixture.log[level].getCalls());
-      expect(calls.some(call => call.args.some((arg: any) => String(arg).includes('private-translation-provider-secret')))).to.equal(false);
+      expect(
+        calls.some(call => call.args.some((arg: any) => String(arg).includes('private-translation-provider-secret')))
+      ).to.equal(false);
     });
   });
 
@@ -221,7 +225,7 @@ describe('TranslationService', function () {
       const clearStub = sinon.stub(TranslationService, 'clearInstances').resolves();
       TranslationService.i18nextInstances = {
         'brand-1': { mock: true },
-        'brand-2': { mock: true }
+        'brand-2': { mock: true },
       };
 
       await TranslationService.reloadResources();

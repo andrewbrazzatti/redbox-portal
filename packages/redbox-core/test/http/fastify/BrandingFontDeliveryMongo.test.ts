@@ -19,7 +19,9 @@ describe('Branding public font delivery and layouts (native production)', functi
   let f: Awaited<ReturnType<typeof referenceProductionFixture>>;
   let faceSha: string;
   const fontBytes = () =>
-    readFileSync(path.resolve(sourceDirectory(import.meta.dirname), '../../../../../test/resources/fonts/test-font-regular.woff2'));
+    readFileSync(
+      path.resolve(sourceDirectory(import.meta.dirname), '../../../../../test/resources/fonts/test-font-regular.woff2')
+    );
   const target = (sha = faceSha, branding = 'default') => `${f.url}/fonts/branding/${branding}/${sha}.woff2`;
   const get = (url: string, init: RequestInit = {}) =>
     fetch(url, {

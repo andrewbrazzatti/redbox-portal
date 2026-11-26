@@ -20,10 +20,24 @@ import {
   DashboardSettingsRowConfig,
   DashboardSettingsRuleSet,
   DashboardModeContext,
-  DashboardRuntimeSettings
+  DashboardRuntimeSettings,
 } from '@researchdatabox/portal-ng-common';
 import { handlebarsInstance } from '@researchdatabox/sails-ng-common/handlebars-runtime';
-import { get as _get, set as _set, isEmpty as _isEmpty, isUndefined as _isUndefined, trim as _trim, isNull as _isNull, orderBy as _orderBy, find as _find, indexOf as _indexOf, isArray as _isArray, forEach as _forEach, join as _join, has as _has } from 'lodash-es';
+import {
+  get as _get,
+  set as _set,
+  isEmpty as _isEmpty,
+  isUndefined as _isUndefined,
+  trim as _trim,
+  isNull as _isNull,
+  orderBy as _orderBy,
+  find as _find,
+  indexOf as _indexOf,
+  isArray as _isArray,
+  forEach as _forEach,
+  join as _join,
+  has as _has,
+} from 'lodash-es';
 
 /**
  * Settings and interaction state owned by one dashboard stage/step. Nothing in
@@ -85,7 +99,7 @@ export class DashboardComponent extends BaseComponent {
     packageType: 'metadata.packageType',
     workflow: 'metadata.workflow',
     hasEditAccess: 'hasEditAccess',
-    recordType: 'metadata.metaMetadata.type'
+    recordType: 'metadata.metaMetadata.type',
   };
 
   constructor(
@@ -112,7 +126,12 @@ export class DashboardComponent extends BaseComponent {
       this.dashboardTypeSelected = this.packageType;
     }
 
-    this.initDependencies = [this.translationService, this.recordService, this.userService, this.handlebarsTemplateService];
+    this.initDependencies = [
+      this.translationService,
+      this.recordService,
+      this.userService,
+      this.handlebarsTemplateService,
+    ];
     this.rulesService = this;
   }
 
@@ -154,11 +173,11 @@ export class DashboardComponent extends BaseComponent {
       config: {
         workflow: {
           stage: step.name,
-          stageLabel: step.name
+          stageLabel: step.name,
         },
-        baseRecordType: step.baseRecordType
+        baseRecordType: step.baseRecordType,
       },
-      dashboardViewStep: step
+      dashboardViewStep: step,
     };
   }
 
@@ -185,18 +204,28 @@ export class DashboardComponent extends BaseComponent {
           this.loggerService.error(`No dashboard settings are saved for ${kind} ${owner} / ${stepKey}`);
           continue;
         }
-        const target: DashboardTemplateTarget = kind === 'workflow' ? { kind, recordType: owner, stage: stepKey } : { kind, view: owner, step: stepKey };
+        const target: DashboardTemplateTarget =
+          kind === 'workflow' ? { kind, recordType: owner, stage: stepKey } : { kind, view: owner, step: stepKey };
         states[stepKey] = {
           target,
           settings: entry.settings,
           fingerprint: entry.fingerprint,
-          templatePrefix: this.handlebarsTemplateService.buildDashboardTemplateKeyPrefix(this.branding, target, entry.fingerprint),
-          filterField: this.defaultFilterField
+          templatePrefix: this.handlebarsTemplateService.buildDashboardTemplateKeyPrefix(
+            this.branding,
+            target,
+            entry.fingerprint
+          ),
+          filterField: this.defaultFilterField,
         };
       }
       let consistent = Object.keys(states).length === stepKeys.length;
       for (const state of Object.values(states)) {
-        const loaded = await this.handlebarsTemplateService.loadDashboardTargetTemplates(this.branding, this.portal, state.target, state.fingerprint);
+        const loaded = await this.handlebarsTemplateService.loadDashboardTargetTemplates(
+          this.branding,
+          this.portal,
+          state.target,
+          state.fingerprint
+        );
         consistent = consistent && loaded;
         try {
           await this.handlebarsTemplateService.prepareTemplates(state.settings);
@@ -214,7 +243,9 @@ export class DashboardComponent extends BaseComponent {
         }
         return true;
       }
-      this.loggerService.warn(`Dashboard settings changed while loading ${kind} ${owner}; reloading settings and templates.`);
+      this.loggerService.warn(
+        `Dashboard settings changed while loading ${kind} ${owner}; reloading settings and templates.`
+      );
     }
     this.loggerService.error(`Dashboard settings or templates are unavailable for ${kind} ${owner} after reloading.`);
     this.settingsUnavailable = true;
@@ -231,11 +262,18 @@ export class DashboardComponent extends BaseComponent {
 
     // Structural context of the dashboard mode, e.g. which record type the workspace page lists.
     const dashboardTypeConfig: any = await this.recordService.getDashboardType(this.dashboardTypeSelected);
-    const context: DashboardModeContext = _get(dashboardTypeConfig, 'data.formatRules', _get(dashboardTypeConfig, 'formatRules', {})) ?? {};
+    const context: DashboardModeContext =
+      _get(dashboardTypeConfig, 'data.formatRules', _get(dashboardTypeConfig, 'formatRules', {})) ?? {};
     const settingsRecordType = !_isEmpty(context.recordTypeFilterBy) ? String(context.recordTypeFilterBy) : recordType;
 
     const steps = await this.initWorkflowSteps(settingsRecordType, context);
-    if (!await this.loadStepStates('workflow', settingsRecordType, steps.map((step: any) => this.getStepKey(step)))) {
+    if (
+      !(await this.loadStepStates(
+        'workflow',
+        settingsRecordType,
+        steps.map((step: any) => this.getStepKey(step))
+      ))
+    ) {
       return;
     }
 
@@ -269,8 +307,14 @@ export class DashboardComponent extends BaseComponent {
     this.dashboardTypeSelected = dashboardViewConfig.dashboardType || this.dashboardTypeSelected;
     this.typeLabel = `${this.translationService.t(`${this.recordType}-name-plural`)}` || 'Records';
 
-    const steps = (dashboardViewConfig.steps || []).map((step) => this.normalizeDashboardViewStep(step));
-    if (!await this.loadStepStates('view', dashboardView, steps.map((step) => this.getStepKey(step)))) {
+    const steps = (dashboardViewConfig.steps || []).map(step => this.normalizeDashboardViewStep(step));
+    if (
+      !(await this.loadStepStates(
+        'view',
+        dashboardView,
+        steps.map(step => this.getStepKey(step))
+      ))
+    ) {
       return;
     }
 
@@ -282,7 +326,7 @@ export class DashboardComponent extends BaseComponent {
       this.initSortMap(step);
       this.workflowSteps.push(step);
       const dashboardStep = step.dashboardViewStep;
-      const stepName = dashboardStep.fetchMode == 'workflowStage' ? (dashboardStep.sourceWorkflowStage || stepKey) : '';
+      const stepName = dashboardStep.fetchMode == 'workflowStage' ? dashboardStep.sourceWorkflowStage || stepKey : '';
       const stepRecordType = dashboardStep.sourceRecordType || this.recordType;
       await this.initStep(stepName, stepKey, stepRecordType, '', 1);
     }
@@ -333,17 +377,33 @@ export class DashboardComponent extends BaseComponent {
       return {
         filterFields: this.getFilterFieldPath(stepKey),
         filterString: this.submittedSearch[stepKey],
-        filterMode: ''
+        filterMode: '',
       };
     }
     return this.getStepFilter(stepKey);
   }
 
-  public async initStep(stepName: string, stepKey: string, recordType: string, packageType: string, startIndex: number) {
+  public async initStep(
+    stepName: string,
+    stepKey: string,
+    recordType: string,
+    packageType: string,
+    startIndex: number
+  ) {
     const { filterFields, filterString, filterMode } = this.getActiveFilter(stepKey);
     const sortByString = this.getSortStringFromSortMap(this.sortMap[stepKey], stepKey, true);
     const secondarySortString = this.getSecondarySortStringFromSortMap(this.sortMap[stepKey], stepKey, true);
-    const stagedRecords = await this.recordService.getRecords(recordType, stepName, startIndex, packageType, sortByString, filterFields, filterString, filterMode, secondarySortString);
+    const stagedRecords = await this.recordService.getRecords(
+      recordType,
+      stepName,
+      startIndex,
+      packageType,
+      sortByString,
+      filterFields,
+      filterString,
+      filterMode,
+      secondarySortString
+    );
 
     let planTable: PlanTable;
     const formatRules = this.getFormatRules(stepKey);
@@ -354,9 +414,21 @@ export class DashboardComponent extends BaseComponent {
     if (this.isViewPage) {
       let allItemsByGroup: any[] = [];
       if (groupBy == 'groupedByRelationships' && !_isEmpty(sortGroupBy)) {
-        allItemsByGroup = await this.getAllItemsGroupedByRelationships(_get(stagedRecords, 'items'), sortGroupBy as SortGroupBy[]);
+        allItemsByGroup = await this.getAllItemsGroupedByRelationships(
+          _get(stagedRecords, 'items'),
+          sortGroupBy as SortGroupBy[]
+        );
       } else if (groupBy == 'groupedByRecordType' && !_isEmpty(sortGroupBy)) {
-        allItemsByGroup = await this.getAllItemsGroupedByRecordType(sortGroupBy as SortGroupBy[], stepName, startIndex, packageType, sortByString, filterFields, filterString, filterMode);
+        allItemsByGroup = await this.getAllItemsGroupedByRecordType(
+          sortGroupBy as SortGroupBy[],
+          stepName,
+          startIndex,
+          packageType,
+          sortByString,
+          filterFields,
+          filterString,
+          filterMode
+        );
       }
       const groupedRecords: any = {
         totalItems: _get(stagedRecords, 'totalItems'),
@@ -364,7 +436,7 @@ export class DashboardComponent extends BaseComponent {
         noItems: _get(stagedRecords, 'noItems'),
         itemsByGroup: !_isEmpty(groupBy),
         groupedItems: allItemsByGroup,
-        items: _get(stagedRecords, 'items')
+        items: _get(stagedRecords, 'items'),
       };
       planTable = this.evaluatePlanTableColumns(stepKey, groupedRecords, recordType);
     } else {
@@ -374,12 +446,30 @@ export class DashboardComponent extends BaseComponent {
     this.records[stepKey] = planTable;
   }
 
-  private async getAllItemsGroupedByRecordType(sortGroupBy: SortGroupBy[], stepName: string, startIndex: number, packageType: string, sortByString: string, filterFields: any, filterString: any, filterMode: any) {
+  private async getAllItemsGroupedByRecordType(
+    sortGroupBy: SortGroupBy[],
+    stepName: string,
+    startIndex: number,
+    packageType: string,
+    sortByString: string,
+    filterFields: any,
+    filterString: any,
+    filterMode: any
+  ) {
     const allItemsByGroup: any[] = [];
     for (let i = 0; i < sortGroupBy.length; i++) {
-      const rule = _find(sortGroupBy, (o) => _get(o, 'rowLevel') == i);
+      const rule = _find(sortGroupBy, o => _get(o, 'rowLevel') == i);
       const compareFieldValue = _get(rule, 'compareFieldValue', '');
-      const itemsGroupRelated: any = await this.recordService.getRecords(compareFieldValue, stepName, startIndex, packageType, sortByString, filterFields, filterString, filterMode);
+      const itemsGroupRelated: any = await this.recordService.getRecords(
+        compareFieldValue,
+        stepName,
+        startIndex,
+        packageType,
+        sortByString,
+        filterFields,
+        filterString,
+        filterMode
+      );
       allItemsByGroup.push(itemsGroupRelated);
     }
     return allItemsByGroup;
@@ -398,7 +488,7 @@ export class DashboardComponent extends BaseComponent {
       for (let j = 0; j < sortItems.length; j++) {
         let parentTreeNodeOid = oid;
         for (let i = 0; i < countHerarchyLevels; i++) {
-          const rule = _find(sortGroupBy, (o) => _get(o, 'rowLevel') == i);
+          const rule = _find(sortGroupBy, o => _get(o, 'rowLevel') == i);
           const compareField = _get(rule, 'compareField', '');
           const compareFieldValue = _get(rule, 'compareFieldValue', '');
           const relatedTo = _get(rule, 'relatedTo', '');
@@ -413,7 +503,7 @@ export class DashboardComponent extends BaseComponent {
               const rowExists = _find(itemsAfterApplyInnerGroupFormatRules, ['oid', currentOid]);
               if (_isUndefined(rowExists)) {
                 itemsAfterApplyInnerGroupFormatRules.push(sortItem);
-                if ((i + 1) < countHerarchyLevels) {
+                if (i + 1 < countHerarchyLevels) {
                   parentTreeNodeOid = currentOid;
                   break;
                 }
@@ -452,11 +542,20 @@ export class DashboardComponent extends BaseComponent {
     return imports;
   }
 
-  private renderRow(stepKey: string, rows: DashboardSettingsRowConfig[], kind: 'rowConfig' | 'groupRowConfig', imports: any): any {
+  private renderRow(
+    stepKey: string,
+    rows: DashboardSettingsRowConfig[],
+    kind: 'rowConfig' | 'groupRowConfig',
+    imports: any
+  ): any {
     const record: any = {};
     for (let i = 0; i < rows.length; i++) {
       const columnConfig = rows[i];
-      record[columnConfig.variable] = this.handlebarsTemplateService.compileAndRunTemplate(columnConfig.template, imports, this.templateKey(stepKey, kind, i.toString(), columnConfig.variable));
+      record[columnConfig.variable] = this.handlebarsTemplateService.compileAndRunTemplate(
+        columnConfig.template,
+        imports,
+        this.templateKey(stepKey, kind, i.toString(), columnConfig.variable)
+      );
     }
     return record;
   }
@@ -467,7 +566,7 @@ export class DashboardComponent extends BaseComponent {
       items: [],
       totalItems: _get(stagedOrGroupedRecords, 'totalItems'),
       currentPage: _get(stagedOrGroupedRecords, 'currentPage'),
-      noItems: _get(stagedOrGroupedRecords, 'noItems')
+      noItems: _get(stagedOrGroupedRecords, 'noItems'),
     };
     const settings = this.stepState[stepKey]?.settings;
     const stepRowConfig = this.tableConfig[stepKey] ?? [];
@@ -495,7 +594,9 @@ export class DashboardComponent extends BaseComponent {
       }
     } else {
       for (const stagedRecord of _get(stagedOrGroupedRecords, 'items') ?? []) {
-        recordRows.push(this.renderRow(stepKey, stepRowConfig, 'rowConfig', this.buildRowImports(stepKey, recordType, stagedRecord)));
+        recordRows.push(
+          this.renderRow(stepKey, stepRowConfig, 'rowConfig', this.buildRowImports(stepKey, recordType, stagedRecord))
+        );
       }
     }
 
@@ -506,10 +607,23 @@ export class DashboardComponent extends BaseComponent {
   private setRuleEvaluationContext(imports: any, recordType: string, stepName: string): void {
     const handlebars = handlebarsInstance();
 
-    _set(imports, 'evaluateRowLevelRules', (rulesConfig: any, metadata: any, metaMetadata: any, workflow: any, oid: string, ruleSetName: string) => {
-      const result = this.evaluateRowLevelRules(rulesConfig, metadata, metaMetadata, workflow, oid, ruleSetName, recordType, stepName);
-      return new handlebars.SafeString(result ?? '');
-    });
+    _set(
+      imports,
+      'evaluateRowLevelRules',
+      (rulesConfig: any, metadata: any, metaMetadata: any, workflow: any, oid: string, ruleSetName: string) => {
+        const result = this.evaluateRowLevelRules(
+          rulesConfig,
+          metadata,
+          metaMetadata,
+          workflow,
+          oid,
+          ruleSetName,
+          recordType,
+          stepName
+        );
+        return new handlebars.SafeString(result ?? '');
+      }
+    );
     _set(imports, 'evaluateGroupRowRules', (groupRulesConfig: any, groupedItems: any, ruleSetName: string) => {
       const result = this.evaluateGroupRowRules(groupRulesConfig, groupedItems, ruleSetName, recordType, stepName);
       return new handlebars.SafeString(result ?? '');
@@ -523,7 +637,11 @@ export class DashboardComponent extends BaseComponent {
     return undefined;
   }
 
-  private renderRules(ruleSetConfig: DashboardSettingsRuleSet | undefined, imports: any, keyBase: (i: number) => string[]): string | undefined {
+  private renderRules(
+    ruleSetConfig: DashboardSettingsRuleSet | undefined,
+    imports: any,
+    keyBase: (i: number) => string[]
+  ): string | undefined {
     if (_isUndefined(ruleSetConfig) || _get(ruleSetConfig, 'applyRuleSet', true) === false) {
       return undefined;
     }
@@ -532,19 +650,36 @@ export class DashboardComponent extends BaseComponent {
     for (let i = 0; i < rules.length; i++) {
       const rule = rules[i];
       if (rule.evaluateRulesTemplate) {
-        const shouldRender = this.handlebarsTemplateService.compileAndRunTemplate(rule.evaluateRulesTemplate, imports, [...keyBase(i), 'evaluate']);
+        const shouldRender = this.handlebarsTemplateService.compileAndRunTemplate(rule.evaluateRulesTemplate, imports, [
+          ...keyBase(i),
+          'evaluate',
+        ]);
         if (shouldRender != 'true') {
           continue;
         }
       }
       if (rule.renderItemTemplate) {
-        renderedRules.push(this.handlebarsTemplateService.compileAndRunTemplate(rule.renderItemTemplate, imports, [...keyBase(i), 'render']));
+        renderedRules.push(
+          this.handlebarsTemplateService.compileAndRunTemplate(rule.renderItemTemplate, imports, [
+            ...keyBase(i),
+            'render',
+          ])
+        );
       }
     }
     return _isEmpty(renderedRules) ? undefined : _join(renderedRules, _get(ruleSetConfig, 'separator', ''));
   }
 
-  public evaluateRowLevelRules(rulesConfig: any, metadata: any, metaMetadata: any, workflow: any, oid: string, ruleSetName: string, recordType: string, stepName: string) {
+  public evaluateRowLevelRules(
+    rulesConfig: any,
+    metadata: any,
+    metaMetadata: any,
+    workflow: any,
+    oid: string,
+    ruleSetName: string,
+    recordType: string,
+    stepName: string
+  ) {
     const imports: any = {
       branding: this.branding,
       rootContext: this.rootContext,
@@ -554,21 +689,31 @@ export class DashboardComponent extends BaseComponent {
       metadata,
       metaMetadata,
       workflow,
-      oid
+      oid,
     };
-    return this.renderRules(this.getRuleSetConfig(rulesConfig, ruleSetName), imports, (i) => this.templateKey(stepName, 'rowRules', ruleSetName, i.toString()));
+    return this.renderRules(this.getRuleSetConfig(rulesConfig, ruleSetName), imports, i =>
+      this.templateKey(stepName, 'rowRules', ruleSetName, i.toString())
+    );
   }
 
-  public evaluateGroupRowRules(groupRulesConfig: any, groupedItems: any, ruleSetName: string, recordType: string, stepName: string) {
+  public evaluateGroupRowRules(
+    groupRulesConfig: any,
+    groupedItems: any,
+    ruleSetName: string,
+    recordType: string,
+    stepName: string
+  ) {
     const imports: any = {
       branding: this.branding,
       rootContext: this.rootContext,
       baseUrl: this.baseUrl,
       portal: this.portal,
       translationService: this.translationService,
-      groupedItems
+      groupedItems,
     };
-    return this.renderRules(this.getRuleSetConfig(groupRulesConfig, ruleSetName), imports, (i) => this.templateKey(stepName, 'groupRowRules', ruleSetName, i.toString()));
+    return this.renderRules(this.getRuleSetConfig(groupRulesConfig, ruleSetName), imports, i =>
+      this.templateKey(stepName, 'groupRowRules', ruleSetName, i.toString())
+    );
   }
 
   private initSortMap(step: any) {
@@ -580,7 +725,7 @@ export class DashboardComponent extends BaseComponent {
         this.sortMap[stepKey][columnConfig.variable] = {
           sort: columnConfig.initialSort,
           secondarySort: columnConfig.secondarySort != undefined ? columnConfig.secondarySort : '',
-          defaultSort: columnConfig.defaultSort == true
+          defaultSort: columnConfig.defaultSort == true,
         };
       }
     }
@@ -609,13 +754,13 @@ export class DashboardComponent extends BaseComponent {
     for (const columnConfig of stepRowConfig) {
       this.sortMap[sortData.step][columnConfig.variable] = {
         sort: (columnConfig as any).noSort,
-        secondarySort: columnConfig.secondarySort ?? ''
+        secondarySort: columnConfig.secondarySort ?? '',
       };
     }
     this.sortMap[sortData.step][sortData.variable] = {
       sort: sortData.sort,
       secondarySort: sortData.secondarySort,
-      defaultSort: true
+      defaultSort: true,
     };
   }
 
@@ -626,13 +771,15 @@ export class DashboardComponent extends BaseComponent {
     this.isProcessingPageChange = true;
     try {
       if (this.isViewPage) {
-        const currentStep = _find(this.workflowSteps, (workflowStep) => this.getStepKey(workflowStep) == step) || this.workflowSteps[0];
+        const currentStep =
+          _find(this.workflowSteps, workflowStep => this.getStepKey(workflowStep) == step) || this.workflowSteps[0];
         if (!currentStep) {
           return;
         }
         const stepKey = this.getStepKey(currentStep);
         const dashboardViewStep = _get(currentStep, 'dashboardViewStep', {}) as DashboardViewStepDefinitionResponse;
-        const stepName = dashboardViewStep.fetchMode == 'workflowStage' ? (dashboardViewStep.sourceWorkflowStage || stepKey) : '';
+        const stepName =
+          dashboardViewStep.fetchMode == 'workflowStage' ? dashboardViewStep.sourceWorkflowStage || stepKey : '';
         await this.initStep(stepName, stepKey, dashboardViewStep.sourceRecordType || this.recordType, '', event.page);
       } else {
         await this.reloadStep(step, event.page);
@@ -653,7 +800,7 @@ export class DashboardComponent extends BaseComponent {
   }
 
   private getActiveSortFieldFromSortMap(sortMapAtStep: any, step: string, forceDefault: boolean = false) {
-    const fields = (this.tableConfig[step] ?? []).map((column) => column.variable);
+    const fields = (this.tableConfig[step] ?? []).map(column => column.variable);
     if (_isEmpty(fields) || _isEmpty(sortMapAtStep)) {
       return '';
     }
@@ -734,15 +881,19 @@ export class DashboardComponent extends BaseComponent {
 
   /** Whether this step shows the search box on this page. */
   public isSearchEnabled(step: string): boolean {
-    return (this.dashboardTypeSelected == 'standard' || this.dashboardTypeSelected == 'workspace')
-      && !this.isViewPage
-      && this.stepState[step]?.settings?.searchable === true;
+    return (
+      (this.dashboardTypeSelected == 'standard' || this.dashboardTypeSelected == 'workspace') &&
+      !this.isViewPage &&
+      this.stepState[step]?.settings?.searchable === true
+    );
   }
 
   /** Whether this step shows its stage heading on this page. */
   public isStageTitleShown(step: string): boolean {
-    return (this.dashboardTypeSelected == 'standard' || this.dashboardTypeSelected == 'consolidated')
-      && this.stepState[step]?.settings?.showStageTitle !== false;
+    return (
+      (this.dashboardTypeSelected == 'standard' || this.dashboardTypeSelected == 'consolidated') &&
+      this.stepState[step]?.settings?.showStageTitle !== false
+    );
   }
 
   public getFilterSearchDisplayed(step: any): boolean {
@@ -775,8 +926,20 @@ export class DashboardComponent extends BaseComponent {
           return '';
         }
         if (filterField.path == filterFieldPath && filterField.template) {
-          const key = this.templateKey(step, 'filters', this.recordType, i.toString(), 'fields', j.toString(), 'template');
-          return this.handlebarsTemplateService.compileAndRunTemplate(filterField.template, { value: filterString }, key);
+          const key = this.templateKey(
+            step,
+            'filters',
+            this.recordType,
+            i.toString(),
+            'fields',
+            j.toString(),
+            'template'
+          );
+          return this.handlebarsTemplateService.compileAndRunTemplate(
+            filterField.template,
+            { value: filterString },
+            key
+          );
         }
       }
     }

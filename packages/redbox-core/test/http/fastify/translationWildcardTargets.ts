@@ -142,7 +142,9 @@ export function declareTranslationWildcardTargets(wire: Exchange, normalize: (va
               const actual = results[0][index];
               assertGolden('translation-targets', profile + ':' + index, actual);
               assert(actual, 'Every target was exercised');
-              const expected = require(sourcePath(import.meta.dirname, 'fixtures/translation-responses.json'))[profile][index];
+              const expected = require(sourcePath(import.meta.dirname, 'fixtures/translation-responses.json'))[profile][
+                index
+              ];
               assert.deepEqual(c, expected.input, 'Frozen translation request identity');
               assert.deepEqual(actual, expected.output, 'Frozen translation wire and persisted-state contract');
               assert.equal(

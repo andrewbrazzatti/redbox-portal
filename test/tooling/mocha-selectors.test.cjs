@@ -50,10 +50,13 @@ test('compiled Mocha rejects TypeScript selectors and shows the configured emit 
   t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
   fs.mkdirSync(path.join(cwd, 'test'));
   fs.mkdirSync(path.join(cwd, 'dist-test/package/test'), { recursive: true });
-  fs.writeFileSync(path.join(cwd, 'test/tsconfig.json'), JSON.stringify({
-    compilerOptions: { rootDir: '..', outDir: '../dist-test/package' },
-    include: ['*.test.ts'],
-  }));
+  fs.writeFileSync(
+    path.join(cwd, 'test/tsconfig.json'),
+    JSON.stringify({
+      compilerOptions: { rootDir: '..', outDir: '../dist-test/package' },
+      include: ['*.test.ts'],
+    })
+  );
   fs.writeFileSync(path.join(cwd, 'test/example.test.ts'), "throw new Error('source executed');\n");
   const compiled = 'dist-test/package/test/example.test.js';
   fs.writeFileSync(path.join(cwd, compiled), "it('compiled example', () => {});\n");

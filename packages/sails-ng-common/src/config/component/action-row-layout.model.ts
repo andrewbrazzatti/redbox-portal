@@ -21,7 +21,10 @@ export class ActionRowFieldLayoutConfig extends FieldLayoutConfig implements Act
   }
 }
 
-export class ActionRowFieldLayoutDefinition extends FieldLayoutDefinition implements ActionRowFieldLayoutDefinitionOutline {
+export class ActionRowFieldLayoutDefinition
+  extends FieldLayoutDefinition
+  implements ActionRowFieldLayoutDefinitionOutline
+{
   class = ActionRowLayoutName;
   config?: ActionRowFieldLayoutConfigOutline;
 

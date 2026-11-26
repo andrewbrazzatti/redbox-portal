@@ -8,7 +8,11 @@ import type { Server } from 'node:http';
 import type { ApplicationModule } from '../Application.js';
 import type { PortalApplicationContext } from './application.js';
 import { StreamingMultipart } from '../../http/integrations/multipart.js';
-import { ProgressSockets, progressSocketPath, type ProgressCredential } from '../../http/integrations/progressSockets.js';
+import {
+  ProgressSockets,
+  progressSocketPath,
+  type ProgressCredential,
+} from '../../http/integrations/progressSockets.js';
 import type { AuthenticatedActor } from '../../authentication/HttpIdentity.js';
 import { CompanionUploads, companionOptions } from '../../http/integrations/companion/uploads.js';
 

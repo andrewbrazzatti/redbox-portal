@@ -8,7 +8,8 @@ const root = path.resolve(__dirname, '../..');
 const readJson = relative => JSON.parse(fs.readFileSync(path.join(root, relative), 'utf8'));
 const manifest = readJson('package.json');
 const { packages } = readJson('package-lock.json');
-const workspaces = fs.readdirSync(path.join(root, 'packages'), { withFileTypes: true })
+const workspaces = fs
+  .readdirSync(path.join(root, 'packages'), { withFileTypes: true })
   .filter(entry => entry.isDirectory())
   .map(entry => 'packages/' + entry.name)
   .filter(directory => fs.existsSync(path.join(root, directory, 'package.json')))
@@ -23,12 +24,15 @@ test('root lock resolves the exact Express version required by core', () => {
 test('root lock links the complete backend workspace set', () => {
   assert.deepEqual(manifest.workspaces, ['packages/*']);
   assert.deepEqual(packages[''].workspaces, manifest.workspaces);
-  const links = Object.fromEntries(Object.entries(packages)
-    .filter(([, entry]) => entry.link)
-    .map(([key, entry]) => [key, entry.resolved]));
-  assert.deepEqual(links, Object.fromEntries(workspaces.map(({ directory, pkg }) => [
-    'node_modules/' + pkg.name, directory,
-  ])));
+  const links = Object.fromEntries(
+    Object.entries(packages)
+      .filter(([, entry]) => entry.link)
+      .map(([key, entry]) => [key, entry.resolved])
+  );
+  assert.deepEqual(
+    links,
+    Object.fromEntries(workspaces.map(({ directory, pkg }) => ['node_modules/' + pkg.name, directory]))
+  );
 });
 
 for (const { directory, pkg } of workspaces) {
@@ -38,7 +42,11 @@ for (const { directory, pkg } of workspaces) {
     assert.equal(snapshot.name ?? path.basename(directory), pkg.name);
     assert.equal(snapshot.version, pkg.version);
     for (const section of [
-      'dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies', 'peerDependenciesMeta',
+      'dependencies',
+      'devDependencies',
+      'optionalDependencies',
+      'peerDependencies',
+      'peerDependenciesMeta',
     ]) {
       assert.deepEqual(snapshot[section] ?? {}, pkg[section] ?? {}, `${directory}: stale ${section}`);
     }

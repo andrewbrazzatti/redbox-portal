@@ -4,12 +4,12 @@ const collaborators: any = {};
 let environment: any;
 import { createRequire } from 'node:module';
 import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
-import {stubVocabularyPersistence} from '../fixtures/vocabulary-stubs.js';
+import { stubVocabularyPersistence } from '../fixtures/vocabulary-stubs.js';
 import assert from 'node:assert/strict';
-import {createSinonStubLogger} from "../logger.test.js";
+import { createSinonStubLogger } from '../logger.test.js';
 
 let expect: Chai.ExpectStatic;
-import("chai").then(mod => expect = mod.expect);
+import('chai').then(mod => (expect = mod.expect));
 import * as sinon from 'sinon';
 import lodash = require('lodash');
 import { ResourcesApi, ServicesApi } from '@researchdatabox/rva-registry-openapi-generated-node';
@@ -29,8 +29,8 @@ describe('RvaImportService', () => {
       collaborators: {
         vocabularyservice: {
           create: createStub,
-          upsertEntries: sinon.stub().resolves({ created: 1, updated: 2, skipped: 0 })
-        }
+          upsertEntries: sinon.stub().resolves({ created: 1, updated: 2, skipped: 0 }),
+        },
       },
       log: createSinonStubLogger(sinon),
     };
@@ -43,26 +43,32 @@ describe('RvaImportService', () => {
 
     getVocabularyByIdStub = sinon.stub(ResourcesApi.prototype, 'getVocabularyById');
     getVocabularyByIdStub.onCall(0).resolves({
-      data: { id: 1, title: 'RVA Vocab', version: [{ id: 101, status: 'current' }] }
+      data: { id: 1, title: 'RVA Vocab', version: [{ id: 101, status: 'current' }] },
     } as unknown as Awaited<ReturnType<ResourcesApi['getVocabularyById']>>);
     getVocabularyByIdStub.onCall(1).resolves({
-      data: { id: 1, title: 'RVA Vocab', version: [{ id: 101, status: 'current' }] }
+      data: { id: 1, title: 'RVA Vocab', version: [{ id: 101, status: 'current' }] },
     } as unknown as Awaited<ReturnType<ResourcesApi['getVocabularyById']>>);
 
     conceptTreeStub = sinon.stub(ResourcesApi.prototype, 'getVersionArtefactConceptTree').resolves({
-      data: JSON.stringify([{ id: 'c1', label: 'A', notation: 'a' }])
+      data: JSON.stringify([{ id: 'c1', label: 'A', notation: 'a' }]),
     } as unknown as Awaited<ReturnType<ResourcesApi['getVersionArtefactConceptTree']>>);
     sinon.stub(ServicesApi.prototype, 'search').resolves({
       data: {
         response: {
-          docs: [{ id: '1', title: 'RVA Vocab', slug: 'anzsrc-for' }]
-        }
-      }
+          docs: [{ id: '1', title: 'RVA Vocab', slug: 'anzsrc-for' }],
+        },
+      },
     } as unknown as Awaited<ReturnType<ServicesApi['search']>>);
 
-    service = new RvaImportServiceModule.RvaImport({ repository: require('../../src/persistence/vocabulary/runtime').getVocabularyRepositories(),
-      get vocabulary() { return collaborators.VocabularyService; }, log: environment.log,
-      baseUrl: () => environment.config.vocab.rva.baseUrl, defaultBrand: () => environment.config.auth.defaultBrand });
+    service = new RvaImportServiceModule.RvaImport({
+      repository: require('../../src/persistence/vocabulary/runtime').getVocabularyRepositories(),
+      get vocabulary() {
+        return collaborators.VocabularyService;
+      },
+      log: environment.log,
+      baseUrl: () => environment.config.vocab.rva.baseUrl,
+      defaultBrand: () => environment.config.auth.defaultBrand,
+    });
   });
 
   afterEach(() => {
@@ -87,12 +93,12 @@ describe('RvaImportService', () => {
             narrower: [
               {
                 iri: 'https://example.org/child',
-                prefLabel: 'Child'
-              }
-            ]
-          }
-        ]
-      })
+                prefLabel: 'Child',
+              },
+            ],
+          },
+        ],
+      }),
     } as unknown as Awaited<ReturnType<ResourcesApi['getVersionArtefactConceptTree']>>);
 
     await service.importRvaVocabulary('1');
@@ -120,18 +126,20 @@ describe('RvaImportService', () => {
       writes.push('entries');
       return { created: 1, updated: 0, skipped: 0 };
     });
-    const update = sinon.stub().callsFake(async () => { writes.push('metadata'); throw failure; });
+    const update = sinon.stub().callsFake(async () => {
+      writes.push('metadata');
+      throw failure;
+    });
     const vocabularyService = collaborators.VocabularyService;
     Reflect.set(vocabularyService, 'upsertEntries', upsert);
     const vocabulary = Reflect.get(repositoryFixtures, 'Vocabulary');
     Reflect.set(vocabulary, 'updateOne', () => ({ set: update }));
     await assert.rejects(service.syncRvaVocabulary('v1'), {
-      message: 'Sync failed after updating entries: Error: metadata write failed'
+      message: 'Sync failed after updating entries: Error: metadata write failed',
     });
     expect(writes).to.deep.equal(['entries', 'metadata']);
     sinon.assert.calledOnce(upsert);
-    sinon.assert.calledWithExactly(environment.log.error,
-      'RVA sync failed after entry upsert; retry may be required.');
+    sinon.assert.calledWithExactly(environment.log.error, 'RVA sync failed after entry upsert; retry may be required.');
     sinon.assert.notCalled(environment.log.warn);
   });
 
@@ -156,9 +164,9 @@ describe('RvaImportService', () => {
         title: 'RVA Vocab',
         version: [
           { id: 101, status: 'current', 'do-import': false, 'release-date': '2025-01-01' },
-          { id: 102, status: 'superseded', 'do-import': true, 'release-date': '2024-01-01' }
-        ]
-      }
+          { id: 102, status: 'superseded', 'do-import': true, 'release-date': '2024-01-01' },
+        ],
+      },
     } as unknown as Awaited<ReturnType<ResourcesApi['getVocabularyById']>>);
 
     await service.importRvaVocabulary('1');
@@ -171,8 +179,8 @@ describe('RvaImportService', () => {
       isAxiosError: true,
       response: {
         status: 400,
-        data: 'No current concept tree for that version.'
-      }
+        data: 'No current concept tree for that version.',
+      },
     });
 
     try {
@@ -193,9 +201,9 @@ describe('RvaImportService', () => {
             children: [
               {
                 iri: 'https://example.org/shared-concept',
-                label: 'Shared'
-              }
-            ]
+                label: 'Shared',
+              },
+            ],
           },
           {
             iri: 'https://example.org/root-b',
@@ -203,12 +211,12 @@ describe('RvaImportService', () => {
             children: [
               {
                 iri: 'https://example.org/shared-concept',
-                label: 'Shared'
-              }
-            ]
-          }
-        ]
-      })
+                label: 'Shared',
+              },
+            ],
+          },
+        ],
+      }),
     } as unknown as Awaited<ReturnType<ResourcesApi['getVersionArtefactConceptTree']>>);
 
     await service.importRvaVocabulary('1');

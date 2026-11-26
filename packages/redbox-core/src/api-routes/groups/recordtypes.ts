@@ -1,5 +1,12 @@
 import { apiRoute } from '../route-factory.js';
-import { apiErrorResponseSchema, listApiResponseSchema, objectField, recordTypeSchema, responseField, stringField } from '../schemas/common.js';
+import {
+  apiErrorResponseSchema,
+  listApiResponseSchema,
+  objectField,
+  recordTypeSchema,
+  responseField,
+  stringField,
+} from '../schemas/common.js';
 
 const badRequestResponse = responseField(apiErrorResponseSchema, 'Bad request');
 const internalServerErrorResponse = responseField(apiErrorResponseSchema, 'Internal server error');

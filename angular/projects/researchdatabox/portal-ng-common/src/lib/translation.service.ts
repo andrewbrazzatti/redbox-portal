@@ -25,7 +25,7 @@ import { get as _get, isEmpty as _isEmpty, isUndefined as _isUndefined, merge as
 
 import { Service } from './service.interface';
 import { HttpClientService } from './httpClient.service';
-import { isLikelyNaturalLanguage } from "@researchdatabox/sails-ng-common";
+import { isLikelyNaturalLanguage } from '@researchdatabox/sails-ng-common';
 import HttpApi from 'i18next-http-backend';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { ConfigService } from './config.service';
@@ -43,7 +43,7 @@ export const PORTAL_I18N_TEST_OPTIONS = new InjectionToken<InitOptions>('PORTAL_
  *
  * Author: <a href='https://github.com/shilob' target='_blank'>Shilo Banihit</a>
  *
- * 
+ *
  */
 @Injectable()
 export class TranslationService extends HttpClientService implements Service {
@@ -67,9 +67,7 @@ export class TranslationService extends HttpClientService implements Service {
     // Legacy ReDBox keys often include ":" (e.g. "@dmpt-foaf:fundedBy_foaf:Agent"),
     // so ":" cannot be treated as an i18next namespace separator.
     nsSeparator: false,
-    ns: [
-      'translation'
-    ],
+    ns: ['translation'],
     // lang detection plugin options
     detection: {
       // order and from where user language should be detected
@@ -81,13 +79,13 @@ export class TranslationService extends HttpClientService implements Service {
       // optional expire and domain for set cookie
       cookieMinutes: 10080, // 7 days
       // cookieDomain: I18NEXT_LANG_COOKIE_DOMAIN
-    }
+    },
   };
 
   private readonly translationKeyValueCache: Map<string, TranslationResult> = new Map();
 
   private buildTranslationCacheKey(...parts: unknown[]): string {
-    return JSON.stringify(parts.map((part) => this.serializeTranslationCacheKeyPart(part)));
+    return JSON.stringify(parts.map(part => this.serializeTranslationCacheKeyPart(part)));
   }
 
   private serializeTranslationCacheKeyPart(value: unknown, seen: WeakSet<object> = new WeakSet<object>()): string {
@@ -105,7 +103,7 @@ export class TranslationService extends HttpClientService implements Service {
       }
 
       seen.add(value);
-      const items = value.map((item) => this.serializeTranslationCacheKeyPart(item, seen));
+      const items = value.map(item => this.serializeTranslationCacheKeyPart(item, seen));
       seen.delete(value);
 
       return `array:[${items.join(',')}]`;
@@ -120,7 +118,7 @@ export class TranslationService extends HttpClientService implements Service {
       seen.add(objectValue);
       const entries = Object.keys(objectValue)
         .sort()
-        .map((key) => `${key}:${this.serializeTranslationCacheKeyPart(objectValue[key], seen)}`);
+        .map(key => `${key}:${this.serializeTranslationCacheKeyPart(objectValue[key], seen)}`);
       seen.delete(objectValue);
 
       return `object:{${entries.join(',')}}`;
@@ -164,7 +162,7 @@ export class TranslationService extends HttpClientService implements Service {
       this.requestOptions = this.reqOptsJsonBodyOnly;
       this.enableCsrfHeader();
       // attach context for interceptor
-      (this.requestOptions as any).context = this["httpContext"];
+      (this.requestOptions as any).context = this['httpContext'];
       this.loadPath = `${this.rootContext}/${this.config.branding}/${this.config.portal}/locales/{{lng}}/{{ns}}.json`;
       if (!_isEmpty(_get(this.config, 'i18NextOpts'))) {
         this.i18NextOpts = _merge({}, _get(this.config, 'i18NextOpts'));
@@ -297,17 +295,28 @@ export class TranslationService extends HttpClientService implements Service {
 
   // ===== Admin translation API (Angular app) =====
   /** List i18n entries for the current branding */
-  public async listEntries(locale: string, namespace = 'translation', keyPrefix?: string): Promise<Array<{ key: string; value: any; description?: string; category?: string; contentFormat?: 'plain' | 'html' }>> {
+  public async listEntries(
+    locale: string,
+    namespace = 'translation',
+    keyPrefix?: string
+  ): Promise<
+    Array<{ key: string; value: any; description?: string; category?: string; contentFormat?: 'plain' | 'html' }>
+  > {
     await this.waitForInit();
     const params = new URLSearchParams({ locale, namespace });
     if (keyPrefix) params.set('keyPrefix', keyPrefix);
     const url = `${this.brandingAndPortalUrl}/app/i18n/entries?${params.toString()}`;
-    const req$ = this.http.get(url, this.requestOptions).pipe(map((res: any) => Array.isArray(res) ? res : []));
+    const req$ = this.http.get(url, this.requestOptions).pipe(map((res: any) => (Array.isArray(res) ? res : [])));
     return firstValueFrom(req$);
   }
 
   /** Create/update a single entry for the current branding */
-  public async setEntry(locale: string, namespace: string, key: string, body: { value: any; category?: string; contentFormat?: 'plain' | 'html'; description?: string }): Promise<any> {
+  public async setEntry(
+    locale: string,
+    namespace: string,
+    key: string,
+    body: { value: any; category?: string; contentFormat?: 'plain' | 'html'; description?: string }
+  ): Promise<any> {
     await this.waitForInit();
     const url = `${this.brandingAndPortalUrl}/app/i18n/entries/${encodeURIComponent(locale)}/${encodeURIComponent(namespace)}/${encodeURIComponent(key)}`;
     const req$ = this.http.post(url, body, this.requestOptions).pipe(map(res => res));
@@ -315,10 +324,10 @@ export class TranslationService extends HttpClientService implements Service {
   }
 
   /** List supported languages for current branding */
-  public async listLanguages(): Promise<{ code: string; displayName: string; }[]> {
+  public async listLanguages(): Promise<{ code: string; displayName: string }[]> {
     await this.waitForInit();
     const url = `${this.brandingAndPortalUrl}/locales`;
-    const req$ = this.http.get(url, this.requestOptions).pipe(map((res: any) => Array.isArray(res) ? res : []));
+    const req$ = this.http.get(url, this.requestOptions).pipe(map((res: any) => (Array.isArray(res) ? res : [])));
     return firstValueFrom(req$);
   }
 
@@ -347,7 +356,12 @@ export class TranslationService extends HttpClientService implements Service {
   }
 
   /** Create a new language by copying from English (or specified source language) */
-  public async createLanguage(newLocale: string, sourceLocale = 'en', namespace = 'translation', displayName?: string): Promise<any> {
+  public async createLanguage(
+    newLocale: string,
+    sourceLocale = 'en',
+    namespace = 'translation',
+    displayName?: string
+  ): Promise<any> {
     try {
       // Get the source bundle (English by default)
       const sourceBundle = await this.getBundle(sourceLocale, namespace);
@@ -433,5 +447,4 @@ export class TranslationService extends HttpClientService implements Service {
       console.error('Failed to ensure language labels:', error);
     }
   }
-
 }

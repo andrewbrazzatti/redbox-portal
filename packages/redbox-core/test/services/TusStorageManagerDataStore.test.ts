@@ -160,7 +160,11 @@ describe('TusStorageManagerDataStore', function () {
     const secret = 'private-tus-storage-credential';
     sinon.stub(disk, 'put').rejects(Object.assign(new Error(secret), { credentials: secret }));
     let caught: unknown;
-    try { await store.write(Readable.from([Buffer.from('hello')]), 'failed-upload', 0); } catch (error) { caught = error; }
+    try {
+      await store.write(Readable.from([Buffer.from('hello')]), 'failed-upload', 0);
+    } catch (error) {
+      caught = error;
+    }
     expect(caught).to.equal(ERRORS.FILE_WRITE_ERROR);
     expect((await store.getUpload('failed-upload')).offset).to.equal(0);
     expect(logger.error.calledOnce).to.equal(true);

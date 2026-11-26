@@ -56,7 +56,8 @@ describe('FM-027 existing Bruno integration profiles on Fastify', function () {
                   emailnotification: {
                     settings: {
                       ...provider.configuration.emailnotification.settings,
-                      templateDir: path.resolve(sourceDirectory(import.meta.dirname), '../../../../../views/emailTemplates') + '/',
+                      templateDir:
+                        path.resolve(sourceDirectory(import.meta.dirname), '../../../../../views/emailTemplates') + '/',
                     },
                   },
                 }

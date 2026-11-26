@@ -4,7 +4,11 @@ import assert from 'node:assert/strict';
 import * as sinon from 'sinon';
 import { MongoInspectionExecutor, MongoControlAdapterImpl } from '@prisma/orm-mongo/adapter/control';
 import * as runtime from '../../src/persistence/runtime.js';
-import { inspectPersistenceIndex, ensurePersistenceIndex, type PersistenceIndex } from '../../src/persistence/indexes.js';
+import {
+  inspectPersistenceIndex,
+  ensurePersistenceIndex,
+  type PersistenceIndex,
+} from '../../src/persistence/indexes.js';
 
 describe('native persistence index options', () => {
   const sandbox = sinon.createSandbox();
@@ -77,10 +81,7 @@ describe('native persistence index options', () => {
     assert.equal((await inspectPersistenceIndex({} as PersistenceOwner, visible)).index, 'conflicting');
     delete existing[0].hidden;
     assert.equal((await inspectPersistenceIndex({} as PersistenceOwner, visible)).index, 'ready');
-    assert.equal(
-      (await inspectPersistenceIndex({} as PersistenceOwner, { ...visible, hidden: false })).index,
-      'ready'
-    );
+    assert.equal((await inspectPersistenceIndex({} as PersistenceOwner, { ...visible, hidden: false })).index, 'ready');
   });
   it('compares configured collation options with server defaults', async () => {
     existing[0].collation = { locale: 'en', strength: 2, numericOrdering: true, caseLevel: false, version: '57.1' };

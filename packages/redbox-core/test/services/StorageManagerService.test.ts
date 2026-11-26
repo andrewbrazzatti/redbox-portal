@@ -1,4 +1,3 @@
-
 const require = createRequire(import.meta.url);
 
 let expect: Chai.ExpectStatic;
@@ -75,7 +74,7 @@ describe('StorageManagerService', function () {
         }
       };
       (service as any)._FSDriver = class {
-        constructor(_opts: unknown) { }
+        constructor(_opts: unknown) {}
       };
 
       await service.bootstrap();
@@ -98,7 +97,7 @@ describe('StorageManagerService', function () {
         }
       };
       (service as any)._FSDriver = class {
-        constructor(_opts: unknown) { }
+        constructor(_opts: unknown) {}
       };
 
       await service.bootstrap();
@@ -149,7 +148,7 @@ describe('StorageManagerService', function () {
         }
       };
       (service as any)._FSDriver = class {
-        constructor(_opts: unknown) { }
+        constructor(_opts: unknown) {}
       };
 
       await service.bootstrap();
@@ -223,7 +222,7 @@ describe('StorageManagerService', function () {
       };
       (service as any)._FSDriver = class {
         _driverName = 'fs';
-        constructor(_opts: any) { }
+        constructor(_opts: any) {}
       };
       (service as any)._S3Driver = class {
         _driverName = 's3';
@@ -278,7 +277,7 @@ describe('StorageManagerService', function () {
       };
       (service as any)._FSDriver = class {
         _driverName = 'fs';
-        constructor(_opts: any) { }
+        constructor(_opts: any) {}
       };
       (service as any)._S3Driver = class {
         _driverName = 's3';
@@ -321,10 +320,10 @@ describe('StorageManagerService', function () {
         }
       };
       (service as any)._FSDriver = class {
-        constructor(_opts: any) { }
+        constructor(_opts: any) {}
       };
       (service as any)._GridFSDriver = class GridFSDriver {
-        constructor(_opts: any) { }
+        constructor(_opts: any) {}
       };
 
       await service.bootstrap();
@@ -360,7 +359,7 @@ describe('StorageManagerService', function () {
         }
       };
       (service as any)._FSDriver = class {
-        constructor(_opts: any) { }
+        constructor(_opts: any) {}
       };
       (service as any)._S3Driver = class {
         constructor(_opts: any) {
@@ -398,7 +397,7 @@ describe('StorageManagerService', function () {
         }
       };
       (service as any)._FSDriver = class {
-        constructor(_opts: unknown) { }
+        constructor(_opts: unknown) {}
       };
 
       await Promise.all([service.bootstrap(), service.bootstrap(), service.bootstrap()]);
@@ -432,7 +431,7 @@ describe('StorageManagerService', function () {
         }
       };
       (service as any)._FSDriver = class {
-        constructor(_opts: unknown) { }
+        constructor(_opts: unknown) {}
       };
 
       await service.bootstrap();
@@ -451,7 +450,7 @@ describe('StorageManagerService', function () {
         }
       };
       (service as any)._FSDriver = class {
-        constructor(_opts: unknown) { }
+        constructor(_opts: unknown) {}
       };
 
       await service.bootstrap();
@@ -513,7 +512,9 @@ describe('StorageManagerService', function () {
       const { Services } = require('../../src/services/StorageManagerService');
       const service = new Services.StorageManager({ config: fixture.config.storage, log: fixture.log });
 
-      expect(() => service.getDiskConfig('missing')).to.throw("StorageManagerService: disk 'missing' is not registered");
+      expect(() => service.getDiskConfig('missing')).to.throw(
+        "StorageManagerService: disk 'missing' is not registered"
+      );
     });
   });
 
@@ -563,7 +564,7 @@ describe('StorageManagerService', function () {
 
       // _FSDriver is null by default (no dynamic import ran)
       (service as any)._DiskConstructor = class {
-        constructor(_driver: unknown) { }
+        constructor(_driver: unknown) {}
       };
       // Leave _FSDriver as null
 
@@ -590,7 +591,7 @@ describe('StorageManagerService', function () {
       const service = new Services.StorageManager({ config: fixture.config.storage, log: fixture.log });
 
       (service as any)._DiskConstructor = class {
-        constructor(_driver: unknown) { }
+        constructor(_driver: unknown) {}
       };
 
       try {
@@ -621,7 +622,7 @@ describe('StorageManagerService', function () {
       const service = new Services.StorageManager({ config: fixture.config.storage, log: fixture.log });
 
       (service as any)._DiskConstructor = class {
-        constructor(_driver: unknown) { }
+        constructor(_driver: unknown) {}
       };
       // Leave _S3Driver as null
 
@@ -655,7 +656,7 @@ describe('StorageManagerService', function () {
 
       let capturedOpts: any = null;
       (service as any)._DiskConstructor = class {
-        constructor(_driver: unknown) { }
+        constructor(_driver: unknown) {}
         exists() {
           return Promise.resolve(false);
         }
@@ -696,7 +697,7 @@ describe('StorageManagerService', function () {
 
       let capturedDriver: any = null;
       (service as any)._DiskConstructor = class {
-        constructor(_driver: unknown) { }
+        constructor(_driver: unknown) {}
       };
       (service as any)._GridFSDriver = class GridFSDriver {
         constructor(opts: any) {
@@ -742,7 +743,7 @@ describe('StorageManagerService', function () {
 
       let capturedOpts: any = null;
       (service as any)._DiskConstructor = class {
-        constructor(_driver: unknown) { }
+        constructor(_driver: unknown) {}
         exists() {
           return Promise.resolve(false);
         }
@@ -789,7 +790,7 @@ describe('StorageManagerService', function () {
 
       let capturedOpts: any = null;
       (service as any)._DiskConstructor = class {
-        constructor(_driver: unknown) { }
+        constructor(_driver: unknown) {}
         exists() {
           return Promise.resolve(false);
         }
@@ -830,7 +831,7 @@ describe('StorageManagerService', function () {
 
       let capturedOpts: any = null;
       (service as any)._DiskConstructor = class {
-        constructor(_driver: unknown) { }
+        constructor(_driver: unknown) {}
         exists() {
           return Promise.resolve(false);
         }

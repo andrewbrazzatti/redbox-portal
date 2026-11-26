@@ -12,7 +12,9 @@ const audit: {
 } = require('../../../../support/specs/fastify-migration/evidence/reconcile-FM-031.cjs');
 const inventory: {
   routes: { ownerTask: string; name: string }[];
-} = require(sourcePath(import.meta.dirname, '../../../../../support/specs/fastify-migration/evidence/FM-002.inventory.json'));
+} = require(
+  sourcePath(import.meta.dirname, '../../../../../support/specs/fastify-migration/evidence/FM-002.inventory.json')
+);
 
 describe('FM-033 production download selection', function () {
   this.timeout(120000);

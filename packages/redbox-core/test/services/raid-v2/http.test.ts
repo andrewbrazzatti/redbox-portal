@@ -72,7 +72,9 @@ describe('RAiD Effect HTTP client', () => {
 
   it('rejects incomplete OAuth configuration', async () => {
     const client = await Effect.runPromise(
-      clientProgram(config({ oauth: { url: '', clientId: '', username: '', password: '', timeoutMs: 10, expirySkewMs: 0 } }))
+      clientProgram(
+        config({ oauth: { url: '', clientId: '', username: '', password: '', timeoutMs: 10, expirySkewMs: 0 } })
+      )
     );
     const exit = await Effect.runPromiseExit(client.getToken());
 

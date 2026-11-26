@@ -11,34 +11,45 @@ describe('redbox-hook-mocha', () => {
       const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'redbox-hook-tests-'));
       const hook = path.join(fixture, 'hook');
       const runner = path.resolve('bin/run-hook-mocha.js');
-      const run = (...args: string[]) => spawnSync(process.execPath, [
-        runner, '--no-package', '--fail-zero', '--node-option=enable-source-maps', ...args,
-      ], {
-        cwd: hook,
-        env: { ...process.env, NODE_PATH: '', REDBOX_HOOK_TEST_PROJECT: 'test/tsconfig.json' },
-        encoding: 'utf8',
-        timeout: 20_000,
-      });
+      const run = (...args: string[]) =>
+        spawnSync(
+          process.execPath,
+          [runner, '--no-package', '--fail-zero', '--node-option=enable-source-maps', ...args],
+          {
+            cwd: hook,
+            env: { ...process.env, NODE_PATH: '', REDBOX_HOOK_TEST_PROJECT: 'test/tsconfig.json' },
+            encoding: 'utf8',
+            timeout: 20_000,
+          }
+        );
       try {
         fs.mkdirSync(path.join(hook, 'test'), { recursive: true });
         fs.writeFileSync(path.join(hook, 'package.json'), JSON.stringify({ type }));
-        fs.writeFileSync(path.join(hook, 'test/tsconfig.json'), JSON.stringify({
-          compilerOptions: {
-            rootDir: '.',
-            outDir: '../dist-test',
-            incremental: true,
-            target: 'ES2022',
-            module: 'NodeNext',
-            types: ['node', 'mocha'],
-            skipLibCheck: true,
-            noEmitOnError: true,
-          },
-          include: ['*.ts'],
-        }));
-        fs.writeFileSync(path.join(hook, 'test/shared.test.ts'), `
+        fs.writeFileSync(
+          path.join(hook, 'test/tsconfig.json'),
+          JSON.stringify({
+            compilerOptions: {
+              rootDir: '.',
+              outDir: '../dist-test',
+              incremental: true,
+              target: 'ES2022',
+              module: 'NodeNext',
+              types: ['node', 'mocha'],
+              skipLibCheck: true,
+              noEmitOnError: true,
+            },
+            include: ['*.ts'],
+          })
+        );
+        fs.writeFileSync(
+          path.join(hook, 'test/shared.test.ts'),
+          `
           import assert from 'node:assert/strict';
-          ${type === 'module' ? "import { nothingLogger } from '@researchdatabox/sails-ng-common';"
-            : "import shared = require('@researchdatabox/sails-ng-common'); const { nothingLogger } = shared;"}
+          ${
+            type === 'module'
+              ? "import { nothingLogger } from '@researchdatabox/sails-ng-common';"
+              : "import shared = require('@researchdatabox/sails-ng-common'); const { nothingLogger } = shared;"
+          }
           import { handlebarsTemplate } from '@researchdatabox/sails-ng-common/runtime';
           import { nothingLogger as deepLogger } from '@researchdatabox/sails-ng-common/dist/src/logger.model';
           import axios from 'axios';
@@ -52,9 +63,10 @@ describe('redbox-hook-mocha', () => {
             assert.equal(typeof axios.create, 'function');
             assert.equal(lodash.get({ ok: true }, 'ok'), true);
             of(1).pipe(map(value => value + 1)).subscribe(value => assert.equal(value, 2));
-            ${type === 'module' ? "assert.match(import.meta.url, /dist-test/);" : ''}
+            ${type === 'module' ? 'assert.match(import.meta.url, /dist-test/);' : ''}
           });
-        `);
+        `
+        );
 
         if (type === 'module') {
           const unrelated = path.join(fixture, 'unrelated');
@@ -62,15 +74,20 @@ describe('redbox-hook-mocha', () => {
           const app = path.join(unrelated, 'app.mjs');
           fs.writeFileSync(app, "import '@researchdatabox/sails-ng-common';\n");
           const childApp = path.join(hook, 'child.mjs');
-          fs.writeFileSync(childApp, `
+          fs.writeFileSync(
+            childApp,
+            `
             try {
               await import('@researchdatabox/sails-ng-common');
             } catch (error) {
               if (error.code !== 'ERR_MODULE_NOT_FOUND') throw error;
               process.exitCode = 7;
             }
-          `);
-          fs.appendFileSync(path.join(hook, 'test/shared.test.ts'), `
+          `
+          );
+          fs.appendFileSync(
+            path.join(hook, 'test/shared.test.ts'),
+            `
             import { fork, spawnSync } from 'node:child_process';
             import { once } from 'node:events';
             import { pathToFileURL } from 'node:url';
@@ -95,7 +112,8 @@ describe('redbox-hook-mocha', () => {
                 process.chdir(cwd);
               }
             });
-          `);
+          `
+          );
         }
 
         const deleted = path.join(hook, 'test/deleted.test.ts');
@@ -115,14 +133,20 @@ describe('redbox-hook-mocha', () => {
         assert(!fs.existsSync(path.join(hook, 'dist-test/deleted.test.js')));
 
         if (type === 'module') {
-          fs.writeFileSync(path.join(hook, 'test/mocha-config.js'), `
+          fs.writeFileSync(
+            path.join(hook, 'test/mocha-config.js'),
+            `
             import { escapeHtmlText } from '@researchdatabox/sails-ng-common/html-helpers';
             export const grep = escapeHtmlText('keeps package resolution');
-          `);
-          fs.writeFileSync(path.join(hook, 'test/mocha-config.cjs'), `
+          `
+          );
+          fs.writeFileSync(
+            path.join(hook, 'test/mocha-config.cjs'),
+            `
             const { grep } = require('./mocha-config.js');
             module.exports = { grep };
-          `);
+          `
+          );
           for (const extension of ['js', 'cjs']) {
             const configured = run('--config', `test/mocha-config.${extension}`, selected);
             assert.equal(configured.status, 0, configured.stdout + configured.stderr);

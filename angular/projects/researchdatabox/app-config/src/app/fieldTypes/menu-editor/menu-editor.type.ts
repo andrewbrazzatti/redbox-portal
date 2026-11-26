@@ -1,6 +1,6 @@
 /**
  * Menu Configuration Visual Editor
- * 
+ *
  * A custom Formly field type that provides a user-friendly visual editor
  * for managing navigation menu items with support for:
  * - Collapsible menu items
@@ -8,7 +8,15 @@
  * - Live preview
  * - Drag-and-drop reordering (future enhancement)
  */
-import { Component, OnInit, ChangeDetectorRef, ElementRef, ViewChild, AfterViewInit, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  ChangeDetectorRef,
+  ElementRef,
+  ViewChild,
+  AfterViewInit,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { FieldType, FieldTypeConfig } from '@ngx-formly/core';
 import { TranslationService } from '@researchdatabox/portal-ng-common';
 import { MenuItem } from './menu-item.interface';
@@ -18,7 +26,7 @@ import { MenuItem } from './menu-item.interface';
   templateUrl: './menu-editor.type.html',
   styleUrls: ['./menu-editor.type.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class MenuEditorTypeComponent extends FieldType<FieldTypeConfig> implements OnInit, AfterViewInit {
   @ViewChild('childEditorModal') childEditorModal?: ElementRef;
@@ -26,13 +34,13 @@ export class MenuEditorTypeComponent extends FieldType<FieldTypeConfig> implemen
 
   /** Currently expanded item indices */
   expandedItems: Set<number> = new Set([0]);
-  
+
   /** Resolve translation labels in preview */
   resolveTranslations = true;
-  
+
   /** Available roles for selection */
   availableRoles: string[] = ['Admin', 'Librarians', 'Researcher', 'Guest'];
-  
+
   /** Child editor modal state */
   childEditorState: {
     visible: boolean;
@@ -45,10 +53,13 @@ export class MenuEditorTypeComponent extends FieldType<FieldTypeConfig> implemen
     mode: 'add',
     parentIndex: -1,
     childIndex: -1,
-    item: {}
+    item: {},
   };
 
-  constructor(private cdr: ChangeDetectorRef, private translationService: TranslationService) {
+  constructor(
+    private cdr: ChangeDetectorRef,
+    private translationService: TranslationService
+  ) {
     super();
   }
 
@@ -70,7 +81,7 @@ export class MenuEditorTypeComponent extends FieldType<FieldTypeConfig> implemen
     const focusableElements = modalElement.querySelectorAll(
       'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
     );
-    
+
     const firstElement = focusableElements[0] as HTMLElement;
     const lastElement = focusableElements[focusableElements.length - 1] as HTMLElement;
 
@@ -137,7 +148,7 @@ export class MenuEditorTypeComponent extends FieldType<FieldTypeConfig> implemen
       labelKey: 'new-menu-item',
       href: '/',
       requiresAuth: true,
-      children: []
+      children: [],
     };
     const items = [...this.items, newItem];
     this.formControl.setValue(items);
@@ -166,7 +177,7 @@ export class MenuEditorTypeComponent extends FieldType<FieldTypeConfig> implemen
     if (item.children) {
       item.children = item.children.map((child: MenuItem) => ({
         ...child,
-        id: child.id ? `${child.id}${suffix}` : undefined
+        id: child.id ? `${child.id}${suffix}` : undefined,
       }));
     }
     const items = [...this.items];
@@ -180,10 +191,10 @@ export class MenuEditorTypeComponent extends FieldType<FieldTypeConfig> implemen
     const items = [...this.items];
     const newIndex = direction === 'up' ? index - 1 : index + 1;
     if (newIndex < 0 || newIndex >= items.length) return;
-    
+
     [items[index], items[newIndex]] = [items[newIndex], items[index]];
     this.formControl.setValue(items);
-    
+
     // Update expanded state
     const wasExpanded = this.expandedItems.has(index);
     const targetWasExpanded = this.expandedItems.has(newIndex);
@@ -191,7 +202,7 @@ export class MenuEditorTypeComponent extends FieldType<FieldTypeConfig> implemen
     this.expandedItems.delete(newIndex);
     if (wasExpanded) this.expandedItems.add(newIndex);
     if (targetWasExpanded) this.expandedItems.add(index);
-    
+
     this.formControl.markAsDirty();
   }
 
@@ -215,13 +226,13 @@ export class MenuEditorTypeComponent extends FieldType<FieldTypeConfig> implemen
     const items = [...this.items];
     const item = { ...items[index] };
     const roles = new Set(item.requiredRoles || []);
-    
+
     if (roles.has(role)) {
       roles.delete(role);
     } else {
       roles.add(role);
     }
-    
+
     item.requiredRoles = Array.from(roles);
     items[index] = item;
     this.formControl.setValue(items);
@@ -237,23 +248,24 @@ export class MenuEditorTypeComponent extends FieldType<FieldTypeConfig> implemen
     this.previousActiveElement = document.activeElement as HTMLElement;
     const parent = this.items[parentIndex];
     const isEdit = childIndex >= 0;
-    
+
     this.childEditorState = {
       visible: true,
       mode: isEdit ? 'edit' : 'add',
       parentIndex,
       childIndex,
-      item: isEdit && parent.children
-        ? { ...parent.children[childIndex] }
-        : {
-            id: `${parent.id}-child-${Date.now()}`,
-            labelKey: '',
-            href: '',
-            requiresAuth: true
-          }
+      item:
+        isEdit && parent.children
+          ? { ...parent.children[childIndex] }
+          : {
+              id: `${parent.id}-child-${Date.now()}`,
+              labelKey: '',
+              href: '',
+              requiresAuth: true,
+            },
     };
     this.cdr.detectChanges();
-    
+
     // Focus first input after modal opens
     setTimeout(() => {
       if (this.childEditorModal) {
@@ -266,7 +278,7 @@ export class MenuEditorTypeComponent extends FieldType<FieldTypeConfig> implemen
   closeChildEditor(): void {
     this.childEditorState.visible = false;
     this.cdr.detectChanges();
-    
+
     // Restore focus
     if (this.previousActiveElement) {
       this.previousActiveElement.focus();
@@ -313,9 +325,9 @@ export class MenuEditorTypeComponent extends FieldType<FieldTypeConfig> implemen
     const parent = { ...items[parentIndex] };
     const children = [...(parent.children || [])];
     const newIndex = direction === 'up' ? childIndex - 1 : childIndex + 1;
-    
+
     if (newIndex < 0 || newIndex >= children.length) return;
-    
+
     [children[childIndex], children[newIndex]] = [children[newIndex], children[childIndex]];
     parent.children = children;
     items[parentIndex] = parent;
@@ -330,15 +342,11 @@ export class MenuEditorTypeComponent extends FieldType<FieldTypeConfig> implemen
   }
 
   getAuthenticatedItems(): MenuItem[] {
-    return this.items.filter(item => 
-      item.requiresAuth !== false && !item.hideWhenAuth
-    );
+    return this.items.filter(item => item.requiresAuth !== false && !item.hideWhenAuth);
   }
 
   getAnonymousItems(): MenuItem[] {
-    return this.items.filter(item => 
-      !item.requiresAuth || item.hideWhenAuth
-    );
+    return this.items.filter(item => !item.requiresAuth || item.hideWhenAuth);
   }
 
   trackByIndex(index: number): number {

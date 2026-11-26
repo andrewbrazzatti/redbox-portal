@@ -86,14 +86,8 @@ const { Services: RecordSchemaServices } =
 const { Services: DomSanitizerServices } = require('../../src/services/DomSanitizerService');
 
 type FormsServiceStub = {
-  getForm: sinon.SinonStub<
-    Parameters<Forms['getForm']>,
-    ReturnType<Forms['getForm']>
-  >;
-  getFormByName: sinon.SinonStub<
-    Parameters<Forms['getFormByName']>,
-    ReturnType<Forms['getFormByName']>
-  >;
+  getForm: sinon.SinonStub<Parameters<Forms['getForm']>, ReturnType<Forms['getForm']>>;
+  getFormByName: sinon.SinonStub<Parameters<Forms['getFormByName']>, ReturnType<Forms['getFormByName']>>;
 };
 
 type StorageUpdateCandidate = Record<string, unknown> & { revision?: number };
@@ -297,14 +291,9 @@ describe('RecordsService', function () {
       attachmentFields: [],
     };
     mockFormsService = {
-      getForm: sinon
-        .stub<Parameters<Forms['getForm']>, ReturnType<Forms['getForm']>>()
-        .resolves(defaultForm),
+      getForm: sinon.stub<Parameters<Forms['getForm']>, ReturnType<Forms['getForm']>>().resolves(defaultForm),
       getFormByName: sinon
-        .stub<
-          Parameters<Forms['getFormByName']>,
-          ReturnType<Forms['getFormByName']>
-        >()
+        .stub<Parameters<Forms['getFormByName']>, ReturnType<Forms['getFormByName']>>()
         .returns(of(defaultForm)),
     };
     Object.assign(collaborators, { FormsService: mockFormsService });
@@ -374,7 +363,8 @@ describe('RecordsService', function () {
       log: fixture.log,
       config: record =>
         fixture.config.brandingAware?.(
-          collaborators.BrandingService.getBrandById((record.metaMetadata as { brandId?: string } | undefined)?.brandId)?.name ?? 'default'
+          collaborators.BrandingService.getBrandById((record.metaMetadata as { brandId?: string } | undefined)?.brandId)
+            ?.name ?? 'default'
         )?.figsharePublishing ?? null,
     });
     RecordsService = new Services.Records({
@@ -423,9 +413,11 @@ describe('RecordsService', function () {
       },
       stagingDisk: () => collaborators.StorageManagerService.stagingDisk(),
       resolveHook: (name: string) => hookFunctions.get(name),
-      prepareSourceIntent: (...args: Parameters<FigshareSourceIntents['prepareSourceIntent']>) => intents.prepareSourceIntent(...args),
+      prepareSourceIntent: (...args: Parameters<FigshareSourceIntents['prepareSourceIntent']>) =>
+        intents.prepareSourceIntent(...args),
       wakeFigshareRecord: (oid: string) => collaborators.FigshareService.wakeFigshareRecord(oid),
-      emitSecurityEvent: (record: Record<string, any>) => collaborators.SecurityEventService?.emitFromRecordAudit(record) ?? Promise.resolve(),
+      emitSecurityEvent: (record: Record<string, any>) =>
+        collaborators.SecurityEventService?.emitFromRecordAudit(record) ?? Promise.resolve(),
     });
     RecordsService.storageService = mockStorageService;
     RecordsService.searchService = mockSearchService;
@@ -2733,12 +2725,15 @@ describe('RecordsService', function () {
           onCreate: {
             postSync: [
               {
-                function: defineHook('fixture-hook-4', (_oid: string, hookRecord: Record<string, any>, _options: unknown, _user: any, response: any) => {
-                  response.workspaceOid = 'workspace-1';
-                  response.workspaceData = { linked: true };
-                  response.oid = 'tampered';
-                  return { ...hookRecord, hookOnly: true };
-                }),
+                function: defineHook(
+                  'fixture-hook-4',
+                  (_oid: string, hookRecord: Record<string, any>, _options: unknown, _user: any, response: any) => {
+                    response.workspaceOid = 'workspace-1';
+                    response.workspaceData = { linked: true };
+                    response.oid = 'tampered';
+                    return { ...hookRecord, hookOnly: true };
+                  }
+                ),
               },
             ],
           },
@@ -5063,7 +5058,11 @@ describe('RecordsService', function () {
         getConfig: () => ({ ...recordSchema, enabled: true }),
         getStorageProvider: () => schemaStorage,
         getContributorRegistry: () => registry,
-        resolveContractContext: async (request: Parameters<ConstructorParameters<typeof RecordSchemaServices.RecordSchema>[0]['resolveContractContext']>[0]) => {
+        resolveContractContext: async (
+          request: Parameters<
+            ConstructorParameters<typeof RecordSchemaServices.RecordSchema>[0]['resolveContractContext']
+          >[0]
+        ) => {
           if (request.kind !== 'create') throw new Error('Expected a create contract context.');
           return {
             publicContext: {
@@ -6919,8 +6918,12 @@ describe('RecordsService', function () {
       const recordType = {
         name: 'rdmp',
         hooks: {
-          onCreate: { pre: [{ function: defineHook('fixture-hook-21', (_oid: string, record: Record<string, any>) => record) }] },
-          onTransitionWorkflow: { pre: [{ function: defineHook('fixture-hook-22', (_oid: string, record: Record<string, any>) => record) }] },
+          onCreate: {
+            pre: [{ function: defineHook('fixture-hook-21', (_oid: string, record: Record<string, any>) => record) }],
+          },
+          onTransitionWorkflow: {
+            pre: [{ function: defineHook('fixture-hook-22', (_oid: string, record: Record<string, any>) => record) }],
+          },
         },
         recordValidation: { mode: 'enforce' },
         searchable: false,
@@ -7137,18 +7140,21 @@ describe('RecordsService', function () {
           onCreate: {
             postSync: [
               {
-                function: defineHook('fixture-hook-23', (_oid: string, record: Record<string, any>, _options: unknown, _user: any, response: any) => {
-                  collaborators.__createIdentityFacts = {
-                    oid: _oid,
-                    recordOid: record.redboxOid,
-                    recordId: record.id,
-                    recordMongoId: record._id,
-                    responseOid: response.oid,
-                    responseId: response.id,
-                    responseMongoId: response._id,
-                  };
-                  return record;
-                }),
+                function: defineHook(
+                  'fixture-hook-23',
+                  (_oid: string, record: Record<string, any>, _options: unknown, _user: any, response: any) => {
+                    collaborators.__createIdentityFacts = {
+                      oid: _oid,
+                      recordOid: record.redboxOid,
+                      recordId: record.id,
+                      recordMongoId: record._id,
+                      responseOid: response.oid,
+                      responseId: response.id,
+                      responseMongoId: response._id,
+                    };
+                    return record;
+                  }
+                ),
               },
             ],
           },
@@ -7223,10 +7229,13 @@ describe('RecordsService', function () {
             ],
             postSync: [
               {
-                function: defineHook('fixture-hook-25', (_oid: string, record: Record<string, any>, _options: unknown, _user: any, response: any) => {
-                  collaborators.__configuredCreateOids.push(['postSync', _oid, record.redboxOid, response.oid]);
-                  return record;
-                }),
+                function: defineHook(
+                  'fixture-hook-25',
+                  (_oid: string, record: Record<string, any>, _options: unknown, _user: any, response: any) => {
+                    collaborators.__configuredCreateOids.push(['postSync', _oid, record.redboxOid, response.oid]);
+                    return record;
+                  }
+                ),
               },
             ],
             post: [
@@ -7449,10 +7458,13 @@ describe('RecordsService', function () {
             onUpdate: {
               postSync: [
                 {
-                  function: defineHook('fixture-hook-31', (_oid: string, record: Record<string, any>, _options: unknown, _user: any, response: any) => {
-                    collaborators.__routeOidEffects.push({ phase: 'postSync', oid: _oid, responseOid: response.oid });
-                    return { ...record, metadata: { ...record.metadata, postSyncApplied: true } };
-                  }),
+                  function: defineHook(
+                    'fixture-hook-31',
+                    (_oid: string, record: Record<string, any>, _options: unknown, _user: any, response: any) => {
+                      collaborators.__routeOidEffects.push({ phase: 'postSync', oid: _oid, responseOid: response.oid });
+                      return { ...record, metadata: { ...record.metadata, postSyncApplied: true } };
+                    }
+                  ),
                 },
               ],
               post: [
@@ -7865,7 +7877,12 @@ describe('RecordsService', function () {
         const { resolve } = installRichHtmlValidation(
           mode,
           'sanitize',
-          async () => ({ summaries: [], transformations: [unsafeTransformation as unknown as import('../../src/forms/ValidatorFormConfigVisitor.js').RichHtmlSanitizedTransformation] }),
+          async () => ({
+            summaries: [],
+            transformations: [
+              unsafeTransformation as unknown as import('../../src/forms/ValidatorFormConfigVisitor.js').RichHtmlSanitizedTransformation,
+            ],
+          }),
           async () => []
         );
 
@@ -10801,7 +10818,13 @@ describe('RecordsService', function () {
             name: 'rdmp',
             hooks: {
               onCreate: {
-                post: [{ function: defineHook('fixture-hook-70', (oid: string) => collaborators.__detachedValidatedWrite(oid)) }],
+                post: [
+                  {
+                    function: defineHook('fixture-hook-70', (oid: string) =>
+                      collaborators.__detachedValidatedWrite(oid)
+                    ),
+                  },
+                ],
               },
             },
             searchable: false,
@@ -11038,7 +11061,13 @@ describe('RecordsService', function () {
             { metadata: { title: 'Rejected create' } },
             {
               name: 'rdmp',
-              hooks: { onCreate: { pre: [{ function: defineHook('fixture-hook-71', (_oid: string, record: Record<string, any>) => record) }] } },
+              hooks: {
+                onCreate: {
+                  pre: [
+                    { function: defineHook('fixture-hook-71', (_oid: string, record: Record<string, any>) => record) },
+                  ],
+                },
+              },
             },
             { username: 'user-1' },
             true,
@@ -12318,7 +12347,14 @@ describe('RecordsService', function () {
       const extended = new ExtendedRecords(RecordsService.input);
       const recordType = recordTypeWithHooks({
         onCreate: {
-          pre: [{ function: defineHook('fixture-hook-88', (_oid: string, record: Record<string, any>) => ({ ...record, extended: true })) }],
+          pre: [
+            {
+              function: defineHook('fixture-hook-88', (_oid: string, record: Record<string, any>) => ({
+                ...record,
+                extended: true,
+              })),
+            },
+          ],
         },
       });
       const result = await extended.triggerPreSaveTriggers('record-123', {}, recordType, 'onCreate', {});
@@ -12343,7 +12379,12 @@ describe('RecordsService', function () {
         hooks: {
           onDelete: {
             postSync: [
-              { function: defineHook('fixture-hook-89', (_oid: string, record: Record<string, any>) => ({ ...record, hookReplacement: true })) },
+              {
+                function: defineHook('fixture-hook-89', (_oid: string, record: Record<string, any>) => ({
+                  ...record,
+                  hookReplacement: true,
+                })),
+              },
             ],
             post: [
               {
@@ -12771,17 +12812,19 @@ describe('RecordsService', function () {
         enableConcurrency('strict');
         current = internalRecord(1);
         mockStorageService.getMeta.callsFake(async () => _.cloneDeep(current));
-        mockStorageService.updateMeta.callsFake(async (_brand: any, oid: string, candidate: ReturnType<typeof internalRecord>, _user: any, options: any) => {
-          expect(options.precondition).to.deep.equal({ requireRevision: true, expectedRevision: current.revision });
-          current = { ..._.cloneDeep(candidate), redboxOid: oid, revision: current.revision + 1 };
-          return {
-            success: true,
-            oid,
-            applicationState: 'applied',
-            committedRevision: current.revision,
-            committedRecord: _.cloneDeep(current),
-          };
-        });
+        mockStorageService.updateMeta.callsFake(
+          async (_brand: any, oid: string, candidate: ReturnType<typeof internalRecord>, _user: any, options: any) => {
+            expect(options.precondition).to.deep.equal({ requireRevision: true, expectedRevision: current.revision });
+            current = { ..._.cloneDeep(candidate), redboxOid: oid, revision: current.revision + 1 };
+            return {
+              success: true,
+              oid,
+              applicationState: 'applied',
+              committedRevision: current.revision,
+              committedRecord: _.cloneDeep(current),
+            };
+          }
+        );
       });
 
       const cases = [
@@ -12972,19 +13015,21 @@ describe('RecordsService', function () {
         enableConcurrency(mode);
         let current = internalRecord(7);
         mockStorageService.getMeta.callsFake(async () => _.cloneDeep(current));
-        mockStorageService.updateMeta.callsFake(async (_brand: any, oid: string, candidate: ReturnType<typeof internalRecord>, user: any, options: any) => {
-          expect(options.precondition).to.deep.equal({ requireRevision: true, expectedRevision: 7 });
-          expect(options.resolution).to.equal('internal');
-          expect(user.serviceIdentity).to.equal('DoiService.publishDoiTrigger');
-          current = { ..._.cloneDeep(candidate), redboxOid: oid, revision: 8 };
-          return {
-            success: true,
-            oid,
-            applicationState: 'applied',
-            committedRevision: 8,
-            committedRecord: _.cloneDeep(current),
-          };
-        });
+        mockStorageService.updateMeta.callsFake(
+          async (_brand: any, oid: string, candidate: ReturnType<typeof internalRecord>, user: any, options: any) => {
+            expect(options.precondition).to.deep.equal({ requireRevision: true, expectedRevision: 7 });
+            expect(options.resolution).to.equal('internal');
+            expect(user.serviceIdentity).to.equal('DoiService.publishDoiTrigger');
+            current = { ..._.cloneDeep(candidate), redboxOid: oid, revision: 8 };
+            return {
+              success: true,
+              oid,
+              applicationState: 'applied',
+              committedRevision: 8,
+              committedRecord: _.cloneDeep(current),
+            };
+          }
+        );
 
         const result = await RecordsService.updateMetaInternal({
           actor: { kind: 'service', id: 'DoiService.publishDoiTrigger' },
@@ -13077,27 +13122,29 @@ describe('RecordsService', function () {
       const computedFrom: string[] = [];
       const dispatchedRequestIds: string[] = [];
       mockStorageService.getMeta.callsFake(async () => _.cloneDeep(current));
-      mockStorageService.updateMeta.callsFake(async (_brand: any, oid: string, candidate: ReturnType<typeof internalRecord>, _user: any, options: any) => {
-        dispatchedRequestIds.push(options.requestId);
-        if (dispatchedRequestIds.length === 1) {
-          current = internalRecord(2, 'second-baseline');
+      mockStorageService.updateMeta.callsFake(
+        async (_brand: any, oid: string, candidate: ReturnType<typeof internalRecord>, _user: any, options: any) => {
+          dispatchedRequestIds.push(options.requestId);
+          if (dispatchedRequestIds.length === 1) {
+            current = internalRecord(2, 'second-baseline');
+            return {
+              success: false,
+              oid,
+              applicationState: 'not-applied',
+              nonApplicationReason: 'stale-revision',
+            };
+          }
+          expect(options.precondition).to.deep.equal({ requireRevision: true, expectedRevision: 2 });
+          current = { ..._.cloneDeep(candidate), redboxOid: oid, revision: 3 };
           return {
-            success: false,
+            success: true,
             oid,
-            applicationState: 'not-applied',
-            nonApplicationReason: 'stale-revision',
+            applicationState: 'applied',
+            committedRevision: 3,
+            committedRecord: _.cloneDeep(current),
           };
         }
-        expect(options.precondition).to.deep.equal({ requireRevision: true, expectedRevision: 2 });
-        current = { ..._.cloneDeep(candidate), redboxOid: oid, revision: 3 };
-        return {
-          success: true,
-          oid,
-          applicationState: 'applied',
-          committedRevision: 3,
-          committedRecord: _.cloneDeep(current),
-        };
-      });
+      );
 
       const result = await RecordsService.mutateMetaInternal({
         actor: { kind: 'service', id: 'RecordsService.appendToRecord' },

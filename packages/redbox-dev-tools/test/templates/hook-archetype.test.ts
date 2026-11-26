@@ -124,8 +124,9 @@ describe('generateHookArchetype v6-only template', () => {
       expect(version).to.match(/^\d+\.\d+\.\d+(?:-[\w.-]+)?$/);
   });
   it('rejects the retired scaffold before writing output', () => {
-    expect(() => generator.generateHookArchetype({ cwd: tempRoot, packageName: 'demo', templateName: 'standard' }))
-      .to.throw('only supported hook template is v6');
+    expect(() =>
+      generator.generateHookArchetype({ cwd: tempRoot, packageName: 'demo', templateName: 'standard' })
+    ).to.throw('only supported hook template is v6');
     expect(fs.readdirSync(tempRoot)).to.deep.equal([]);
   });
   it('preserves existing customizations unless force is explicit', () => {

@@ -56,10 +56,12 @@ describe('FormBehaviourManager', () => {
     const aControl = new FormControl('');
     const bControl = new FormControl('');
     const entry = (control: FormControl<string | null>, pointer: string) => ({
-      metadata: { formFieldEntry: {
-        model: { formControl: control },
-        lineagePaths: { angularComponentsJsonPointer: pointer },
-      } },
+      metadata: {
+        formFieldEntry: {
+          model: { formControl: control },
+          lineagePaths: { angularComponentsJsonPointer: pointer },
+        },
+      },
     });
     const behaviour = (name: string, source: string, target: string) => ({
       name,
@@ -68,19 +70,18 @@ describe('FormBehaviourManager', () => {
       runOnFormReady: false,
       actions: [
         { type: 'setValue', config: { fieldPath: `/main/${target}`, fieldPathKind: 'componentJsonPointer' } },
-        { type: 'emitEvent', config: { fieldId: `/main/${target}`, sourceId: '*', } },
+        { type: 'emitEvent', config: { fieldId: `/main/${target}`, sourceId: '*' } },
       ],
     });
     const formComponent = {
       form: { value: { a: '', b: '' } },
-      formDefMap: { formConfig: { behaviours: [
-        behaviour('a-to-b', 'a', 'b'), behaviour('b-to-a', 'b', 'a'),
-      ] } },
+      formDefMap: { formConfig: { behaviours: [behaviour('a-to-b', 'a', 'b'), behaviour('b-to-a', 'b', 'a')] } },
       getRecordCompiledItems: jasmine.createSpy('getRecordCompiledItems').and.resolveTo({
         evaluate: jasmine.createSpy('evaluate').and.resolveTo('unused'),
       }),
       getQuerySource: () => ({
-        queryOrigSource: [], querySource: [],
+        queryOrigSource: [],
+        querySource: [],
         jsonPointerSource: { main: { a: entry(aControl, '/main/a'), b: entry(bControl, '/main/b') } },
       }),
       requestParams: () => ({}),
@@ -95,7 +96,10 @@ describe('FormBehaviourManager', () => {
     manager.bind(formComponent);
     fieldEvents$.next({
       type: FormComponentEventType.FIELD_VALUE_CHANGED,
-      fieldId: '/main/a', sourceId: '*', value: 'Ada', timestamp: Date.now(),
+      fieldId: '/main/a',
+      sourceId: '*',
+      value: 'Ada',
+      timestamp: Date.now(),
     } as FormComponentEvent);
     tick();
 
@@ -232,17 +236,25 @@ describe('FormBehaviourManager', () => {
 
   it('keeps an early user change while compiled items load for a behaviour disabled on form ready', fakeAsync(() => {
     let resolveCompiled!: (value: { evaluate: jasmine.Spy }) => void;
-    const compiled = new Promise<{ evaluate: jasmine.Spy }>(resolve => { resolveCompiled = resolve; });
+    const compiled = new Promise<{ evaluate: jasmine.Spy }>(resolve => {
+      resolveCompiled = resolve;
+    });
     const formComponent = {
       form: { value: { source: 'oid-early' } },
-      formDefMap: { formConfig: { behaviours: [{
-        name: 'fetch-on-change',
-        condition: 'event.type = "field.value.changed"',
-        conditionKind: 'jsonata',
-        runOnFormReady: false,
-        processors: [{ type: 'fetchMetadata' }],
-        actions: [],
-      }] } },
+      formDefMap: {
+        formConfig: {
+          behaviours: [
+            {
+              name: 'fetch-on-change',
+              condition: 'event.type = "field.value.changed"',
+              conditionKind: 'jsonata',
+              runOnFormReady: false,
+              processors: [{ type: 'fetchMetadata' }],
+              actions: [],
+            },
+          ],
+        },
+      },
       getRecordCompiledItems: jasmine.createSpy('getRecordCompiledItems').and.returnValue(compiled),
       getQuerySource: () => ({ queryOrigSource: [], querySource: [], jsonPointerSource: {} }),
       requestParams: () => ({}),
@@ -257,7 +269,10 @@ describe('FormBehaviourManager', () => {
     } as any);
     allEvents$.next({
       type: FormComponentEventType.FIELD_VALUE_CHANGED,
-      fieldId: '/source', sourceId: '*', value: 'oid-early', timestamp: Date.now(),
+      fieldId: '/source',
+      sourceId: '*',
+      value: 'oid-early',
+      timestamp: Date.now(),
     } as any);
     tick();
     expect(recordService.getRecordMeta).not.toHaveBeenCalled();
@@ -376,7 +391,9 @@ describe('FormBehaviourManager', () => {
       return {
         form: { value: {} },
         formDefMap: { formConfig: { behaviours } },
-        getRecordCompiledItems: jasmine.createSpy('getRecordCompiledItems').and.resolveTo({ evaluate: compiledEvaluate }),
+        getRecordCompiledItems: jasmine
+          .createSpy('getRecordCompiledItems')
+          .and.resolveTo({ evaluate: compiledEvaluate }),
         getQuerySource: () => ({
           queryOrigSource: [],
           querySource: [],
@@ -413,10 +430,7 @@ describe('FormBehaviourManager', () => {
               {
                 type: 'setValues',
                 config: {
-                  values: [
-                    { fieldPath: '/main/title', hasValueTemplate: true },
-                    { fieldPath: '/main/description' },
-                  ],
+                  values: [{ fieldPath: '/main/title', hasValueTemplate: true }, { fieldPath: '/main/description' }],
                 },
               },
             ],
@@ -436,8 +450,9 @@ describe('FormBehaviourManager', () => {
 
     it('runTemplate stores its result under resultKey for later actions', fakeAsync(() => {
       const target = createFieldEntry('/main/target');
-      const compiledEvaluate = jasmine.createSpy('evaluate').and.callFake(
-        async (key: (string | number)[], context: Record<string, unknown>) => {
+      const compiledEvaluate = jasmine
+        .createSpy('evaluate')
+        .and.callFake(async (key: (string | number)[], context: Record<string, unknown>) => {
           if (key.join('.') === 'behaviours.0.actions.0.config.template') {
             return 'COMPUTED';
           }
@@ -447,8 +462,7 @@ describe('FormBehaviourManager', () => {
             return context['computedValue'];
           }
           throw new Error(`Unexpected compiled key: ${key.join('.')}`);
-        }
-      );
+        });
       const formComponent = createFormComponent(
         [
           {
@@ -507,12 +521,14 @@ describe('FormBehaviourManager', () => {
     it('runTemplate applyResults applies value and UI-target instructions and skips invalid ones', fakeAsync(() => {
       const target = createFieldEntry('/main/target');
       const ui = createFieldEntry('/main/ui');
-      const compiledEvaluate = jasmine.createSpy('evaluate').and.resolveTo([
-        { fieldPath: '/main/target', value: 'set-via-instruction' },
-        { fieldPath: '/main/ui', target: 'component.visible', value: false },
-        { fieldPath: '/main/missing', value: 'never-set' },
-        'not-an-object',
-      ]);
+      const compiledEvaluate = jasmine
+        .createSpy('evaluate')
+        .and.resolveTo([
+          { fieldPath: '/main/target', value: 'set-via-instruction' },
+          { fieldPath: '/main/ui', target: 'component.visible', value: false },
+          { fieldPath: '/main/missing', value: 'never-set' },
+          'not-an-object',
+        ]);
       const formComponent = createFormComponent(
         [
           {
@@ -566,7 +582,10 @@ describe('FormBehaviourManager', () => {
       });
       (eventBus as any).scoped = () => undefined;
       const producer = TestBed.runInInjectionContext(() => new FormComponentValueChangeEventProducer(eventBus));
-      producer.bind({ definition: target.entry, component: { ...target.entry.component, formFieldConfigName: () => 'target' } });
+      producer.bind({
+        definition: target.entry,
+        component: { ...target.entry.component, formFieldConfigName: () => 'target' },
+      });
 
       manager.bind(formComponent);
       fieldEvents$.next({ ...sourceChangedEvent('user'), fieldId: '/main/target' });
@@ -776,10 +795,7 @@ describe('FormBehaviourManager', () => {
               {
                 type: 'setValues',
                 config: {
-                  values: [
-                    { fieldPath: '/main/fallback', fieldPathKind: 'logical' },
-                    { fieldPath: '/main/fallback' },
-                  ],
+                  values: [{ fieldPath: '/main/fallback', fieldPathKind: 'logical' }, { fieldPath: '/main/fallback' }],
                 },
               },
             ],

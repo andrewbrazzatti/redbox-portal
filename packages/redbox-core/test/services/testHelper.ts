@@ -115,14 +115,18 @@ export function configureModelMethod(stub: sinon.SinonStub, result: any, error: 
 /** Installs authored repository operation fixtures for focused domain tests. */
 export function installRepositoryFixtures(): void {
   brandingStub?.restore();
-  brandingStub = stubModule(require('../../src/persistence/branding/runtime'), 'getBrandingRepository')
-    .callsFake(brandingFixtures);
+  brandingStub = stubModule(require('../../src/persistence/branding/runtime'), 'getBrandingRepository').callsFake(
+    brandingFixtures
+  );
   configurationStub?.restore();
-  configurationStub = stubModule(require('../../src/persistence/configuration/runtime'), 'getConfigurationRepositories')
-    .callsFake(configurationFixtures);
+  configurationStub = stubModule(
+    require('../../src/persistence/configuration/runtime'),
+    'getConfigurationRepositories'
+  ).callsFake(configurationFixtures);
   referenceStub?.restore();
-  referenceStub = stubModule(require('../../src/persistence/reference/runtime'), 'getReferenceRepositories')
-    .callsFake(referenceFixtures);
+  referenceStub = stubModule(require('../../src/persistence/reference/runtime'), 'getReferenceRepositories').callsFake(
+    referenceFixtures
+  );
 }
 export function restoreRepositoryFixtures(): void {
   brandingStub?.restore();

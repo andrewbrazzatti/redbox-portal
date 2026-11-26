@@ -22,7 +22,7 @@ type StatusOption = {
   templateUrl: './harvest-runs.component.html',
   styleUrls: ['./harvest-runs.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class HarvestRunsComponent extends BaseComponent {
   readonly runPageSize = 20;
@@ -82,7 +82,7 @@ export class HarvestRunsComponent extends BaseComponent {
     try {
       const [detail, events] = await Promise.all([
         this.harvestRunApiService.getRun(trimmedRunId),
-        this.harvestRunApiService.listRunEvents(trimmedRunId, { page: 1, pageSize: this.eventPageSize })
+        this.harvestRunApiService.listRunEvents(trimmedRunId, { page: 1, pageSize: this.eventPageSize }),
       ]);
       this.selectedRun = detail;
       this.eventResponse = events;
@@ -110,7 +110,7 @@ export class HarvestRunsComponent extends BaseComponent {
     try {
       this.eventResponse = await this.harvestRunApiService.listRunEvents(this.selectedRunId, {
         page: event.page,
-        pageSize: this.eventPageSize
+        pageSize: this.eventPageSize,
       });
     } catch (error) {
       this.detailError = this.getErrorMessage(error, 'harvest-runs-error');
@@ -198,13 +198,13 @@ export class HarvestRunsComponent extends BaseComponent {
     const run = this.selectedRun.run;
     const counts = this.selectedRun.aggregateCounts;
     return (
-      run.totalProcessed !== counts.totalProcessed
-      || run.created !== counts.created
-      || run.updated !== counts.updated
-      || run.deleted !== counts.deleted
-      || run.unchanged !== counts.unchanged
-      || run.failed !== counts.failed
-      || run.chunksProcessed !== counts.chunksProcessed
+      run.totalProcessed !== counts.totalProcessed ||
+      run.created !== counts.created ||
+      run.updated !== counts.updated ||
+      run.deleted !== counts.deleted ||
+      run.unchanged !== counts.unchanged ||
+      run.failed !== counts.failed ||
+      run.chunksProcessed !== counts.chunksProcessed
     );
   }
 
@@ -222,7 +222,7 @@ export class HarvestRunsComponent extends BaseComponent {
       { labelKey: 'harvest-runs-col-unchanged', value: counts.unchanged, accent: 'muted' },
       { labelKey: 'harvest-runs-col-failed', value: counts.failed, accent: 'danger' },
       { labelKey: 'harvest-runs-col-chunks-processed', value: counts.chunksProcessed, accent: 'neutral' },
-      { labelKey: 'harvest-runs-col-duplicate-chunks', value: counts.duplicateChunks, accent: 'neutral' }
+      { labelKey: 'harvest-runs-col-duplicate-chunks', value: counts.duplicateChunks, accent: 'neutral' },
     ];
   }
 
@@ -237,7 +237,7 @@ export class HarvestRunsComponent extends BaseComponent {
         dateFrom: this.filters.dateFrom,
         dateTo: this.filters.dateTo,
         page,
-        pageSize: this.runPageSize
+        pageSize: this.runPageSize,
       });
 
       const runIds = new Set(this.listResponse.records.map(run => String(run.id ?? '').trim()).filter(Boolean));
@@ -263,7 +263,9 @@ export class HarvestRunsComponent extends BaseComponent {
   }
 
   private getStatusTranslationKey(status?: string): string {
-    const normalizedStatus = String(status ?? '').trim().replaceAll('_', '-');
+    const normalizedStatus = String(status ?? '')
+      .trim()
+      .replaceAll('_', '-');
     return normalizedStatus ? `harvest-runs-status-${normalizedStatus}` : '';
   }
 
@@ -294,7 +296,7 @@ export class HarvestRunsComponent extends BaseComponent {
       recordType: '',
       sourceName: '',
       dateFrom: '',
-      dateTo: ''
+      dateTo: '',
     };
   }
 
@@ -303,9 +305,9 @@ export class HarvestRunsComponent extends BaseComponent {
       summary: {
         numFound: 0,
         page: 1,
-        start: 0
+        start: 0,
       },
-      records: []
+      records: [],
     };
   }
 }

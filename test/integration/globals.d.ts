@@ -1,23 +1,11 @@
 declare const _: any;
 
-
-
 declare const CacheEntry: any;
-
-
-
-
 
 declare const I18nBundle: any;
 
 declare const SecurityEvent: any;
 declare const SiemDeliveryAttempt: any;
-
-
-
-
-
-
 
 declare const RecordType: any;
 declare const RecordAudit: any;

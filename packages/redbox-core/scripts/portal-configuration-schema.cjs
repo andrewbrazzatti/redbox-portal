@@ -3,7 +3,14 @@ const { resolve, join } = require('node:path');
 const { readFileSync, writeFileSync } = require('node:fs');
 const { format, resolveConfig } = require('prettier');
 const { generateSchema } = require('typescript-json-schema');
-const { readConfigFile, parseJsonConfigFileContent, createProgram, ModuleKind, ModuleResolutionKind, sys } = require('typescript');
+const {
+  readConfigFile,
+  parseJsonConfigFileContent,
+  createProgram,
+  ModuleKind,
+  ModuleResolutionKind,
+  sys,
+} = require('typescript');
 const root = resolve(__dirname, '..');
 const input = join(root, 'src/configuration/PortalDomainConfiguration.ts');
 const file = join(root, 'src/configuration/portal-domains.schema.json');

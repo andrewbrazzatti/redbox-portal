@@ -12,7 +12,9 @@ describe('production Companion configuration binding', function () {
   for (const setting of [undefined, 'false']) {
     it(`preserves deferred upload lengths (${setting ?? 'default'}) in native provider options`, async () => {
       const companion = resolveCompanionConfiguration({
-        UPPY_COMPANION_ENABLED: 'true', UPPY_GOOGLE_KEY: 'test-key', UPPY_GOOGLE_SECRET: 'test-secret',
+        UPPY_COMPANION_ENABLED: 'true',
+        UPPY_GOOGLE_KEY: 'test-key',
+        UPPY_GOOGLE_SECRET: 'test-secret',
         UPPY_COMPANION_SECRET: 'companion-test-secret-at-least-32-characters',
         UPPY_COMPANION_UPLOAD_URLS: 'http://configured.example',
         ...(setting ? { UPPY_COMPANION_TUS_DEFERRED_UPLOAD_LENGTH: setting } : {}),
@@ -24,8 +26,11 @@ describe('production Companion configuration binding', function () {
       try {
         // Input-binding test: real production owner, with uninitialized domain ports.
         stubModule(brandingPersistence, 'getBrandingRepository', sandbox).returns({} as never);
-        sandbox.stub(f.portal.data.disks, 'get').returns({ stagingDisk: () => ({}), primaryDisk: () => ({}),
-          getStagingDiskConfig: () => ({ driver: 's3' }) } as never);
+        sandbox.stub(f.portal.data.disks, 'get').returns({
+          stagingDisk: () => ({}),
+          primaryDisk: () => ({}),
+          getStagingDiskConfig: () => ({ driver: 's3' }),
+        } as never);
         sandbox.stub(f.portal.data.records, 'get').returns({} as never);
         sandbox.stub(f.portal.data.progress, 'get').returns({} as never);
         host = await createDefaultPortalHost(f.portal);

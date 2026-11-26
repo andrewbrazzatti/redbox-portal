@@ -12,18 +12,26 @@ async function downloadText(download: Download): Promise<string> {
 }
 
 function trackReport(api: PortalApi, resources: ResourceLedger, name: string): void {
-  resources.track({ kind: 'report', id: name, cleanup: async () => {
-    const list = await api.get('admin/report-config');
-    const data = await apiData<Array<{ name: string }>>(list);
-    if (data.some(report => report.name === name)) {
-      expect((await api.mutate('delete', `admin/report-config/${encodeURIComponent(name)}`)).ok()).toBeTruthy();
-    }
-    const final = await apiData<Array<{ name: string }>>(await api.get('admin/report-config'));
-    expect(final.map(report => report.name)).not.toContain(name);
-  } });
+  resources.track({
+    kind: 'report',
+    id: name,
+    cleanup: async () => {
+      const list = await api.get('admin/report-config');
+      const data = await apiData<Array<{ name: string }>>(list);
+      if (data.some(report => report.name === name)) {
+        expect((await api.mutate('delete', `admin/report-config/${encodeURIComponent(name)}`)).ok()).toBeTruthy();
+      }
+      const final = await apiData<Array<{ name: string }>>(await api.get('admin/report-config'));
+      expect(final.map(report => report.name)).not.toContain(name);
+    },
+  });
 }
 
-test('A02 selects dates and record type and downloads real JSON and CSV exports', async ({ adminPage, records, resources }) => {
+test('A02 selects dates and record type and downloads real JSON and CSV exports', async ({
+  adminPage,
+  records,
+  resources,
+}) => {
   const type = 'e2e-initialisation-modes';
   const title = resources.name('A02', 'export');
   const record = await records.create(type, { title, translated: 'Owned export content' });
@@ -50,9 +58,14 @@ test('A02 selects dates and record type and downloads real JSON and CSV exports'
     expect(text).not.toContain(excluded.oid);
     expect(text).not.toContain(excluded.metadata.title as string);
     if (format === 'json') {
-      const exported = JSON.parse(text) as { recordType: string; records: Array<{ redboxOid: string; metadata: { title: string } }> };
+      const exported = JSON.parse(text) as {
+        recordType: string;
+        records: Array<{ redboxOid: string; metadata: { title: string } }>;
+      };
       expect(exported.recordType).toBe(type);
-      expect(exported.records).toContainEqual(expect.objectContaining({ redboxOid: record.oid, metadata: expect.objectContaining({ title }) }));
+      expect(exported.records).toContainEqual(
+        expect.objectContaining({ redboxOid: record.oid, metadata: expect.objectContaining({ title }) })
+      );
     } else {
       expect(text.split(/\r?\n/, 1)[0]).toContain('"metadata.title"');
       expect(text).toContain(`"${title}"`);
@@ -61,7 +74,12 @@ test('A02 selects dates and record type and downloads real JSON and CSV exports'
   }
 });
 
-test('A04 filters a real report to owned records, changes its result set and downloads the filtered CSV', async ({ adminPage, records, resources, diagnostics }) => {
+test('A04 filters a real report to owned records, changes its result set and downloads the filtered CSV', async ({
+  adminPage,
+  records,
+  resources,
+  diagnostics,
+}) => {
   const prefix = resources.name('A04', 'report');
   const first = await records.create('rdmp', { title: `${prefix} Alpha` });
   const second = await records.create('rdmp', { title: `${prefix} Beta` });
@@ -69,30 +87,51 @@ test('A04 filters a real report to owned records, changes its result set and dow
   const app = adminPage.locator('report');
   const titleFilter = app.getByLabel('Filter by title', { exact: true });
   await titleFilter.fill(prefix);
-  await app.locator('a.btn').filter({ hasText: /^\s*Filter\s*$/ }).click();
+  await app
+    .locator('a.btn')
+    .filter({ hasText: /^\s*Filter\s*$/ })
+    .click();
   const table = app.locator('record-table');
-  await expect(table.getByRole('link', { name: first.metadata.title as string, exact: true })).toHaveAttribute('href', new RegExp(`/record/view/${first.oid}$`));
+  await expect(table.getByRole('link', { name: first.metadata.title as string, exact: true })).toHaveAttribute(
+    'href',
+    new RegExp(`/record/view/${first.oid}$`)
+  );
   await expect(table.getByRole('link', { name: second.metadata.title as string, exact: true })).toBeVisible();
   await titleFilter.fill(`${prefix} Alpha`);
-  await app.locator('a.btn').filter({ hasText: /^\s*Filter\s*$/ }).click();
+  await app
+    .locator('a.btn')
+    .filter({ hasText: /^\s*Filter\s*$/ })
+    .click();
   await expect(table.getByRole('link', { name: second.metadata.title as string, exact: true })).toHaveCount(0);
   await expect(table.getByRole('link', { name: first.metadata.title as string, exact: true })).toBeVisible();
   const pending = adminPage.waitForEvent('download');
   const csvLink = app.getByRole('link', { name: /CSV/ });
-  diagnostics.expectFailure({ kind: 'requestfailed', method: 'GET',
+  diagnostics.expectFailure({
+    kind: 'requestfailed',
+    method: 'GET',
     url: new URL((await csvLink.getAttribute('href'))!, adminPage.url()).href,
-    message: 'net::ERR_ABORTED', count: 1,
-    reason: 'Chromium hands this navigation to the CSV download; its completed contents are verified below.' });
+    message: 'net::ERR_ABORTED',
+    count: 1,
+    reason: 'Chromium hands this navigation to the CSV download; its completed contents are verified below.',
+  });
   await csvLink.click();
   const csv = await downloadText(await pending);
   expect(csv).toContain(`${prefix} Alpha`);
   expect(csv).not.toContain(`${prefix} Beta`);
   await titleFilter.fill(`${prefix} no match`);
-  await app.locator('a.btn').filter({ hasText: /^\s*Filter\s*$/ }).click();
+  await app
+    .locator('a.btn')
+    .filter({ hasText: /^\s*Filter\s*$/ })
+    .click();
   await expect(table.locator('tbody tr')).toHaveCount(0);
 });
 
-test('A05 creates a report with filters and columns, previews real data, reopens edits and deletes it', async ({ adminPage, adminCsrfToken, records, resources }) => {
+test('A05 creates a report with filters and columns, previews real data, reopens edits and deletes it', async ({
+  adminPage,
+  adminCsrfToken,
+  records,
+  resources,
+}) => {
   const name = resources.name('A05', 'report');
   const title = resources.name('A05', 'record');
   await records.create('rdmp', { title });
@@ -114,11 +153,15 @@ test('A05 creates a report with filters and columns, previews real data, reopens
   const columns = modal.locator('fieldset').filter({ has: adminPage.locator('legend', { hasText: /^Columns$/ }) });
   await columns.locator('tbody input').nth(0).fill('Title');
   await columns.locator('tbody input').nth(1).fill('title');
-  const previewFilters = modal.locator('fieldset').filter({ has: adminPage.locator('legend', { hasText: /Preview filters/i }) });
+  const previewFilters = modal
+    .locator('fieldset')
+    .filter({ has: adminPage.locator('legend', { hasText: /Preview filters/i }) });
   await previewFilters.getByRole('textbox').fill(title);
   await modal.getByRole('button', { name: /Preview$/ }).click();
   await expect(modal.locator('.alert-info')).toContainText(/1/);
-  const pending = adminPage.waitForResponse(response => response.request().method() === 'POST' && response.url().endsWith('/admin/report-config'));
+  const pending = adminPage.waitForResponse(
+    response => response.request().method() === 'POST' && response.url().endsWith('/admin/report-config')
+  );
   await modal.getByRole('button', { name: /Save/i }).click();
   const created = await pending;
   const body = await apiData<{ name?: string }>(created);

@@ -20,15 +20,21 @@
 import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 
-import { ConfigService, LoggerService, TranslationService, RecordService, BaseComponent } from '@researchdatabox/portal-ng-common';
+import {
+  ConfigService,
+  LoggerService,
+  TranslationService,
+  RecordService,
+  BaseComponent,
+} from '@researchdatabox/portal-ng-common';
 import { map as _map, get as _get } from 'lodash-es';
 import { DateTime } from 'luxon';
 
 @Component({
-    selector: 'export',
-    templateUrl: './export.component.html',
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    standalone: false
+  selector: 'export',
+  templateUrl: './export.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false,
 })
 export class ExportComponent extends BaseComponent {
   datePickerPlaceHolder: string = '';
@@ -41,7 +47,7 @@ export class ExportComponent extends BaseComponent {
   recTypeNames: string[] = null as any;
   record_type: string = null as any;
   exportFormatTypes: any[] = null as any;
-  export_format: { name: string, id: string, checked: string } = null as any;
+  export_format: { name: string; id: string; checked: string } = null as any;
   labelModAfter: string = '';
   window: any;
   constructor(
@@ -52,41 +58,60 @@ export class ExportComponent extends BaseComponent {
     @Inject(DOCUMENT) private document: Document
   ) {
     super();
-    this.loggerService.debug(`Export waiting for deps to init...`); 
+    this.loggerService.debug(`Export waiting for deps to init...`);
     this.window = this.document.defaultView;
     this.initDependencies = [this.translationService, this.recordService];
   }
 
-  protected override async initComponent():Promise<void> {
+  protected override async initComponent(): Promise<void> {
     const sysConfig = await this.configService.getConfig();
     const appName = 'export';
     const defaultDatePickerOpts = { dateInputFormat: 'DD/MM/YYYY', containerClass: 'theme-dark-blue' };
     const defaultDatePickerPlaceHolder = 'dd/mm/yyyy';
-    const defaultExportFormatTypes = [{name: 'CSV', id: 'csv', checked: 'true'},{name: 'JSON', id: 'json', checked: null}];
-    this.datePickerOpts = ConfigService._getAppConfigProperty(sysConfig, appName, 'datePickerOpts', defaultDatePickerOpts);  
-    this.datePickerPlaceHolder = ConfigService._getAppConfigProperty(sysConfig, appName, 'datePickerPlaceHolder', defaultDatePickerPlaceHolder);
-    this.exportFormatTypes = ConfigService._getAppConfigProperty(sysConfig, appName, 'exportFormatTypes', defaultExportFormatTypes);
+    const defaultExportFormatTypes = [
+      { name: 'CSV', id: 'csv', checked: 'true' },
+      { name: 'JSON', id: 'json', checked: null },
+    ];
+    this.datePickerOpts = ConfigService._getAppConfigProperty(
+      sysConfig,
+      appName,
+      'datePickerOpts',
+      defaultDatePickerOpts
+    );
+    this.datePickerPlaceHolder = ConfigService._getAppConfigProperty(
+      sysConfig,
+      appName,
+      'datePickerPlaceHolder',
+      defaultDatePickerPlaceHolder
+    );
+    this.exportFormatTypes = ConfigService._getAppConfigProperty(
+      sysConfig,
+      appName,
+      'exportFormatTypes',
+      defaultExportFormatTypes
+    );
     this.export_format = this.exportFormatTypes[0].id; //set default export format
     this.labelModAfter = `${this.translationService.t('export-modified-after')}`;
     const typeConfs = await this.recordService.getAllTypes();
-    this.recTypeNames = _map(typeConfs, (typeConf:any) => { return typeConf.name });
+    this.recTypeNames = _map(typeConfs, (typeConf: any) => {
+      return typeConf.name;
+    });
     this.record_type = this.recTypeNames[0];
-    this.loggerService.debug(`Export initialised`); 
+    this.loggerService.debug(`Export initialised`);
   }
 
   download() {
     let before = '';
     let after = '';
-    if(this.modBefore) {
-      this.modBefore.setHours(23,59,59,999);
+    if (this.modBefore) {
+      this.modBefore.setHours(23, 59, 59, 999);
       before = this.modBefore.toISOString();
     }
-    if(this.modAfter) {
-      this.modAfter.setHours(0,0,0,0);
+    if (this.modAfter) {
+      this.modAfter.setHours(0, 0, 0, 0);
       after = this.modAfter.toISOString();
     }
-    
-    
+
     const url = `${this.recordService.brandingAndPortalUrl}/export/record/download/${this.export_format}?before=${before}&after=${after}&recType=${this.record_type}`;
     this.window.open(url, '_blank');
   }
@@ -99,14 +124,14 @@ export class ExportComponent extends BaseComponent {
     return this.exportFormatTypes;
   }
 
-  setRecordType(recType:any, e: any) {
+  setRecordType(recType: any, e: any) {
     if (e) {
       e.preventDefault();
     }
     this.record_type = recType;
   }
 
-  setExportFormat(exportFormat:any, e:any) {
+  setExportFormat(exportFormat: any, e: any) {
     if (e) {
       e.preventDefault();
     }

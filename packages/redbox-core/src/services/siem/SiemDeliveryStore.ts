@@ -14,6 +14,8 @@ export function readProgress(value: unknown): DestinationProgress | undefined {
   return {
     status,
     attempts,
-    ...('nextEligibleAt' in value && typeof value.nextEligibleAt === 'string' ? { nextEligibleAt: value.nextEligibleAt } : {}),
+    ...('nextEligibleAt' in value && typeof value.nextEligibleAt === 'string'
+      ? { nextEligibleAt: value.nextEligibleAt }
+      : {}),
   };
 }

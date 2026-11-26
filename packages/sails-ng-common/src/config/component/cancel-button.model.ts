@@ -2,7 +2,11 @@ import { FieldComponentConfig, FieldComponentDefinition } from '../field-compone
 import { AvailableFieldLayoutDefinitionOutlines } from '../dictionary.outline.js';
 import { FormComponentDefinition } from '../form-component.model.js';
 import { FormConfigVisitorOutline } from '../visitor/base.outline.js';
-import { FieldComponentConfigKind, FieldComponentDefinitionKind, FormComponentDefinitionKind } from '../shared.outline.js';
+import {
+  FieldComponentConfigKind,
+  FieldComponentDefinitionKind,
+  FormComponentDefinitionKind,
+} from '../shared.outline.js';
 import {
   CancelButtonComponentName,
   CancelButtonFieldComponentConfigOutline,
@@ -14,7 +18,8 @@ import {
 
 export class CancelButtonFieldComponentConfig
   extends FieldComponentConfig
-  implements CancelButtonFieldComponentConfigOutline {
+  implements CancelButtonFieldComponentConfigOutline
+{
   confirmationMessage?: string;
   confirmationTitle?: string;
   cancelButtonMessage?: string;

@@ -7,13 +7,7 @@ import { setControlValue } from './form-state/custom-set-value.control';
 
 export type ServerSyncMode = 'always' | 'preserveLocalEdits' | 'never';
 export type ServerSyncSkipReason =
-  | 'not-in-server'
-  | 'no-control'
-  | 'excluded'
-  | 'unchanged'
-  | 'local-edit'
-  | 'local-edit-during-sync'
-  | 'set-failed';
+  'not-in-server' | 'no-control' | 'excluded' | 'unchanged' | 'local-edit' | 'local-edit-during-sync' | 'set-failed';
 
 export interface ServerSyncResult {
   patched: string[];

@@ -1,4 +1,4 @@
-const { portalFixture: fixture } = require("../../helpers/portalFixture.cjs");
+const { portalFixture: fixture } = require('../../helpers/portalFixture.cjs');
 import { fixtureRow, fixtureCreate, fixtureRemove, fixturePatch } from '../../helpers/persistenceFixtures';
 import { randomUUID } from 'node:crypto';
 import { expect } from 'chai';
@@ -44,16 +44,19 @@ describe('SIEM authenticated HTTP API', function () {
     // branding auth defaults shadow. Install it using the real bearer-key service.
     const configuredToken: unknown = _.get(config.auth, 'local.default.token');
     if (typeof configuredToken !== 'string' || !configuredToken) throw new Error('Missing integration admin token');
-    const adminUsername: unknown = _.get(fixture.services.AppConfigService.getAppConfigurationForBrand(brand.name).auth, 'local.default.adminUser');
+    const adminUsername: unknown = _.get(
+      fixture.services.AppConfigService.getAppConfigurationForBrand(brand.name).auth,
+      'local.default.adminUser'
+    );
     if (typeof adminUsername !== 'string' || !adminUsername) throw new Error('Missing configured admin username');
-    const admin = await fixtureRow("User", { username: adminUsername });
+    const admin = await fixtureRow('User', { username: adminUsername });
     if (!admin) throw new Error('Missing bootstrapped integration admin');
     adminId = admin.id;
     originalAdminToken = admin.token ?? null;
     await firstValueFrom(fixture.services.UsersService.setUserKey(adminId, configuredToken));
     token = configuredToken;
     for (const [index, eventId] of eventIds.entries()) {
-      await fixtureCreate("SecurityEvent", {
+      await fixtureCreate('SecurityEvent', {
         eventId,
         brandId: brand.id,
         eventType: prefix,
@@ -64,7 +67,7 @@ describe('SIEM authenticated HTTP API', function () {
         deliveryState: 'failed',
         nextEligibleAt,
       });
-      await fixtureCreate("SiemDeliveryAttempt", {
+      await fixtureCreate('SiemDeliveryAttempt', {
         eventId: eventIds[0],
         brandId: brand.id,
         destinationId: prefix,
@@ -74,7 +77,7 @@ describe('SIEM authenticated HTTP API', function () {
         startedAt: `2026-01-01T00:00:0${index}.000Z`,
       });
     }
-    await fixtureCreate("SecurityEvent", {
+    await fixtureCreate('SecurityEvent', {
       eventId: `${prefix}-foreign`,
       brandId: 'foreign-brand',
       eventType: prefix,
@@ -89,13 +92,13 @@ describe('SIEM authenticated HTTP API', function () {
 
   after(async function () {
     try {
-      await fixtureRemove("SecurityEvent", { eventId: [...eventIds, `${prefix}-foreign`] });
-      await fixtureRemove("SiemDeliveryAttempt", { eventId: eventIds[0] });
+      await fixtureRemove('SecurityEvent', { eventId: [...eventIds, `${prefix}-foreign`] });
+      await fixtureRemove('SiemDeliveryAttempt', { eventId: eventIds[0] });
       await fixture.services.AppConfigService.createOrUpdateConfig(brand, 'siem', { ...originalConfig });
     } finally {
       if (adminId !== undefined) {
         // The stored value is already hashed; restore it without hashing it again.
-        await fixturePatch("User", { id: adminId }, { token: originalAdminToken });
+        await fixturePatch('User', { id: adminId }, { token: originalAdminToken });
       }
     }
   });

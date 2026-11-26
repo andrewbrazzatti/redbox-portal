@@ -794,30 +794,30 @@ export class AgendaQueue implements QueueService {
         // A redelivery has the same job id but a new receipt. Old final saves
         // and unlocks must never forget or release that newer delivery.
         const metadata = Reflect.get(claim, SQS_METADATA) as
-          | import('@researchdatabox/agenda-sqs-backend').SqsRuntimeMetadata
-          | undefined;
+          import('@researchdatabox/agenda-sqs-backend').SqsRuntimeMetadata | undefined;
         return JSON.stringify([String(claim._id), metadata?.receiptHandle]);
       },
       receiptEnded
     );
   }
 
-    private getConnectionTimeoutMs(options: AgendaQueueOptions): number {
-      const configured = Number(options.connectionTimeoutMs);
-      return Number.isFinite(configured) && configured > 0 ? Math.ceil(configured) : 30000;
-    }
+  private getConnectionTimeoutMs(options: AgendaQueueOptions): number {
+    const configured = Number(options.connectionTimeoutMs);
+    return Number.isFinite(configured) && configured > 0 ? Math.ceil(configured) : 30000;
+  }
 
-    private async createConnectedAgenda(
-      backend: AgendaBackend,
-      agendaOptions: { backend: unknown; defaultLockLifetime?: number; processEvery?: string },
-      options: AgendaQueueOptions
-    ): Promise<Agenda> {
-      const { Agenda: AgendaConstructor } = await import('agenda');
-      this.backendResources.add(backend);
-      let discarded = false;
-      let connectionSettled = false;
-      let deadline: ReturnType<typeof setTimeout> | undefined;
-      const connecting = this.ownBackendOperation(Promise.resolve().then(async () => {
+  private async createConnectedAgenda(
+    backend: AgendaBackend,
+    agendaOptions: { backend: unknown; defaultLockLifetime?: number; processEvery?: string },
+    options: AgendaQueueOptions
+  ): Promise<Agenda> {
+    const { Agenda: AgendaConstructor } = await import('agenda');
+    this.backendResources.add(backend);
+    let discarded = false;
+    let connectionSettled = false;
+    let deadline: ReturnType<typeof setTimeout> | undefined;
+    const connecting = this.ownBackendOperation(
+      Promise.resolve().then(async () => {
         try {
           await backend.connect();
         } finally {
@@ -829,36 +829,41 @@ export class AgendaQueue implements QueueService {
             this.backendResources.delete(backend);
           }
         }
-      }));
-      try {
-        await Promise.race([
-          connecting,
-          new Promise<never>((_resolve, reject) => {
-            deadline = setTimeout(() => reject(new Error('AgendaQueue:: Backend connection timed out.')),
-              this.getConnectionTimeoutMs(options));
-          })
-        ]);
-        this.accepting();
-        // Agenda 6 starts connect() in its constructor without a rejection handler.
-        // Give it the already-successful connection, not another fallible attempt.
-        const agenda = new AgendaConstructor(agendaOptions as ConstructorParameters<typeof AgendaConstructor>[0]);
-        await agenda.ready;
-        this.accepting();
-        return agenda;
-      } catch (error) {
-        discarded = true;
-        void this.ownBackendOperation(Promise.resolve().then(async () => {
+      })
+    );
+    try {
+      await Promise.race([
+        connecting,
+        new Promise<never>((_resolve, reject) => {
+          deadline = setTimeout(
+            () => reject(new Error('AgendaQueue:: Backend connection timed out.')),
+            this.getConnectionTimeoutMs(options)
+          );
+        }),
+      ]);
+      this.accepting();
+      // Agenda 6 starts connect() in its constructor without a rejection handler.
+      // Give it the already-successful connection, not another fallible attempt.
+      const agenda = new AgendaConstructor(agendaOptions as ConstructorParameters<typeof AgendaConstructor>[0]);
+      await agenda.ready;
+      this.accepting();
+      return agenda;
+    } catch (error) {
+      discarded = true;
+      void this.ownBackendOperation(
+        Promise.resolve().then(async () => {
           await backend.disconnect();
           // Retain the backend until late connection cleanup has also succeeded.
           if (connectionSettled) this.backendResources.delete(backend);
-        })).catch(() => {
-          this.input.log.error('AgendaQueue:: Failed to close discarded backend.');
-        });
-        throw error;
-      } finally {
-        clearTimeout(deadline);
-      }
+        })
+      ).catch(() => {
+        this.input.log.error('AgendaQueue:: Failed to close discarded backend.');
+      });
+      throw error;
+    } finally {
+      clearTimeout(deadline);
     }
+  }
 
   private registerAgendaEvents(agenda: Agenda, backend: AgendaQueueBackend) {
     agenda.on('ready', () => {
@@ -1007,7 +1012,9 @@ export class AgendaQueue implements QueueService {
     this.normalAdmission();
     this.accepting();
     this.ensureRecurringScheduleSupported(jobName);
-    return this.track(this.getAgendaForJobName(jobName).every(interval, jobName, this.toSerializableJobData(data), options));
+    return this.track(
+      this.getAgendaForJobName(jobName).every(interval, jobName, this.toSerializableJobData(data), options)
+    );
   }
 
   public schedule(jobName: string, schedule: string, data: unknown = undefined) {

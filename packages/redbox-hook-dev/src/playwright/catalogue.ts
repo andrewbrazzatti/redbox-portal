@@ -43,10 +43,18 @@ function createScenario(id: string, description: string): PlaywrightScenario {
     form: names => buildScenarioForm(names, id),
     initialMetadata: scenarioSeedData(id),
     ...(id.startsWith('lifecycle-') ? { recordTypeOverrides: lifecycleRecordType(id) } : {}),
-    ...(id === 'validation-save-operations' ? { recordTypeOverrides: { recordValidation: { mode: 'enforce' as const } } } : {}),
-    ...(id === 'initialisation-modes' ? { recordTypeOverrides: { searchFilters: [
-      { name: 'text_title', title: 'search-refine-title', type: 'exact', typeLabel: 'search-refine-contains' },
-    ] } } : {}),
+    ...(id === 'validation-save-operations'
+      ? { recordTypeOverrides: { recordValidation: { mode: 'enforce' as const } } }
+      : {}),
+    ...(id === 'initialisation-modes'
+      ? {
+          recordTypeOverrides: {
+            searchFilters: [
+              { name: 'text_title', title: 'search-refine-title', type: 'exact', typeLabel: 'search-refine-contains' },
+            ],
+          },
+        }
+      : {}),
   };
 }
 

@@ -46,7 +46,10 @@ export async function rawSocketFixture(
     path.join(extensionPath, 'package.json'),
     JSON.stringify({ name: 'fm020-storage', version: '1.0.0', main: 'index.cjs', redbox: { extension: '.' } })
   );
-  const storagePath = path.resolve(sourceDirectory(import.meta.dirname), '../../../../sails-hook-redbox-storage-mongo/dist/extension.js');
+  const storagePath = path.resolve(
+    sourceDirectory(import.meta.dirname),
+    '../../../../sails-hook-redbox-storage-mongo/dist/extension.js'
+  );
   const controllersPath = path.resolve(import.meta.dirname, '../../../src/http/controllers');
   await writeFile(
     path.join(extensionPath, 'index.cjs'),

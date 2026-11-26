@@ -1,4 +1,4 @@
-const { portalFixture: fixture } = require("../../helpers/portalFixture.cjs");
+const { portalFixture: fixture } = require('../../helpers/portalFixture.cjs');
 import { expect } from 'chai';
 import { StorageManagerService as StorageManagerServicesModule } from '@researchdatabox/redbox-core';
 const { Services: StorageManagerServices } = StorageManagerServicesModule;
@@ -21,7 +21,13 @@ describe('StorageManagerService', function () {
       },
     };
 
-    manager = new StorageManagerServices.StorageManager({ get config() { return fixture.config.storage; }, log: fixture.log, owner: fixture.owner });
+    manager = new StorageManagerServices.StorageManager({
+      get config() {
+        return fixture.config.storage;
+      },
+      log: fixture.log,
+      owner: fixture.owner,
+    });
 
     (manager as unknown as { _DiskConstructor: (new (driver: unknown) => unknown) | null })._DiskConstructor = class {
       constructor(_driver: unknown) {
@@ -97,7 +103,13 @@ describe('StorageManagerService', function () {
       },
     };
 
-    manager = new StorageManagerServices.StorageManager({ get config() { return fixture.config.storage; }, log: fixture.log, owner: fixture.owner });
+    manager = new StorageManagerServices.StorageManager({
+      get config() {
+        return fixture.config.storage;
+      },
+      log: fixture.log,
+      owner: fixture.owner,
+    });
     (manager as unknown as { _DiskConstructor: (new (driver: unknown) => unknown) | null })._DiskConstructor = class {
       constructor(driver: unknown) {
         capturedDrivers.push(driver);

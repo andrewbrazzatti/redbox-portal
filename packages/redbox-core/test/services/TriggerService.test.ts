@@ -34,7 +34,17 @@ describe('TriggerService', function () {
     };
 
     const { Services } = require('../../src/services/TriggerService');
-    TriggerService = new Services.Trigger({ log: fixture.log, get records() { return collaborators.RecordsService; }, get translation() { return collaborators.TranslationService; }, brand: (id: string) => collaborators.BrandingService.getBrandById(id), resolveHook: (name: string) => hooks.get(name) });
+    TriggerService = new Services.Trigger({
+      log: fixture.log,
+      get records() {
+        return collaborators.RecordsService;
+      },
+      get translation() {
+        return collaborators.TranslationService;
+      },
+      brand: (id: string) => collaborators.BrandingService.getBrandById(id),
+      resolveHook: (name: string) => hooks.get(name),
+    });
   });
 
   afterEach(function () {

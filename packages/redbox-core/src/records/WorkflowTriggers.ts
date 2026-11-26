@@ -331,8 +331,7 @@ export namespace Services {
         };
 
         let template = _.get(options, 'template', '<% return []; %>') as
-          | string
-          | ((data: Record<string, unknown>) => Array<Record<string, unknown>>);
+          string | ((data: Record<string, unknown>) => Array<Record<string, unknown>>);
 
         const imports = {
           moment: moment,

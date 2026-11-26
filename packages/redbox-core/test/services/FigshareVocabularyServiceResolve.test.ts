@@ -5,9 +5,9 @@ const require = createRequire(import.meta.url);
 
 let environment: any;
 import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
-import {stubVocabularyPersistence} from '../fixtures/vocabulary-stubs.js';
+import { stubVocabularyPersistence } from '../fixtures/vocabulary-stubs.js';
 let expect: Chai.ExpectStatic;
-import("chai").then(mod => expect = mod.expect);
+import('chai').then(mod => (expect = mod.expect));
 import * as sinon from 'sinon';
 
 const MODEL_GLOBALS = [
@@ -15,7 +15,7 @@ const MODEL_GLOBALS = [
   'FigshareVocabularySource',
   'FigshareVocabularyCrosswalkMapping',
   'FigshareVocabularyCategory',
-  'VocabularyEntry'
+  'VocabularyEntry',
 ] as const;
 
 /**
@@ -44,17 +44,31 @@ describe('FigshareVocabularyService crosswalk resolution', function () {
   const CATEGORIES = [
     { id: 'cat-1', categoryId: 25508, sourceId: 'src-1', entry: 'mirror-entry-1', historical: false },
     { id: 'cat-2', categoryId: 25509, sourceId: 'src-2', entry: 'mirror-entry-2', historical: false },
-    { id: 'cat-3', categoryId: 99, sourceId: 'src-99', entry: 'mirror-entry-3', historical: true }
+    { id: 'cat-3', categoryId: 99, sourceId: 'src-99', entry: 'mirror-entry-3', historical: true },
   ];
 
   const LOCAL_ENTRIES = [
-    { id: 'entry-1', vocabulary: LOCAL_VOCAB, value: '0101', valueLower: '0101', identifier: 'for/0101', label: 'Hydrology' },
-    { id: 'entry-2', vocabulary: LOCAL_VOCAB, value: '0102', valueLower: '0102', identifier: 'for/0102', label: 'Agronomy' }
+    {
+      id: 'entry-1',
+      vocabulary: LOCAL_VOCAB,
+      value: '0101',
+      valueLower: '0101',
+      identifier: 'for/0101',
+      label: 'Hydrology',
+    },
+    {
+      id: 'entry-2',
+      vocabulary: LOCAL_VOCAB,
+      value: '0102',
+      valueLower: '0102',
+      identifier: 'for/0102',
+      label: 'Agronomy',
+    },
   ];
 
   const MIRROR_ENTRIES = [
     { id: 'mirror-entry-1', label: 'Agricultural hydrology' },
-    { id: 'mirror-entry-2', label: 'Agronomy' }
+    { id: 'mirror-entry-2', label: 'Agronomy' },
   ];
 
   function stubEntryFind() {
@@ -64,7 +78,7 @@ describe('FigshareVocabularyService crosswalk resolution', function () {
         return LOCAL_ENTRIES;
       }
       const ids = (criteria.id as string[]) ?? [];
-      return MIRROR_ENTRIES.filter((entry) => ids.includes(entry.id));
+      return MIRROR_ENTRIES.filter(entry => ids.includes(entry.id));
     });
   }
 
@@ -80,14 +94,14 @@ describe('FigshareVocabularyService crosswalk resolution', function () {
       status: 'approved',
       approvedRevision: 1,
       localVocabulary: LOCAL_VOCAB,
-      figshareSource: 'source-1'
+      figshareSource: 'source-1',
     });
     sourceFindOne = sinon.stub().resolves({ id: 'source-1', branding: BRAND, archived: false });
     entryFind = sinon.stub();
     stubEntryFind();
     mappingFind = sinon.stub().resolves([
       { localEntry: 'entry-1', figshareCategory: 'cat-1' },
-      { localEntry: 'entry-2', figshareCategory: 'cat-2' }
+      { localEntry: 'entry-2', figshareCategory: 'cat-2' },
     ]);
     categoryFind = sinon.stub().resolves(CATEGORIES);
 
@@ -125,7 +139,7 @@ describe('FigshareVocabularyService crosswalk resolution', function () {
       crosswalkId: 'crosswalk-1',
       sourceVocabularyId: LOCAL_VOCAB,
       codes: ['0101', '0102'],
-      ...overrides
+      ...overrides,
     };
   }
 
@@ -143,7 +157,7 @@ describe('FigshareVocabularyService crosswalk resolution', function () {
     it('emits numerically sorted category ids for categoryId output', async function () {
       mappingFind.resolves([
         { localEntry: 'entry-2', figshareCategory: 'cat-2' },
-        { localEntry: 'entry-1', figshareCategory: 'cat-1' }
+        { localEntry: 'entry-1', figshareCategory: 'cat-1' },
       ]);
 
       const result = await service.resolveCrosswalkValues(resolveInput({ outputs: 'categoryId' }));
@@ -190,9 +204,7 @@ describe('FigshareVocabularyService crosswalk resolution', function () {
     });
 
     it('matches codes by identifier as well as value', async function () {
-      const result = await service.resolveCrosswalkValues(
-        resolveInput({ codes: ['for/0101'], outputs: 'sourceId' })
-      );
+      const result = await service.resolveCrosswalkValues(resolveInput({ codes: ['for/0101'], outputs: 'sourceId' }));
 
       expect(result.values).to.deep.equal(['src-1']);
       expect(result.unresolvedCodes).to.deep.equal([]);
@@ -218,7 +230,7 @@ describe('FigshareVocabularyService crosswalk resolution', function () {
     beforeEach(function () {
       mappingFind.resolves([
         { localEntry: 'entry-1', figshareCategory: 'cat-1' },
-        { localEntry: 'entry-2', figshareCategory: 'cat-3' }
+        { localEntry: 'entry-2', figshareCategory: 'cat-3' },
       ]);
     });
 
@@ -227,9 +239,7 @@ describe('FigshareVocabularyService crosswalk resolution', function () {
         const result = await service.resolveCrosswalkValues(resolveInput({ outputs }));
 
         expect(result.values).to.have.lengthOf(1);
-        expect(result.historicalTargets).to.deep.equal([
-          { code: '0102', categoryId: 99, sourceId: 'src-99' }
-        ]);
+        expect(result.historicalTargets).to.deep.equal([{ code: '0102', categoryId: 99, sourceId: 'src-99' }]);
         // A historical mapping still resolved, so its code is not unresolved.
         expect(result.unresolvedCodes).to.deep.equal([]);
       });
@@ -244,7 +254,7 @@ describe('FigshareVocabularyService crosswalk resolution', function () {
         status: 'draft',
         approvedRevision: null,
         localVocabulary: LOCAL_VOCAB,
-        figshareSource: 'source-1'
+        figshareSource: 'source-1',
       });
 
       await expectRejection(service.resolveCrosswalkValues(resolveInput()), /no approved revision/);
@@ -260,7 +270,10 @@ describe('FigshareVocabularyService crosswalk resolution', function () {
     it('rejects an archived Figshare source', async function () {
       sourceFindOne.resolves({ id: 'source-1', branding: BRAND, archived: true });
 
-      await expectRejection(service.resolveCrosswalkValues(resolveInput()), /source behind the configured crosswalk is unavailable/);
+      await expectRejection(
+        service.resolveCrosswalkValues(resolveInput()),
+        /source behind the configured crosswalk is unavailable/
+      );
     });
 
     it('rejects an unknown crosswalk', async function () {
@@ -286,9 +299,7 @@ describe('FigshareVocabularyService crosswalk resolution', function () {
       const result = await service.resolveCategories(resolveInput());
 
       expect(result.categoryIds).to.deep.equal([]);
-      expect(result.historicalTargets).to.deep.equal([
-        { code: '0102', categoryId: 99, sourceId: 'src-99' }
-      ]);
+      expect(result.historicalTargets).to.deep.equal([{ code: '0102', categoryId: 99, sourceId: 'src-99' }]);
     });
   });
 
@@ -300,8 +311,8 @@ describe('FigshareVocabularyService crosswalk resolution', function () {
     function withConfig(figsharePublishing: unknown) {
       environment.collaborators = {
         appconfigservice: {
-          getAppConfigurationForBrand: sinon.stub().returns({ figsharePublishing })
-        }
+          getAppConfigurationForBrand: sinon.stub().returns({ figsharePublishing }),
+        },
       };
     }
 
@@ -310,7 +321,7 @@ describe('FigshareVocabularyService crosswalk resolution', function () {
       source: { kind: 'path', path: 'metadata.forCodes' },
       sourceVocabularyId: LOCAL_VOCAB,
       crosswalkId: 'crosswalk-1',
-      outputs: 'categoryId'
+      outputs: 'categoryId',
     };
 
     it('detects a crosswalk binding on the categories source', async function () {
@@ -318,13 +329,15 @@ describe('FigshareVocabularyService crosswalk resolution', function () {
 
       const usage = await service.getCrosswalkUsage('crosswalk-1', { brandId: BRAND });
 
-      expect(usage).to.deep.equal([{
-        brandName: BRAND,
-        configKey: 'figsharePublishing',
-        bindingPath: 'metadata.categories.source',
-        outputs: 'categoryId',
-        sourceVocabularyId: LOCAL_VOCAB
-      }]);
+      expect(usage).to.deep.equal([
+        {
+          brandName: BRAND,
+          configKey: 'figsharePublishing',
+          bindingPath: 'metadata.categories.source',
+          outputs: 'categoryId',
+          sourceVocabularyId: LOCAL_VOCAB,
+        },
+      ]);
     });
 
     /** The capability the old `categories.crosswalkId` check could not see at all. */
@@ -342,11 +355,9 @@ describe('FigshareVocabularyService crosswalk resolution', function () {
       withConfig({
         metadata: {
           categories: { source: binding },
-          customFields: [
-            { figshareField: 'Discipline', value: { ...binding, outputs: 'sourceId' } }
-          ]
+          customFields: [{ figshareField: 'Discipline', value: { ...binding, outputs: 'sourceId' } }],
         },
-        authors: { lookup: [{ matchBy: 'email', value: binding }] }
+        authors: { lookup: [{ matchBy: 'email', value: binding }] },
       });
 
       const usage = await service.getCrosswalkUsage('crosswalk-1', { brandId: BRAND });
@@ -354,7 +365,7 @@ describe('FigshareVocabularyService crosswalk resolution', function () {
       expect(usage.map((entry: any) => entry.bindingPath).sort()).to.deep.equal([
         'authors.lookup.0.value',
         'metadata.categories.source',
-        'metadata.customFields.0.value'
+        'metadata.customFields.0.value',
       ]);
     });
 

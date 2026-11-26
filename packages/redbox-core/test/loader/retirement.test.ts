@@ -27,21 +27,39 @@ describe('retired persistence surfaces', () => {
   });
   afterEach(async () => rm(directory, { recursive: true, force: true }));
   async function manifest(files: string[]) {
-    return { files: await Promise.all(files.map(async file => ({
-      file, generatedHeader: true, tracked: false,
-      sha256: createHash('sha256').update(await readFile(join(directory, file))).digest('hex'),
-    }))) };
+    return {
+      files: await Promise.all(
+        files.map(async file => ({
+          file,
+          generatedHeader: true,
+          tracked: false,
+          sha256: createHash('sha256')
+            .update(await readFile(join(directory, file)))
+            .digest('hex'),
+        }))
+      ),
+    };
   }
   it('removes exact generated model and obsolete config shims only through explicit offline reconciliation', async () => {
     const files = ['api/models/User.js', ...['models', 'orm', 'persistence'].map(name => `config/${name}.js`)];
     await writeFile(join(directory, files[0]), generatedModel());
-    for (const name of ['models', 'orm', 'persistence']) await writeFile(join(directory, `config/${name}.js`), generatedConfig(name));
+    for (const name of ['models', 'orm', 'persistence'])
+      await writeFile(join(directory, `config/${name}.js`), generatedConfig(name));
     const inventory = await manifest(files);
-    assert.deepEqual((await reconcile(directory, inventory)).map((result: { state: string }) => result.state), files.map(() => 'exact'));
+    assert.deepEqual(
+      (await reconcile(directory, inventory)).map((result: { state: string }) => result.state),
+      files.map(() => 'exact')
+    );
     for (const file of files) await access(join(directory, file));
-    assert.deepEqual((await reconcile(directory, inventory, true)).map((result: { state: string }) => result.state), files.map(() => 'removed'));
+    assert.deepEqual(
+      (await reconcile(directory, inventory, true)).map((result: { state: string }) => result.state),
+      files.map(() => 'removed')
+    );
     for (const file of files) await assert.rejects(access(join(directory, file)));
-    assert.deepEqual((await reconcile(directory, inventory, true)).map((result: { state: string }) => result.state), files.map(() => 'missing'));
+    assert.deepEqual(
+      (await reconcile(directory, inventory, true)).map((result: { state: string }) => result.state),
+      files.map(() => 'missing')
+    );
   });
   it('reconciles exact zero-hook config shims through the explicit offline manifest', async () => {
     for (const name of ['models', 'orm', 'persistence']) {
@@ -54,8 +72,14 @@ describe('retired persistence surfaces', () => {
       await writeFile(join(directory, `config/${name}.js`), source);
     }
     const inventory = await manifest(['models', 'orm', 'persistence'].map(name => `config/${name}.js`));
-    assert.deepEqual((await reconcile(directory, inventory, true)).map((result: { state: string }) => result.state), ['removed', 'removed', 'removed']);
-    assert.deepEqual((await reconcile(directory, inventory, true)).map((result: { state: string }) => result.state), ['missing', 'missing', 'missing']);
+    assert.deepEqual(
+      (await reconcile(directory, inventory, true)).map((result: { state: string }) => result.state),
+      ['removed', 'removed', 'removed']
+    );
+    assert.deepEqual(
+      (await reconcile(directory, inventory, true)).map((result: { state: string }) => result.state),
+      ['missing', 'missing', 'missing']
+    );
     for (const name of ['models', 'orm', 'persistence'])
       await assert.rejects(access(join(directory, `config/${name}.js`)));
   });
@@ -71,7 +95,10 @@ describe('retired persistence surfaces', () => {
     await writeFile(filename, source);
     const inventory = await manifest(['config/models.js']);
     await writeFile(filename, source + '// later institution edit\n');
-    assert.deepEqual((await reconcile(directory, inventory, true)).map((result: { state: string }) => result.state), ['preserved']);
+    assert.deepEqual(
+      (await reconcile(directory, inventory, true)).map((result: { state: string }) => result.state),
+      ['preserved']
+    );
     await writeFile(filename, source);
     assert.equal(await readFile(filename, 'utf8'), source);
   });
@@ -79,14 +106,22 @@ describe('retired persistence surfaces', () => {
     it(`preserves ${kind} for explicit institution migration`, async () => {
       const file = kind === 'edited-config' ? 'config/models.js' : 'api/models/Institution.js';
       const filename = join(directory, file);
-      const original = kind === 'custom-model' ? 'module.exports = { custom: true };\n' : kind === 'edited-config' ? generatedConfig('models') : generatedModel('Institution');
+      const original =
+        kind === 'custom-model'
+          ? 'module.exports = { custom: true };\n'
+          : kind === 'edited-config'
+            ? generatedConfig('models')
+            : generatedModel('Institution');
       await writeFile(filename, original);
       const inventory = await manifest([file]);
       if (kind === 'custom-model') inventory.files[0].generatedHeader = false;
       else await writeFile(filename, original + '// institution edit\n');
       const source = await readFile(filename, 'utf8');
       const results = await reconcile(directory, inventory, true);
-      assert.deepEqual(results.map((result: { state: string }) => result.state), kind === 'custom-model' ? [] : ['preserved']);
+      assert.deepEqual(
+        results.map((result: { state: string }) => result.state),
+        kind === 'custom-model' ? [] : ['preserved']
+      );
       assert.equal(await readFile(filename, 'utf8'), source);
     });
   }
@@ -94,10 +129,18 @@ describe('retired persistence surfaces', () => {
     it(`does not execute or discover stale institution ${variant} registration`, async () => {
       await mkdir(join(directory, 'node_modules/institution'), { recursive: true });
       await writeFile(join(directory, 'package.json'), JSON.stringify({ dependencies: { institution: '1.0.0' } }));
-      await writeFile(join(directory, 'node_modules/institution/package.json'), JSON.stringify({
-        name: 'institution', main: 'index.js', sails: { isHook: true, ...(variant === 'flag' ? { hasModels: true } : {}) },
-      }));
-      await writeFile(join(directory, 'node_modules/institution/index.js'), 'throw new Error("legacy module must never execute");');
+      await writeFile(
+        join(directory, 'node_modules/institution/package.json'),
+        JSON.stringify({
+          name: 'institution',
+          main: 'index.js',
+          sails: { isHook: true, ...(variant === 'flag' ? { hasModels: true } : {}) },
+        })
+      );
+      await writeFile(
+        join(directory, 'node_modules/institution/index.js'),
+        'throw new Error("legacy module must never execute");'
+      );
       assert.deepEqual((await discoverInstalledExtensions(directory)).extensions, []);
     });
   }
@@ -129,7 +172,10 @@ describe('retired persistence surfaces', () => {
       assert.throws(() => assertPersistenceConfiguration(config), /(?:model configuration|ORM hook override)/);
     assert.doesNotThrow(() => assertPersistenceConfiguration({ hooks: { orm: false } }));
     assert.doesNotThrow(() => assertPersistenceConfiguration({ globals: { models: false } }));
-    assert.throws(() => assertPersistenceConfiguration({ globals: { models: true } }), /Model globals have been removed/);
+    assert.throws(
+      () => assertPersistenceConfiguration({ globals: { models: true } }),
+      /Model globals have been removed/
+    );
     assert.throws(
       () => assertPersistenceConfiguration({ datastores: { unused: { adapter: 'obsolete' } } }),
       /including unused datastores/

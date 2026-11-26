@@ -36,6 +36,8 @@ describe('completion scripts', () => {
   });
 
   it('should throw for unsupported shell', () => {
-    expect(() => completionModule.generateCompletionScript('unknown-shell')).to.throw("Unsupported shell 'unknown-shell'");
+    expect(() => completionModule.generateCompletionScript('unknown-shell')).to.throw(
+      "Unsupported shell 'unknown-shell'"
+    );
   });
 });

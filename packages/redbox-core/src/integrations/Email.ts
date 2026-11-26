@@ -360,12 +360,14 @@ export namespace Services {
                 const postSendHookOpts = _.get(postSendHook, 'options', null);
                 let synchronousFailure: { error: unknown } | undefined;
                 const invoke = () => {
-                  try { return settleLegacyHookResult(postSendHookFn(oid, record, postSendHookOpts, user, response)); }
-                  catch (error) { synchronousFailure = { error }; throw error; }
+                  try {
+                    return settleLegacyHookResult(postSendHookFn(oid, record, postSendHookOpts, user, response));
+                  } catch (error) {
+                    synchronousFailure = { error };
+                    throw error;
+                  }
                 };
-                const postSendHookResult = this.input.runAcceptedWork
-                  ? this.input.runAcceptedWork(invoke)
-                  : invoke();
+                const postSendHookResult = this.input.runAcceptedWork ? this.input.runAcceptedWork(invoke) : invoke();
 
                 this.input.retainFollowup(
                   postSendHookResult
@@ -633,8 +635,7 @@ export namespace Services {
       templateData: Record<string, unknown>
     ) {
       const templateFunc = _.get(propConfig, 'templateFunc', null) as
-        | ((value: string | null, data: Record<string, unknown>) => unknown)
-        | null;
+        ((value: string | null, data: Record<string, unknown>) => unknown) | null;
       if (!_.isNil(propValue) && !_.isNil(templateFunc)) {
         // Handlebars reads the template context directly (record/oid are already
         // top-level keys), so no lodash-style 'imports' wrapping is required.

@@ -1,10 +1,9 @@
-import {CanVisit} from "./visitor/base.outline.js";
-import {FieldModelDefinitionFrame, FieldModelDefinitionOutline} from "./field-model.outline.js";
-import {FieldComponentDefinitionFrame, FieldComponentDefinitionOutline} from "./field-component.outline.js";
-import {FormModesConfig} from "./shared.outline.js";
-import {FieldLayoutDefinitionFrame, FieldLayoutDefinitionOutline} from "./field-layout.outline.js";
-import {ComponentClassNamesType, LayoutClassNamesType, ModelClassNamesType} from "./dictionary.model.js";
-
+import { CanVisit } from './visitor/base.outline.js';
+import { FieldModelDefinitionFrame, FieldModelDefinitionOutline } from './field-model.outline.js';
+import { FieldComponentDefinitionFrame, FieldComponentDefinitionOutline } from './field-component.outline.js';
+import { FormModesConfig } from './shared.outline.js';
+import { FieldLayoutDefinitionFrame, FieldLayoutDefinitionOutline } from './field-layout.outline.js';
+import { ComponentClassNamesType, LayoutClassNamesType, ModelClassNamesType } from './dictionary.model.js';
 
 /**
  * The kinds of conditions available for expressions.
@@ -18,12 +17,12 @@ import {ComponentClassNamesType, LayoutClassNamesType, ModelClassNamesType} from
  * @see FormExpressionsConfigFrame.conditionKind
  */
 export const ExpressionsConditionKind = {
-    JSONPointer: "jsonpointer",
-    JSONata: "jsonata",
-    JSONataQuery: "jsonata_query",
+  JSONPointer: 'jsonpointer',
+  JSONata: 'jsonata',
+  JSONataQuery: 'jsonata_query',
 } as const;
 
-export type ExpressionsConditionKindType = typeof ExpressionsConditionKind[keyof typeof ExpressionsConditionKind];
+export type ExpressionsConditionKindType = (typeof ExpressionsConditionKind)[keyof typeof ExpressionsConditionKind];
 
 /**
  * The shared properties for an expression config.
@@ -34,28 +33,28 @@ export type ExpressionsConditionKindType = typeof ExpressionsConditionKind[keyof
  * - 'operation' and 'template': Must specify one of these.
  */
 interface FormExpressionsBaseConfigFrame {
-    /**
-     * The JSONata template or customised JSONPointer string that resolves to a boolean indicating whether to execute the expression. If unspecified, the expression always executes.
-     */
-    condition?: string;
-    /**
-     * The kind of condition to use.
-     */
-    conditionKind?: ExpressionsConditionKindType;
-    /**
-     * Indicates whether the expression has a template defined. Set when template is stripped prior to sending to client.
-     */
-    hasTemplate?: boolean;
-    /**
-     * Optional flag to indicate whether the expression will run when the form is ready. Defaults to true.
-     */
-    runOnFormReady?: boolean;
+  /**
+   * The JSONata template or customised JSONPointer string that resolves to a boolean indicating whether to execute the expression. If unspecified, the expression always executes.
+   */
+  condition?: string;
+  /**
+   * The kind of condition to use.
+   */
+  conditionKind?: ExpressionsConditionKindType;
+  /**
+   * Indicates whether the expression has a template defined. Set when template is stripped prior to sending to client.
+   */
+  hasTemplate?: boolean;
+  /**
+   * Optional flag to indicate whether the expression will run when the form is ready. Defaults to true.
+   */
+  runOnFormReady?: boolean;
 }
 
 /**
  * An expression that requires the operation.
  */
-interface FormExpressionsOperationConfigFrame  {
+interface FormExpressionsOperationConfigFrame {
   /**
    * The name of the entry in the `operations` dictionary to execute.
    * Must be provided.
@@ -84,7 +83,7 @@ interface FormExpressionsTemplateConfigFrame {
   operation?: string;
 }
 
-export const FormExpressionsTargetModelValue = "model.value" as const;
+export const FormExpressionsTargetModelValue = 'model.value' as const;
 type FormExpressionsTargetModelValueType = typeof FormExpressionsTargetModelValue;
 interface FormExpressionsTargetModelValueConfigFrame {
   /**
@@ -93,7 +92,7 @@ interface FormExpressionsTargetModelValueConfigFrame {
   target: FormExpressionsTargetModelValueType;
 }
 
-export const FormExpressionsTargetModelDisabled = "model.disabled" as const;
+export const FormExpressionsTargetModelDisabled = 'model.disabled' as const;
 type FormExpressionsTargetModelDisabledType = typeof FormExpressionsTargetModelDisabled;
 interface FormExpressionsTargetModelDisabledConfigFrame {
   /**
@@ -102,7 +101,7 @@ interface FormExpressionsTargetModelDisabledConfigFrame {
   target: FormExpressionsTargetModelDisabledType;
 }
 
-export const FormExpressionsTargetLayoutPrefix = "layout." as const;
+export const FormExpressionsTargetLayoutPrefix = 'layout.' as const;
 type FormExpressionsTargetLayoutPrefixType = typeof FormExpressionsTargetLayoutPrefix;
 type FormExpressionsTargetLayoutPropertyType = `${FormExpressionsTargetLayoutPrefixType}${string}`;
 interface FormExpressionsTargetLayoutConfigFrame {
@@ -112,7 +111,7 @@ interface FormExpressionsTargetLayoutConfigFrame {
   target: FormExpressionsTargetLayoutPropertyType;
 }
 
-export const FormExpressionsTargetComponentPrefix = "component." as const;
+export const FormExpressionsTargetComponentPrefix = 'component.' as const;
 type FormExpressionsTargetComponentPrefixType = typeof FormExpressionsTargetComponentPrefix;
 type FormExpressionsTargetComponentPropertyType = `${FormExpressionsTargetComponentPrefixType}${string}`;
 interface FormExpressionsTargetComponentConfigFrame {
@@ -122,7 +121,7 @@ interface FormExpressionsTargetComponentConfigFrame {
   target: FormExpressionsTargetComponentPropertyType;
 }
 
-export const FormExpressionsTargetFieldVisible = "field.visible" as const;
+export const FormExpressionsTargetFieldVisible = 'field.visible' as const;
 type FormExpressionsTargetFieldVisibleType = typeof FormExpressionsTargetFieldVisible;
 interface FormExpressionsTargetFieldVisibleConfigFrame {
   /**
@@ -130,7 +129,7 @@ interface FormExpressionsTargetFieldVisibleConfigFrame {
    */
   target: FormExpressionsTargetFieldVisibleType;
 }
-export const FormExpressionsTargetFieldDisabled = "field.disabled" as const;
+export const FormExpressionsTargetFieldDisabled = 'field.disabled' as const;
 type FormExpressionsTargetFieldDisabledType = typeof FormExpressionsTargetFieldDisabled;
 interface FormExpressionsTargetFieldDisabledConfigFrame {
   /**
@@ -139,7 +138,7 @@ interface FormExpressionsTargetFieldDisabledConfigFrame {
   target: FormExpressionsTargetFieldDisabledType;
 }
 
-export const FormExpressionsTargetValidationGroups = "form.enabledValidationGroups" as const;
+export const FormExpressionsTargetValidationGroups = 'form.enabledValidationGroups' as const;
 type FormExpressionsTargetValidationGroupsType = typeof FormExpressionsTargetValidationGroups;
 interface FormExpressionsTargetValidationGroupsConfigFrame {
   /**
@@ -168,82 +167,81 @@ export type FormExpressionsTargetType =
  * Expression with either operation or template and no target.
  */
 
-export interface FormExpressionsOperationNoTargetConfigFrame extends FormExpressionsBaseConfigFrame, FormExpressionsOperationConfigFrame {
-}
+export interface FormExpressionsOperationNoTargetConfigFrame
+  extends FormExpressionsBaseConfigFrame, FormExpressionsOperationConfigFrame {}
 
-export interface FormExpressionsTemplateNoTargetConfigFrame extends FormExpressionsBaseConfigFrame, FormExpressionsTemplateConfigFrame {
-}
+export interface FormExpressionsTemplateNoTargetConfigFrame
+  extends FormExpressionsBaseConfigFrame, FormExpressionsTemplateConfigFrame {}
 
 /*
  * Expression with either operation or template and model.value target.
  */
 
-export interface FormExpressionsOperationModelValueConfigFrame extends FormExpressionsOperationNoTargetConfigFrame, FormExpressionsTargetModelValueConfigFrame {
-}
+export interface FormExpressionsOperationModelValueConfigFrame
+  extends FormExpressionsOperationNoTargetConfigFrame, FormExpressionsTargetModelValueConfigFrame {}
 
-export interface FormExpressionsTemplateModelValueConfigFrame extends FormExpressionsTemplateNoTargetConfigFrame, FormExpressionsTargetModelValueConfigFrame {
-}
+export interface FormExpressionsTemplateModelValueConfigFrame
+  extends FormExpressionsTemplateNoTargetConfigFrame, FormExpressionsTargetModelValueConfigFrame {}
 
 /*
  * Expression with either operation or template and model.disabled target.
  */
 
-export interface FormExpressionsOperationModelDisabledConfigFrame extends FormExpressionsOperationNoTargetConfigFrame, FormExpressionsTargetModelDisabledConfigFrame {
-}
+export interface FormExpressionsOperationModelDisabledConfigFrame
+  extends FormExpressionsOperationNoTargetConfigFrame, FormExpressionsTargetModelDisabledConfigFrame {}
 
-export interface FormExpressionsTemplateModelDisabledConfigFrame extends FormExpressionsTemplateNoTargetConfigFrame, FormExpressionsTargetModelDisabledConfigFrame {
-}
+export interface FormExpressionsTemplateModelDisabledConfigFrame
+  extends FormExpressionsTemplateNoTargetConfigFrame, FormExpressionsTargetModelDisabledConfigFrame {}
 
 /*
  * Expression with either operation or template and layout.* target.
  */
 
-export interface FormExpressionsOperationLayoutConfigFrame extends FormExpressionsOperationNoTargetConfigFrame, FormExpressionsTargetLayoutConfigFrame {
-}
+export interface FormExpressionsOperationLayoutConfigFrame
+  extends FormExpressionsOperationNoTargetConfigFrame, FormExpressionsTargetLayoutConfigFrame {}
 
-export interface FormExpressionsTemplateLayoutConfigFrame extends FormExpressionsTemplateNoTargetConfigFrame, FormExpressionsTargetLayoutConfigFrame {
-}
+export interface FormExpressionsTemplateLayoutConfigFrame
+  extends FormExpressionsTemplateNoTargetConfigFrame, FormExpressionsTargetLayoutConfigFrame {}
 
 /*
  * Expression with either operation or template and component.* target.
  */
 
-export interface FormExpressionsOperationComponentConfigFrame extends FormExpressionsOperationNoTargetConfigFrame, FormExpressionsTargetComponentConfigFrame {
-}
+export interface FormExpressionsOperationComponentConfigFrame
+  extends FormExpressionsOperationNoTargetConfigFrame, FormExpressionsTargetComponentConfigFrame {}
 
-export interface FormExpressionsTemplateComponentConfigFrame extends FormExpressionsTemplateNoTargetConfigFrame, FormExpressionsTargetComponentConfigFrame {
-}
+export interface FormExpressionsTemplateComponentConfigFrame
+  extends FormExpressionsTemplateNoTargetConfigFrame, FormExpressionsTargetComponentConfigFrame {}
 
 /*
  * Expression with either operation or template and field.visible target.
  */
 
-export interface FormExpressionsOperationFieldVisibleConfigFrame extends FormExpressionsOperationNoTargetConfigFrame, FormExpressionsTargetFieldVisibleConfigFrame {
-}
+export interface FormExpressionsOperationFieldVisibleConfigFrame
+  extends FormExpressionsOperationNoTargetConfigFrame, FormExpressionsTargetFieldVisibleConfigFrame {}
 
-export interface FormExpressionsTemplateFieldVisibleConfigFrame extends FormExpressionsTemplateNoTargetConfigFrame, FormExpressionsTargetFieldVisibleConfigFrame {
-}
+export interface FormExpressionsTemplateFieldVisibleConfigFrame
+  extends FormExpressionsTemplateNoTargetConfigFrame, FormExpressionsTargetFieldVisibleConfigFrame {}
 
 /*
  * Expression with either operation or template and field.disabled target.
  */
 
-export interface FormExpressionsOperationFieldDisabledConfigFrame extends FormExpressionsOperationNoTargetConfigFrame, FormExpressionsTargetFieldDisabledConfigFrame {
-}
+export interface FormExpressionsOperationFieldDisabledConfigFrame
+  extends FormExpressionsOperationNoTargetConfigFrame, FormExpressionsTargetFieldDisabledConfigFrame {}
 
-export interface FormExpressionsTemplateFieldDisabledConfigFrame extends FormExpressionsTemplateNoTargetConfigFrame, FormExpressionsTargetFieldDisabledConfigFrame {
-}
+export interface FormExpressionsTemplateFieldDisabledConfigFrame
+  extends FormExpressionsTemplateNoTargetConfigFrame, FormExpressionsTargetFieldDisabledConfigFrame {}
 
 /*
  * Expression with either operation or template and form.enabledValidationGroups target.
  */
 
-export interface FormExpressionsOperationValidationGroupsConfigFrame extends FormExpressionsOperationNoTargetConfigFrame, FormExpressionsTargetValidationGroupsConfigFrame {
-}
+export interface FormExpressionsOperationValidationGroupsConfigFrame
+  extends FormExpressionsOperationNoTargetConfigFrame, FormExpressionsTargetValidationGroupsConfigFrame {}
 
-export interface FormExpressionsTemplateValidationGroupsConfigFrame extends FormExpressionsTemplateNoTargetConfigFrame, FormExpressionsTargetValidationGroupsConfigFrame {
-}
-
+export interface FormExpressionsTemplateValidationGroupsConfigFrame
+  extends FormExpressionsTemplateNoTargetConfigFrame, FormExpressionsTargetValidationGroupsConfigFrame {}
 
 /**
  * The available form expression configuration structures.
@@ -264,163 +262,156 @@ export type FormExpressionsOptionsConfigFrame =
   | FormExpressionsOperationFieldDisabledConfigFrame
   | FormExpressionsTemplateFieldDisabledConfigFrame
   | FormExpressionsOperationValidationGroupsConfigFrame
-  | FormExpressionsTemplateValidationGroupsConfigFrame
-;
+  | FormExpressionsTemplateValidationGroupsConfigFrame;
 
 /**
  * The expressions for a component.
  */
 export interface FormExpressionsConfigFrame {
-    /**
-     * The unique short name of the expression.
-     */
-    name: string;
-    /**
-     * A description of the expression.
-     */
-    description?: string;
-    /**
-     * The configuration for the expression.
-     */
-    config: FormExpressionsOptionsConfigFrame;
+  /**
+   * The unique short name of the expression.
+   */
+  name: string;
+  /**
+   * A description of the expression.
+   */
+  description?: string;
+  /**
+   * The configuration for the expression.
+   */
+  config: FormExpressionsOptionsConfigFrame;
 }
 
-export interface FormExpressionsConfigOutline extends FormExpressionsConfigFrame {
-
-}
+export interface FormExpressionsConfigOutline extends FormExpressionsConfigFrame {}
 
 export interface FormConstraintConfigFrame {
-    /**
-     * The current user must fulfill these authorization constraints.
-     * This is only available on the server side.
-     * These are checked first.
-     */
-    authorization?: FormConstraintAuthorizationConfigFrame;
-    /**
-     * This form field is included when the displayed form is in one of these modes.
-     * If this is not specified, the form field will be included in all modes.
-     */
-    allowModes?: FormModesConfig[];
+  /**
+   * The current user must fulfill these authorization constraints.
+   * This is only available on the server side.
+   * These are checked first.
+   */
+  authorization?: FormConstraintAuthorizationConfigFrame;
+  /**
+   * This form field is included when the displayed form is in one of these modes.
+   * If this is not specified, the form field will be included in all modes.
+   */
+  allowModes?: FormModesConfig[];
 }
 
 export interface FormConstraintConfigOutline extends FormConstraintConfigFrame {
-    authorization?: FormConstraintAuthorizationConfigOutline;
+  authorization?: FormConstraintAuthorizationConfigOutline;
 }
 
 export interface FormConstraintAuthorizationConfigFrame {
-    /**
-     * The current user must have at least one of these roles for the form field to be included.
-     *
-     * e.g. allowRoles: ['Admin', 'Librarians'],
-     */
-    allowRoles?: string[];
-    /**
-     * The form field will be excluded if the current user has any of these roles.
-     *
-     * e.g. denyRoles: ['Admin', 'Librarians'],
-     */
-    denyRoles?: string[];
+  /**
+   * The current user must have at least one of these roles for the form field to be included.
+   *
+   * e.g. allowRoles: ['Admin', 'Librarians'],
+   */
+  allowRoles?: string[];
+  /**
+   * The form field will be excluded if the current user has any of these roles.
+   *
+   * e.g. denyRoles: ['Admin', 'Librarians'],
+   */
+  denyRoles?: string[];
 }
 
-export interface FormConstraintAuthorizationConfigOutline extends FormConstraintAuthorizationConfigFrame {
-
-}
+export interface FormConstraintAuthorizationConfigOutline extends FormConstraintAuthorizationConfigFrame {}
 
 /**
  * The classes to transform to for each item that requires a class.
  */
 export type FormOverrideModeClassesConfig = {
-    component?: ComponentClassNamesType;
-    model?: ModelClassNamesType;
-    layout?: LayoutClassNamesType;
-    /**
-     * When the mode's transform produces a ContentComponent, this Handlebars template replaces the generated one.
-     * It renders with the client content-component context (`content` = the field's pruned value, plus `formData`,
-     * `branding`, `portal`, `oid`, `workflow`). The transformed component is made visible so edit-mode visibility
-     * defaults do not suppress the custom view. A layout hidden for edit mode is shown when transformed content is
-     * non-empty and remains hidden when it is empty. It is ignored when no transform to ContentComponent occurs.
-     */
-    template?: string;
-}
+  component?: ComponentClassNamesType;
+  model?: ModelClassNamesType;
+  layout?: LayoutClassNamesType;
+  /**
+   * When the mode's transform produces a ContentComponent, this Handlebars template replaces the generated one.
+   * It renders with the client content-component context (`content` = the field's pruned value, plus `formData`,
+   * `branding`, `portal`, `oid`, `workflow`). The transformed component is made visible so edit-mode visibility
+   * defaults do not suppress the custom view. A layout hidden for edit mode is shown when transformed content is
+   * non-empty and remains hidden when it is empty. It is ignored when no transform to ContentComponent occurs.
+   */
+  template?: string;
+};
 
 /**
  * The form mode to class name mapping.
  */
 export type FormOverrideModesClassConfig = Partial<{
-    /**
-     * Optional entries where the key is a form mode,
-     * and the value is the class to use for each item that requires a class.
-     */
-    [key in FormModesConfig]: FormOverrideModeClassesConfig;
+  /**
+   * Optional entries where the key is a form mode,
+   * and the value is the class to use for each item that requires a class.
+   */
+  [key in FormModesConfig]: FormOverrideModeClassesConfig;
 }>;
 
 /**
  * The available options for overriding the form config.
  */
 export interface FormOverrideConfigFrame {
-    /**
-     * Replace the form component name property value with the value of this property.
-     */
-    replaceName?: string;
+  /**
+   * Replace the form component name property value with the value of this property.
+   */
+  replaceName?: string;
 
-    /**
-     * When the form mode is the object key (one of the form modes), set the class as per the value object.
-     */
-    formModeClasses?: FormOverrideModesClassConfig;
+  /**
+   * When the form mode is the object key (one of the form modes), set the class as per the value object.
+   */
+  formModeClasses?: FormOverrideModesClassConfig;
 
-    /**
-     * The name of the reusable form config to insert in place of this element.
-     */
-    reusableFormName?: string;
+  /**
+   * The name of the reusable form config to insert in place of this element.
+   */
+  reusableFormName?: string;
 }
 
-export interface FormOverrideConfigOutline extends FormOverrideConfigFrame {
-
-}
+export interface FormOverrideConfigOutline extends FormOverrideConfigFrame {}
 
 /**
  * The form component interface that provides typing for the object literal and schema.
  */
 export interface FormComponentDefinitionFrame {
-    /**
-     * top-level field name, applies to field and the component, etc.
-     */
-    name: string;
-    /**
-     * The definition of the model that backs the form field.
-     */
-    model?: FieldModelDefinitionFrame<unknown>;
-    /**
-     * The definition of the client-side component for the form field.
-     */
-    component: FieldComponentDefinitionFrame;
-    /**
-     * The definition of the client-side layout for this form field.
-     */
-    layout?: FieldLayoutDefinitionFrame;
-    /**
-     * A record with string keys and expression template values for defining expressions.
-     */
-    expressions?: FormExpressionsConfigFrame[];
-    /**
-     * For a custom form component definition, module defines where to find the definition.
-     */
-    module?: string;
-    /**
-     * Constraints / prerequisites for this component to be included in the form definition.
-     */
-    constraints?: FormConstraintConfigFrame;
-    /**
-     * Optional ways to extend or replace parts of the form config.
-     */
-    overrides?: FormOverrideConfigFrame;
+  /**
+   * top-level field name, applies to field and the component, etc.
+   */
+  name: string;
+  /**
+   * The definition of the model that backs the form field.
+   */
+  model?: FieldModelDefinitionFrame<unknown>;
+  /**
+   * The definition of the client-side component for the form field.
+   */
+  component: FieldComponentDefinitionFrame;
+  /**
+   * The definition of the client-side layout for this form field.
+   */
+  layout?: FieldLayoutDefinitionFrame;
+  /**
+   * A record with string keys and expression template values for defining expressions.
+   */
+  expressions?: FormExpressionsConfigFrame[];
+  /**
+   * For a custom form component definition, module defines where to find the definition.
+   */
+  module?: string;
+  /**
+   * Constraints / prerequisites for this component to be included in the form definition.
+   */
+  constraints?: FormConstraintConfigFrame;
+  /**
+   * Optional ways to extend or replace parts of the form config.
+   */
+  overrides?: FormOverrideConfigFrame;
 }
 
 export interface FormComponentDefinitionOutline extends FormComponentDefinitionFrame, CanVisit {
-    model?: FieldModelDefinitionOutline<unknown>;
-    component: FieldComponentDefinitionOutline;
-    layout?: FieldLayoutDefinitionOutline;
-    expressions?: FormExpressionsConfigOutline[];
-    constraints?: FormConstraintConfigOutline;
-    overrides?: FormOverrideConfigOutline;
+  model?: FieldModelDefinitionOutline<unknown>;
+  component: FieldComponentDefinitionOutline;
+  layout?: FieldLayoutDefinitionOutline;
+  expressions?: FormExpressionsConfigOutline[];
+  constraints?: FormConstraintConfigOutline;
+  overrides?: FormOverrideConfigOutline;
 }

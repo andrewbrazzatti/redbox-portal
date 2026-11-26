@@ -25,6 +25,7 @@ export function installStorageRecordMock() {
       return result ?? [];
     },
   };
-  stubModule(runtime, 'getStorageRepositories')
-    .returns({ records } as unknown as ReturnType<typeof runtime.getStorageRepositories>);
+  stubModule(runtime, 'getStorageRepositories').returns({ records } as unknown as ReturnType<
+    typeof runtime.getStorageRepositories
+  >);
 }

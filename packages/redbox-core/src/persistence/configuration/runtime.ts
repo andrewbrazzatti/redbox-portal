@@ -6,9 +6,7 @@ const group = definePersistenceGroup<ConfigurationRepositories>('configuration',
   const { inspectConfigurationPersistence } = await import('./preflight.js');
   const { requirePersistenceIndex } = await import('../indexes.js');
   (await inspectConfigurationPersistence(app)).forEach(requirePersistenceIndex);
-  const {
-    prismaConfigurationRepositories,
-  } = await import('./PrismaConfigurationRepositories.js');
+  const { prismaConfigurationRepositories } = await import('./PrismaConfigurationRepositories.js');
   const repositories: ConfigurationRepositories = prismaConfigurationRepositories(await prismaDatabase(app, 'mongodb'));
   return repositories;
 });

@@ -336,15 +336,7 @@ export async function script(native: boolean, settings: Settings, realClock = fa
   }
 }
 export type Method =
-  | 'read'
-  | 'modify'
-  | 'save'
-  | 'reload'
-  | 'touch'
-  | 'resetMaxAge'
-  | 'regenerate'
-  | 'destroy'
-  | 'options';
+  'read' | 'modify' | 'save' | 'reload' | 'touch' | 'resetMaxAge' | 'regenerate' | 'destroy' | 'options';
 export interface Driver {
   snapshot(): {
     id: string | null;

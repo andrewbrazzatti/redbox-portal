@@ -165,7 +165,10 @@ import {
   PublishDataLocationRefreshFieldComponentDefinitionOutline,
   PublishDataLocationRefreshFormComponentDefinitionOutline,
 } from '../component/publish-data-location-refresh.outline.js';
-import { RelatedObjectDataFieldComponentDefinitionOutline, RelatedObjectDataFormComponentDefinitionOutline } from '../component/related-object-data.outline.js';
+import {
+  RelatedObjectDataFieldComponentDefinitionOutline,
+  RelatedObjectDataFormComponentDefinitionOutline,
+} from '../component/related-object-data.outline.js';
 
 /**
  * The form config visitor definition.
@@ -208,11 +211,15 @@ export abstract class FormConfigVisitor implements FormConfigVisitorOutline {
     await this.notImplemented();
   }
 
-  async visitRelatedObjectDataFieldComponentDefinition(item: RelatedObjectDataFieldComponentDefinitionOutline): Promise<void> {
+  async visitRelatedObjectDataFieldComponentDefinition(
+    item: RelatedObjectDataFieldComponentDefinitionOutline
+  ): Promise<void> {
     await this.notImplemented();
   }
 
-  async visitRelatedObjectDataFormComponentDefinition(item: RelatedObjectDataFormComponentDefinitionOutline): Promise<void> {
+  async visitRelatedObjectDataFormComponentDefinition(
+    item: RelatedObjectDataFormComponentDefinitionOutline
+  ): Promise<void> {
     await this.notImplemented();
   }
 

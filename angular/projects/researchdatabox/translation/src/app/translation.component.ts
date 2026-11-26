@@ -11,8 +11,14 @@ import { TiptapEditorDirective } from 'ngx-tiptap';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ConfigService, TranslationService as PortalTranslationService } from '@researchdatabox/portal-ng-common';
 import { getTranslationHtmlClasses } from '@researchdatabox/sails-ng-common';
-import { restoreTranslationTableSections, sanitizeTranslationEditorHtml, translationPresentationExtensions, translationTableView,
-  TranslationTableHeader, TranslationTableCell } from './translation-html';
+import {
+  restoreTranslationTableSections,
+  sanitizeTranslationEditorHtml,
+  translationPresentationExtensions,
+  translationTableView,
+  TranslationTableHeader,
+  TranslationTableCell,
+} from './translation-html';
 
 type TranslationContentFormat = 'plain' | 'html';
 
@@ -32,460 +38,519 @@ type TranslationEditorMode = 'rich' | 'text' | 'html';
   imports: [CommonModule, FormsModule, HttpClientModule, TiptapEditorDirective],
   templateUrl: './translation.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: [`
-    :host { display: block; }
+  styles: [
+    `
+      :host {
+        display: block;
+      }
 
-    /* PANEL CARD — mirrors vocab-panel-card */
-    .tx-panel-card {
-      background-color: #fff;
-      border-color: #d6dbe1;
-    }
-    .tx-panel-card .panel-heading {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-    .tx-panel-card .panel-heading .text-muted {
-      color: inherit !important;
-      opacity: 0.9;
-    }
-    .tx-panel-card .btn {
-      border-radius: 0;
-    }
-    .tx-panel-card .btn .fa {
-      margin-right: 0.4rem;
-    }
-    .tx-action-row {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-    }
+      /* PANEL CARD — mirrors vocab-panel-card */
+      .tx-panel-card {
+        background-color: #fff;
+        border-color: #d6dbe1;
+      }
+      .tx-panel-card .panel-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      .tx-panel-card .panel-heading .text-muted {
+        color: inherit !important;
+        opacity: 0.9;
+      }
+      .tx-panel-card .btn {
+        border-radius: 0;
+      }
+      .tx-panel-card .btn .fa {
+        margin-right: 0.4rem;
+      }
+      .tx-action-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+      }
 
-    /* FILTER ROW */
-    .tx-filters { margin-bottom: 1rem; }
-    .tx-filters label {
-      margin-top: 0;
-      font-size: 14px;
-      font-weight: 700;
-      letter-spacing: 0;
-    }
-    .tx-filters .form-control {
-      min-height: 44px;
-      height: auto;
-      padding: 0.55rem 0.75rem;
-      font-size: 16px;
-      line-height: 1.35;
-    }
-    .tx-editing-language {
-      display: flex;
-      align-items: stretch;
-      gap: 0.75rem;
-    }
-    .tx-editing-language select {
-      min-width: 0;
-      flex: 1 1 260px;
-    }
-    .tx-display-name-btn {
-      flex: 0 0 auto;
-      white-space: nowrap;
-      min-height: 44px;
-      padding-left: 0.85rem;
-      padding-right: 0.85rem;
-    }
-    .tx-filters .btn-group .btn-light {
-      border-color: #ced4da;
-    }
-
-    /* SEARCH INPUT WITH ICON */
-    .tx-search-wrap { position: relative; }
-    .tx-search-wrap .fa-search {
-      position: absolute;
-      left: 0.8rem;
-      top: 50%;
-      transform: translateY(-50%);
-      color: #6c757d;
-      font-size: 0.95rem;
-      pointer-events: none;
-    }
-    .tx-search-wrap input.form-control {
-      padding-left: 2.25rem;
-      padding-right: 2.2rem;
-    }
-    .tx-search-wrap .tx-search-clear {
-      position: absolute;
-      right: 0.35rem;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 22px;
-      height: 22px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border: none;
-      background: transparent;
-      color: #6c757d;
-      cursor: pointer;
-      border-radius: 50%;
-      padding: 0;
-    }
-    .tx-search-wrap .tx-search-clear:hover {
-      background: #e9ecef;
-      color: #212529;
-    }
-
-    /* STATS BADGES */
-    .tx-stat-badges .badge-light {
-      border: 1px solid #d4d9de;
-    }
-
-    /* LANGUAGE CHIPS */
-    .tx-lang-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 0.7rem;
-    }
-    .tx-lang-chip {
-      position: relative;
-      display: flex;
-      align-items: center;
-      gap: 0.55rem;
-      min-height: 48px;
-      padding: 0.65rem 0.85rem;
-      border: 1px solid #ced4da;
-      border-radius: 4px;
-      cursor: pointer;
-      background: #fff;
-      transition: border-color 120ms ease, background 120ms ease;
-      user-select: none;
-      margin: 0;
-    }
-    .tx-lang-chip:hover {
-      border-color: #6c757d;
-      background: #f8f9fa;
-    }
-    .tx-lang-chip__input {
-      position: absolute;
-      opacity: 0;
-      pointer-events: none;
-      width: 1px;
-      height: 1px;
-    }
-    .tx-lang-chip__input:focus-visible + .tx-lang-chip__code {
-      outline: 2px solid #b1101a;
-      outline-offset: 2px;
-    }
-    .tx-lang-chip .badge {
-      min-width: 48px;
-      padding: 0.35rem 0.6rem;
-      font-size: 13px;
-      letter-spacing: 0;
-    }
-    .tx-lang-chip__name {
-      flex: 1 1 auto;
-      font-size: 16px;
-      color: #2f353a;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .tx-lang-chip__check {
-      color: #b1101a;
-      opacity: 0;
-      transition: opacity 120ms ease;
-      font-size: 1rem;
-    }
-    .tx-lang-chip--on {
-      border-color: #b1101a;
-      background: #fff5f5;
-    }
-    .tx-lang-chip--on .tx-lang-chip__check { opacity: 1; }
-    .tx-lang-chip--on .tx-lang-chip__name { color: #1f1f1f; font-weight: 600; }
-
-    /* DATA TABLE — mirrors vocab-data-table */
-    .tx-table-wrap {
-      width: 100%;
-      overflow-x: auto;
-      border: 1px solid #d6dbe1;
-      border-radius: 4px;
-      background: #fff;
-    }
-    .tx-data-table {
-      width: 100%;
-      min-width: 720px;
-      border-collapse: collapse;
-      border-spacing: 0;
-      table-layout: fixed;
-    }
-    .tx-data-table .tx-col-cat { width: 18%; }
-    .tx-data-table .tx-col-key { width: 28%; }
-    .tx-data-table .tx-col-val { width: auto; }
-    .tx-data-table .tx-col-act { width: 110px; }
-    .tx-data-table thead { background: #f8f9fa; }
-    .tx-data-table th,
-    .tx-data-table td {
-      padding: 0.65rem 0.7rem;
-      border-bottom: 1px solid #e5e8eb;
-      vertical-align: middle;
-      color: #2f353a;
-    }
-    .tx-data-table th {
-      font-size: 14px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0;
-      color: #59626b;
-      text-align: left;
-    }
-    .tx-data-table tbody tr:hover { background: #f8fbff; }
-    .tx-data-table .text-right { text-align: right; }
-    .tx-data-table code {
-      color: #4b5560;
-      background: transparent;
-      padding: 0;
-      font-size: 0.92em;
-    }
-    .tx-data-table .action-button + .action-button { margin-left: 0.5rem; }
-    .tx-data-table .action-button {
-      border-radius: 0;
-    }
-    .tx-data-table .action-button .fa {
-      margin-right: 0.35rem;
-    }
-    .tx-data-table .tx-cell-val {
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      word-break: break-word;
-      line-height: 1.45;
-    }
-    .tx-data-table .tx-empty-cell {
-      text-align: center;
-      padding: 1.5rem 0.6rem;
-    }
-
-    /* SORT BUTTONS */
-    .tx-sort {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      padding: 0;
-      font: inherit;
-      letter-spacing: inherit;
-      text-transform: inherit;
-      color: inherit;
-      background: none;
-      border: none;
-      cursor: pointer;
-    }
-    .tx-sort:hover { color: #212529; }
-    .tx-sort__icon { font-size: 0.7rem; color: #adb5bd; }
-    .tx-sort[aria-sort] { color: #212529; }
-    .tx-sort[aria-sort] .tx-sort__icon { color: #b1101a; }
-
-    @media (max-width: 767.98px) {
+      /* FILTER ROW */
+      .tx-filters {
+        margin-bottom: 1rem;
+      }
+      .tx-filters label {
+        margin-top: 0;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0;
+      }
+      .tx-filters .form-control {
+        min-height: 44px;
+        height: auto;
+        padding: 0.55rem 0.75rem;
+        font-size: 16px;
+        line-height: 1.35;
+      }
       .tx-editing-language {
-        flex-direction: column;
+        display: flex;
+        align-items: stretch;
+        gap: 0.75rem;
+      }
+      .tx-editing-language select {
+        min-width: 0;
+        flex: 1 1 260px;
       }
       .tx-display-name-btn {
-        width: 100%;
+        flex: 0 0 auto;
+        white-space: nowrap;
+        min-height: 44px;
+        padding-left: 0.85rem;
+        padding-right: 0.85rem;
       }
-    }
+      .tx-filters .btn-group .btn-light {
+        border-color: #ced4da;
+      }
 
-    /* KEY HELP ICON */
-    .tx-key-help {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 18px;
-      height: 18px;
-      margin-left: 0.4rem;
-      font-size: 0.75rem;
-      color: #6c757d;
-      text-decoration: none;
-      vertical-align: middle;
-      border-radius: 50%;
-    }
-    .tx-key-help:hover { color: #b1101a; background: #f5e7e8; }
+      /* SEARCH INPUT WITH ICON */
+      .tx-search-wrap {
+        position: relative;
+      }
+      .tx-search-wrap .fa-search {
+        position: absolute;
+        left: 0.8rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6c757d;
+        font-size: 0.95rem;
+        pointer-events: none;
+      }
+      .tx-search-wrap input.form-control {
+        padding-left: 2.25rem;
+        padding-right: 2.2rem;
+      }
+      .tx-search-wrap .tx-search-clear {
+        position: absolute;
+        right: 0.35rem;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 22px;
+        height: 22px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        background: transparent;
+        color: #6c757d;
+        cursor: pointer;
+        border-radius: 50%;
+        padding: 0;
+      }
+      .tx-search-wrap .tx-search-clear:hover {
+        background: #e9ecef;
+        color: #212529;
+      }
 
-    /* MODALS — Bootstrap variants. Custom additions only. */
-    .tx-modal-key {
-      font-family: 'Consolas', 'Menlo', monospace;
-      font-size: 0.95rem;
-      background: #f1f3f5;
-      padding: 0.15rem 0.45rem;
-      border-radius: 3px;
-      color: #1f1f1f;
-    }
-    .tx-modal-desc {
-      margin: 0;
-      padding: 0.6rem 0.85rem;
-      background: #fdf2f3;
-      border-left: 3px solid #b1101a;
-      border-radius: 3px;
-      font-size: 0.92rem;
-      color: #2f353a;
-      line-height: 1.5;
-    }
+      /* STATS BADGES */
+      .tx-stat-badges .badge-light {
+        border: 1px solid #d4d9de;
+      }
 
-    /* RICH TEXT EDITOR */
-    .tx-editor-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-bottom: 0.4rem;
-    }
-    .tx-editor-mode-group {
-      display: inline-flex;
-      gap: 0.35rem;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
-    .tx-editor-mode-group .btn {
-      border-radius: 0;
-      font-size: 0.85rem;
-    }
-    .tx-editor-mode-group .btn .fa {
-      margin-right: 0.35rem;
-    }
-    .tx-toolbar-rich {
-      display: flex;
-      align-items: center;
-      gap: 0.15rem;
-      padding: 0.4rem 0.5rem;
-      background: #f8f9fa;
-      border: 1px solid #ced4da;
-      border-bottom: none;
-      border-radius: 4px 4px 0 0;
-      flex-wrap: wrap;
-    }
-    .tx-toolbar-rich--off { opacity: 0.5; pointer-events: none; }
-    .tx-toolbar-rich__divider {
-      width: 1px;
-      height: 18px;
-      background: #ced4da;
-      margin: 0 0.25rem;
-    }
-    .tx-tb-btn {
-      width: 30px;
-      height: 30px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border: 1px solid transparent;
-      border-radius: 3px;
-      background: transparent;
-      color: #2f353a;
-      cursor: pointer;
-      font-size: 0.9rem;
-      padding: 0;
-    }
-    .tx-tb-btn:hover:not(:disabled) {
-      background: #fff;
-      border-color: #ced4da;
-      color: #b1101a;
-    }
-    .tx-tb-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .tx-tb-btn:focus-visible {
-      outline: 2px solid #b1101a;
-      outline-offset: 1px;
-    }
-    .tx-rich {
-      border: 1px solid #ced4da;
-      border-radius: 0 0 4px 4px;
-      background: #fff;
-    }
-    :host ::ng-deep .tx-rich .ProseMirror {
-      min-height: 220px;
-      max-height: 50vh;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      padding: 0.85rem 1rem;
-      outline: none;
-      font-size: 1rem;
-      line-height: 1.55;
-      color: #212529;
-    }
-    :host ::ng-deep .tx-rich .ProseMirror > *:first-child { margin-top: 0; }
-    :host ::ng-deep .tx-rich .ProseMirror > *:last-child { margin-bottom: 0; }
-    :host ::ng-deep .tx-rich .ProseMirror p { margin: 0 0 0.55rem; }
-    :host ::ng-deep .tx-rich .ProseMirror h1,
-    :host ::ng-deep .tx-rich .ProseMirror h2,
-    :host ::ng-deep .tx-rich .ProseMirror h3 {
-      font-weight: 700;
-      margin: 0.85rem 0 0.45rem;
-      color: #1f1f1f;
-    }
-    :host ::ng-deep .tx-rich .ProseMirror h2 { font-size: 1.25rem; }
-    :host ::ng-deep .tx-rich .ProseMirror ul,
-    :host ::ng-deep .tx-rich .ProseMirror ol {
-      padding-left: 1.4rem;
-      margin: 0 0 0.55rem;
-    }
-    :host ::ng-deep .tx-rich .ProseMirror li { margin: 0.1rem 0; }
-    :host ::ng-deep .tx-rich .ProseMirror table {
-      width: 100%;
-      border-collapse: collapse;
-      table-layout: fixed;
-      margin: 0.6rem 0;
-    }
-    :host ::ng-deep .tx-rich .ProseMirror th,
-    :host ::ng-deep .tx-rich .ProseMirror td {
-      border: 1px solid #ced4da;
-      padding: 0.45rem 0.55rem;
-      vertical-align: top;
-    }
-    :host ::ng-deep .tx-rich .ProseMirror th:not([class]) {
-      background: #f1f3f5;
-      font-weight: 600;
-      text-align: left;
-    }
-    :host ::ng-deep .tx-rich .ProseMirror a {
-      color: #b1101a;
-      text-decoration: underline;
-    }
-    :host ::ng-deep .tx-rich .ProseMirror blockquote {
-      margin: 0.6rem 0;
-      padding-left: 0.85rem;
-      border-left: 3px solid #ced4da;
-      color: #495057;
-    }
-    :host ::ng-deep .tx-rich .ProseMirror code {
-      background: #f1f3f5;
-      padding: 0.05rem 0.3rem;
-      border-radius: 3px;
-      font-size: 0.9em;
-      font-family: 'Consolas', 'Menlo', monospace;
-    }
-    .tx-input-source {
-      width: 100%;
-      min-height: 220px;
-      padding: 0.65rem 0.85rem;
-      font-family: 'Consolas', 'Menlo', monospace;
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: #212529;
-      border: 1px solid #ced4da;
-      border-radius: 0 0 4px 4px;
-      border-top: none;
-      resize: vertical;
-    }
-    .tx-input-source--plain {
-      font-family: inherit;
-      font-size: 1rem;
-    }
-    .tx-input-source:focus {
-      outline: none;
-      border-color: #b1101a;
-      box-shadow: 0 0 0 0.15rem rgba(177, 16, 26, 0.18);
-    }
-  `]
+      /* LANGUAGE CHIPS */
+      .tx-lang-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 0.7rem;
+      }
+      .tx-lang-chip {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        min-height: 48px;
+        padding: 0.65rem 0.85rem;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        cursor: pointer;
+        background: #fff;
+        transition:
+          border-color 120ms ease,
+          background 120ms ease;
+        user-select: none;
+        margin: 0;
+      }
+      .tx-lang-chip:hover {
+        border-color: #6c757d;
+        background: #f8f9fa;
+      }
+      .tx-lang-chip__input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+        width: 1px;
+        height: 1px;
+      }
+      .tx-lang-chip__input:focus-visible + .tx-lang-chip__code {
+        outline: 2px solid #b1101a;
+        outline-offset: 2px;
+      }
+      .tx-lang-chip .badge {
+        min-width: 48px;
+        padding: 0.35rem 0.6rem;
+        font-size: 13px;
+        letter-spacing: 0;
+      }
+      .tx-lang-chip__name {
+        flex: 1 1 auto;
+        font-size: 16px;
+        color: #2f353a;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .tx-lang-chip__check {
+        color: #b1101a;
+        opacity: 0;
+        transition: opacity 120ms ease;
+        font-size: 1rem;
+      }
+      .tx-lang-chip--on {
+        border-color: #b1101a;
+        background: #fff5f5;
+      }
+      .tx-lang-chip--on .tx-lang-chip__check {
+        opacity: 1;
+      }
+      .tx-lang-chip--on .tx-lang-chip__name {
+        color: #1f1f1f;
+        font-weight: 600;
+      }
+
+      /* DATA TABLE — mirrors vocab-data-table */
+      .tx-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid #d6dbe1;
+        border-radius: 4px;
+        background: #fff;
+      }
+      .tx-data-table {
+        width: 100%;
+        min-width: 720px;
+        border-collapse: collapse;
+        border-spacing: 0;
+        table-layout: fixed;
+      }
+      .tx-data-table .tx-col-cat {
+        width: 18%;
+      }
+      .tx-data-table .tx-col-key {
+        width: 28%;
+      }
+      .tx-data-table .tx-col-val {
+        width: auto;
+      }
+      .tx-data-table .tx-col-act {
+        width: 110px;
+      }
+      .tx-data-table thead {
+        background: #f8f9fa;
+      }
+      .tx-data-table th,
+      .tx-data-table td {
+        padding: 0.65rem 0.7rem;
+        border-bottom: 1px solid #e5e8eb;
+        vertical-align: middle;
+        color: #2f353a;
+      }
+      .tx-data-table th {
+        font-size: 14px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0;
+        color: #59626b;
+        text-align: left;
+      }
+      .tx-data-table tbody tr:hover {
+        background: #f8fbff;
+      }
+      .tx-data-table .text-right {
+        text-align: right;
+      }
+      .tx-data-table code {
+        color: #4b5560;
+        background: transparent;
+        padding: 0;
+        font-size: 0.92em;
+      }
+      .tx-data-table .action-button + .action-button {
+        margin-left: 0.5rem;
+      }
+      .tx-data-table .action-button {
+        border-radius: 0;
+      }
+      .tx-data-table .action-button .fa {
+        margin-right: 0.35rem;
+      }
+      .tx-data-table .tx-cell-val {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        word-break: break-word;
+        line-height: 1.45;
+      }
+      .tx-data-table .tx-empty-cell {
+        text-align: center;
+        padding: 1.5rem 0.6rem;
+      }
+
+      /* SORT BUTTONS */
+      .tx-sort {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0;
+        font: inherit;
+        letter-spacing: inherit;
+        text-transform: inherit;
+        color: inherit;
+        background: none;
+        border: none;
+        cursor: pointer;
+      }
+      .tx-sort:hover {
+        color: #212529;
+      }
+      .tx-sort__icon {
+        font-size: 0.7rem;
+        color: #adb5bd;
+      }
+      .tx-sort[aria-sort] {
+        color: #212529;
+      }
+      .tx-sort[aria-sort] .tx-sort__icon {
+        color: #b1101a;
+      }
+
+      @media (max-width: 767.98px) {
+        .tx-editing-language {
+          flex-direction: column;
+        }
+        .tx-display-name-btn {
+          width: 100%;
+        }
+      }
+
+      /* KEY HELP ICON */
+      .tx-key-help {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 18px;
+        height: 18px;
+        margin-left: 0.4rem;
+        font-size: 0.75rem;
+        color: #6c757d;
+        text-decoration: none;
+        vertical-align: middle;
+        border-radius: 50%;
+      }
+      .tx-key-help:hover {
+        color: #b1101a;
+        background: #f5e7e8;
+      }
+
+      /* MODALS — Bootstrap variants. Custom additions only. */
+      .tx-modal-key {
+        font-family: 'Consolas', 'Menlo', monospace;
+        font-size: 0.95rem;
+        background: #f1f3f5;
+        padding: 0.15rem 0.45rem;
+        border-radius: 3px;
+        color: #1f1f1f;
+      }
+      .tx-modal-desc {
+        margin: 0;
+        padding: 0.6rem 0.85rem;
+        background: #fdf2f3;
+        border-left: 3px solid #b1101a;
+        border-radius: 3px;
+        font-size: 0.92rem;
+        color: #2f353a;
+        line-height: 1.5;
+      }
+
+      /* RICH TEXT EDITOR */
+      .tx-editor-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 0.4rem;
+      }
+      .tx-editor-mode-group {
+        display: inline-flex;
+        gap: 0.35rem;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+      .tx-editor-mode-group .btn {
+        border-radius: 0;
+        font-size: 0.85rem;
+      }
+      .tx-editor-mode-group .btn .fa {
+        margin-right: 0.35rem;
+      }
+      .tx-toolbar-rich {
+        display: flex;
+        align-items: center;
+        gap: 0.15rem;
+        padding: 0.4rem 0.5rem;
+        background: #f8f9fa;
+        border: 1px solid #ced4da;
+        border-bottom: none;
+        border-radius: 4px 4px 0 0;
+        flex-wrap: wrap;
+      }
+      .tx-toolbar-rich--off {
+        opacity: 0.5;
+        pointer-events: none;
+      }
+      .tx-toolbar-rich__divider {
+        width: 1px;
+        height: 18px;
+        background: #ced4da;
+        margin: 0 0.25rem;
+      }
+      .tx-tb-btn {
+        width: 30px;
+        height: 30px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid transparent;
+        border-radius: 3px;
+        background: transparent;
+        color: #2f353a;
+        cursor: pointer;
+        font-size: 0.9rem;
+        padding: 0;
+      }
+      .tx-tb-btn:hover:not(:disabled) {
+        background: #fff;
+        border-color: #ced4da;
+        color: #b1101a;
+      }
+      .tx-tb-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .tx-tb-btn:focus-visible {
+        outline: 2px solid #b1101a;
+        outline-offset: 1px;
+      }
+      .tx-rich {
+        border: 1px solid #ced4da;
+        border-radius: 0 0 4px 4px;
+        background: #fff;
+      }
+      :host ::ng-deep .tx-rich .ProseMirror {
+        min-height: 220px;
+        max-height: 50vh;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 0.85rem 1rem;
+        outline: none;
+        font-size: 1rem;
+        line-height: 1.55;
+        color: #212529;
+      }
+      :host ::ng-deep .tx-rich .ProseMirror > *:first-child {
+        margin-top: 0;
+      }
+      :host ::ng-deep .tx-rich .ProseMirror > *:last-child {
+        margin-bottom: 0;
+      }
+      :host ::ng-deep .tx-rich .ProseMirror p {
+        margin: 0 0 0.55rem;
+      }
+      :host ::ng-deep .tx-rich .ProseMirror h1,
+      :host ::ng-deep .tx-rich .ProseMirror h2,
+      :host ::ng-deep .tx-rich .ProseMirror h3 {
+        font-weight: 700;
+        margin: 0.85rem 0 0.45rem;
+        color: #1f1f1f;
+      }
+      :host ::ng-deep .tx-rich .ProseMirror h2 {
+        font-size: 1.25rem;
+      }
+      :host ::ng-deep .tx-rich .ProseMirror ul,
+      :host ::ng-deep .tx-rich .ProseMirror ol {
+        padding-left: 1.4rem;
+        margin: 0 0 0.55rem;
+      }
+      :host ::ng-deep .tx-rich .ProseMirror li {
+        margin: 0.1rem 0;
+      }
+      :host ::ng-deep .tx-rich .ProseMirror table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+        margin: 0.6rem 0;
+      }
+      :host ::ng-deep .tx-rich .ProseMirror th,
+      :host ::ng-deep .tx-rich .ProseMirror td {
+        border: 1px solid #ced4da;
+        padding: 0.45rem 0.55rem;
+        vertical-align: top;
+      }
+      :host ::ng-deep .tx-rich .ProseMirror th:not([class]) {
+        background: #f1f3f5;
+        font-weight: 600;
+        text-align: left;
+      }
+      :host ::ng-deep .tx-rich .ProseMirror a {
+        color: #b1101a;
+        text-decoration: underline;
+      }
+      :host ::ng-deep .tx-rich .ProseMirror blockquote {
+        margin: 0.6rem 0;
+        padding-left: 0.85rem;
+        border-left: 3px solid #ced4da;
+        color: #495057;
+      }
+      :host ::ng-deep .tx-rich .ProseMirror code {
+        background: #f1f3f5;
+        padding: 0.05rem 0.3rem;
+        border-radius: 3px;
+        font-size: 0.9em;
+        font-family: 'Consolas', 'Menlo', monospace;
+      }
+      .tx-input-source {
+        width: 100%;
+        min-height: 220px;
+        padding: 0.65rem 0.85rem;
+        font-family: 'Consolas', 'Menlo', monospace;
+        font-size: 0.9rem;
+        line-height: 1.55;
+        color: #212529;
+        border: 1px solid #ced4da;
+        border-radius: 0 0 4px 4px;
+        border-top: none;
+        resize: vertical;
+      }
+      .tx-input-source--plain {
+        font-family: inherit;
+        font-size: 1rem;
+      }
+      .tx-input-source:focus {
+        outline: none;
+        border-color: #b1101a;
+        box-shadow: 0 0 0 0.15rem rgba(177, 16, 26, 0.18);
+      }
+    `,
+  ],
 })
 export class AppComponent implements OnInit, OnDestroy {
   private svc = inject(PortalTranslationService);
@@ -587,7 +652,8 @@ export class AppComponent implements OnInit, OnDestroy {
       for (const lang of this.languages()) {
         try {
           const bundle = await this.svc.getBundle(lang.code, this.namespace);
-          if (bundle && bundle.enabled !== false) { // Default to enabled if not specified
+          if (bundle && bundle.enabled !== false) {
+            // Default to enabled if not specified
             enabledLanguages.push(lang.code);
           }
         } catch (e) {
@@ -672,7 +738,8 @@ export class AppComponent implements OnInit, OnDestroy {
       } else if (this.sortBy === 'value') {
         av = String(a.value ?? '');
         bv = String(b.value ?? '');
-      } else { // category
+      } else {
+        // category
         av = String(a.category ?? '');
         bv = String(b.category ?? '');
       }
@@ -745,14 +812,30 @@ export class AppComponent implements OnInit, OnDestroy {
     this.editValue = value;
   }
 
-  toggleBold() { this.richTextEditor?.chain().focus().toggleBold().run(); }
-  toggleItalic() { this.richTextEditor?.chain().focus().toggleItalic().run(); }
-  toggleHeading() { this.richTextEditor?.chain().focus().toggleHeading({ level: 2 }).run(); }
-  toggleBulletList() { this.richTextEditor?.chain().focus().toggleBulletList().run(); }
-  toggleOrderedList() { this.richTextEditor?.chain().focus().toggleOrderedList().run(); }
-  insertTable() { this.richTextEditor?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(); }
-  undoRichText() { this.richTextEditor?.chain().focus().undo().run(); }
-  redoRichText() { this.richTextEditor?.chain().focus().redo().run(); }
+  toggleBold() {
+    this.richTextEditor?.chain().focus().toggleBold().run();
+  }
+  toggleItalic() {
+    this.richTextEditor?.chain().focus().toggleItalic().run();
+  }
+  toggleHeading() {
+    this.richTextEditor?.chain().focus().toggleHeading({ level: 2 }).run();
+  }
+  toggleBulletList() {
+    this.richTextEditor?.chain().focus().toggleBulletList().run();
+  }
+  toggleOrderedList() {
+    this.richTextEditor?.chain().focus().toggleOrderedList().run();
+  }
+  insertTable() {
+    this.richTextEditor?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
+  }
+  undoRichText() {
+    this.richTextEditor?.chain().focus().undo().run();
+  }
+  redoRichText() {
+    this.richTextEditor?.chain().focus().redo().run();
+  }
 
   toggleLink() {
     if (!this.richTextEditor) return;
@@ -780,10 +863,15 @@ export class AppComponent implements OnInit, OnDestroy {
       this.saveError.set(false);
       const value = this.getEditorValueForSave();
       const contentFormat = this.editContentFormat;
-      const saved: unknown = await this.svc.setEntry(this.selectedLang, this.namespace, this.editKey, { value, contentFormat });
+      const saved: unknown = await this.svc.setEntry(this.selectedLang, this.namespace, this.editKey, {
+        value,
+        contentFormat,
+      });
       const savedValue = saved && typeof saved === 'object' && 'value' in saved ? saved.value : value;
       // Update local state
-      const updated = this.entries().map(e => e.key === this.editKey ? { ...e, value: savedValue, contentFormat } : e);
+      const updated = this.entries().map(e =>
+        e.key === this.editKey ? { ...e, value: savedValue, contentFormat } : e
+      );
       this.entries.set(updated);
       this.refreshDerived();
       this.destroyRichTextEditor();
@@ -864,7 +952,6 @@ export class AppComponent implements OnInit, OnDestroy {
         this.languageCreateSuccess.set(false);
         this.closeLanguageModal();
       }, 3000);
-
     } catch (e) {
       console.error('Failed to create language', e);
       this.creatingLanguage.set(false);
@@ -927,7 +1014,6 @@ export class AppComponent implements OnInit, OnDestroy {
         this.displayNameUpdateSuccess.set(false);
         this.closeDisplayNameModal();
       }, 3000);
-
     } catch (e) {
       console.error('Failed to update display name', e);
       this.updatingDisplayName.set(false);
@@ -983,7 +1069,6 @@ export class AppComponent implements OnInit, OnDestroy {
       // Refresh the languages list and available languages to get updated data
       await this.loadLanguages();
       await this.loadAvailableLanguagesFromBundles();
-
     } catch (e) {
       console.error('Failed to save language settings', e);
       this.savingLanguages.set(false);
@@ -999,7 +1084,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   // Get filtered languages for dropdown
-  getFilteredLanguages(): { code: string; displayName: string; }[] {
+  getFilteredLanguages(): { code: string; displayName: string }[] {
     return this.languages().filter(lang => this.isLanguageAvailable(lang.code));
   }
 
@@ -1058,7 +1143,9 @@ export class AppComponent implements OnInit, OnDestroy {
   private getEditorValueForSave() {
     this.syncValueFromCurrentEditor();
     if (this.editorMode === 'rich') {
-      return this.normalizeHtmlValue(this.richTextEditor ? this.exportEditorHtml(this.richTextEditor) : this.sanitizeHtml(this.editValue));
+      return this.normalizeHtmlValue(
+        this.richTextEditor ? this.exportEditorHtml(this.richTextEditor) : this.sanitizeHtml(this.editValue)
+      );
     }
     if (this.editorMode === 'html') {
       return this.sanitizeHtml(this.htmlSourceValue);
@@ -1121,10 +1208,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   private escapeHtml(value: string) {
-    return value
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
+    return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
   private unflatten(flatObj: any): any {
@@ -1160,7 +1244,11 @@ export class AppComponent implements OnInit, OnDestroy {
         const els = Array.from(document.querySelectorAll('[data-bs-toggle="tooltip"]')) as HTMLElement[];
         els.forEach(el => {
           // If a tooltip instance already exists, skip
-          try { new w.bootstrap.Tooltip(el, { container: 'body' }); } catch (_) { /* no-op */ }
+          try {
+            new w.bootstrap.Tooltip(el, { container: 'body' });
+          } catch (_) {
+            /* no-op */
+          }
         });
         return;
       }

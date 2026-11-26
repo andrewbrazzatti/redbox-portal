@@ -27,7 +27,6 @@ describe('Branding preview persistence characterization (P0)', function () {
   afterEach(async function () {
     await Promise.resolve();
     sinon.restore();
-
   });
 
   it('reads by token and deletes by string ID before returning the scoped payload', async function () {

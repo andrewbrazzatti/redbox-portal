@@ -115,7 +115,9 @@ export async function seedIntegrations(f: Fixture) {
   await brand.uploadTypefaceFace({
     branding: 'default',
     slot: 'regular',
-    bytes: await readFile(path.resolve(sourceDirectory(import.meta.dirname), '../../../../../test/bruno/test-font-regular.woff2')),
+    bytes: await readFile(
+      path.resolve(sourceDirectory(import.meta.dirname), '../../../../../test/bruno/test-font-regular.woff2')
+    ),
     originalFilename: 'regular.woff2',
     expectedDraftRevision: (await brand.getAdminState('default')).draft.revision,
     actor: admin,

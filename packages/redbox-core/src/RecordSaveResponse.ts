@@ -330,8 +330,7 @@ export function recordValidationRuntimeFacts(
 }
 
 export type PublicValidationOperationParseResult =
-  | { readonly valid: true; readonly value?: string }
-  | { readonly valid: false };
+  { readonly valid: true; readonly value?: string } | { readonly valid: false };
 
 /** Narrow and trim the public operation field before it enters save context. */
 export function parsePublicValidationOperation(value: unknown): PublicValidationOperationParseResult {
@@ -421,9 +420,7 @@ export class RecordSaveResponse extends StorageServiceResponse implements Record
       this.totalItems = source.totalItems;
       this.items = Array.isArray(source.items) ? lodash.cloneDeep(source.items) : [];
     }
-    this.outcome = this.problems.some(problem => problem.source !== 'advisory')
-      ? 'saved-with-warnings'
-      : 'saved';
+    this.outcome = this.problems.some(problem => problem.source !== 'advisory') ? 'saved-with-warnings' : 'saved';
     this.success = true;
   }
 

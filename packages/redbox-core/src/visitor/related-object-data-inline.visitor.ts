@@ -77,7 +77,9 @@ export class RelatedObjectDataInlineFormConfigVisitor extends FormConfigVisitor 
   override async visitAccordionFieldComponentDefinition(item: AccordionFieldComponentDefinitionOutline): Promise<void> {
     for (const def of item.config?.panels ?? []) await def.accept(this);
   }
-  override async visitAccordionPanelFormComponentDefinition(item: AccordionPanelFormComponentDefinitionOutline): Promise<void> {
+  override async visitAccordionPanelFormComponentDefinition(
+    item: AccordionPanelFormComponentDefinitionOutline
+  ): Promise<void> {
     await item.component.accept(this);
   }
   override async visitAccordionPanelFieldComponentDefinition(
@@ -88,13 +90,17 @@ export class RelatedObjectDataInlineFormConfigVisitor extends FormConfigVisitor 
   override async visitTabContentFormComponentDefinition(item: TabContentFormComponentDefinitionOutline): Promise<void> {
     await item.component.accept(this);
   }
-  override async visitTabContentFieldComponentDefinition(item: TabContentFieldComponentDefinitionOutline): Promise<void> {
+  override async visitTabContentFieldComponentDefinition(
+    item: TabContentFieldComponentDefinitionOutline
+  ): Promise<void> {
     for (const def of item.config?.componentDefinitions ?? []) await def.accept(this);
   }
   override async visitRepeatableFormComponentDefinition(item: RepeatableFormComponentDefinitionOutline): Promise<void> {
     await item.component.accept(this);
   }
-  override async visitRepeatableFieldComponentDefinition(item: RepeatableFieldComponentDefinitionOutline): Promise<void> {
+  override async visitRepeatableFieldComponentDefinition(
+    item: RepeatableFieldComponentDefinitionOutline
+  ): Promise<void> {
     await item.config?.elementTemplate?.accept(this);
   }
 

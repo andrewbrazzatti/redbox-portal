@@ -414,8 +414,7 @@ interface UnresolvedAuthoritativeValidationContext {
 }
 
 type AuthoritativeValidationContextResolution =
-  | ResolvedAuthoritativeValidationContext
-  | UnresolvedAuthoritativeValidationContext;
+  ResolvedAuthoritativeValidationContext | UnresolvedAuthoritativeValidationContext;
 
 type RecordContractPrivateResolutionBase = Omit<RecordContractCreateContext['resolution'], 'oid' | 'existingRecord'>;
 

@@ -50,13 +50,20 @@ describe('ConfigModels', function () {
     this.timeout(120_000);
     const models: { key: string; modelName: string; file: string }[] = ConfigModels.getConfigKeys().map(key => {
       const { modelName } = ConfigModels.getModelInfo(key);
-      return { key, modelName, file: path.join(sourceDirectory(import.meta.dirname), '../src/configmodels', modelName + '.ts') };
+      return {
+        key,
+        modelName,
+        file: path.join(sourceDirectory(import.meta.dirname), '../src/configmodels', modelName + '.ts'),
+      };
     });
     const { key, modelName } = PDFGEN_CONFIG_MODEL;
     models.push({
       key,
       modelName,
-      file: path.join(sourceDirectory(import.meta.dirname), '../../sails-hook-redbox-pdfgen/src/api/configmodels/PDFGenConfig.ts'),
+      file: path.join(
+        sourceDirectory(import.meta.dirname),
+        '../../sails-hook-redbox-pdfgen/src/api/configmodels/PDFGenConfig.ts'
+      ),
     });
     // The default TJS compiler options cannot resolve the model imports with today's dependencies.
     // Keep the old schema settings while enabling lodash interop and Puppeteer's private fields.

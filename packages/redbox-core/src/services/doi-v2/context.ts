@@ -15,7 +15,7 @@ export function createRunContext(
     correlationId: jobId ?? `${recordOid || 'record'}-${Date.now()}`,
     triggerSource,
     jobId,
-    profileName
+    profileName,
   };
 }
 
@@ -35,11 +35,14 @@ export function createBindingContext(record: DoiRecordModel, oid: string, profil
           .map(item => ({
             subject: String(item['name'] ?? item['subject'] ?? '').trim(),
             schemeUri: String(item['schemeUri'] ?? 'https://www.abs.gov.au/ausstats/abs@.nsf/0'),
-            subjectScheme: String(item['subjectScheme'] ?? 'Australian and New Zealand Standard Research Classification (ANZSRC) 2020: Fields of Research (FoR) codes'),
-            classificationCode: String(item['notation'] ?? item['classificationCode'] ?? '').trim()
+            subjectScheme: String(
+              item['subjectScheme'] ??
+                'Australian and New Zealand Standard Research Classification (ANZSRC) 2020: Fields of Research (FoR) codes'
+            ),
+            classificationCode: String(item['notation'] ?? item['classificationCode'] ?? '').trim(),
           }))
           .filter(item => item.subject !== '');
-      }
-    }
+      },
+    },
   };
 }

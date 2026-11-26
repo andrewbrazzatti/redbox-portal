@@ -263,7 +263,11 @@ export function createStorageManagerOcflStoreClass(OcflStore: OcflStoreConstruct
           // Node's toWeb abort resolves before _destroy's callback. Join that
           // callback as well so OCFL cannot release an upload still cleaning up.
           const completion = finished(writable).catch(() => {});
-          try { await writer.abort(reason); } finally { await completion; }
+          try {
+            await writer.abort(reason);
+          } finally {
+            await completion;
+          }
         },
       });
     }

@@ -2,10 +2,10 @@ const require = createRequire(import.meta.url);
 
 const collaborators: any = {};
 import { createRequire } from 'node:module';
-import {createSinonStubLogger} from "../logger.test.js";
+import { createSinonStubLogger } from '../logger.test.js';
 
 let expect: Chai.ExpectStatic;
-import("chai").then(mod => expect = mod.expect);
+import('chai').then(mod => (expect = mod.expect));
 import * as sinon from 'sinon';
 import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture } from './testHelper.js';
 
@@ -14,7 +14,13 @@ describe('NavigationService', function () {
   let NavigationService: any;
   let input: any;
   function forRequest(req: any) {
-    input.context = { isAuthenticated: req.isAuthenticated(), user: req.user, brand: collaborators.BrandingService.getBrand(), brandPortalPath: collaborators.BrandingService.getBrandAndPortalPath(), currentPath: req.path };
+    input.context = {
+      isAuthenticated: req.isAuthenticated(),
+      user: req.user,
+      brand: collaborators.BrandingService.getBrand(),
+      brandPortalPath: collaborators.BrandingService.getBrandAndPortalPath(),
+      currentPath: req.path,
+    };
     return NavigationService;
   }
 
@@ -26,26 +32,24 @@ describe('NavigationService', function () {
         appUrl: 'http://localhost:1500',
         auth: {
           defaultBrand: 'default',
-          defaultPortal: 'portal'
+          defaultPortal: 'portal',
         },
         appmode: {
           workspaces: true,
-          dataPublication: true
+          dataPublication: true,
         },
         brandingAware: sinon.stub().returns({
           menu: {
-            items: [
-              { labelKey: 'menu-home', href: '/dashboard', requiresAuth: true }
-            ],
-            showSearch: true
+            items: [{ labelKey: 'menu-home', href: '/dashboard', requiresAuth: true }],
+            showSearch: true,
           },
           homePanels: {
-            panels: []
+            panels: [],
           },
           adminSidebar: {
-            sections: []
-          }
-        })
+            sections: [],
+          },
+        }),
       },
       log: createSinonStubLogger(sinon),
     });
@@ -56,22 +60,30 @@ describe('NavigationService', function () {
     collaborators.BrandingService = {
       getBrandNameFromReq: sinon.stub().returns('default'),
       getBrand: sinon.stub().returns({ id: 'brand-1', name: 'default' }),
-      getBrandAndPortalPath: sinon.stub().returns('/default/portal')
+      getBrandAndPortalPath: sinon.stub().returns('/default/portal'),
     };
     collaborators.RolesService = {
-      getRoleByName: sinon.stub().returns({ name: 'Admin' })
+      getRoleByName: sinon.stub().returns({ name: 'Admin' }),
     };
     collaborators.UsersService = {
-      hasRole: sinon.stub().returns(true)
+      hasRole: sinon.stub().returns(true),
     };
     collaborators.TranslationService = {
-      t: sinon.stub().callsFake((key: string) => key.replace(/-/g, ' '))
+      t: sinon.stub().callsFake((key: string) => key.replace(/-/g, ' ')),
     };
 
     // Import after mocks are set up
     const { Services } = require('../../src/services/NavigationService');
-    input = { context: {}, get configuration() { return fixture.config.brandingAware(); }, appmode: fixture.config.appmode, log: fixture.log,
-      translate: (key: string) => collaborators.TranslationService.t(key), hasRole: (...args: any[]) => collaborators.UsersService.hasRole(...args) };
+    input = {
+      context: {},
+      get configuration() {
+        return fixture.config.brandingAware();
+      },
+      appmode: fixture.config.appmode,
+      log: fixture.log,
+      translate: (key: string) => collaborators.TranslationService.t(key),
+      hasRole: (...args: any[]) => collaborators.UsersService.hasRole(...args),
+    };
     NavigationService = new Services.Navigation(input);
   });
 
@@ -121,7 +133,11 @@ describe('NavigationService', function () {
       expect(config).to.have.property('sections');
       expect(config.sections).to.be.an('array');
       const analyzeSection = config.sections.find((section: any) => section.id === 'analyze');
-      expect(analyzeSection?.items).to.deep.include({ id: 'harvest-runs', labelKey: 'menu-harvest-runs', href: '/admin/harvest-runs' });
+      expect(analyzeSection?.items).to.deep.include({
+        id: 'harvest-runs',
+        labelKey: 'menu-harvest-runs',
+        href: '/admin/harvest-runs',
+      });
     });
   });
 
@@ -131,7 +147,7 @@ describe('NavigationService', function () {
         isAuthenticated: sinon.stub().returns(true),
         user: { id: 'user-1', roles: ['Admin'] },
         path: '/dashboard',
-        params: { branding: 'default', portal: 'portal' }
+        params: { branding: 'default', portal: 'portal' },
       };
 
       const result = await forRequest(mockReq).resolveMenu();
@@ -145,7 +161,7 @@ describe('NavigationService', function () {
         isAuthenticated: sinon.stub().returns(false),
         user: null,
         path: '/',
-        params: { branding: 'default', portal: 'portal' }
+        params: { branding: 'default', portal: 'portal' },
       };
 
       const result = await forRequest(mockReq).resolveMenu();
@@ -162,7 +178,7 @@ describe('NavigationService', function () {
         isAuthenticated: sinon.stub().returns(false),
         user: null,
         path: '/',
-        params: {}
+        params: {},
       };
 
       const result = await forRequest(mockReq).resolveMenu();
@@ -178,7 +194,7 @@ describe('NavigationService', function () {
         isAuthenticated: sinon.stub().returns(true),
         user: { id: 'user-1', roles: ['Admin'] },
         path: '/home',
-        params: { branding: 'default', portal: 'portal' }
+        params: { branding: 'default', portal: 'portal' },
       };
 
       const result = await forRequest(mockReq).resolveHomePanels();
@@ -197,7 +213,7 @@ describe('NavigationService', function () {
         isAuthenticated: sinon.stub().returns(false),
         user: null,
         path: '/',
-        params: {}
+        params: {},
       };
 
       try {
@@ -219,7 +235,7 @@ describe('NavigationService', function () {
         isAuthenticated: sinon.stub().returns(true),
         user: { id: 'user-1', roles: ['Admin'] },
         path: '/admin',
-        params: { branding: 'default', portal: 'portal' }
+        params: { branding: 'default', portal: 'portal' },
       };
 
       const result = await forRequest(mockReq).resolveAdminSidebar();
@@ -238,7 +254,7 @@ describe('NavigationService', function () {
         isAuthenticated: sinon.stub().returns(false),
         user: null,
         path: '/',
-        params: {}
+        params: {},
       };
 
       const result = await forRequest(mockReq).resolveAdminSidebar();

@@ -18,9 +18,16 @@
 // 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
 import { Component, Inject, ElementRef, ChangeDetectionStrategy, signal } from '@angular/core';
-import { ConfigService, LoggerService, TranslationService, ReportService, BaseComponent, HandlebarsTemplateService } from '@researchdatabox/portal-ng-common';
+import {
+  ConfigService,
+  LoggerService,
+  TranslationService,
+  ReportService,
+  BaseComponent,
+  HandlebarsTemplateService,
+} from '@researchdatabox/portal-ng-common';
 import { RecordSource } from '@researchdatabox/portal-ng-common';
-import {  RecordPropViewMetaDto, ReportDto, ReportResultDto, RecordPageDto } from '@researchdatabox/sails-ng-common';
+import { RecordPropViewMetaDto, ReportDto, ReportResultDto, RecordPageDto } from '@researchdatabox/sails-ng-common';
 import { isEmpty as _isEmpty, set as _set, map as _map } from 'lodash-es';
 import { DateTime } from 'luxon';
 /**
@@ -29,11 +36,11 @@ import { DateTime } from 'luxon';
  * Author: <a href='https://github.com/shilob' target='_blank'>Shilo B</a>
  */
 @Component({
-    selector: 'report',
-    templateUrl: './report.component.html',
-    styleUrls: ['./report.component.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    standalone: false
+  selector: 'report',
+  templateUrl: './report.component.html',
+  styleUrls: ['./report.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false,
 })
 export class ReportComponent extends BaseComponent implements RecordSource {
   datePickerPlaceHolder: string = '';
@@ -42,11 +49,15 @@ export class ReportComponent extends BaseComponent implements RecordSource {
   initTracker: any = { reportLoaded: false, resultsReturned: false };
   report: ReportDto = null as any;
   private readonly results = signal<ReportResultDto>(null as any);
-  get reportResult(): ReportResultDto { return this.results(); }
-  set reportResult(value: ReportResultDto) { this.results.set(value); }
+  get reportResult(): ReportResultDto {
+    return this.results();
+  }
+  set reportResult(value: ReportResultDto) {
+    this.results.set(value);
+  }
   tableHeaders: RecordPropViewMetaDto[] = null as any;
-  appName:string = 'report';
-  optTemplateData:any = {};
+  appName: string = 'report';
+  optTemplateData: any = {};
   reportName: string = '';
   reportParams: any = {};
   recordsPerPage: number = 10;
@@ -77,7 +88,12 @@ export class ReportComponent extends BaseComponent implements RecordSource {
 
   async gotoPage(pageNum: number): Promise<RecordPageDto> {
     this.initTracker.resultsReturned = false;
-    this.reportResult =  await this.reportService.getReportResult(this.reportName, pageNum, this.getParams(), this.recordsPerPage);
+    this.reportResult = await this.reportService.getReportResult(
+      this.reportName,
+      pageNum,
+      this.getParams(),
+      this.recordsPerPage
+    );
     this.initTracker.resultsReturned = true;
     return this.reportResult;
   }
@@ -86,13 +102,33 @@ export class ReportComponent extends BaseComponent implements RecordSource {
     const sysConfig = await this.configService.getConfig();
     const defaultDatePickerOpts = { dateInputFormat: 'DD/MM/YYYY', containerClass: 'theme-dark-blue' };
     const defaultDatePickerPlaceHolder = 'dd/mm/yyyy';
-    this.datePickerOpts = ConfigService._getAppConfigProperty(sysConfig, this.appName, 'datePickerOpts', defaultDatePickerOpts);
-    this.datePickerPlaceHolder = ConfigService._getAppConfigProperty(sysConfig, this.appName, 'datePickerPlaceHolder', defaultDatePickerPlaceHolder);
+    this.datePickerOpts = ConfigService._getAppConfigProperty(
+      sysConfig,
+      this.appName,
+      'datePickerOpts',
+      defaultDatePickerOpts
+    );
+    this.datePickerPlaceHolder = ConfigService._getAppConfigProperty(
+      sysConfig,
+      this.appName,
+      'datePickerPlaceHolder',
+      defaultDatePickerPlaceHolder
+    );
     this.brandingAndPortalUrl = this.reportService.brandingAndPortalUrl;
     _set(this.optTemplateData, 'brandingAndPortalUrl', this.brandingAndPortalUrl);
-    this.recordsPerPage = ConfigService._getAppConfigProperty(sysConfig, this.appName, 'recordsPerPage', this.recordsPerPage);
+    this.recordsPerPage = ConfigService._getAppConfigProperty(
+      sysConfig,
+      this.appName,
+      'recordsPerPage',
+      this.recordsPerPage
+    );
     this.dateParamTz = ConfigService._getAppConfigProperty(sysConfig, this.appName, 'dateParamTz', this.dateParamTz);
-    this.paginationMaxSize = ConfigService._getAppConfigProperty(sysConfig, this.appName, 'paginationMaxSize', this.paginationMaxSize);
+    this.paginationMaxSize = ConfigService._getAppConfigProperty(
+      sysConfig,
+      this.appName,
+      'paginationMaxSize',
+      this.paginationMaxSize
+    );
 
     // Extract branding and portal from the URL for template loading
     this.branding = sysConfig.branding || '';
@@ -120,8 +156,8 @@ export class ReportComponent extends BaseComponent implements RecordSource {
   public getDownloadCSVUrl() {
     let url = `${this.brandingAndPortalUrl}/admin/downloadReportCSV?name=${this.reportName}`;
     let params = this.getParams();
-    for(var key in params) {
-      url=url+'&'+key+"="+params[key];
+    for (var key in params) {
+      url = url + '&' + key + '=' + params[key];
     }
     return url;
   }
@@ -132,28 +168,28 @@ export class ReportComponent extends BaseComponent implements RecordSource {
     } else if (mode == 'ceil') {
       srcDate.setHours(23, 59, 59, 999);
     }
-    return DateTime.fromJSDate(srcDate, {zone: tz});
+    return DateTime.fromJSDate(srcDate, { zone: tz });
   }
 
   public getParams() {
-    var params:any = {};
-    for(let filter of this.report.filter) {
+    var params: any = {};
+    for (let filter of this.report.filter) {
       if (filter.type == 'date-range') {
-        const fromDateJs = this.filterParams[filter.paramName + "_fromDate"];
-        const toDateJs = this.filterParams[filter.paramName + "_toDate"];
+        const fromDateJs = this.filterParams[filter.paramName + '_fromDate'];
+        const toDateJs = this.filterParams[filter.paramName + '_toDate'];
         var fromDate = fromDateJs ? this.getLuxonDateFromJs(fromDateJs, this.dateParamTz, 'floor') : null;
         var toDate = toDateJs ? this.getLuxonDateFromJs(toDateJs, this.dateParamTz, 'ceil') : null;
 
         if (fromDate != null) {
-          params[filter.paramName + "_fromDate"] = fromDate.toISO();
+          params[filter.paramName + '_fromDate'] = fromDate.toISO();
         }
         if (toDate != null) {
-          params[filter.paramName + "_toDate"] = toDate.toISO();
+          params[filter.paramName + '_toDate'] = toDate.toISO();
         }
       } else {
         let paramValue = this.filterParams[filter.paramName];
-        if(!_isEmpty(paramValue)) {
-         params[filter.paramName] = paramValue;
+        if (!_isEmpty(paramValue)) {
+          params[filter.paramName] = paramValue;
         }
       }
     }

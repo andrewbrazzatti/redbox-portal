@@ -1,5 +1,9 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { ContentFieldComponentConfig, RelatedObjectDataComponentName, RelatedObjectDataFieldComponentConfig } from '@researchdatabox/sails-ng-common';
+import {
+  ContentFieldComponentConfig,
+  RelatedObjectDataComponentName,
+  RelatedObjectDataFieldComponentConfig,
+} from '@researchdatabox/sails-ng-common';
 import { ContentComponent } from './content.component';
 
 @Component({
@@ -21,7 +25,10 @@ export class RelatedObjectDataComponent extends ContentComponent {
     return !!config?.template;
   }
 
-  protected override buildTemplateContext(config: RelatedObjectDataFieldComponentConfig, formData: Record<string, unknown>): Record<string, unknown> {
+  protected override buildTemplateContext(
+    config: RelatedObjectDataFieldComponentConfig,
+    formData: Record<string, unknown>
+  ): Record<string, unknown> {
     return {
       ...super.buildTemplateContext(config, formData),
       relatedObjects: config.relatedObjects ?? [],

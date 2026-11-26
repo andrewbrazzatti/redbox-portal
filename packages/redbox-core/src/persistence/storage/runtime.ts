@@ -13,8 +13,7 @@ const group = definePersistenceGroup<StorageRepositories>(
     const { requirePersistenceIndex } = await import('../indexes.js');
     (await inspectStoragePersistence(app)).forEach(requirePersistenceIndex);
     const { Services: Native } = await import('./PrismaAttachments.js');
-    const { prismaCounterRepository } =
-      await import('./PrismaCounterRepository.js');
+    const { prismaCounterRepository } = await import('./PrismaCounterRepository.js');
     const { prismaRecordRepository } = await import('./PrismaRecordRepository.js');
     const repository: StorageRepositories = {
       attachments: new Native.PrismaAttachmentRepository(

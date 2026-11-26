@@ -162,7 +162,10 @@ import {
   PublishDataLocationRefreshFieldComponentDefinitionOutline,
   PublishDataLocationRefreshFormComponentDefinitionOutline,
 } from '../component/publish-data-location-refresh.outline.js';
-import { RelatedObjectDataFieldComponentDefinitionOutline, RelatedObjectDataFormComponentDefinitionOutline } from '../component/related-object-data.outline.js';
+import {
+  RelatedObjectDataFieldComponentDefinitionOutline,
+  RelatedObjectDataFormComponentDefinitionOutline,
+} from '../component/related-object-data.outline.js';
 
 /**
  * Interface for classes that can be visited by a visitor.

@@ -38,7 +38,9 @@ describe('default portal host wiring', function () {
       } as unknown as ReturnType<typeof reference.roles.get>);
       const getIdentity = stubModule(identityPersistence, 'getIdentityRepositories', sandbox).returns({} as never);
       const getBrand = sandbox.stub().resolves(brand);
-      const getBranding = stubModule(brandingPersistence, 'getBrandingRepository', sandbox).returns({ getBrand } as never);
+      const getBranding = stubModule(brandingPersistence, 'getBrandingRepository', sandbox).returns({
+        getBrand,
+      } as never);
       const assemble = stubModule(nativeHost, 'createPortalFastifyHost', sandbox).resolves();
 
       await createDefaultPortalHost(portal);

@@ -1,7 +1,12 @@
 import jwt from 'jsonwebtoken';
 import type { Secret, VerifyOptions } from 'jsonwebtoken';
 import type { FastifyRequest } from 'fastify';
-import type { AuthenticationAccounts, AuthBrandConfig, AnyRecord, OidcAuthConfig } from '../../authentication/Accounts.js';
+import type {
+  AuthenticationAccounts,
+  AuthBrandConfig,
+  AnyRecord,
+  OidcAuthConfig,
+} from '../../authentication/Accounts.js';
 import type { BrandingModel } from '../../model/storage/BrandingModel.js';
 import { trackHttpRequestWork } from '../../middleware/requestLifetime.js';
 
@@ -158,8 +163,7 @@ export async function prepareNativeIdentityProviders(input: NativeIdentityProvid
     async callback(request: FastifyRequest, id: unknown) {
       const { client, configuration, provider, callback, sessionKey } = selected(id);
       const state = Reflect.get(request.session, sessionKey) as
-        | { code_verifier?: string; state?: string; nonce?: string; max_age?: number }
-        | undefined;
+        { code_verifier?: string; state?: string; nonce?: string; max_age?: number } | undefined;
       Reflect.deleteProperty(request.session, sessionKey);
       if (!state?.code_verifier) return null;
       // The configured callback owns the origin; only incoming query parameters

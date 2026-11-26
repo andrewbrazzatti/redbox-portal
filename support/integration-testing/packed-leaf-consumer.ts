@@ -6,7 +6,10 @@ import type { RaidDto } from '@researchdatabox/raido-openapi-generated-node';
 import { RaidApi as DeepRaid } from '@researchdatabox/raido-openapi-generated-node/dist/api';
 import { ResourcesApi as DeepRva } from '@researchdatabox/rva-registry-openapi-generated-node/dist/api.js';
 import { FormComponentDefinition, nothingLogger } from '@researchdatabox/sails-ng-common';
-import { FormComponentDefinition as RuntimeDefinition, handlebarsTemplate } from '@researchdatabox/sails-ng-common/runtime';
+import {
+  FormComponentDefinition as RuntimeDefinition,
+  handlebarsTemplate,
+} from '@researchdatabox/sails-ng-common/runtime';
 import { nothingLogger as deepLogger, type ILogger } from '@researchdatabox/sails-ng-common/dist/src/logger.model';
 import { nothingLogger as deepLoggerWithExtension } from '@researchdatabox/sails-ng-common/dist/src/logger.model.js';
 // @ts-expect-error The native build directory is private.

@@ -7,10 +7,7 @@ describe('UtilityService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        UtilityService,
-        LoggerService
-      ]
+      providers: [UtilityService, LoggerService],
     });
 
     service = TestBed.inject(UtilityService);
@@ -20,13 +17,21 @@ describe('UtilityService', () => {
     const module = { evaluate: () => 'ok' };
     let resolveImport: ((value: any) => void) | undefined;
     const importModuleSpy = spyOn<any>(service, 'importModule').and.callFake(() => {
-      return new Promise((resolve) => {
+      return new Promise(resolve => {
         resolveImport = resolve;
       });
     });
 
-    const requestA = service.getDynamicImport('http://localhost/default/rdmp', ['dynamicAsset', 'formCompiledItems', 'auto', 'oid-123'], { edit: 'true' });
-    const requestB = service.getDynamicImport('http://localhost/default/rdmp', ['dynamicAsset', 'formCompiledItems', 'auto', 'oid-123'], { edit: 'true' });
+    const requestA = service.getDynamicImport(
+      'http://localhost/default/rdmp',
+      ['dynamicAsset', 'formCompiledItems', 'auto', 'oid-123'],
+      { edit: 'true' }
+    );
+    const requestB = service.getDynamicImport(
+      'http://localhost/default/rdmp',
+      ['dynamicAsset', 'formCompiledItems', 'auto', 'oid-123'],
+      { edit: 'true' }
+    );
 
     expect(importModuleSpy).toHaveBeenCalledTimes(1);
 
@@ -45,11 +50,19 @@ describe('UtilityService', () => {
     );
 
     await expectAsync(
-      service.getDynamicImport('http://localhost/default/rdmp', ['dynamicAsset', 'formCompiledItems', 'auto', 'oid-123'], { edit: 'true' })
+      service.getDynamicImport(
+        'http://localhost/default/rdmp',
+        ['dynamicAsset', 'formCompiledItems', 'auto', 'oid-123'],
+        { edit: 'true' }
+      )
     ).toBeRejectedWith(error);
 
     await expectAsync(
-      service.getDynamicImport('http://localhost/default/rdmp', ['dynamicAsset', 'formCompiledItems', 'auto', 'oid-123'], { edit: 'true' })
+      service.getDynamicImport(
+        'http://localhost/default/rdmp',
+        ['dynamicAsset', 'formCompiledItems', 'auto', 'oid-123'],
+        { edit: 'true' }
+      )
     ).toBeResolvedTo(module);
 
     expect(importModuleSpy).toHaveBeenCalledTimes(2);
@@ -64,11 +77,20 @@ describe('UtilityService', () => {
     );
 
     await expectAsync(
-      service.getDynamicImport('http://localhost/default/rdmp', ['dynamicAsset', 'formCompiledItems', 'auto', 'oid-123'], { edit: 'true' })
+      service.getDynamicImport(
+        'http://localhost/default/rdmp',
+        ['dynamicAsset', 'formCompiledItems', 'auto', 'oid-123'],
+        { edit: 'true' }
+      )
     ).toBeResolvedTo(editModule);
 
     await expectAsync(
-      service.getDynamicImport('http://localhost/default/rdmp', ['dynamicAsset', 'formCompiledItems', 'auto', 'oid-123'])
+      service.getDynamicImport('http://localhost/default/rdmp', [
+        'dynamicAsset',
+        'formCompiledItems',
+        'auto',
+        'oid-123',
+      ])
     ).toBeResolvedTo(viewModule);
 
     expect(importModuleSpy).toHaveBeenCalledTimes(2);

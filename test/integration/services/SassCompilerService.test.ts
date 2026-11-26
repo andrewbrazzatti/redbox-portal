@@ -1,4 +1,4 @@
-const { portalFixture: fixture } = require("../../helpers/portalFixture.cjs");
+const { portalFixture: fixture } = require('../../helpers/portalFixture.cjs');
 /* eslint-disable no-unused-expressions */
 const { expect } = require('chai');
 
@@ -13,7 +13,9 @@ describe('BrandingThemeCssService', () => {
   });
 
   it('normalizes 3-digit and uppercase hex values', async () => {
-    const { css } = await fixture.services.BrandingThemeCssService.generate({ 'site-branding-area-background-color': '#ABC' });
+    const { css } = await fixture.services.BrandingThemeCssService.generate({
+      'site-branding-area-background-color': '#ABC',
+    });
     expect(css).to.include('--rb-site-branding-area-background-color: #aabbcc;');
   });
 
@@ -22,25 +24,39 @@ describe('BrandingThemeCssService', () => {
     expect(keyResult.css).to.include('--rb-site-branding-area-background-color: #b1101a;');
     expect(keyResult.css).to.not.include('not-allowed');
 
-    const valueResult = await fixture.services.BrandingThemeCssService.generate({ 'site-branding-area-background-color': 'rgb(0,0,0)' });
+    const valueResult = await fixture.services.BrandingThemeCssService.generate({
+      'site-branding-area-background-color': 'rgb(0,0,0)',
+    });
     expect(valueResult.css).to.include('--rb-site-branding-area-background-color: #b1101a;');
     expect(valueResult.css).to.not.include('--rb-site-branding-area-background-color: rgb(0,0,0);');
   });
 
   it('rejects unknown keys and non-hex values during strict validation', async () => {
     let keyErr;
-    try { await fixture.services.BrandingThemeCssService.validateVariables({ 'not-allowed': '#fff' }); } catch (e) { keyErr = e; }
+    try {
+      await fixture.services.BrandingThemeCssService.validateVariables({ 'not-allowed': '#fff' });
+    } catch (e) {
+      keyErr = e;
+    }
     expect(keyErr).to.exist;
     expect(String(keyErr.message)).to.match(/Invalid variable key/);
 
     let valueErr;
-    try { await fixture.services.BrandingThemeCssService.validateVariables({ 'site-branding-area-background-color': 'rgb(0,0,0)' }); } catch (e) { valueErr = e; }
+    try {
+      await fixture.services.BrandingThemeCssService.validateVariables({
+        'site-branding-area-background-color': 'rgb(0,0,0)',
+      });
+    } catch (e) {
+      valueErr = e;
+    }
     expect(valueErr).to.exist;
     expect(String(valueErr.message)).to.match(/Invalid variable value/);
   });
 
   it('supports explicit aliases only where configured', async () => {
-    const { css } = await fixture.services.BrandingThemeCssService.generate({ 'site-branding-area-background-colour': '#123456' });
+    const { css } = await fixture.services.BrandingThemeCssService.generate({
+      'site-branding-area-background-colour': '#123456',
+    });
     expect(css).to.include('--rb-site-branding-area-background-color: #123456;');
   });
 

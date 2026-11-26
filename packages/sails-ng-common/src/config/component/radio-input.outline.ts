@@ -1,84 +1,89 @@
 import {
-    FieldComponentConfigFrameKindType, FieldComponentConfigKindType,
-    FieldComponentDefinitionFrameKindType, FieldComponentDefinitionKindType,
-    FieldModelConfigFrameKindType,
-    FieldModelConfigKindType, FieldModelDefinitionFrameKindType,
-    FieldModelDefinitionKindType, FormComponentDefinitionFrameKindType, FormComponentDefinitionKindType
-} from "../shared.outline.js";
+  FieldComponentConfigFrameKindType,
+  FieldComponentConfigKindType,
+  FieldComponentDefinitionFrameKindType,
+  FieldComponentDefinitionKindType,
+  FieldModelConfigFrameKindType,
+  FieldModelConfigKindType,
+  FieldModelDefinitionFrameKindType,
+  FieldModelDefinitionKindType,
+  FormComponentDefinitionFrameKindType,
+  FormComponentDefinitionKindType,
+} from '../shared.outline.js';
 import {
-    FieldComponentConfigFrame,
-    FieldComponentConfigOutline,
-    FieldComponentDefinitionFrame, FieldComponentDefinitionOutline
-} from "../field-component.outline.js";
+  FieldComponentConfigFrame,
+  FieldComponentConfigOutline,
+  FieldComponentDefinitionFrame,
+  FieldComponentDefinitionOutline,
+} from '../field-component.outline.js';
 
 import {
-    FieldModelConfigFrame,
-    FieldModelConfigOutline,
-    FieldModelDefinitionFrame,
-    FieldModelDefinitionOutline
-} from "../field-model.outline.js";
-import {FormComponentDefinitionFrame, FormComponentDefinitionOutline} from "../form-component.outline.js";
-import {AvailableFieldLayoutDefinitionFrames, AvailableFieldLayoutDefinitionOutlines} from "../dictionary.outline.js";
-import type {HistoricalVocabMode} from "./dropdown-input.outline.js";
+  FieldModelConfigFrame,
+  FieldModelConfigOutline,
+  FieldModelDefinitionFrame,
+  FieldModelDefinitionOutline,
+} from '../field-model.outline.js';
+import { FormComponentDefinitionFrame, FormComponentDefinitionOutline } from '../form-component.outline.js';
+import { AvailableFieldLayoutDefinitionFrames, AvailableFieldLayoutDefinitionOutlines } from '../dictionary.outline.js';
+import type { HistoricalVocabMode } from './dropdown-input.outline.js';
 
 /* Radio Input Component */
-export const RadioInputComponentName = "RadioInputComponent" as const;
+export const RadioInputComponentName = 'RadioInputComponent' as const;
 export type RadioInputComponentNameType = typeof RadioInputComponentName;
 
 export interface RadioOption {
-    label: string;
-    value: string;
-    disabled?: boolean;
+  label: string;
+  value: string;
+  disabled?: boolean;
 }
 
 export interface RadioInputFieldComponentConfigFrame extends FieldComponentConfigFrame {
-    options?: RadioOption[];
-    vocabRef?: string;
-    inlineVocab?: boolean;
-    historicalVocabMode?: HistoricalVocabMode;
+  options?: RadioOption[];
+  vocabRef?: string;
+  inlineVocab?: boolean;
+  historicalVocabMode?: HistoricalVocabMode;
 }
 
-export interface RadioInputFieldComponentConfigOutline extends RadioInputFieldComponentConfigFrame, FieldComponentConfigOutline {
-}
+export interface RadioInputFieldComponentConfigOutline
+  extends RadioInputFieldComponentConfigFrame, FieldComponentConfigOutline {}
 
 export interface RadioInputFieldComponentDefinitionFrame extends FieldComponentDefinitionFrame {
-    class: RadioInputComponentNameType;
-    config?: RadioInputFieldComponentConfigFrame;
+  class: RadioInputComponentNameType;
+  config?: RadioInputFieldComponentConfigFrame;
 }
 
-export interface RadioInputFieldComponentDefinitionOutline extends RadioInputFieldComponentDefinitionFrame, FieldComponentDefinitionOutline {
-    class: RadioInputComponentNameType;
-    config?: RadioInputFieldComponentConfigOutline;
+export interface RadioInputFieldComponentDefinitionOutline
+  extends RadioInputFieldComponentDefinitionFrame, FieldComponentDefinitionOutline {
+  class: RadioInputComponentNameType;
+  config?: RadioInputFieldComponentConfigOutline;
 }
 
 /* Radio Input Model */
-export const RadioInputModelName = "RadioInputModel" as const;
+export const RadioInputModelName = 'RadioInputModel' as const;
 export type RadioInputModelNameType = typeof RadioInputModelName;
 export type RadioInputModelValueType = string | null;
 
-export interface RadioInputFieldModelConfigFrame extends FieldModelConfigFrame<RadioInputModelValueType> {
-}
+export interface RadioInputFieldModelConfigFrame extends FieldModelConfigFrame<RadioInputModelValueType> {}
 
-
-export interface RadioInputFieldModelConfigOutline extends RadioInputFieldModelConfigFrame, FieldModelConfigOutline<RadioInputModelValueType> {
-
-}
+export interface RadioInputFieldModelConfigOutline
+  extends RadioInputFieldModelConfigFrame, FieldModelConfigOutline<RadioInputModelValueType> {}
 
 export interface RadioInputFieldModelDefinitionFrame extends FieldModelDefinitionFrame<RadioInputModelValueType> {
-    class: RadioInputModelNameType;
-    config?: RadioInputFieldModelConfigFrame;
+  class: RadioInputModelNameType;
+  config?: RadioInputFieldModelConfigFrame;
 }
 
-export interface RadioInputFieldModelDefinitionOutline extends RadioInputFieldModelDefinitionFrame, FieldModelDefinitionOutline<RadioInputModelValueType> {
-    class: RadioInputModelNameType;
-    config?: RadioInputFieldModelConfigOutline;
+export interface RadioInputFieldModelDefinitionOutline
+  extends RadioInputFieldModelDefinitionFrame, FieldModelDefinitionOutline<RadioInputModelValueType> {
+  class: RadioInputModelNameType;
+  config?: RadioInputFieldModelConfigOutline;
 }
 
 /* Radio Input Form Component */
 export interface RadioInputFormComponentDefinitionFrame extends FormComponentDefinitionFrame {
-    component: RadioInputFieldComponentDefinitionFrame;
-    model?: RadioInputFieldModelDefinitionFrame;
-    layout?: AvailableFieldLayoutDefinitionFrames;
+  component: RadioInputFieldComponentDefinitionFrame;
+  model?: RadioInputFieldModelDefinitionFrame;
+  layout?: AvailableFieldLayoutDefinitionFrames;
 }
 
 /**
@@ -87,22 +92,21 @@ export interface RadioInputFormComponentDefinitionFrame extends FormComponentDef
  * @extensionPoint Use `RadioInputComponent` with `RadioInputModel` to collect one value from the configured choices.
  * @see https://github.com/redbox-mint/redbox-portal/wiki/Configuring-Record-Forms
  */
-export interface RadioInputFormComponentDefinitionOutline extends RadioInputFormComponentDefinitionFrame, FormComponentDefinitionOutline {
-    component: RadioInputFieldComponentDefinitionOutline;
-    model?: RadioInputFieldModelDefinitionOutline;
-    layout?: AvailableFieldLayoutDefinitionOutlines;
+export interface RadioInputFormComponentDefinitionOutline
+  extends RadioInputFormComponentDefinitionFrame, FormComponentDefinitionOutline {
+  component: RadioInputFieldComponentDefinitionOutline;
+  model?: RadioInputFieldModelDefinitionOutline;
+  layout?: AvailableFieldLayoutDefinitionOutlines;
 }
 
-
 export type RadioInputTypes =
-    | { kind: FieldComponentConfigFrameKindType, class: RadioInputFieldComponentConfigFrame }
-    | { kind: FieldComponentDefinitionFrameKindType, class: RadioInputFieldComponentDefinitionFrame }
-    | { kind: FieldModelConfigFrameKindType, class: RadioInputFieldModelConfigFrame }
-    | { kind: FieldModelDefinitionFrameKindType, class: RadioInputFieldModelDefinitionFrame }
-    | { kind: FormComponentDefinitionFrameKindType, class: RadioInputFormComponentDefinitionFrame }
-    | { kind: FieldComponentConfigKindType, class: RadioInputFieldComponentConfigOutline }
-    | { kind: FieldComponentDefinitionKindType, class: RadioInputFieldComponentDefinitionOutline }
-    | { kind: FieldModelConfigKindType, class: RadioInputFieldModelConfigOutline }
-    | { kind: FieldModelDefinitionKindType, class: RadioInputFieldModelDefinitionOutline }
-    | { kind: FormComponentDefinitionKindType, class: RadioInputFormComponentDefinitionOutline }
-    ;
+  | { kind: FieldComponentConfigFrameKindType; class: RadioInputFieldComponentConfigFrame }
+  | { kind: FieldComponentDefinitionFrameKindType; class: RadioInputFieldComponentDefinitionFrame }
+  | { kind: FieldModelConfigFrameKindType; class: RadioInputFieldModelConfigFrame }
+  | { kind: FieldModelDefinitionFrameKindType; class: RadioInputFieldModelDefinitionFrame }
+  | { kind: FormComponentDefinitionFrameKindType; class: RadioInputFormComponentDefinitionFrame }
+  | { kind: FieldComponentConfigKindType; class: RadioInputFieldComponentConfigOutline }
+  | { kind: FieldComponentDefinitionKindType; class: RadioInputFieldComponentDefinitionOutline }
+  | { kind: FieldModelConfigKindType; class: RadioInputFieldModelConfigOutline }
+  | { kind: FieldModelDefinitionKindType; class: RadioInputFieldModelDefinitionOutline }
+  | { kind: FormComponentDefinitionKindType; class: RadioInputFormComponentDefinitionOutline };

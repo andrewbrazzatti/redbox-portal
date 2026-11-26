@@ -49,7 +49,9 @@ void test('type-aware lint accepts a new file in each test tree', t => {
     }
     const destination = path.join(cwd, file);
     fs.mkdirSync(path.dirname(destination), { recursive: true });
-    const source = /\.c?js$/.test(file) ? 'module.exports = { reviewControl: 1 };\n' : 'export const reviewControl = 1;\n';
+    const source = /\.c?js$/.test(file)
+      ? 'module.exports = { reviewControl: 1 };\n'
+      : 'export const reviewControl = 1;\n';
     fs.writeFileSync(destination, source);
   }
   for (const config of configs) {
@@ -58,11 +60,15 @@ void test('type-aware lint accepts a new file in each test tree', t => {
     fs.copyFileSync(path.join(root, config), destination);
   }
 
-  const result = spawnSync(path.join(root, 'node_modules/.bin/oxlint'), ['--type-aware', '--format', 'json', ...fixtures], {
-    cwd,
-    encoding: 'utf8',
-    timeout: 60_000,
-  });
+  const result = spawnSync(
+    path.join(root, 'node_modules/.bin/oxlint'),
+    ['--type-aware', '--format', 'json', ...fixtures],
+    {
+      cwd,
+      encoding: 'utf8',
+      timeout: 60_000,
+    }
+  );
   assert.equal(result.error, undefined);
   assert.equal(result.status, 0, result.stderr || result.stdout);
   const report = JSON.parse(result.stdout);

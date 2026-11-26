@@ -1,5 +1,14 @@
 import { apiRoute } from '../route-factory.js';
-import { anyField, apiErrorResponseSchema, arrayField, listApiResponseSchema, namedQueryResponseRecordSchema, objectField, responseField, stringField } from '../schemas/common.js';
+import {
+  anyField,
+  apiErrorResponseSchema,
+  arrayField,
+  listApiResponseSchema,
+  namedQueryResponseRecordSchema,
+  objectField,
+  responseField,
+  stringField,
+} from '../schemas/common.js';
 
 const badRequestResponse = responseField(apiErrorResponseSchema, 'Bad request');
 const internalServerErrorResponse = responseField(apiErrorResponseSchema, 'Internal server error');
@@ -11,7 +20,9 @@ const reportConfigBody = objectField(
     databaseQuery: objectField({ queryName: stringField() }).nullable(),
     solrQuery: objectField({ baseQuery: stringField(), searchCore: stringField() }).nullable(),
     filter: arrayField(objectField({}, [], 'Filter object', true)).nullable(),
-    columns: arrayField(objectField({ label: stringField(), property: stringField() }, [], 'Column object', true)).nullable(),
+    columns: arrayField(
+      objectField({ label: stringField(), property: stringField() }, [], 'Column object', true)
+    ).nullable(),
   },
   ['name', 'title', 'reportSource'],
   'Report configuration payload',

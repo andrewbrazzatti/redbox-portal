@@ -170,7 +170,7 @@ declare const ngDevMode: boolean;
     provideStore(),
     provideEffects(),
     provideFormFeature(),
-    ...((typeof ngDevMode === 'undefined' || ngDevMode) ? [provideStoreDevtools({ maxAge: 25 })] : []),
+    ...(typeof ngDevMode === 'undefined' || ngDevMode ? [provideStoreDevtools({ maxAge: 25 })] : []),
   ],
   bootstrap: [FormComponent],
 })

@@ -14,7 +14,6 @@ agenda.createIndex(
   { name: -1, disabled: -1, lockedAt: -1, nextRunAt: -1 },
   { name: 'name_-1_disabled_-1_lockedAt_-1_nextRunAt_-1' }
 );
-db.getSiblingDB('sessions-v6').getCollection('sessions').createIndex(
-  { expires: 1 },
-  { name: 'expires_1', expireAfterSeconds: 0 }
-);
+db.getSiblingDB('sessions-v6')
+  .getCollection('sessions')
+  .createIndex({ expires: 1 }, { name: 'expires_1', expireAfterSeconds: 0 });

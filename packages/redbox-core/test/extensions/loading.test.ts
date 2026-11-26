@@ -3,7 +3,11 @@ import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { discoverInstalledExtensions, extensionRegistration, loadExtensionModule } from '../../src/extensions/loading.js';
+import {
+  discoverInstalledExtensions,
+  extensionRegistration,
+  loadExtensionModule,
+} from '../../src/extensions/loading.js';
 
 describe('installed async extensions', () => {
   let root: string;

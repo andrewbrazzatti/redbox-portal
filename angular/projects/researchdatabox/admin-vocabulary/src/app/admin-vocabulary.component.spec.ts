@@ -17,18 +17,36 @@ class I18NextPipeStub implements PipeTransform {
 }
 
 class VocabularyApiServiceStub {
-  async waitForInit(): Promise<this> { return this; }
-  async list() { return { data: [], meta: { total: 0, limit: 25, offset: 0 } }; }
-  async get(_id: string) { return { vocabulary: { name: 'One', type: 'flat', source: 'local' }, entries: [] }; }
-  async create(payload: unknown) { return payload; }
-  async update(_id: string, payload: unknown) { return payload; }
-  async delete(_id: string) { return; }
-  async importRva(_rvaId: string) { return { name: 'Imported', type: 'flat', source: 'rva' }; }
-  async sync(_id: string) { return { created: 0, updated: 0, skipped: 0, lastSyncedAt: new Date().toISOString() }; }
+  async waitForInit(): Promise<this> {
+    return this;
+  }
+  async list() {
+    return { data: [], meta: { total: 0, limit: 25, offset: 0 } };
+  }
+  async get(_id: string) {
+    return { vocabulary: { name: 'One', type: 'flat', source: 'local' }, entries: [] };
+  }
+  async create(payload: unknown) {
+    return payload;
+  }
+  async update(_id: string, payload: unknown) {
+    return payload;
+  }
+  async delete(_id: string) {
+    return;
+  }
+  async importRva(_rvaId: string) {
+    return { name: 'Imported', type: 'flat', source: 'rva' };
+  }
+  async sync(_id: string) {
+    return { created: 0, updated: 0, skipped: 0, lastSyncedAt: new Date().toISOString() };
+  }
 }
 
 class TranslationServiceStub {
-  async waitForInit(): Promise<this> { return this; }
+  async waitForInit(): Promise<this> {
+    return this;
+  }
   t(value: string, defaultValue?: string, options?: Record<string, unknown>): string {
     const template = defaultValue || value;
     if (!options) {
@@ -43,14 +61,20 @@ class TranslationServiceStub {
 describe('AdminVocabularyComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [AdminVocabularyComponent, VocabListComponent, VocabDetailComponent, RvaImportComponent, I18NextPipeStub],
+      declarations: [
+        AdminVocabularyComponent,
+        VocabListComponent,
+        VocabDetailComponent,
+        RvaImportComponent,
+        I18NextPipeStub,
+      ],
       imports: [FormsModule],
       providers: [
         { provide: APP_BASE_HREF, useValue: '/' },
         { provide: VocabularyApiService, useClass: VocabularyApiServiceStub },
         { provide: TranslationService, useClass: TranslationServiceStub },
-        LoggerService
-      ]
+        LoggerService,
+      ],
     }).compileComponents();
   });
 
@@ -73,7 +97,7 @@ describe('AdminVocabularyComponent', () => {
       Promise.resolve({ data: [], meta: { total: 0, limit: 25, offset: 0 } }),
       Promise.resolve({
         data: [{ id: 'v1', name: 'Imported', slug: 'imported', type: 'flat', source: 'rva' }],
-        meta: { total: 1, limit: 25, offset: 0 }
+        meta: { total: 1, limit: 25, offset: 0 },
       })
     );
 
@@ -105,7 +129,7 @@ describe('AdminVocabularyComponent', () => {
     const api = TestBed.inject(VocabularyApiService);
 
     let resolveImport: ((value: { name: string; type: 'flat'; source: 'rva' }) => void) | undefined;
-    const pendingImport = new Promise<{ name: string; type: 'flat'; source: 'rva' }>((resolve) => {
+    const pendingImport = new Promise<{ name: string; type: 'flat'; source: 'rva' }>(resolve => {
       resolveImport = resolve;
     });
 
@@ -148,11 +172,11 @@ describe('AdminVocabularyComponent', () => {
               label: 'Child',
               value: '3001',
               parent: 'parent',
-              children: []
-            }
-          ]
-        }
-      ]
+              children: [],
+            },
+          ],
+        },
+      ],
     });
 
     await component.openVocabulary('v1');
@@ -169,7 +193,7 @@ describe('AdminVocabularyComponent', () => {
     const api = TestBed.inject(VocabularyApiService);
 
     component.vocabularies = [
-      { id: 'v1', name: 'Vocabulary One', slug: 'vocabulary-one', type: 'flat', source: 'local' }
+      { id: 'v1', name: 'Vocabulary One', slug: 'vocabulary-one', type: 'flat', source: 'local' },
     ];
     const deleteSpy = spyOn(api, 'delete').and.callThrough();
 
@@ -192,7 +216,7 @@ describe('AdminVocabularyComponent', () => {
     const component = fixture.componentInstance;
 
     component.vocabularies = [
-      { id: 'v1', name: 'Vocabulary One', slug: 'vocabulary-one', type: 'flat', source: 'local' }
+      { id: 'v1', name: 'Vocabulary One', slug: 'vocabulary-one', type: 'flat', source: 'local' },
     ];
 
     fixture.detectChanges();
@@ -213,7 +237,7 @@ describe('AdminVocabularyComponent', () => {
     const api = TestBed.inject(VocabularyApiService);
 
     component.vocabularies = [
-      { id: 'v1', name: 'Vocabulary One', slug: 'vocabulary-one', type: 'flat', source: 'local' }
+      { id: 'v1', name: 'Vocabulary One', slug: 'vocabulary-one', type: 'flat', source: 'local' },
     ];
     const deleteSpy = spyOn(api, 'delete').and.resolveTo();
     spyOn(api, 'list').and.resolveTo({ data: [], meta: { total: 0, limit: 25, offset: 0 } });
@@ -232,7 +256,7 @@ describe('AdminVocabularyComponent', () => {
     const api = TestBed.inject(VocabularyApiService);
 
     component.vocabularies = [
-      { id: 'v1', name: 'Vocabulary One', slug: 'vocabulary-one', type: 'flat', source: 'local' }
+      { id: 'v1', name: 'Vocabulary One', slug: 'vocabulary-one', type: 'flat', source: 'local' },
     ];
 
     const trigger = document.createElement('button');
@@ -301,13 +325,16 @@ describe('AdminVocabularyComponent', () => {
     spyOn(api, 'list').and.resolveTo({ data: [], meta: { total: 0, limit: 25, offset: 0 } });
     spyOn(api, 'get').and.resolveTo({
       vocabulary: { id: 'v1', name: 'RVA', type: 'tree', source: 'rva' },
-      entries: []
+      entries: [],
     });
 
-    let resolveSync: ((value: { created: number; updated: number; skipped: number; lastSyncedAt: string }) => void) | undefined;
-    const pendingSync = new Promise<{ created: number; updated: number; skipped: number; lastSyncedAt: string }>((resolve) => {
-      resolveSync = resolve;
-    });
+    let resolveSync:
+      ((value: { created: number; updated: number; skipped: number; lastSyncedAt: string }) => void) | undefined;
+    const pendingSync = new Promise<{ created: number; updated: number; skipped: number; lastSyncedAt: string }>(
+      resolve => {
+        resolveSync = resolve;
+      }
+    );
     spyOn(api, 'sync').and.returnValue(pendingSync);
 
     await component.syncSelected();
@@ -342,7 +369,7 @@ describe('AdminVocabularyComponent', () => {
     spyOn(api, 'list').and.resolveTo({ data: [], meta: { total: 0, limit: 25, offset: 0 } });
     spyOn(api, 'get').and.resolveTo({
       vocabulary: { id: 'v1', name: 'RVA', type: 'tree', source: 'rva' },
-      entries: []
+      entries: [],
     });
     spyOn(api, 'sync').and.resolveTo({ created: 1, updated: 0, skipped: 0, lastSyncedAt: new Date().toISOString() });
 
@@ -377,8 +404,9 @@ describe('AdminVocabularyComponent', () => {
     spyOn(api, 'importRva').and.rejectWith({
       message: 'Http failure response for http://localhost:1500/default/rdmp/api/vocabulary/import: 400 Bad Request',
       error: {
-        message: 'RVA version 199 has no current concept tree artefact. This vocabulary cannot be imported until RVA publishes a concept tree for that version.'
-      }
+        message:
+          'RVA version 199 has no current concept tree artefact. This vocabulary cannot be imported until RVA publishes a concept tree for that version.',
+      },
     });
     spyOn(api, 'list').and.resolveTo({ data: [], meta: { total: 0, limit: 25, offset: 0 } });
 

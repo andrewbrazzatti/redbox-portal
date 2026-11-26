@@ -10,8 +10,12 @@ let stops = 0;
 export const legacyModule = {
   name: 'packedLegacy',
   create: (): application.ApplicationModule => ({
-    initialize: async () => { starts++; },
-    close: async () => { stops++; },
+    initialize: async () => {
+      starts++;
+    },
+    close: async () => {
+      stops++;
+    },
   }),
 };
 

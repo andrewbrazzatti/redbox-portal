@@ -159,23 +159,39 @@ describe('UsersService', function () {
     };
     collaborators.FormVocabularyService = {};
     collaborators.SecurityEventService = {
-      emitFromUserAudit: sinon.stub().resolves(null)
+      emitFromUserAudit: sinon.stub().resolves(null),
     };
 
     // Import after mocks are set up
     const { Services } = require('../../src/services/UsersService');
-    const accounts = new AuthenticationAccounts({ repository: getIdentityRepositories(), log: fixture.log,
-      get postLogoutRedirect() { return fixture.config.auth.postLogoutRedir; },
-      defaultBrand: () => collaborators.BrandingService.getDefault(), getBrand: name => collaborators.BrandingService.getBrand(name),
-      authConfig: name => collaborators.ConfigService.getBrand(name), defaultAuthenticatedRole: brand => collaborators.RolesService.getDefAuthenticatedRole(brand),
+    const accounts = new AuthenticationAccounts({
+      repository: getIdentityRepositories(),
+      log: fixture.log,
+      get postLogoutRedirect() {
+        return fixture.config.auth.postLogoutRedir;
+      },
+      defaultBrand: () => collaborators.BrandingService.getDefault(),
+      getBrand: name => collaborators.BrandingService.getBrand(name),
+      authConfig: name => collaborators.ConfigService.getBrand(name),
+      defaultAuthenticatedRole: brand => collaborators.RolesService.getDefAuthenticatedRole(brand),
       nestedRoles: (name, roles) => collaborators.RolesService.getNestedRoles(name, roles),
-      authorizedEmails: brand => fixture.config.brandingAware(brand)?.authorizedDomainsEmails ?? {}, resolveHook: name => hooks.get(name)!,
+      authorizedEmails: brand => fixture.config.brandingAware(brand)?.authorizedDomainsEmails ?? {},
+      resolveHook: name => hooks.get(name)!,
       event: (info, errors, level) => recordServiceChronicle(fixture.log, info, errors, level),
     });
-    UsersService = new Services.Users({ repository: getIdentityRepositories(), accounts, log: fixture.log,
+    UsersService = new Services.Users({
+      repository: getIdentityRepositories(),
+      accounts,
+      log: fixture.log,
       defaultBrand: () => collaborators.BrandingService.getDefault(),
-      recordAccess: { storage: getStorageRepositories(), get records() { return collaborators.RecordsService; } },
-      emitSecurityEvent: (...args: any[]) => collaborators.SecurityEventService?.emitFromUserAudit(...args) ?? Promise.resolve(),
+      recordAccess: {
+        storage: getStorageRepositories(),
+        get records() {
+          return collaborators.RecordsService;
+        },
+      },
+      emitSecurityEvent: (...args: any[]) =>
+        collaborators.SecurityEventService?.emitFromUserAudit(...args) ?? Promise.resolve(),
     });
   });
 
@@ -478,7 +494,6 @@ describe('UsersService', function () {
       expect(collaborators.RecordsService.provideUserAccessAndRemovePendingAccess.callCount).to.equal(2);
       expect(result).to.equal(2);
     });
-
   });
 
   describe('getUserWithUsername', function () {
@@ -942,18 +957,33 @@ describe('UsersService', function () {
     });
 
     it('rejects a shared primary before linking a locally controlled alias to foreign permissions', async () => {
-      mockUser.findOne.onFirstCall().returns(createQueryObject({
-        id: 'primary', username: 'shared-primary', accountLinkState: 'active',
-        roles: [{ id: 'local', branding: 'brand-1' }, { id: 'foreign-admin', branding: { id: 'brand-2' } }],
-      }));
-      mockUser.findOne.onSecondCall().returns(createQueryObject({
-        id: 'secondary', username: 'local-alias', accountLinkState: 'active',
-        roles: [{ id: 'local', branding: 'brand-1' }],
-      }));
+      mockUser.findOne.onFirstCall().returns(
+        createQueryObject({
+          id: 'primary',
+          username: 'shared-primary',
+          accountLinkState: 'active',
+          roles: [
+            { id: 'local', branding: 'brand-1' },
+            { id: 'foreign-admin', branding: { id: 'brand-2' } },
+          ],
+        })
+      );
+      mockUser.findOne.onSecondCall().returns(
+        createQueryObject({
+          id: 'secondary',
+          username: 'local-alias',
+          accountLinkState: 'active',
+          roles: [{ id: 'local', branding: 'brand-1' }],
+        })
+      );
       try {
         await UsersService.linkAccounts('primary', 'secondary', 'local-admin', 'brand-1').toPromise();
         expect.fail('Expected shared primary rejection');
-      } catch (error) { expect((error as Error).message).to.equal('Primary user belongs to a different brand and cannot be linked here'); }
+      } catch (error) {
+        expect((error as Error).message).to.equal(
+          'Primary user belongs to a different brand and cannot be linked here'
+        );
+      }
       expect(mockUserLink.create.called).to.equal(false);
       expect(mockUser.update.called).to.equal(false);
     });
@@ -1007,16 +1037,17 @@ describe('UsersService', function () {
       expect(result).to.exist;
     });
 
-    for (const key of ['', null]) it(`clears the stored token for ${JSON.stringify(key)}`, async function () {
-      const user = { id: 'user-1', username: 'testuser', roles: [] };
-      configureModelMethod(mockUser.findOne, user);
-      configureModelMethod(mockUser.update, [user]);
+    for (const key of ['', null])
+      it(`clears the stored token for ${JSON.stringify(key)}`, async function () {
+        const user = { id: 'user-1', username: 'testuser', roles: [] };
+        configureModelMethod(mockUser.findOne, user);
+        configureModelMethod(mockUser.update, [user]);
 
-      const result = await UsersService.setUserKey('user-1', key).toPromise();
+        const result = await UsersService.setUserKey('user-1', key).toPromise();
 
-      expect(result).to.exist;
-      expect(mockUser.update.firstCall.args[1]).to.deep.equal({ token: null });
-    });
+        expect(result).to.exist;
+        expect(mockUser.update.firstCall.args[1]).to.deep.equal({ token: null });
+      });
 
     it('propagates an update failure', async function () {
       configureModelMethod(mockUser.findOne, { id: 'user-1', roles: [] });
@@ -1164,7 +1195,6 @@ describe('UsersService', function () {
 
       expect(result).to.be.true;
     });
-
   });
 
   describe('checkAllTriggersSuccessOrFailure', function () {

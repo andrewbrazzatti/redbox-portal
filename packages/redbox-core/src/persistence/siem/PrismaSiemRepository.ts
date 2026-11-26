@@ -74,8 +74,8 @@ export function prismaSiemRepository(client: CorePrismaClient): SiemRepository {
         const query = filter(where, 'events');
         return limit === 0
           ? []
-          : (await events.where(query).orderBy({ occurredAt: -1 }).offset(skip).limit(limit).all().toArray()).map(
-              row => event(row)!
+          : (await events.where(query).orderBy({ occurredAt: -1 }).offset(skip).limit(limit).all().toArray()).map(row =>
+              event(row)!
             );
       }),
     countEvents: where =>

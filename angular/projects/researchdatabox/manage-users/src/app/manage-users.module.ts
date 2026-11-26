@@ -1,16 +1,14 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { FormsModule, ReactiveFormsModule } from "@angular/forms";
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { APP_BASE_HREF, PlatformLocation, CommonModule } from '@angular/common';
 import { RedboxPortalCoreServicesModule, trimLastSlashFromUrl } from '@researchdatabox/portal-ng-common';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { ManageUsersComponent } from './manage-users.component';
 
 @NgModule({
-  declarations: [
-    ManageUsersComponent
-  ],
+  declarations: [ManageUsersComponent],
   imports: [
     BrowserModule,
     FormsModule,
@@ -18,15 +16,15 @@ import { ManageUsersComponent } from './manage-users.component';
     BrowserAnimationsModule,
     RedboxPortalCoreServicesModule,
     CommonModule,
-    ModalModule
+    ModalModule,
   ],
   providers: [
     {
       provide: APP_BASE_HREF,
       useFactory: (s: PlatformLocation) => trimLastSlashFromUrl(s.getBaseHrefFromDOM()),
-      deps: [PlatformLocation]
-    }
+      deps: [PlatformLocation],
+    },
   ],
-  bootstrap: [ManageUsersComponent]
+  bootstrap: [ManageUsersComponent],
 })
-export class ManageUsersModule { }
+export class ManageUsersModule {}

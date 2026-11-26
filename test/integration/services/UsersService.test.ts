@@ -1,4 +1,4 @@
-const { portalFixture: fixture } = require("../../helpers/portalFixture.cjs");
+const { portalFixture: fixture } = require('../../helpers/portalFixture.cjs');
 describe('The UsersService', function () {
   before(function (done) {
     done();
@@ -6,14 +6,14 @@ describe('The UsersService', function () {
 
   it('should retrieve user using ID, with valid roles, can update roles', function (done) {
     var brand = fixture.services.BrandingService.getDefault();
-    fixture.services.RolesService.getRolesWithBrand(brand).subscribe(function(roles){
+    fixture.services.RolesService.getRolesWithBrand(brand).subscribe(function (roles) {
       var adminRole = fixture.services.RolesService.getAdminFromRoles(roles);
       var adminUser = adminRole.users[0];
-      fixture.services.UsersService.getUserWithId(adminUser.id).subscribe(function(retrievedUser) {
+      fixture.services.UsersService.getUserWithId(adminUser.id).subscribe(function (retrievedUser) {
         expect(retrievedUser).to.have.property('id', adminUser.id);
         expect(fixture.services.UsersService.hasRole(retrievedUser, adminRole)).to.have.property('id', adminRole.id);
         var newRolesIds = _.filter(roles, role => role.name !== 'Admin').map(role => role.id);
-        fixture.services.UsersService.updateUserRoles(adminUser.id, newRolesIds).subscribe(function(updatedUser){
+        fixture.services.UsersService.updateUserRoles(adminUser.id, newRolesIds).subscribe(function (updatedUser) {
           expect(fixture.services.RolesService.getRoleWithName(updatedUser.roles, 'Admin')).to.be.undefined;
           done();
         });
@@ -50,7 +50,7 @@ describe('The UsersService', function () {
       // Authorized domains and emails config problem: unknown auth type 'blah
       {
         args: {
-          conf: {authType: 'blah'},
+          conf: { authType: 'blah' },
           email: 'test@more@example.com',
         },
         expected: false,
@@ -58,7 +58,7 @@ describe('The UsersService', function () {
       // Authorized email configuration is disabled.
       {
         args: {
-          conf: {enabled: false},
+          conf: { enabled: false },
           email: 'test@example.com',
         },
         expected: true,
@@ -66,7 +66,7 @@ describe('The UsersService', function () {
       // No authorized email configuration. (oidc)
       {
         args: {
-          conf: {enabled: true, domainsOidc: [], emailsOidc: []},
+          conf: { enabled: true, domainsOidc: [], emailsOidc: [] },
           email: 'test@example.com',
         },
         expected: true,
@@ -74,7 +74,7 @@ describe('The UsersService', function () {
       // No authorized email configuration. (aaf)
       {
         args: {
-          conf: {enabled: true, domainsAaf: [], emailsAaf: []},
+          conf: { enabled: true, domainsAaf: [], emailsAaf: [] },
           email: 'test@example.com',
           authType: 'aaf',
         },
@@ -83,7 +83,7 @@ describe('The UsersService', function () {
       // Authorized email domain: example.com
       {
         args: {
-          conf: {enabled: true, domainsOidc: ['example.com'], emailsOidc: []},
+          conf: { enabled: true, domainsOidc: ['example.com'], emailsOidc: [] },
           email: 'test@example.com',
         },
         expected: true,
@@ -91,23 +91,23 @@ describe('The UsersService', function () {
       // Authorized email exception: test@example.com
       {
         args: {
-          conf: {enabled: true, domainsAaf: ['sub.example.com'], emailsAaf: ['test@example.com']},
+          conf: { enabled: true, domainsAaf: ['sub.example.com'], emailsAaf: ['test@example.com'] },
           email: 'test@example.com',
-          authType: 'aaf'
+          authType: 'aaf',
         },
         expected: true,
       },
       // Email is not authorized to login: test@example.com
       {
         args: {
-          conf: {enabled: true, domainsOidc: ['example.net'], emailsOidc: ['test@example.net']},
+          conf: { enabled: true, domainsOidc: ['example.net'], emailsOidc: ['test@example.net'] },
           email: 'test@example.com',
         },
         expected: false,
       },
     ];
 
-    tests.forEach(({args, expected}) => {
+    tests.forEach(({ args, expected }) => {
       it(`should ${expected ? 'pass' : 'fail'} with args ${JSON.stringify(args)}`, async function () {
         const authType = _.get(args, 'authType', 'oidc');
         const brandName = 'default';

@@ -1,4 +1,12 @@
-import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  OnChanges,
+  SimpleChanges,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 
 interface QueryEntry {
   id: number;
@@ -11,7 +19,7 @@ interface QueryEntry {
   selector: 'mongo-query-editor',
   templateUrl: './mongo-query-editor.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class MongoQueryEditorComponent implements OnChanges {
   @Input() mongoQuery: Record<string, unknown> = {};
@@ -124,7 +132,7 @@ export class MongoQueryEditorComponent implements OnChanges {
       id: this.nextEntryId++,
       path,
       type: this.detectType(value),
-      value: this.serializeValue(value)
+      value: this.serializeValue(value),
     }));
   }
 
@@ -146,9 +154,12 @@ export class MongoQueryEditorComponent implements OnChanges {
 
   private parseValue(type: string, valueStr: string): unknown {
     switch (type) {
-      case 'null': return null;
-      case 'number': return Number(valueStr);
-      case 'boolean': return valueStr === 'true';
+      case 'null':
+        return null;
+      case 'number':
+        return Number(valueStr);
+      case 'boolean':
+        return valueStr === 'true';
       case 'array':
       case 'object':
         try {
@@ -156,7 +167,8 @@ export class MongoQueryEditorComponent implements OnChanges {
         } catch {
           return type === 'array' ? [] : {};
         }
-      default: return valueStr;
+      default:
+        return valueStr;
     }
   }
 

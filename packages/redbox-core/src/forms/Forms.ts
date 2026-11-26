@@ -49,7 +49,10 @@ import type { TemplateCompileInput } from '@researchdatabox/sails-ng-common';
 import { RelatedObjectDataInlineFormConfigVisitor } from '../visitor/related-object-data-inline.visitor.js';
 import type { RecordsService } from '../RecordsService.js';
 import type { RecordValidationCandidate, RecordValidationOperationDiscoveryRequest } from './RecordValidation.js';
-import type { RecordContractContext, RecordContractFormBuildResult } from '../record-contract/record-contract-context.js';
+import type {
+  RecordContractContext,
+  RecordContractFormBuildResult,
+} from '../record-contract/record-contract-context.js';
 import {
   CORE_RECORD_CONTRACT_COMPONENT_INVENTORY,
   type CoreRecordContractComponentType,
@@ -1092,8 +1095,7 @@ export class Forms {
         ? CORE_RECORD_CONTRACT_COMPONENT_INVENTORY[componentType as CoreRecordContractComponentType]
         : undefined;
       const config = componentDefinition.component.config as
-        | Partial<Record<(typeof nestedKeys)[number], AvailableFormComponentDefinitionOutlines[]>>
-        | undefined;
+        Partial<Record<(typeof nestedKeys)[number], AvailableFormComponentDefinitionOutlines[]>> | undefined;
       let nestedComponentCount = 0;
       let hasNestedComponents = false;
 

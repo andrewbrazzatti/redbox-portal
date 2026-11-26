@@ -162,5 +162,4 @@ export abstract class BaseComponent implements Initable {
     const descriptor = Object.getOwnPropertyDescriptor(proto, methodName);
     return !descriptor || !!descriptor.get || !!descriptor.set;
   }
-
 }

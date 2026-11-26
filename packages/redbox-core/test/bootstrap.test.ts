@@ -30,8 +30,11 @@ describe('owned bootstrap ordering', function () {
   });
   it('awaits module initialization before taking the route snapshot', async function () {
     const route: ApiRouteDefinition = {
-      method: 'get', path: '/:branding/:portal/api/hooks/late',
-      controller: 'hook/LateController', action: 'show', summary: 'Late hook route',
+      method: 'get',
+      path: '/:branding/:portal/api/hooks/late',
+      controller: 'hook/LateController',
+      action: 'show',
+      summary: 'Late hook route',
     };
     const config = { apiRoutesHooks: [] as Array<() => ApiRouteDefinition[]> };
     let routes = getMergedApiRoutes(config);
@@ -40,11 +43,20 @@ describe('owned bootstrap ordering', function () {
       expect(routes).not.to.include(route);
       config.apiRoutesHooks = [() => [route]];
     });
-    const app = new ApplicationRuntime({ config: {}, log: createSinonStubLogger(sinon) }, [
-      { name: 'late-routes', create: () => ({ initialize: init, close: async () => {} }) },
-    ], { postBootstrap: [{ name: 'route-snapshot', run: async () => {
-      routes = getMergedApiRoutes(config);
-    } }] });
+    const app = new ApplicationRuntime(
+      { config: {}, log: createSinonStubLogger(sinon) },
+      [{ name: 'late-routes', create: () => ({ initialize: init, close: async () => {} }) }],
+      {
+        postBootstrap: [
+          {
+            name: 'route-snapshot',
+            run: async () => {
+              routes = getMergedApiRoutes(config);
+            },
+          },
+        ],
+      }
+    );
     applications.push(app);
     await app.initialize();
     const resolved = routes.find(candidate => candidate === route);
@@ -56,12 +68,16 @@ describe('owned bootstrap ordering', function () {
 
   it('defers record-schema validation to the post-storage readiness gate', async function () {
     let finishStorage!: () => void;
-    const pending = new Promise<void>(resolve => { finishStorage = resolve; });
+    const pending = new Promise<void>(resolve => {
+      finishStorage = resolve;
+    });
     const storageInit = sinon.stub().returns(pending);
     const recordSchemaInit = sinon.stub().resolves();
-    const app = new ApplicationRuntime({ config: {}, log: createSinonStubLogger(sinon) }, [
-      { name: 'storage', create: () => ({ initialize: storageInit, close: async () => {} }) },
-    ], { postBootstrap: [{ name: 'record-schema', run: recordSchemaInit }] });
+    const app = new ApplicationRuntime(
+      { config: {}, log: createSinonStubLogger(sinon) },
+      [{ name: 'storage', create: () => ({ initialize: storageInit, close: async () => {} }) }],
+      { postBootstrap: [{ name: 'record-schema', run: recordSchemaInit }] }
+    );
     applications.push(app);
     const startup = app.initialize();
     await new Promise<void>(resolve => setImmediate(resolve));
@@ -74,7 +90,9 @@ describe('owned bootstrap ordering', function () {
 });
 
 describe('record schema bootstrap lifecycle', function () {
-  before(async () => { expect = (await import('chai')).expect; });
+  before(async () => {
+    expect = (await import('chai')).expect;
+  });
   afterEach(() => sinon.restore());
 
   function enabledRecordSchemaConfig(overrides: Record<string, unknown> = {}): Record<string, unknown> {
@@ -148,7 +166,11 @@ describe('record schema bootstrap lifecycle', function () {
     const app = new ApplicationRuntime({ config: {}, log: createSinonStubLogger(sinon) }, [], {
       postBootstrap: [{ name: 'record-schema', run: () => service.bootstrap() }],
     });
-    try { await app.initialize(); } finally { await app.stop(); }
+    try {
+      await app.initialize();
+    } finally {
+      await app.stop();
+    }
   }
 
   async function captureLiftFailure(service: RecordSchemaServices.RecordSchema): Promise<RecordSchemaLifecycleError> {
@@ -190,7 +212,11 @@ describe('record schema bootstrap lifecycle', function () {
       const failing = new ApplicationRuntime(owner(), [], {
         postBootstrap: [{ name: 'record-schema', run: bootstrap }],
       });
-      try { await failing.initialize(); } finally { await failing.stop(); }
+      try {
+        await failing.initialize();
+      } finally {
+        await failing.stop();
+      }
     } catch (error) {
       caught = error;
     }
@@ -366,21 +392,40 @@ describe('record schema bootstrap lifecycle', function () {
   it('keeps application initialization pending until record-schema startup finishes after storage readiness', async function () {
     const events: string[] = [];
     let finishPins!: () => void;
-    const pinWrite = new Promise<void>(resolve => { finishPins = resolve; });
+    const pinWrite = new Promise<void>(resolve => {
+      finishPins = resolve;
+    });
     const app = new ApplicationRuntime({ config: {}, log: createSinonStubLogger(sinon) }, [], {
-      coreBootstrap: [{ name: 'storage-ready', run: async () => { events.push('storage-ready'); } }],
+      coreBootstrap: [
+        {
+          name: 'storage-ready',
+          run: async () => {
+            events.push('storage-ready');
+          },
+        },
+      ],
       postBootstrap: [
-        { name: 'record-schema', run: async () => {
-          events.push('record-schema-started');
-          await pinWrite;
-          events.push('record-schema-finished');
-        } },
-        { name: 'ready', run: async () => { events.push('ready'); } },
+        {
+          name: 'record-schema',
+          run: async () => {
+            events.push('record-schema-started');
+            await pinWrite;
+            events.push('record-schema-finished');
+          },
+        },
+        {
+          name: 'ready',
+          run: async () => {
+            events.push('ready');
+          },
+        },
       ],
     });
     try {
       let settled = false;
-      const startup = app.initialize().then(() => { settled = true; });
+      const startup = app.initialize().then(() => {
+        settled = true;
+      });
       await new Promise<void>(resolve => setImmediate(resolve));
       expect(events).to.deep.equal(['storage-ready', 'record-schema-started']);
       expect(settled).to.equal(false);
@@ -388,6 +433,8 @@ describe('record schema bootstrap lifecycle', function () {
       finishPins();
       await startup;
       expect(events).to.deep.equal(['storage-ready', 'record-schema-started', 'record-schema-finished', 'ready']);
-    } finally { await app.stop(); }
+    } finally {
+      await app.stop();
+    }
   });
 });

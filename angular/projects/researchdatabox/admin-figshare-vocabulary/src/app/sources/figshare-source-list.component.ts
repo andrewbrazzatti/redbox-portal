@@ -6,7 +6,7 @@ import { formatFigshareTimestamp } from '../figshare-format';
   selector: 'figshare-source-list',
   templateUrl: './figshare-source-list.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class FigshareSourceListComponent {
   @Input() sources: FigshareSourceSummary[] = [];

@@ -719,7 +719,10 @@ describe('FM-034 upload failures, cancellation and lifetime', function () {
       for (const after of [false, true])
         it('real WOFF2 draft concurrency field ' + (after ? 'after' : 'before') + ' file', async () => {
           const font = await readFile(
-            require('node:path').resolve(sourceDirectory(import.meta.dirname), '../../../../../test/resources/fonts/test-font-regular.woff2')
+            require('node:path').resolve(
+              sourceDirectory(import.meta.dirname),
+              '../../../../../test/resources/fonts/test-font-regular.woff2'
+            )
           );
           const target = '/default/rdmp/api/branding/draft/typeface/faces/regular';
           const initial = await f.data.reference.branding.get().getAdminState('default');
@@ -1167,7 +1170,10 @@ describe('FM-034 live upload inputs and raw session publication', function () {
   it('branding validates the live replacement multipart revision after staging', async () => {
     f = await fixture("request.body={expectedDraftRevision:'999'}");
     const font = await readFile(
-      require('node:path').resolve(sourceDirectory(import.meta.dirname), '../../../../../test/resources/fonts/test-font-regular.woff2')
+      require('node:path').resolve(
+        sourceDirectory(import.meta.dirname),
+        '../../../../../test/resources/fonts/test-font-regular.woff2'
+      )
     );
     const data = multipart('face', font, [{ name: 'expectedDraftRevision', value: '0' }], true, 'real.woff2');
     const out = await uploadWire(

@@ -1,44 +1,58 @@
-import {createFormAndWaitForReady, createTestbedModule} from "../helpers.spec";
+import { createFormAndWaitForReady, createTestbedModule } from '../helpers.spec';
 import { ValidationSummaryFieldComponent } from './validation-summary.component';
-import {FormConfigFrame} from '@researchdatabox/sails-ng-common';
-import {ContentComponent} from './content.component';
-import {SimpleInputComponent} from './simple-input.component';
-import {RepeatableComponent, RepeatableElementLayoutComponent} from "./repeatable.component";
-import {GroupFieldComponent} from './group.component';
-import {fakeAsync, flushMicrotasks, TestBed, tick} from "@angular/core/testing";
-import {FieldValueChangedEvent, FormComponentEventBus, FormComponentEventType} from "../form-state";
-import {LoggerService} from '@researchdatabox/portal-ng-common';
-import {applyExpressionTarget} from '../form-state/apply-expression-target';
-import {resolveFieldByPointer} from '../form-state/behaviours/behaviour-field-resolver';
-import {FormServerSyncService} from "../form-server-sync.service";
-
+import { FormConfigFrame } from '@researchdatabox/sails-ng-common';
+import { ContentComponent } from './content.component';
+import { SimpleInputComponent } from './simple-input.component';
+import { RepeatableComponent, RepeatableElementLayoutComponent } from './repeatable.component';
+import { GroupFieldComponent } from './group.component';
+import { fakeAsync, flushMicrotasks, TestBed, tick } from '@angular/core/testing';
+import { FieldValueChangedEvent, FormComponentEventBus, FormComponentEventType } from '../form-state';
+import { LoggerService } from '@researchdatabox/portal-ng-common';
+import { applyExpressionTarget } from '../form-state/apply-expression-target';
+import { resolveFieldByPointer } from '../form-state/behaviours/behaviour-field-resolver';
+import { FormServerSyncService } from '../form-server-sync.service';
 
 function nestedCreatorsConfig(allowZeroRows = true): FormConfigFrame {
   return {
     name: 'nested_repeatable_initialization',
-    componentDefinitions: [{
-      name: 'creators',
-      model: {class: 'RepeatableModel', config: {value: []}},
-      component: {class: 'RepeatableComponent', config: {
-        allowZeroRows: true,
-        elementTemplate: {
-          name: '',
-          model: {class: 'GroupModel', config: {}},
-          component: {class: 'GroupComponent', config: {componentDefinitions: [{
-            name: 'affiliations',
-            model: {class: 'RepeatableModel', config: {value: []}},
-            component: {class: 'RepeatableComponent', config: {
-              allowZeroRows,
-              elementTemplate: {
-                name: '',
-                model: {class: 'SimpleInputModel', config: {}},
-                component: {class: 'SimpleInputComponent'},
+    componentDefinitions: [
+      {
+        name: 'creators',
+        model: { class: 'RepeatableModel', config: { value: [] } },
+        component: {
+          class: 'RepeatableComponent',
+          config: {
+            allowZeroRows: true,
+            elementTemplate: {
+              name: '',
+              model: { class: 'GroupModel', config: {} },
+              component: {
+                class: 'GroupComponent',
+                config: {
+                  componentDefinitions: [
+                    {
+                      name: 'affiliations',
+                      model: { class: 'RepeatableModel', config: { value: [] } },
+                      component: {
+                        class: 'RepeatableComponent',
+                        config: {
+                          allowZeroRows,
+                          elementTemplate: {
+                            name: '',
+                            model: { class: 'SimpleInputModel', config: {} },
+                            component: { class: 'SimpleInputComponent' },
+                          },
+                        },
+                      },
+                    },
+                  ],
+                },
               },
-            }},
-          }]}},
+            },
+          },
         },
-      }},
-    }],
+      },
+    ],
   };
 }
 
@@ -46,13 +60,13 @@ describe('RepeatableComponent', () => {
   beforeEach(async () => {
     await createTestbedModule({
       declarations: {
-        "SimpleInputComponent": SimpleInputComponent,
-        "ValidationSummaryFieldComponent": ValidationSummaryFieldComponent,
-        "ContentComponent": ContentComponent,
-        "RepeatableComponent": RepeatableComponent,
-        "RepeatableElementLayoutComponent": RepeatableElementLayoutComponent,
-        "GroupFieldComponent": GroupFieldComponent,
-      }
+        SimpleInputComponent: SimpleInputComponent,
+        ValidationSummaryFieldComponent: ValidationSummaryFieldComponent,
+        ContentComponent: ContentComponent,
+        RepeatableComponent: RepeatableComponent,
+        RepeatableElementLayoutComponent: RepeatableElementLayoutComponent,
+        GroupFieldComponent: GroupFieldComponent,
+      },
     });
   });
   it('should create component', () => {
@@ -62,14 +76,37 @@ describe('RepeatableComponent', () => {
   });
 
   it('updates descendant paths and emitted field identity after removing a preceding group row', async () => {
-    const config: FormConfigFrame = { name: 'reindexed-groups', componentDefinitions: [{
-      name: 'rows', model: { class: 'RepeatableModel', config: { value: [{ source: 'Alpha' }, { source: 'Beta' }] } },
-      component: { class: 'RepeatableComponent', config: { allowZeroRows: true, elementTemplate: {
-        name: '', model: { class: 'GroupModel' }, component: { class: 'GroupComponent', config: { componentDefinitions: [{
-          name: 'source', model: { class: 'SimpleInputModel' }, component: { class: 'SimpleInputComponent' },
-        }] } },
-      } } },
-    }] };
+    const config: FormConfigFrame = {
+      name: 'reindexed-groups',
+      componentDefinitions: [
+        {
+          name: 'rows',
+          model: { class: 'RepeatableModel', config: { value: [{ source: 'Alpha' }, { source: 'Beta' }] } },
+          component: {
+            class: 'RepeatableComponent',
+            config: {
+              allowZeroRows: true,
+              elementTemplate: {
+                name: '',
+                model: { class: 'GroupModel' },
+                component: {
+                  class: 'GroupComponent',
+                  config: {
+                    componentDefinitions: [
+                      {
+                        name: 'source',
+                        model: { class: 'SimpleInputModel' },
+                        component: { class: 'SimpleInputComponent' },
+                      },
+                    ],
+                  },
+                },
+              },
+            },
+          },
+        },
+      ],
+    };
     const { fixture, formComponent } = await createFormAndWaitForReady(config);
     const repeatable = formComponent.componentDefArr[0].component as RepeatableComponent;
     const survivor = repeatable.formFieldCompMapEntries[1].component?.formFieldCompMapEntries[0];
@@ -83,23 +120,49 @@ describe('RepeatableComponent', () => {
     originalControl?.setValue('Beta edited');
     await fixture.whenStable();
     expect(formComponent.form?.getRawValue()).toEqual({ rows: [{ source: 'Beta edited' }] });
-    expect(publish).toHaveBeenCalledWith(jasmine.objectContaining({ type: 'field.value.changed', fieldId: '/rows/0/source' }));
+    expect(publish).toHaveBeenCalledWith(
+      jasmine.objectContaining({ type: 'field.value.changed', fieldId: '/rows/0/source' })
+    );
   });
 
   it('focuses the surviving invalid email from the summary after an earlier row is removed', async () => {
-    const config: FormConfigFrame = { name: 'repeatable-summary-reindex', componentDefinitions: [
-      { name: 'rows', model: { class: 'RepeatableModel', config: { value: [
-        { email: 'alpha@example.test' }, { email: 'invalid' },
-      ] } }, component: { class: 'RepeatableComponent', config: { allowZeroRows: true, elementTemplate: {
-        name: '', layout: { class: 'RepeatableElementLayout' }, model: { class: 'GroupModel' },
-        component: { class: 'GroupComponent', config: { componentDefinitions: [
-          { name: 'email', layout: { class: 'DefaultLayout', config: { label: 'Contact email' } },
-            model: { class: 'SimpleInputModel', config: { validators: [{ class: 'email' }] } },
-            component: { class: 'SimpleInputComponent' } },
-        ] } },
-      } } } },
-      { name: 'errors', component: { class: 'ValidationSummaryComponent' } },
-    ] };
+    const config: FormConfigFrame = {
+      name: 'repeatable-summary-reindex',
+      componentDefinitions: [
+        {
+          name: 'rows',
+          model: {
+            class: 'RepeatableModel',
+            config: { value: [{ email: 'alpha@example.test' }, { email: 'invalid' }] },
+          },
+          component: {
+            class: 'RepeatableComponent',
+            config: {
+              allowZeroRows: true,
+              elementTemplate: {
+                name: '',
+                layout: { class: 'RepeatableElementLayout' },
+                model: { class: 'GroupModel' },
+                component: {
+                  class: 'GroupComponent',
+                  config: {
+                    componentDefinitions: [
+                      {
+                        name: 'email',
+                        layout: { class: 'DefaultLayout', config: { label: 'Contact email' } },
+                        model: { class: 'SimpleInputModel', config: { validators: [{ class: 'email' }] } },
+                        component: { class: 'SimpleInputComponent' },
+                      },
+                    ],
+                  },
+                },
+              },
+            },
+          },
+        },
+        { name: 'errors', component: { class: 'ValidationSummaryComponent' } },
+      ],
+    };
     const { fixture, formComponent } = await createFormAndWaitForReady(config);
     const root: HTMLElement = fixture.nativeElement;
     const focusSummary = async () => {
@@ -145,7 +208,7 @@ describe('RepeatableComponent', () => {
         { name: 'Alice Smith', email: 'alice@example.com' },
         { name: 'Bob Jones', email: 'bob@example.com' },
       ],
-      syncSource,
+      syncSource
     );
 
     expect(result).toEqual([
@@ -153,7 +216,7 @@ describe('RepeatableComponent', () => {
         name: 'Updated existing user',
         email: 'existing@example.com',
         username: 'existing-user',
-        role: 'View'
+        role: 'View',
       },
       { name: 'Alice Smith', email: 'alice@example.com', username: null, role: 'View&Edit' },
       { name: 'Bob Jones', email: 'bob@example.com', username: null, role: 'View&Edit' },
@@ -165,16 +228,15 @@ describe('RepeatableComponent', () => {
     const component = fixture.componentInstance as any;
 
     expect(
-      component.isSyncSourceTriggerEvent(
-        { fieldId: '/mainTab/project/contributors/0', type: 'field.value.changed' },
-        [{ fieldName: 'contributors' }],
-      ),
+      component.isSyncSourceTriggerEvent({ fieldId: '/mainTab/project/contributors/0', type: 'field.value.changed' }, [
+        { fieldName: 'contributors' },
+      ])
     ).toBeTrue();
   });
 
   for (const [description, value] of [
-    ['object', {title: 'First'}],
-    ['array', [{title: 'First'}]],
+    ['object', { title: 'First' }],
+    ['array', [{ title: 'First' }]],
   ] as const) {
     it(`should preserve ${description} values as content when creating repeatable entries`, () => {
       const fixture = TestBed.createComponent(RepeatableComponent);
@@ -189,10 +251,10 @@ describe('RepeatableComponent', () => {
           component: {
             class: 'ContentComponent',
             config: {
-              template: '{{content.title}}'
-            }
-          }
-        }
+              template: '{{content.title}}',
+            },
+          },
+        },
       };
 
       const entry = (component as any).createFieldNewMapEntry(templateEntry, value);
@@ -209,30 +271,30 @@ describe('RepeatableComponent', () => {
       defaultComponentConfig: {
         defaultComponentCssClasses: 'row',
       },
-      editCssClasses: "redbox-form form",
+      editCssClasses: 'redbox-form form',
       componentDefinitions: [
         {
           name: 'repeatable_1',
           model: {
             class: 'RepeatableModel',
             config: {
-              value: ['hello world from repeatable!']
-            }
+              value: ['hello world from repeatable!'],
+            },
           },
           component: {
             class: 'RepeatableComponent',
             config: {
               elementTemplate: {
-                name: "",
+                name: '',
                 model: {
                   class: 'SimpleInputModel',
                   config: {
                     value: 'hello world from elementTemplate!',
-                  }
+                  },
                 },
                 component: {
-                  class: 'SimpleInputComponent'
-                }
+                  class: 'SimpleInputComponent',
+                },
               },
             },
           },
@@ -241,14 +303,14 @@ describe('RepeatableComponent', () => {
             config: {
               label: 'Repeatable TextField with default wrapper defined',
               helpText: 'Repeatable component help text',
-            }
+            },
           },
         },
-      ]
+      ],
     };
 
     // act
-    const {fixture, formComponent} = await createFormAndWaitForReady(formConfig);
+    const { fixture, formComponent } = await createFormAndWaitForReady(formConfig);
 
     // assert
     const compiled = fixture.nativeElement as HTMLElement;
@@ -269,12 +331,12 @@ describe('RepeatableComponent', () => {
     // Ensure lineage paths are as expected.
     expect(repeatable.formFieldCompMapEntries.length).toBe(2);
     expect(repeatable.formFieldCompMapEntries[0].lineagePaths).toEqual({
-      angularComponents: ["repeatable_1", "0"],
-      angularComponentsJsonPointer: "/repeatable_1/0",
-      layout: ["repeatable_1-layout", "0"],
-      layoutJsonPointer: "/repeatable_1-layout/0",
-      dataModel: ["repeatable_1", '0'],
-      formConfig: ["componentDefinitions", 0, "component", "config", "elementTemplate"],
+      angularComponents: ['repeatable_1', '0'],
+      angularComponentsJsonPointer: '/repeatable_1/0',
+      layout: ['repeatable_1-layout', '0'],
+      layoutJsonPointer: '/repeatable_1-layout/0',
+      dataModel: ['repeatable_1', '0'],
+      formConfig: ['componentDefinitions', 0, 'component', 'config', 'elementTemplate'],
     });
   });
 
@@ -286,30 +348,30 @@ describe('RepeatableComponent', () => {
       defaultComponentConfig: {
         defaultComponentCssClasses: 'row',
       },
-      editCssClasses: "redbox-form form",
+      editCssClasses: 'redbox-form form',
       componentDefinitions: [
         {
           name: 'repeatable_1',
           model: {
             class: 'RepeatableModel',
             config: {
-              value: ['initial value']
-            }
+              value: ['initial value'],
+            },
           },
           component: {
             class: 'RepeatableComponent',
             config: {
               elementTemplate: {
-                name: "",
+                name: '',
                 model: {
                   class: 'SimpleInputModel',
                   config: {
                     value: 'element value',
-                  }
+                  },
                 },
                 component: {
-                  class: 'SimpleInputComponent'
-                }
+                  class: 'SimpleInputComponent',
+                },
               },
             },
           },
@@ -317,21 +379,23 @@ describe('RepeatableComponent', () => {
             class: 'DefaultLayout',
             config: {
               label: 'Repeatable TextField',
-            }
+            },
           },
         },
-      ]
+      ],
     };
 
     // act - create the form
-    const {fixture} = await createFormAndWaitForReady(formConfig);
+    const { fixture } = await createFormAndWaitForReady(formConfig);
 
     // Get the event bus and subscribe to FORM_DEFINITION_CHANGED events
     const eventBus = TestBed.inject(FormComponentEventBus) as FormComponentEventBus;
     const emittedEvents: any[] = [];
-    const subscription = eventBus.select$(FormComponentEventType.FORM_DEFINITION_CHANGED).subscribe((event: unknown) => {
-      emittedEvents.push(event);
-    });
+    const subscription = eventBus
+      .select$(FormComponentEventType.FORM_DEFINITION_CHANGED)
+      .subscribe((event: unknown) => {
+        emittedEvents.push(event);
+      });
 
     // Get the repeatable component
     const repeatable = fixture.componentInstance.componentDefArr[0].component as RepeatableComponent;
@@ -358,8 +422,8 @@ describe('RepeatableComponent', () => {
           model: {
             class: 'RepeatableModel',
             config: {
-              value: ['one', 'two']
-            }
+              value: ['one', 'two'],
+            },
           },
           component: {
             class: 'RepeatableComponent',
@@ -370,26 +434,28 @@ describe('RepeatableComponent', () => {
                   class: 'SimpleInputModel',
                   config: {
                     value: 'one',
-                  }
+                  },
                 },
                 component: {
-                  class: 'SimpleInputComponent'
-                }
+                  class: 'SimpleInputComponent',
+                },
               },
             },
           },
         },
-      ]
+      ],
     };
 
-    const {fixture, formComponent} = await createFormAndWaitForReady(formConfig);
+    const { fixture, formComponent } = await createFormAndWaitForReady(formConfig);
     const repeatable = fixture.componentInstance.componentDefArr[0].component as RepeatableComponent;
     const repeatableEntries = (repeatable as any).compDefMapEntries as any[];
     const eventBus = TestBed.inject(FormComponentEventBus) as FormComponentEventBus;
     const emittedEvents: any[] = [];
-    const subscription = eventBus.select$(FormComponentEventType.FORM_STATUS_DIRTY_REQUEST).subscribe((event: unknown) => {
-      emittedEvents.push(event);
-    });
+    const subscription = eventBus
+      .select$(FormComponentEventType.FORM_STATUS_DIRTY_REQUEST)
+      .subscribe((event: unknown) => {
+        emittedEvents.push(event);
+      });
 
     expect(formComponent.form?.dirty).toBeFalse();
     (repeatable as any).removeElementFn(repeatableEntries[0])();
@@ -405,34 +471,70 @@ describe('RepeatableComponent', () => {
   });
 
   for (const scenario of [
-    { name: 'updates retained rows', initial: ['one'], value: ['replacement'], expected: ['replacement'], allowZeroRows: false, dirty: false },
-    { name: 'replaces existing rows', value: ['replacement'], expected: ['replacement'], allowZeroRows: false, dirty: false },
+    {
+      name: 'updates retained rows',
+      initial: ['one'],
+      value: ['replacement'],
+      expected: ['replacement'],
+      allowZeroRows: false,
+      dirty: false,
+    },
+    {
+      name: 'replaces existing rows',
+      value: ['replacement'],
+      expected: ['replacement'],
+      allowZeroRows: false,
+      dirty: false,
+    },
     { name: 'clears all rows', value: [], expected: [], allowZeroRows: true, dirty: false },
     { name: 'retains a default row when cleared', value: [], expected: [''], allowZeroRows: false, dirty: false },
-    { name: 'preserves existing user edits', value: ['replacement'], expected: ['replacement'], allowZeroRows: false, dirty: true },
-    { name: 'does not notify when clearing an existing default row', initial: [''], value: [], expected: [''], allowZeroRows: false, dirty: false, unchanged: true },
-    { name: 'notifies when clearing a blank row with zero rows allowed', initial: [''], value: [], expected: [], allowZeroRows: true, dirty: false },
+    {
+      name: 'preserves existing user edits',
+      value: ['replacement'],
+      expected: ['replacement'],
+      allowZeroRows: false,
+      dirty: true,
+    },
+    {
+      name: 'does not notify when clearing an existing default row',
+      initial: [''],
+      value: [],
+      expected: [''],
+      allowZeroRows: false,
+      dirty: false,
+      unchanged: true,
+    },
+    {
+      name: 'notifies when clearing a blank row with zero rows allowed',
+      initial: [''],
+      value: [],
+      expected: [],
+      allowZeroRows: true,
+      dirty: false,
+    },
   ]) {
     it(`expression prefill ${scenario.name} without changing dirty state`, async () => {
       const formConfig: FormConfigFrame = {
         name: 'testing_repeatable_expression_prefill',
-        componentDefinitions: [{
-          name: 'repeatable_prefill',
-          model: { class: 'RepeatableModel', config: { value: scenario.initial ?? ['one', 'two'] } },
-          component: {
-            class: 'RepeatableComponent',
-            config: {
-              allowZeroRows: scenario.allowZeroRows,
-              elementTemplate: {
-                name: '',
-                model: { class: 'SimpleInputModel', config: { value: '' } },
-                component: { class: 'SimpleInputComponent' },
+        componentDefinitions: [
+          {
+            name: 'repeatable_prefill',
+            model: { class: 'RepeatableModel', config: { value: scenario.initial ?? ['one', 'two'] } },
+            component: {
+              class: 'RepeatableComponent',
+              config: {
+                allowZeroRows: scenario.allowZeroRows,
+                elementTemplate: {
+                  name: '',
+                  model: { class: 'SimpleInputModel', config: { value: '' } },
+                  component: { class: 'SimpleInputComponent' },
+                },
               },
             },
           },
-        }],
+        ],
       };
-      const {fixture, formComponent} = await createFormAndWaitForReady(formConfig);
+      const { fixture, formComponent } = await createFormAndWaitForReady(formConfig);
       const repeatable = fixture.componentInstance.componentDefArr[0].component as RepeatableComponent;
       const originalRows = [...repeatable.model!.formControl!.controls];
       const rowStatuses: string[] = [];
@@ -455,10 +557,15 @@ describe('RepeatableComponent', () => {
       if (scenario.dirty) formComponent.form?.markAsDirty();
       expect(formComponent.form?.dirty).toBe(scenario.dirty);
 
-      await applyExpressionTarget('model.value', scenario.value, { model: repeatable.model, component: repeatable }, {
-        eventBus,
-        logger: TestBed.inject(LoggerService),
-      });
+      await applyExpressionTarget(
+        'model.value',
+        scenario.value,
+        { model: repeatable.model, component: repeatable },
+        {
+          eventBus,
+          logger: TestBed.inject(LoggerService),
+        }
+      );
       await fixture.whenStable();
 
       expect(repeatable.model?.getValue()).toEqual(scenario.expected);
@@ -470,7 +577,9 @@ describe('RepeatableComponent', () => {
       // Structural replacement validates once at its final row change. Retained
       // controls also refresh ancestors when their own value notifications fire.
       if (scenario.name !== 'updates retained rows') {
-        expect(validatedValues.filter(value => JSON.stringify(value) === JSON.stringify(scenario.expected)).length).toBe(1);
+        expect(
+          validatedValues.filter(value => JSON.stringify(value) === JSON.stringify(scenario.expected)).length
+        ).toBe(1);
       }
       expect(dirtyRequests).not.toHaveBeenCalled();
       expect(formComponent.form?.dirty).toBe(scenario.dirty);
@@ -479,44 +588,53 @@ describe('RepeatableComponent', () => {
     });
   }
 
-  it('expression prefill publishes the final row\'s nested fields to the query source', async () => {
+  it("expression prefill publishes the final row's nested fields to the query source", async () => {
     const formConfig: FormConfigFrame = {
       name: 'testing_repeatable_expression_prefill_nested',
-      componentDefinitions: [{
-        name: 'rows',
-        model: { class: 'RepeatableModel', config: { value: [] } },
-        component: {
-          class: 'RepeatableComponent',
-          config: {
-            allowZeroRows: true,
-            elementTemplate: {
-              name: '',
-              model: { class: 'GroupModel', config: {} },
-              component: {
-                class: 'GroupComponent',
-                config: {
-                  componentDefinitions: [{
-                    name: 'title',
-                    model: { class: 'SimpleInputModel', config: {} },
-                    component: { class: 'SimpleInputComponent' },
-                  }],
+      componentDefinitions: [
+        {
+          name: 'rows',
+          model: { class: 'RepeatableModel', config: { value: [] } },
+          component: {
+            class: 'RepeatableComponent',
+            config: {
+              allowZeroRows: true,
+              elementTemplate: {
+                name: '',
+                model: { class: 'GroupModel', config: {} },
+                component: {
+                  class: 'GroupComponent',
+                  config: {
+                    componentDefinitions: [
+                      {
+                        name: 'title',
+                        model: { class: 'SimpleInputModel', config: {} },
+                        component: { class: 'SimpleInputComponent' },
+                      },
+                    ],
+                  },
                 },
               },
             },
           },
         },
-      }],
+      ],
     };
-    const {fixture, formComponent} = await createFormAndWaitForReady(formConfig);
+    const { fixture, formComponent } = await createFormAndWaitForReady(formConfig);
     const repeatable = fixture.componentInstance.componentDefArr[0].component as RepeatableComponent;
 
-    await applyExpressionTarget('model.value', [{ title: 'first' }, { title: 'second' }], {
-      model: repeatable.model,
-      component: repeatable,
-    }, {
-      eventBus: TestBed.inject(FormComponentEventBus),
-      logger: TestBed.inject(LoggerService),
-    });
+    await applyExpressionTarget(
+      'model.value',
+      [{ title: 'first' }, { title: 'second' }],
+      {
+        model: repeatable.model,
+        component: repeatable,
+      },
+      {
+        eventBus: TestBed.inject(FormComponentEventBus),
+        logger: TestBed.inject(LoggerService),
+      }
+    );
     await fixture.whenStable();
 
     expect(resolveFieldByPointer('/rows/0/title', { formComponent })?.control.value).toBe('first');
@@ -526,31 +644,35 @@ describe('RepeatableComponent', () => {
   it('suppresses unchanged disabled-row events while attributing the replacement to the write', async () => {
     const formConfig: FormConfigFrame = {
       name: 'testing_repeatable_disabled_prefill_attribution',
-      componentDefinitions: [{
-        name: 'rows',
-        model: { class: 'RepeatableModel', config: { value: [{ title: 'old' }, { title: 'removed' }] } },
-        component: {
-          class: 'RepeatableComponent',
-          config: {
-            elementTemplate: {
-              name: '',
-              model: { class: 'GroupModel', config: { value: {} } },
-              component: {
-                class: 'GroupComponent',
-                config: {
-                  componentDefinitions: [{
-                    name: 'title',
-                    model: { class: 'SimpleInputModel', config: { value: '' } },
-                    component: { class: 'SimpleInputComponent' },
-                  }],
+      componentDefinitions: [
+        {
+          name: 'rows',
+          model: { class: 'RepeatableModel', config: { value: [{ title: 'old' }, { title: 'removed' }] } },
+          component: {
+            class: 'RepeatableComponent',
+            config: {
+              elementTemplate: {
+                name: '',
+                model: { class: 'GroupModel', config: { value: {} } },
+                component: {
+                  class: 'GroupComponent',
+                  config: {
+                    componentDefinitions: [
+                      {
+                        name: 'title',
+                        model: { class: 'SimpleInputModel', config: { value: '' } },
+                        component: { class: 'SimpleInputComponent' },
+                      },
+                    ],
+                  },
                 },
               },
             },
           },
         },
-      }],
+      ],
     };
-    const {fixture, formComponent} = await createFormAndWaitForReady(formConfig);
+    const { fixture, formComponent } = await createFormAndWaitForReady(formConfig);
     const repeatable = formComponent.componentDefArr[0].component as RepeatableComponent;
     const eventBus = TestBed.inject(FormComponentEventBus);
     const ctx = { eventBus, logger: TestBed.inject(LoggerService) };
@@ -561,10 +683,15 @@ describe('RepeatableComponent', () => {
       if (event.sourceId === '*') valueEvents.push(event);
     });
 
-    await applyExpressionTarget('model.value', [{ title: 'new' }], { model: repeatable.model, component: repeatable }, {
-      ...ctx,
-      cause: { expressionChain: ['prefill'] },
-    });
+    await applyExpressionTarget(
+      'model.value',
+      [{ title: 'new' }],
+      { model: repeatable.model, component: repeatable },
+      {
+        ...ctx,
+        cause: { expressionChain: ['prefill'] },
+      }
+    );
     await fixture.whenStable();
     sub.unsubscribe();
 
@@ -572,11 +699,13 @@ describe('RepeatableComponent', () => {
     // Disabling the new row does not change its value; the array replacement still notifies.
     expect(repeatable.model?.formControl?.at(0).disabled).toBeTrue();
     expect(valueEvents.filter(event => event.fieldId === '/rows/0')).toEqual([]);
-    expect(valueEvents.filter(event => event.fieldId === '/rows')).toEqual([jasmine.objectContaining({
-      value: [{ title: 'new' }],
-      previousValue: [{ title: 'old' }, { title: 'removed' }],
-      expressionChain: ['prefill'],
-    })]);
+    expect(valueEvents.filter(event => event.fieldId === '/rows')).toEqual([
+      jasmine.objectContaining({
+        value: [{ title: 'new' }],
+        previousValue: [{ title: 'old' }, { title: 'removed' }],
+        expressionChain: ['prefill'],
+      }),
+    ]);
   });
 
   it('should replace repeatable elements silently when emitEvent is false', async () => {
@@ -588,8 +717,8 @@ describe('RepeatableComponent', () => {
           model: {
             class: 'RepeatableModel',
             config: {
-              value: ['one', 'two']
-            }
+              value: ['one', 'two'],
+            },
           },
           component: {
             class: 'RepeatableComponent',
@@ -600,26 +729,28 @@ describe('RepeatableComponent', () => {
                   class: 'SimpleInputModel',
                   config: {
                     value: '',
-                  }
+                  },
                 },
                 component: {
-                  class: 'SimpleInputComponent'
-                }
+                  class: 'SimpleInputComponent',
+                },
               },
             },
           },
         },
-      ]
+      ],
     };
 
-    const {fixture, formComponent} = await createFormAndWaitForReady(formConfig);
+    const { fixture, formComponent } = await createFormAndWaitForReady(formConfig);
     const repeatable = fixture.componentInstance.componentDefArr[0].component as RepeatableComponent;
     const eventBus = TestBed.inject(FormComponentEventBus) as FormComponentEventBus;
     const definitionEvents: any[] = [];
     const dirtyEvents: any[] = [];
-    const definitionSub = eventBus.select$(FormComponentEventType.FORM_DEFINITION_CHANGED).subscribe((event: unknown) => {
-      definitionEvents.push(event);
-    });
+    const definitionSub = eventBus
+      .select$(FormComponentEventType.FORM_DEFINITION_CHANGED)
+      .subscribe((event: unknown) => {
+        definitionEvents.push(event);
+      });
     const dirtySub = eventBus.select$(FormComponentEventType.FORM_STATUS_DIRTY_REQUEST).subscribe((event: unknown) => {
       dirtyEvents.push(event);
     });
@@ -640,29 +771,29 @@ describe('RepeatableComponent', () => {
   });
 
   it('does not publish detached group values while adopting server-normalized repeatable rows', async () => {
-    const first = {family_name: 'Researcher', given_name: 'Alex', text_full_name: 'Alex Researcher'};
-    const appended = {family_name: 'Vale', given_name: 'Nora', text_full_name: null};
+    const first = { family_name: 'Researcher', given_name: 'Alex', text_full_name: 'Alex Researcher' };
+    const appended = { family_name: 'Vale', given_name: 'Nora', text_full_name: null };
     const citation = 'Researcher, Alex; Vale, Nora';
     const formConfig: FormConfigFrame = {
       name: 'grouped_repeatable_server_sync',
       componentDefinitions: [
         {
           name: 'creators',
-          model: {class: 'RepeatableModel', config: {value: [first]}},
+          model: { class: 'RepeatableModel', config: { value: [first] } },
           component: {
             class: 'RepeatableComponent',
             config: {
               canSort: true,
               elementTemplate: {
                 name: '',
-                model: {class: 'GroupModel', config: {}},
+                model: { class: 'GroupModel', config: {} },
                 component: {
                   class: 'GroupComponent',
                   config: {
                     componentDefinitions: ['family_name', 'given_name', 'text_full_name'].map(name => ({
                       name,
-                      model: {class: 'SimpleInputModel', config: {}},
-                      component: {class: 'SimpleInputComponent'},
+                      model: { class: 'SimpleInputModel', config: {} },
+                      component: { class: 'SimpleInputComponent' },
                     })),
                   },
                 },
@@ -672,36 +803,44 @@ describe('RepeatableComponent', () => {
         },
         {
           name: 'citation_generated',
-          model: {class: 'SimpleInputModel', config: {value: citation}},
-          component: {class: 'SimpleInputComponent'},
+          model: { class: 'SimpleInputModel', config: { value: citation } },
+          component: { class: 'SimpleInputComponent' },
         },
       ],
     };
-    const {fixture, formComponent} = await createFormAndWaitForReady(formConfig);
+    const { fixture, formComponent } = await createFormAndWaitForReady(formConfig);
     const repeatable = formComponent.componentDefArr[0].component as RepeatableComponent;
     await repeatable.appendNewElement(appended);
     await fixture.whenStable();
     const form = formComponent.form!;
     form.markAsPristine();
     const sent = structuredClone(form.getRawValue());
-    const server = {...sent, creators: [first, {...appended, text_full_name: 'Nora Vale'}]};
+    const server = { ...sent, creators: [first, { ...appended, text_full_name: 'Nora Vale' }] };
     const valueEvents: any[] = [];
     const subscription = TestBed.inject(FormComponentEventBus)
-      .select$(FormComponentEventType.FIELD_VALUE_CHANGED).subscribe(event => {
+      .select$(FormComponentEventType.FIELD_VALUE_CHANGED)
+      .subscribe(event => {
         if (event.sourceId === '*' && event.fieldId?.startsWith('/creators')) {
           valueEvents.push(event);
           // A derived field must never see the partly rebuilt array. This is
           // the same input read used by scoped citation behaviours.
           form.get('citation_generated')!.setValue(
-            form.getRawValue().creators.map((creator: any) => `${creator.family_name}, ${creator.given_name}`).join('; '),
-            {emitEvent: false},
+            form
+              .getRawValue()
+              .creators.map((creator: any) => `${creator.family_name}, ${creator.given_name}`)
+              .join('; '),
+            { emitEvent: false }
           );
           form.get('citation_generated')!.markAsDirty();
         }
       });
     try {
       const result = await TestBed.inject(FormServerSyncService).applyServerMetadata(
-        sent, server, formComponent.formDefMap!, form, 'preserveLocalEdits',
+        sent,
+        server,
+        formComponent.formDefMap!,
+        form,
+        'preserveLocalEdits'
       );
       await fixture.whenStable();
       expect(result.patched).toContain('creators');
@@ -710,8 +849,14 @@ describe('RepeatableComponent', () => {
       expect(form.get('citation_generated')!.value).toBe(citation);
       expect(form.pristine).toBeTrue();
       const inputs = fixture.nativeElement.querySelectorAll('redbox-groupfield input');
-      expect(Array.from(inputs as NodeListOf<HTMLInputElement>).map(input => input.value))
-        .toEqual(['Researcher', 'Alex', 'Alex Researcher', 'Vale', 'Nora', 'Nora Vale']);
+      expect(Array.from(inputs as NodeListOf<HTMLInputElement>).map(input => input.value)).toEqual([
+        'Researcher',
+        'Alex',
+        'Alex Researcher',
+        'Vale',
+        'Nora',
+        'Nora Vale',
+      ]);
 
       // Hydration must also establish the child's change-event baseline.
       // Clearing back to the template default is a real change after sync.
@@ -723,11 +868,13 @@ describe('RepeatableComponent', () => {
       expect(cleared[0]?.value).toBeNull();
       form.get('creators.1.text_full_name')!.setValue('Nora Vale');
       await fixture.whenStable();
-      expect(valueEvents.filter(event => event.fieldId === '/creators/1/text_full_name').at(-1)?.previousValue).toBeNull();
+      expect(
+        valueEvents.filter(event => event.fieldId === '/creators/1/text_full_name').at(-1)?.previousValue
+      ).toBeNull();
       valueEvents.length = 0;
 
       // Ordinary author operations must still publish complete row values.
-      const third = {family_name: 'Quill', given_name: 'Emil', text_full_name: null};
+      const third = { family_name: 'Quill', given_name: 'Emil', text_full_name: null };
       await repeatable.appendNewElement(third);
       await fixture.whenStable();
       expect(valueEvents.some(event => event.fieldId === '/creators' && event.value.length === 3)).toBeTrue();
@@ -740,17 +887,18 @@ describe('RepeatableComponent', () => {
 
   it('initializes nested repeatables without publishing values from detached outer rows', async () => {
     const formConfig = nestedCreatorsConfig();
-    const {fixture, formComponent} = await createFormAndWaitForReady(formConfig);
+    const { fixture, formComponent } = await createFormAndWaitForReady(formConfig);
     const repeatable = formComponent.componentDefArr[0].component as RepeatableComponent;
     const observed: any[] = [];
     const sub = TestBed.inject(FormComponentEventBus)
-      .select$(FormComponentEventType.FIELD_VALUE_CHANGED).subscribe(event => {
+      .select$(FormComponentEventType.FIELD_VALUE_CHANGED)
+      .subscribe(event => {
         if (event.sourceId === '*' && event.fieldId?.startsWith('/creators')) {
-          observed.push({event, creators: structuredClone(formComponent.form!.getRawValue().creators)});
+          observed.push({ event, creators: structuredClone(formComponent.form!.getRawValue().creators) });
         }
       });
     try {
-      const row = {affiliations: ['University A', 'University B']};
+      const row = { affiliations: ['University A', 'University B'] };
       await repeatable.appendNewElement(row);
       await fixture.whenStable();
       expect(repeatable.model?.getValue()).toEqual([row]);
@@ -767,26 +915,26 @@ describe('RepeatableComponent', () => {
     }
   });
 
-  for (const savedValue of [null, 'legacy', {name: 'invalid'}, 42]) {
+  for (const savedValue of [null, 'legacy', { name: 'invalid' }, 42]) {
     it(`normalizes a non-array nested repeatable ${JSON.stringify(savedValue)} to ready empty rows`, async () => {
-      const {fixture, formComponent} = await createFormAndWaitForReady(nestedCreatorsConfig());
+      const { fixture, formComponent } = await createFormAndWaitForReady(nestedCreatorsConfig());
       const repeatable = formComponent.componentDefArr[0].component as RepeatableComponent;
-      await repeatable.appendNewElement({affiliations: savedValue});
+      await repeatable.appendNewElement({ affiliations: savedValue });
       await fixture.whenStable();
       const nested = repeatable.formFieldBaseComponents[0].formFieldBaseComponents[0] as RepeatableComponent;
       expect(nested.isStatusReady()).toBeTrue();
       expect(nested.formFieldCompMapEntries.length).toBe(0);
-      expect(repeatable.model?.getValue()).toEqual([{affiliations: []}]);
+      expect(repeatable.model?.getValue()).toEqual([{ affiliations: [] }]);
       await nested.appendNewElement('University A');
       await fixture.whenStable();
-      expect(repeatable.model?.getValue()).toEqual([{affiliations: ['University A']}]);
+      expect(repeatable.model?.getValue()).toEqual([{ affiliations: ['University A'] }]);
     });
   }
 
   it('creates a default nested row without modifying its incoming empty array', async () => {
-    const {fixture, formComponent} = await createFormAndWaitForReady(nestedCreatorsConfig(false));
+    const { fixture, formComponent } = await createFormAndWaitForReady(nestedCreatorsConfig(false));
     const repeatable = formComponent.componentDefArr[0].component as RepeatableComponent;
-    const row = {affiliations: []};
+    const row = { affiliations: [] };
     await repeatable.appendNewElement(row);
     await fixture.whenStable();
     const nested = repeatable.formFieldBaseComponents[0].formFieldBaseComponents[0] as RepeatableComponent;
@@ -805,8 +953,8 @@ describe('RepeatableComponent', () => {
           model: {
             class: 'RepeatableModel',
             config: {
-              value: ['one']
-            }
+              value: ['one'],
+            },
           },
           component: {
             class: 'RepeatableComponent',
@@ -817,19 +965,19 @@ describe('RepeatableComponent', () => {
                   class: 'SimpleInputModel',
                   config: {
                     value: '',
-                  }
+                  },
                 },
                 component: {
-                  class: 'SimpleInputComponent'
-                }
+                  class: 'SimpleInputComponent',
+                },
               },
             },
           },
         },
-      ]
+      ],
     };
 
-    const {fixture} = await createFormAndWaitForReady(formConfig);
+    const { fixture } = await createFormAndWaitForReady(formConfig);
     const repeatable = fixture.componentInstance.componentDefArr[0].component as RepeatableComponent;
     const control = repeatable.model?.formControl as any;
 
@@ -849,30 +997,30 @@ describe('RepeatableComponent', () => {
           model: {
             class: 'RepeatableModel',
             config: {
-              value: ['one', 'two']
-            }
+              value: ['one', 'two'],
+            },
           },
           component: {
             class: 'RepeatableComponent',
             config: {
               elementTemplate: {
-                name: "",
+                name: '',
                 model: {
                   class: 'SimpleInputModel',
                   config: {
                     value: 'one',
-                  }
+                  },
                 },
                 component: {
-                  class: 'SimpleInputComponent'
-                }
+                  class: 'SimpleInputComponent',
+                },
               },
             },
-          }
+          },
         },
-      ]
+      ],
     };
-    const {fixture} = await createFormAndWaitForReady(formConfig);
+    const { fixture } = await createFormAndWaitForReady(formConfig);
     expect(fixture.nativeElement.querySelector('.rb-form-repeatable')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('.rb-form-repeatable-item')).toBeTruthy();
   });
@@ -886,33 +1034,33 @@ describe('RepeatableComponent', () => {
           model: {
             class: 'RepeatableModel',
             config: {
-              value: ['one']
-            }
+              value: ['one'],
+            },
           },
           component: {
             class: 'RepeatableComponent',
             config: {
               elementTemplate: {
-                name: "",
+                name: '',
                 model: {
                   class: 'SimpleInputModel',
                   config: {
                     value: 'one',
-                  }
+                  },
                 },
                 component: {
                   class: 'SimpleInputComponent',
                   config: {
                     hostCssClasses: 'rb-form-inline-fields rb-form-grid-cols-3',
-                  }
-                }
+                  },
+                },
               },
             },
-          }
+          },
         },
-      ]
+      ],
     };
-    const {fixture} = await createFormAndWaitForReady(formConfig);
+    const { fixture } = await createFormAndWaitForReady(formConfig);
 
     expect(fixture.nativeElement.querySelector('.rb-form-repeatable-item--inline-fields')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('.rb-form-grid-cols-3')).toBeTruthy();
@@ -928,33 +1076,33 @@ describe('RepeatableComponent', () => {
           model: {
             class: 'RepeatableModel',
             config: {
-              value: ['one']
-            }
+              value: ['one'],
+            },
           },
           component: {
             class: 'RepeatableComponent',
             config: {
               elementTemplate: {
-                name: "",
+                name: '',
                 model: {
                   class: 'SimpleInputModel',
                   config: {
                     value: 'one',
-                  }
+                  },
                 },
                 component: {
                   class: 'SimpleInputComponent',
                   config: {
                     hostCssClasses: 'rb-form-contributor-inline',
-                  }
-                }
+                  },
+                },
               },
             },
-          }
+          },
         },
-      ]
+      ],
     };
-    const {fixture} = await createFormAndWaitForReady(formConfig);
+    const { fixture } = await createFormAndWaitForReady(formConfig);
 
     expect(fixture.nativeElement.querySelector('.rb-form-repeatable-item--inline-fields')).toBeTruthy();
   });
@@ -968,8 +1116,8 @@ describe('RepeatableComponent', () => {
           model: {
             class: 'RepeatableModel',
             config: {
-              value: []
-            }
+              value: [],
+            },
           },
           component: {
             class: 'RepeatableComponent',
@@ -978,24 +1126,24 @@ describe('RepeatableComponent', () => {
               allowZeroRows: true,
               hideWhenZeroRows: true,
               elementTemplate: {
-                name: "",
+                name: '',
                 model: {
                   class: 'SimpleInputModel',
                   config: {
                     value: '',
-                  }
+                  },
                 },
                 component: {
-                  class: 'SimpleInputComponent'
-                }
+                  class: 'SimpleInputComponent',
+                },
               },
             },
-          }
+          },
         },
-      ]
+      ],
     };
 
-    const {fixture} = await createFormAndWaitForReady(formConfig);
+    const { fixture } = await createFormAndWaitForReady(formConfig);
     const compiled = fixture.nativeElement as HTMLElement;
 
     expect(compiled.querySelectorAll('input[type="text"]')).toHaveSize(0);
@@ -1018,10 +1166,10 @@ describe('RepeatableComponent', () => {
                   name: '060701 - Phycology (incl. Marine Grasses)',
                   label: 'Phycology (incl. Marine Grasses)',
                   notation: '060701',
-                  geneaology: ['06', '0607']
-                }
-              ]
-            }
+                  geneaology: ['06', '0607'],
+                },
+              ],
+            },
           },
           component: {
             class: 'RepeatableComponent',
@@ -1098,10 +1246,10 @@ describe('RepeatableComponent', () => {
             },
           },
         },
-      ]
+      ],
     };
 
-    const {fixture} = await createFormAndWaitForReady(formConfig);
+    const { fixture } = await createFormAndWaitForReady(formConfig);
     const repeatable = fixture.componentInstance.componentDefArr[0].component as RepeatableComponent;
 
     expect(repeatable.status()).toBe('READY');
@@ -1110,8 +1258,8 @@ describe('RepeatableComponent', () => {
       jasmine.objectContaining({
         name: '060701 - Phycology (incl. Marine Grasses)',
         notation: '060701',
-        geneaology: ['06', '0607']
-      })
+        geneaology: ['06', '0607'],
+      }),
     ]);
   });
 
@@ -1124,31 +1272,31 @@ describe('RepeatableComponent', () => {
           model: {
             class: 'RepeatableModel',
             config: {
-              value: ['']
-            }
+              value: [''],
+            },
           },
           component: {
             class: 'RepeatableComponent',
             config: {
               elementTemplate: {
-                name: "",
+                name: '',
                 model: {
                   class: 'SimpleInputModel',
                   config: {
                     value: '',
-                    validators: [{ class: 'required' }]
-                  }
+                    validators: [{ class: 'required' }],
+                  },
                 },
                 component: {
-                  class: 'SimpleInputComponent'
-                }
+                  class: 'SimpleInputComponent',
+                },
               },
             },
-          }
+          },
         },
-      ]
+      ],
     };
-    const {fixture} = await createFormAndWaitForReady(formConfig);
+    const { fixture } = await createFormAndWaitForReady(formConfig);
     expect(fixture.nativeElement.querySelector('redbox-field-error-summary')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('.rb-form-field-error-summary')).toBeTruthy();
   });
@@ -1162,28 +1310,28 @@ describe('RepeatableComponent', () => {
           model: {
             class: 'RepeatableModel',
             config: {
-              value: ['one']
-            }
+              value: ['one'],
+            },
           },
           component: {
             class: 'RepeatableComponent',
             config: {
               elementTemplate: {
-                name: "",
+                name: '',
                 model: {
                   class: 'SimpleInputModel',
                   config: {
                     value: 'one',
-                  }
+                  },
                 },
                 component: {
-                  class: 'SimpleInputComponent'
-                }
+                  class: 'SimpleInputComponent',
+                },
               },
             },
-          }
+          },
         },
-      ]
+      ],
     };
 
     const { fixture } = await createFormAndWaitForReady(formConfig);
@@ -1200,28 +1348,28 @@ describe('RepeatableComponent', () => {
           model: {
             class: 'RepeatableModel',
             config: {
-              value: ['one']
-            }
+              value: ['one'],
+            },
           },
           component: {
             class: 'RepeatableComponent',
             config: {
               elementTemplate: {
-                name: "",
+                name: '',
                 model: {
                   class: 'SimpleInputModel',
                   config: {
                     value: 'one',
-                  }
+                  },
                 },
                 component: {
-                  class: 'SimpleInputComponent'
-                }
+                  class: 'SimpleInputComponent',
+                },
               },
             },
-          }
+          },
         },
-      ]
+      ],
     };
 
     const { fixture } = await createFormAndWaitForReady(formConfig);
@@ -1242,28 +1390,28 @@ describe('RepeatableComponent', () => {
           model: {
             class: 'RepeatableModel',
             config: {
-              value: ['one']
-            }
+              value: ['one'],
+            },
           },
           component: {
             class: 'RepeatableComponent',
             config: {
               elementTemplate: {
-                name: "",
+                name: '',
                 model: {
                   class: 'SimpleInputModel',
                   config: {
                     value: 'one',
-                  }
+                  },
                 },
                 component: {
-                  class: 'SimpleInputComponent'
-                }
+                  class: 'SimpleInputComponent',
+                },
               },
             },
-          }
+          },
         },
-      ]
+      ],
     };
 
     const { fixture } = await createFormAndWaitForReady(formConfig);
@@ -1288,29 +1436,29 @@ describe('RepeatableComponent', () => {
           model: {
             class: 'RepeatableModel',
             config: {
-              value: ['one']
-            }
+              value: ['one'],
+            },
           },
           component: {
             class: 'RepeatableComponent',
             config: {
               allowZeroRows: true,
               elementTemplate: {
-                name: "",
+                name: '',
                 model: {
                   class: 'SimpleInputModel',
                   config: {
                     value: 'one',
-                  }
+                  },
                 },
                 component: {
-                  class: 'SimpleInputComponent'
-                }
+                  class: 'SimpleInputComponent',
+                },
               },
             },
-          }
+          },
         },
-      ]
+      ],
     };
 
     const { fixture } = await createFormAndWaitForReady(formConfig);
@@ -1327,8 +1475,8 @@ describe('RepeatableComponent', () => {
           model: {
             class: 'RepeatableModel',
             config: {
-              value: ['one']
-            }
+              value: ['one'],
+            },
           },
           component: {
             class: 'RepeatableComponent',
@@ -1337,21 +1485,21 @@ describe('RepeatableComponent', () => {
               allowZeroRows: true,
               hideWhenZeroRows: true,
               elementTemplate: {
-                name: "",
+                name: '',
                 model: {
                   class: 'SimpleInputModel',
                   config: {
                     value: 'one',
-                  }
+                  },
                 },
                 component: {
-                  class: 'SimpleInputComponent'
-                }
+                  class: 'SimpleInputComponent',
+                },
               },
             },
           },
         },
-      ]
+      ],
     };
 
     let fixture: any;
@@ -1397,7 +1545,7 @@ describe('RepeatableComponent', () => {
           name: 'repeatable_move',
           model: {
             class: 'RepeatableModel',
-            config: { value: ['one', 'two', 'three'] }
+            config: { value: ['one', 'two', 'three'] },
           },
           component: {
             class: 'RepeatableComponent',
@@ -1407,16 +1555,16 @@ describe('RepeatableComponent', () => {
                 name: '',
                 model: {
                   class: 'SimpleInputModel',
-                  config: {}
+                  config: {},
                 },
                 component: {
-                  class: 'SimpleInputComponent'
-                }
-              }
-            }
-          }
-        }
-      ]
+                  class: 'SimpleInputComponent',
+                },
+              },
+            },
+          },
+        },
+      ],
     };
 
     let fixture: any;
@@ -1449,7 +1597,7 @@ describe('RepeatableComponent', () => {
           name: 'repeatable_disabled',
           model: {
             class: 'RepeatableModel',
-            config: {value: ['one']}
+            config: { value: ['one'] },
           },
           component: {
             class: 'RepeatableComponent',
@@ -1460,16 +1608,16 @@ describe('RepeatableComponent', () => {
               // Both component and layout need to be disabled.
               disabled: true,
               elementTemplate: {
-                name: "",
+                name: '',
                 model: {
                   class: 'SimpleInputModel',
                   config: {
                     value: 'one',
-                  }
+                  },
                 },
                 component: {
-                  class: 'SimpleInputComponent'
-                }
+                  class: 'SimpleInputComponent',
+                },
               },
             },
           },
@@ -1479,9 +1627,9 @@ describe('RepeatableComponent', () => {
               // Both component and layout need to be disabled.
               disabled: true,
             },
-          }
+          },
         },
-      ]
+      ],
     };
 
     const { fixture, formComponent } = await createFormAndWaitForReady(formConfig);
@@ -1490,10 +1638,11 @@ describe('RepeatableComponent', () => {
 
     expect(formComponent?.form?.disabled).toBeTrue();
 
-
     const inputElements = compiled.querySelectorAll('input[type="text"]') as NodeListOf<HTMLInputElement>;
     const addButtons = compiled.querySelectorAll('.rb-form-repeatable__add') as NodeListOf<HTMLButtonElement>;
-    const removeButtons = compiled.querySelectorAll('.rb-form-repeatable-item__remove') as NodeListOf<HTMLButtonElement>;
+    const removeButtons = compiled.querySelectorAll(
+      '.rb-form-repeatable-item__remove'
+    ) as NodeListOf<HTMLButtonElement>;
 
     expect(Array.from(inputElements).map(i => i.disabled)).toEqual([true]);
     expect(Array.from(addButtons).map(i => i.disabled)).toEqual([true]);

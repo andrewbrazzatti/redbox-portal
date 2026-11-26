@@ -94,12 +94,18 @@ function specializeParameters(parameters: Record<string, unknown>[] | undefined,
   return nextParameters.length ? nextParameters : undefined;
 }
 
-function specializeOperation(operation: Record<string, unknown>, options: OpenApiBuildOptions): Record<string, unknown> {
+function specializeOperation(
+  operation: Record<string, unknown>,
+  options: OpenApiBuildOptions
+): Record<string, unknown> {
   if (!options.branding && !options.portal) {
     return operation;
   }
 
-  const specializedParameters = specializeParameters(operation.parameters as Record<string, unknown>[] | undefined, options);
+  const specializedParameters = specializeParameters(
+    operation.parameters as Record<string, unknown>[] | undefined,
+    options
+  );
   return {
     ...operation,
     ...(specializedParameters ? { parameters: specializedParameters } : {}),
@@ -115,7 +121,10 @@ function specializeOpenApiDocument(document: OpenApiDocument, options: OpenApiBu
     Object.entries(document.paths).map(([path, operations]) => [
       specializeOpenApiPath(path, options),
       Object.fromEntries(
-        Object.entries(operations).map(([method, operation]) => [method, specializeOperation(operation as Record<string, unknown>, options)])
+        Object.entries(operations).map(([method, operation]) => [
+          method,
+          specializeOperation(operation as Record<string, unknown>, options),
+        ])
       ),
     ])
   );
@@ -267,10 +276,10 @@ function buildResponses(
       ...(Object.keys(content).length ? { content } : {}),
       ...(response.headers
         ? {
-          headers: Object.fromEntries(
-            Object.entries(response.headers).map(([name, schema]) => [name, { schema: toOpenApiSchema(schema) }])
-          ),
-        }
+            headers: Object.fromEntries(
+              Object.entries(response.headers).map(([name, schema]) => [name, { schema: toOpenApiSchema(schema) }])
+            ),
+          }
         : {}),
     };
   }
@@ -347,9 +356,7 @@ export function buildOpenApiDocument(
         summary: route.summary,
         description: route.description,
         operationId: route.operationId,
-        security: route.security
-          ? route.security.map(entry => ({ ...entry }))
-          : [{ bearerAuth: [] }],
+        security: route.security ? route.security.map(entry => ({ ...entry })) : [{ bearerAuth: [] }],
         parameters: buildParameters(route, toOpenApiSchema),
         requestBody: buildRequestBody(route, toOpenApiSchema),
         responses: buildResponses(route, toOpenApiSchema),
@@ -362,15 +369,20 @@ export function buildOpenApiDocument(
 
   const componentSchemas = getComponentSchemas();
 
-  return sanitizeOpenApiValue(specializeOpenApiDocument({
-    openapi: '3.0.3',
-    info,
-    paths,
-    components: {
-      securitySchemes: {
-        bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
+  return sanitizeOpenApiValue(
+    specializeOpenApiDocument(
+      {
+        openapi: '3.0.3',
+        info,
+        paths,
+        components: {
+          securitySchemes: {
+            bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
+          },
+          ...(componentSchemas ? { schemas: componentSchemas } : {}),
+        },
       },
-      ...(componentSchemas ? { schemas: componentSchemas } : {}),
-    },
-  }, options));
+      options
+    )
+  );
 }

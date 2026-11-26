@@ -2,7 +2,11 @@ import { FieldComponentConfig, FieldComponentDefinition } from '../field-compone
 import { FormComponentDefinition } from '../form-component.model.js';
 import { AvailableFieldLayoutDefinitionOutlines } from '../dictionary.outline.js';
 import { FormConfigVisitorOutline } from '../visitor/base.outline.js';
-import { FieldComponentConfigKind, FieldComponentDefinitionKind, FormComponentDefinitionKind } from '../shared.outline.js';
+import {
+  FieldComponentConfigKind,
+  FieldComponentDefinitionKind,
+  FormComponentDefinitionKind,
+} from '../shared.outline.js';
 import {
   WorkspaceSelectorComponentName,
   WorkspaceDisplayType,

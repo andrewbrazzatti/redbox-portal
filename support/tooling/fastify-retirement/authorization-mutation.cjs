@@ -402,7 +402,9 @@ function run(witnesses, overlay) {
   try {
     const sources = [...new Set(witnesses.map(t => path.resolve(repo, t.file)))];
     for (const file of sources) assert(file.startsWith(core + '/test/'), 'Unexpected witness path.');
-    const files = sources.map(file => path.join(core, 'dist-test/redbox-core', path.relative(core, file)).replace(/\.ts$/, '.js'));
+    const files = sources.map(file =>
+      path.join(core, 'dist-test/redbox-core', path.relative(core, file)).replace(/\.ts$/, '.js')
+    );
     const names = [...new Set(witnesses.map(t => t.title))];
     proc = spawnSync(
       'timeout',

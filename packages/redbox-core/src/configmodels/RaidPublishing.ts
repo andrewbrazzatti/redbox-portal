@@ -26,8 +26,21 @@ export interface RaidPublishingConfigData {
     baseUrl: string;
     token: string;
     timeoutMs: number;
-    oauth: { url: string; clientId: string; username: string; password: string; timeoutMs: number; expirySkewMs: number };
-    retry: { maxAttempts: number; baseDelayMs: number; maxDelayMs: number; jitter: boolean; retryOnStatusCodes: number[] };
+    oauth: {
+      url: string;
+      clientId: string;
+      username: string;
+      password: string;
+      timeoutMs: number;
+      expirySkewMs: number;
+    };
+    retry: {
+      maxAttempts: number;
+      baseDelayMs: number;
+      maxDelayMs: number;
+      jitter: boolean;
+      retryOnStatusCodes: number[];
+    };
   };
   durableRetry: { jobName: string; schedule: string; maxAttempts: number };
   saveBodyInMeta: boolean;
@@ -48,16 +61,24 @@ export const RAID_PUBLISHING_SCHEMA = {
     raidFieldName: { type: 'string' },
     orcidBaseUrl: { type: 'string' },
     types: { type: 'object' },
-    mapping: { type: 'object' }
-  }
+    mapping: { type: 'object' },
+  },
 };
 
 export class RaidPublishing extends AppConfig implements RaidPublishingConfigData {
   enabled = false;
   connection: RaidPublishingConfigData['connection'] = {
-    baseUrl: '', token: '', timeoutMs: 30000,
+    baseUrl: '',
+    token: '',
+    timeoutMs: 30000,
     oauth: { url: '', clientId: '', username: '', password: '', timeoutMs: 10000, expirySkewMs: 30000 },
-    retry: { maxAttempts: 3, baseDelayMs: 500, maxDelayMs: 10000, jitter: true, retryOnStatusCodes: [408, 425, 429, 500, 502, 503, 504] }
+    retry: {
+      maxAttempts: 3,
+      baseDelayMs: 500,
+      maxDelayMs: 10000,
+      jitter: true,
+      retryOnStatusCodes: [408, 425, 429, 500, 502, 503, 504],
+    },
   };
   durableRetry = { jobName: 'RaidMintRetryJob', schedule: 'in 5 minutes', maxAttempts: 5 };
   saveBodyInMeta = true;

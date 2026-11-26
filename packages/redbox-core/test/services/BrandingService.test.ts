@@ -3,12 +3,12 @@ import { pageLocals } from '../../src/pages/locals.js';
 import { brandingExportedMethods } from '../../src/branding/Branding.js';
 import { brandingInput } from '../helpers/brandingInputs.js';
 import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
-import {createSinonStubLogger} from "../logger.test.js";
+import { createSinonStubLogger } from '../logger.test.js';
 
 const require = createRequire(import.meta.url);
 
 let expect: Chai.ExpectStatic;
-import("chai").then(mod => expect = mod.expect);
+import('chai').then(mod => (expect = mod.expect));
 import * as sinon from 'sinon';
 import { stubCacheEntryRepository } from '../helpers/cacheRepository.js';
 import { of } from 'rxjs';
@@ -26,12 +26,12 @@ describe('BrandingService', function () {
         appUrl: 'http://localhost:1500',
         auth: {
           defaultBrand: 'default',
-          defaultPortal: 'portal'
+          defaultPortal: 'portal',
         },
         branding: {
           variableAllowList: ['primary', 'secondary'],
-          previewTtlSeconds: 300
-        }
+          previewTtlSeconds: 300,
+        },
       },
       log: createSinonStubLogger(sinon),
     });
@@ -40,13 +40,13 @@ describe('BrandingService', function () {
       findOne: sinon.stub(),
       find: sinon.stub(),
       create: sinon.stub(),
-      update: sinon.stub()
+      update: sinon.stub(),
     };
 
     repositoryFixtures.BrandingConfig = mockBrandingConfig;
     repositoryFixtures.BrandingConfigHistory = {
       create: sinon.stub(),
-      findOne: sinon.stub()
+      findOne: sinon.stub(),
     };
     stubCacheEntryRepository();
   });
@@ -62,7 +62,7 @@ describe('BrandingService', function () {
       // Create service without importing (avoids constructor side effects)
       const mockBrandings = [
         { name: 'other', id: '1' },
-        { name: 'default', id: '2' }
+        { name: 'default', id: '2' },
       ];
 
       // Use a simple object that mimics the service
@@ -71,7 +71,7 @@ describe('BrandingService', function () {
         dBrand: { name: 'default' },
         getDefault: function () {
           return (this as any).brandings.find((o: any) => o.name === this.dBrand.name);
-        }
+        },
       };
 
       const result = mockService.getDefault();
@@ -85,7 +85,7 @@ describe('BrandingService', function () {
         dBrand: { name: 'default' },
         getDefault: function () {
           return (this as any).brandings.find((o: any) => o.name === this.dBrand.name);
-        }
+        },
       };
 
       const result = mockService.getDefault();
@@ -101,7 +101,7 @@ describe('BrandingService', function () {
 
       brandingService.brandings = [
         { name: 'mybrand', id: '1' },
-        { name: 'default', id: '2' }
+        { name: 'default', id: '2' },
       ];
 
       const result = brandingService.getBrand('mybrand');
@@ -127,7 +127,7 @@ describe('BrandingService', function () {
 
       brandingService.brandings = [
         { name: 'mybrand', id: '123' },
-        { name: 'default', id: '456' }
+        { name: 'default', id: '456' },
       ];
 
       const result = brandingService.getBrandById('123');
@@ -150,11 +150,29 @@ describe('BrandingService', function () {
   });
 
   describe('explicit page context after HTTP extraction', () => {
-    const locals = (root = '', brand = 'mybrand', portal = 'myportal', faviconUrl = '/mybrand/myportal/images/favicon') => pageLocals({
-      root, origin: 'http://localhost:1500', brand: { name: brand }, portal,
-      typeface: null, faviconUrl, settings: {}, config: {}, t: key => key,
-      param: () => undefined, bundleHash: () => '', hasRole: () => false,
-    }, {}).page;
+    const locals = (
+      root = '',
+      brand = 'mybrand',
+      portal = 'myportal',
+      faviconUrl = '/mybrand/myportal/images/favicon'
+    ) =>
+      pageLocals(
+        {
+          root,
+          origin: 'http://localhost:1500',
+          brand: { name: brand },
+          portal,
+          typeface: null,
+          faviconUrl,
+          settings: {},
+          config: {},
+          t: key => key,
+          param: () => undefined,
+          bundleHash: () => '',
+          hasRole: () => false,
+        },
+        {}
+      ).page;
 
     it('returns the brand and portal path without a root context', () => {
       expect(locals().base).to.equal('/mybrand/myportal');

@@ -304,16 +304,13 @@ export async function executeNamedQuery(
   if (metadata.scope.type === 'field') expression[metadata.scope.fieldPath] = request.tenant;
   if (custom) return custom.execute(Object.freeze({ ...request, expression }));
   if (['user', 'role', 'pathrule'].includes(request.target)) {
-    const { executeIdentityQuery } =
-      await import('../identity/NamedQueryTargets.js');
+    const { executeIdentityQuery } = await import('../identity/NamedQueryTargets.js');
     return executeIdentityQuery(app, { ...request, expression }, count);
   }
   if (['record', 'counter'].includes(request.target)) {
-    const { executeStorageQuery } =
-      await import('../storage/NamedQueryTargets.js');
+    const { executeStorageQuery } = await import('../storage/NamedQueryTargets.js');
     return executeStorageQuery(app, { ...request, expression }, count);
   }
-  const { executePrismaNamedQuery } =
-    await import('./PrismaNamedQueryTargets.js');
+  const { executePrismaNamedQuery } = await import('./PrismaNamedQueryTargets.js');
   return executePrismaNamedQuery(app, { ...request, expression }, count);
 }

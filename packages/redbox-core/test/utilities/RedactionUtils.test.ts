@@ -12,8 +12,8 @@ describe('RedactionUtils', function () {
         apiKey: 'opaque-api-key',
         api_key: 'another-opaque-api-key',
         password: 'opaque-password',
-        credential: 'opaque-credential'
-      }
+        credential: 'opaque-credential',
+      },
     };
 
     expect(redactObject(source)).to.deep.equal({
@@ -25,8 +25,8 @@ describe('RedactionUtils', function () {
         apiKey: 'REDACTED',
         api_key: 'REDACTED',
         password: 'REDACTED',
-        credential: 'REDACTED'
-      }
+        credential: 'REDACTED',
+      },
     });
     expect(source.client_secret).to.equal('secret-value');
     expect(source.nested.access_token).to.equal('access-token-value');
@@ -45,7 +45,7 @@ describe('RedactionUtils', function () {
 
     expect(redactObject(source)).to.deep.equal({
       values: [{ refresh_token: 'REDACTED' }],
-      self: '[Circular]'
+      self: '[Circular]',
     });
   });
 });

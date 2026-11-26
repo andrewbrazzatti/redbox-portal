@@ -281,12 +281,19 @@ export namespace Services {
       while (this.imports.size) await Promise.allSettled(this.imports);
     }
 
-    public close(): Promise<void> { return this.drain(); }
+    public close(): Promise<void> {
+      return this.drain();
+    }
 
     private ownImport<T>(operation: () => Promise<T>): Promise<T> {
-      const work = this.input.runAcceptedWork ? this.input.runAcceptedWork(operation) : Promise.resolve().then(operation);
+      const work = this.input.runAcceptedWork
+        ? this.input.runAcceptedWork(operation)
+        : Promise.resolve().then(operation);
       this.imports.add(work);
-      void work.then(() => this.imports.delete(work), () => this.imports.delete(work));
+      void work.then(
+        () => this.imports.delete(work),
+        () => this.imports.delete(work)
+      );
       return work;
     }
 
@@ -1275,7 +1282,9 @@ export namespace Services {
       ctx: ActorContext
     ): Promise<{ data: unknown[]; meta: { total: number; limit: number; offset: number } }> {
       const { limit, offset } = this.parsePaging(query?.limit, query?.offset, 25);
-      const where: import('../persistence/vocabulary/VocabularyRepositories.js').SourceFilter = { branding: ctx.brandId };
+      const where: import('../persistence/vocabulary/VocabularyRepositories.js').SourceFilter = {
+        branding: ctx.brandId,
+      };
       if (query?.scope === 'public' || query?.scope === 'account') {
         where.scope = query.scope;
       }

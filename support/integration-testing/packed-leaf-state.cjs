@@ -22,10 +22,21 @@ test('the Node helpers read the CommonJS Luxon settings and Lodash methods', () 
 
 test('the generated classes and factories share the configured CommonJS Axios adapter', async () => {
   const axios = require('axios');
-  const { RaidApi, RaidApiFactory, Configuration: RaidConfig } = await import('@researchdatabox/raido-openapi-generated-node');
-  const { ResourcesApi, ResourcesApiFactory, Configuration: RvaConfig } = await import('@researchdatabox/rva-registry-openapi-generated-node');
+  const {
+    RaidApi,
+    RaidApiFactory,
+    Configuration: RaidConfig,
+  } = await import('@researchdatabox/raido-openapi-generated-node');
+  const {
+    ResourcesApi,
+    ResourcesApiFactory,
+    Configuration: RvaConfig,
+  } = await import('@researchdatabox/rva-registry-openapi-generated-node');
   assert.equal(require('@researchdatabox/raido-openapi-generated-node/dist/api').RaidApi, RaidApi);
-  assert.equal((await import('@researchdatabox/rva-registry-openapi-generated-node/dist/api.js')).ResourcesApi, ResourcesApi);
+  assert.equal(
+    (await import('@researchdatabox/rva-registry-openapi-generated-node/dist/api.js')).ResourcesApi,
+    ResourcesApi
+  );
   const raid = new RaidConfig({ basePath: 'offline-probe://raid.invalid' });
   const rva = new RvaConfig({ basePath: 'offline-probe://rva.invalid' });
   const adapter = axios.defaults.adapter;

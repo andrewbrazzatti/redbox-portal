@@ -93,7 +93,9 @@ export interface PortalApplicationOptions {
     readonly emailOperations?: Readonly<Record<string, (...args: unknown[]) => unknown>>;
     readonly jobs?: Readonly<Record<string, AgendaJobHandler>>;
     readonly schedules?: Readonly<Record<string, () => Promise<void>>>;
-    readonly contributors?: Readonly<Record<string, import('../../record-contract/index.js').RecordContractContributor>>;
+    readonly contributors?: Readonly<
+      Record<string, import('../../record-contract/index.js').RecordContractContributor>
+    >;
     readonly vocabularyLookups?: Readonly<
       Record<string, ReturnType<Parameters<typeof portalDataPlan>[3]['resolveVocabularyLookup']>>
     >;

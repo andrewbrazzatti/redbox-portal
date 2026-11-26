@@ -17,7 +17,7 @@
 // with this program; if not, write to the Free Software Foundation, Inc.,
 // 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
-import {Component, Input, Inject, ViewChildren, QueryList, ChangeDetectionStrategy} from '@angular/core';
+import { Component, Input, Inject, ViewChildren, QueryList, ChangeDetectionStrategy } from '@angular/core';
 import { BaseComponent } from './base.component';
 import { LoggerService } from './logger.service';
 import { UtilityService } from './utility.service';
@@ -25,7 +25,7 @@ import { isEmpty as _isEmpty, get as _get, merge as _merge } from 'lodash-es';
 import { RecordSource } from './record.model';
 import { RecordPropViewMetaDto } from '@researchdatabox/sails-ng-common';
 import { HandlebarsTemplateService } from './handlebars-template.service';
-import {HeaderSortComponent} from "./header-sort.component";
+import { HeaderSortComponent } from './header-sort.component';
 
 /**
  * This component displays records in a table.
@@ -42,10 +42,10 @@ import {HeaderSortComponent} from "./header-sort.component";
  * * Author: <a href='https://github.com/shilob' target='_blank'>Shilo B</a>
  */
 @Component({
-    selector: 'record-table',
-    templateUrl: './record-table.component.html',
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    standalone: false
+  selector: 'record-table',
+  templateUrl: './record-table.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false,
 })
 export class RecordTableComponent extends BaseComponent {
   public templatesUnavailable = false;
@@ -59,13 +59,13 @@ export class RecordTableComponent extends BaseComponent {
   @Input() reportName: string = '';
   // pagination
   @Input() paginationItemsPerPage: number = 10;
-  @Input() paginationDirectionLinks:boolean = false;
+  @Input() paginationDirectionLinks: boolean = false;
   @Input() paginationBoundaryLinks: boolean = true;
   @Input() paginationClass: string = 'pagination-sm';
-  @Input() paginationMaxSize:number = 10;
+  @Input() paginationMaxSize: number = 10;
   @Input() paginationRotate: boolean = true;
   // which actions to show in the table
-  @Input() showActions: {name:string, classes: string, label:string}[] = [];
+  @Input() showActions: { name: string; classes: string; label: string }[] = [];
   // whether to enable table sorting
   @Input() enableSort: boolean = false;
   // whether to enable actions column
@@ -76,14 +76,14 @@ export class RecordTableComponent extends BaseComponent {
   constructor(
     @Inject(LoggerService) private loggerService: LoggerService,
     @Inject(UtilityService) private utilService: UtilityService,
-    @Inject(HandlebarsTemplateService) private handlebarsTemplateService: HandlebarsTemplateService,
-    ) {
+    @Inject(HandlebarsTemplateService) private handlebarsTemplateService: HandlebarsTemplateService
+  ) {
     super();
     // no deps
     this.initDependencies = [];
   }
 
-  protected override async initComponent():Promise<void> {
+  protected override async initComponent(): Promise<void> {
     if (_isEmpty(this.dataSource)) {
       this.loggerService.error(`RecordTableComponent is missing a datasource parameter!`);
       throw new Error(`RecordTableComponent is missing a datasource parameter!`);
@@ -145,11 +145,11 @@ export class RecordTableComponent extends BaseComponent {
       const data = _merge({}, row, {
         recordTableMeta: {
           col: col,
-          val: val
+          val: val,
         },
-        optTemplateData: this.optTemplateData
+        optTemplateData: this.optTemplateData,
       });
-      
+
       // Build template key parts for pre-compiled template lookup
       const keyParts = this.buildTemplateKeyParts(col);
       retVal = this.handlebarsTemplateService.compileAndRunTemplate(col.template, data, keyParts);
@@ -170,6 +170,6 @@ export class RecordTableComponent extends BaseComponent {
         return;
       }
       item.sort = '';
-    })
+    });
   }
 }

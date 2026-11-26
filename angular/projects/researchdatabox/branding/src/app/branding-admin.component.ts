@@ -71,8 +71,12 @@ export class BrandingAdminComponent extends BaseComponent {
   sampleText = '';
   /** Stale-write conflict flag with reload UX (local sample text is preserved). */
   private readonly conflictState = signal(false);
-  get conflict(): boolean { return this.conflictState(); }
-  set conflict(value: boolean) { this.conflictState.set(value); }
+  get conflict(): boolean {
+    return this.conflictState();
+  }
+  set conflict(value: boolean) {
+    this.conflictState.set(value);
+  }
   /** Two-step restore confirmation target (retained version row ID). */
   pendingRestoreId: string | null = null;
   /** In-flight mutation keys (slot or action) to disable only affected controls. */
@@ -117,8 +121,7 @@ export class BrandingAdminComponent extends BaseComponent {
     // (guarded: bootstrap JS is present in the portal layout, not in unit tests)
     setTimeout(() => {
       const globalBootstrap = (typeof bootstrap !== 'undefined' ? bootstrap : undefined) as
-        | { Tooltip?: new (el: Element, opts?: Record<string, unknown>) => unknown }
-        | undefined;
+        { Tooltip?: new (el: Element, opts?: Record<string, unknown>) => unknown } | undefined;
       if (!globalBootstrap?.Tooltip) {
         return;
       }

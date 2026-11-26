@@ -9,20 +9,15 @@ import { ReportConfigService } from './report-config.service';
 
 @NgModule({
   declarations: [ReportConfigComponent],
-  imports: [
-    BrowserModule,
-    FormsModule,
-    HttpClientModule,
-    RedboxPortalCoreServicesModule
-  ],
+  imports: [BrowserModule, FormsModule, HttpClientModule, RedboxPortalCoreServicesModule],
   providers: [
     ReportConfigService,
     {
       provide: APP_BASE_HREF,
       useFactory: (s: PlatformLocation) => trimLastSlashFromUrl(s.getBaseHrefFromDOM()),
-      deps: [PlatformLocation]
-    }
+      deps: [PlatformLocation],
+    },
   ],
-  bootstrap: [ReportConfigComponent]
+  bootstrap: [ReportConfigComponent],
 })
-export class ReportConfigModule { }
+export class ReportConfigModule {}

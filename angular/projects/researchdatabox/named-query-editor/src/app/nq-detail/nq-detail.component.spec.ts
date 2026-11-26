@@ -19,7 +19,7 @@ describe('NqDetailComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [NqDetailComponent, I18NextPipeStub],
       imports: [FormsModule],
-      schemas: [NO_ERRORS_SCHEMA]
+      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(NqDetailComponent);
@@ -31,7 +31,7 @@ describe('NqDetailComponent', () => {
       queryParams: { p: { type: 'string', path: 'path', whenUndefined: 'ignore' } },
       resultObjectMapping: { r: 'v' },
       sort: [{ field: 'ASC' }],
-      relatedRecordFilters: [{ collectionName: 'c', mongoQuery: {}, localField: 'l', foreignField: 'f' }]
+      relatedRecordFilters: [{ collectionName: 'c', mongoQuery: {}, localField: 'l', foreignField: 'f' }],
     } as NamedQueryDefinition;
   });
 
@@ -72,12 +72,26 @@ describe('NqDetailComponent', () => {
   });
 
   it('handles missing draft properties', () => {
-    component.draft = { name: 'q', collectionName: 'c', mongoQuery: {}, queryParams: undefined as any, resultObjectMapping: undefined as any };
+    component.draft = {
+      name: 'q',
+      collectionName: 'c',
+      mongoQuery: {},
+      queryParams: undefined as any,
+      resultObjectMapping: undefined as any,
+    };
     expect(component.paramCount).toBe(0);
     expect(component.mappingCount).toBe(0);
     expect(component.mongoKeyCount).toBe(0);
 
-    component.draft = { name: 'q', collectionName: 'c', mongoQuery: {}, queryParams: {}, resultObjectMapping: {}, sort: undefined, relatedRecordFilters: undefined };
+    component.draft = {
+      name: 'q',
+      collectionName: 'c',
+      mongoQuery: {},
+      queryParams: {},
+      resultObjectMapping: {},
+      sort: undefined,
+      relatedRecordFilters: undefined,
+    };
     expect(component.sortCount).toBe(0);
     expect(component.filterCount).toBe(0);
   });

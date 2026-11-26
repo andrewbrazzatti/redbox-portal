@@ -24,8 +24,14 @@ test('rejects private core imports from root entries, tools and other workspaces
   write('scripts/example.cjs', "// require('@researchdatabox/redbox-core/dist/internal');");
   write('scripts/public-url.mjs', "await import(new URL('./example.cjs', import.meta.url));");
   write('scripts/public-resolve.mjs', "await import(import.meta.resolve('@researchdatabox/redbox-core/portal'));");
-  write('scripts/public-require.mjs', "import { createRequire } from 'node:module'; createRequire(import.meta.url)('@researchdatabox/redbox-core/http');");
-  write('scripts/resource-url.mjs', "export const asset = new URL('../packages/redbox-core/dist/index.js', import.meta.url);");
+  write(
+    'scripts/public-require.mjs',
+    "import { createRequire } from 'node:module'; createRequire(import.meta.url)('@researchdatabox/redbox-core/http');"
+  );
+  write(
+    'scripts/resource-url.mjs',
+    "export const asset = new URL('../packages/redbox-core/dist/index.js', import.meta.url);"
+  );
 
   const verify = () => spawnSync(process.execPath, [verifier], { cwd, encoding: 'utf8', timeout: 30_000 });
   const good = verify();
@@ -39,17 +45,24 @@ test('rejects private core imports from root entries, tools and other workspaces
     'support/tools/read.cts': "import read = require('@researchdatabox/redbox-core/dist/read');",
     'support/tools/types.ts': "type Read = import('@researchdatabox/redbox-core/dist/read').Read;",
     'support/tools/resolve.cjs': "require(path.join(root, 'packages', 'redbox-core', 'dist', 'internal'));",
-    'support/tools/url.mjs': "await import(new URL('../../packages/redbox-core/dist/index.js?fixture', import.meta.url));",
+    'support/tools/url.mjs':
+      "await import(new URL('../../packages/redbox-core/dist/index.js?fixture', import.meta.url));",
     'scripts/resolved.mjs': "await import(import.meta.resolve('@researchdatabox/redbox-core/dist/config'));",
-    'scripts/factory.mjs': "import { createRequire } from 'node:module'; createRequire(import.meta.url)('@researchdatabox/redbox-core/dist/config');",
-    'scripts/factory-resolve.mjs': "import { createRequire } from 'node:module'; createRequire(import.meta.url).resolve('../packages/redbox-core/dist/index.js');",
-    'scripts/factory-cjs.cjs': "require('node:module').createRequire(__filename)('@researchdatabox/redbox-core/dist/config');",
+    'scripts/factory.mjs':
+      "import { createRequire } from 'node:module'; createRequire(import.meta.url)('@researchdatabox/redbox-core/dist/config');",
+    'scripts/factory-resolve.mjs':
+      "import { createRequire } from 'node:module'; createRequire(import.meta.url).resolve('../packages/redbox-core/dist/index.js');",
+    'scripts/factory-cjs.cjs':
+      "require('node:module').createRequire(__filename)('@researchdatabox/redbox-core/dist/config');",
     'scripts/encoded-url.mjs': "await import(new URL('../%70ackages/redbox-core/dist/index.js', import.meta.url));",
     'packages/consumer/src/internal.ts': "export * from '../../redbox-core/dist/internal.js';",
   };
   for (const [file, source] of Object.entries(invalid)) write(file, source);
   const bad = verify();
   assert.equal(bad.status, 1, bad.stderr);
-  const findings = bad.stderr.trim().split('\n').map(line => line.split(':1:')[0]);
+  const findings = bad.stderr
+    .trim()
+    .split('\n')
+    .map(line => line.split(':1:')[0]);
   assert.deepEqual(findings.sort(), Object.keys(invalid).sort());
 });

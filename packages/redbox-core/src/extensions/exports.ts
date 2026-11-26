@@ -5,7 +5,8 @@ export function isPublicExtensionEntry(value: unknown): value is string {
     (value === '.' ||
       (value.startsWith('./') &&
         value.length > 2 &&
-        !value.includes('\\') && !value.includes('\u0000') &&
+        !value.includes('\\') &&
+        !value.includes('\u0000') &&
         !value
           .slice(2)
           .split('/')

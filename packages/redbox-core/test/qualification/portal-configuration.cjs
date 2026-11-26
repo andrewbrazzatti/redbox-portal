@@ -216,12 +216,34 @@ test('portal accepts explicit reviewed dashboard migration decisions without amb
   };
   const config = await loadPortalConfiguration({
     env,
-    extensions: { providers: [{ name: 'reviewed-decisions', root: __dirname, declaration: { apiVersion: 1, config: { dashboardMigrationResolutions: resolutions } } }] },
+    extensions: {
+      providers: [
+        {
+          name: 'reviewed-decisions',
+          root: __dirname,
+          declaration: { apiVersion: 1, config: { dashboardMigrationResolutions: resolutions } },
+        },
+      ],
+    },
   });
   assert.deepEqual(config.dashboardMigrationResolutions, resolutions);
   assert(Object.isFrozen(config.dashboardMigrationResolutions));
-  await assert.rejects(loadPortalConfiguration({
-    env,
-    extensions: { providers: [{ name: 'invalid-decisions', root: __dirname, declaration: { apiVersion: 1, config: { dashboardMigrationResolutions: { captureFingerprints: { default: 42 } } } } }] },
-  }), /dashboardMigrationResolutions/);
+  await assert.rejects(
+    loadPortalConfiguration({
+      env,
+      extensions: {
+        providers: [
+          {
+            name: 'invalid-decisions',
+            root: __dirname,
+            declaration: {
+              apiVersion: 1,
+              config: { dashboardMigrationResolutions: { captureFingerprints: { default: 42 } } },
+            },
+          },
+        ],
+      },
+    }),
+    /dashboardMigrationResolutions/
+  );
 });

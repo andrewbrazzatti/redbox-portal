@@ -1,7 +1,4 @@
-import {
-  AvailableFieldLayoutDefinitionFrames,
-  AvailableFieldLayoutDefinitionOutlines,
-} from '../dictionary.outline.js';
+import { AvailableFieldLayoutDefinitionFrames, AvailableFieldLayoutDefinitionOutlines } from '../dictionary.outline.js';
 import {
   FieldComponentConfigFrame,
   FieldComponentConfigOutline,
@@ -33,8 +30,7 @@ export interface PublishDataLocationRefreshFieldComponentConfigFrame extends Fie
 }
 
 export interface PublishDataLocationRefreshFieldComponentConfigOutline
-  extends PublishDataLocationRefreshFieldComponentConfigFrame,
-    FieldComponentConfigOutline {}
+  extends PublishDataLocationRefreshFieldComponentConfigFrame, FieldComponentConfigOutline {}
 
 export interface PublishDataLocationRefreshFieldComponentDefinitionFrame extends FieldComponentDefinitionFrame {
   class: PublishDataLocationRefreshComponentNameType;
@@ -42,8 +38,7 @@ export interface PublishDataLocationRefreshFieldComponentDefinitionFrame extends
 }
 
 export interface PublishDataLocationRefreshFieldComponentDefinitionOutline
-  extends PublishDataLocationRefreshFieldComponentDefinitionFrame,
-    FieldComponentDefinitionOutline {
+  extends PublishDataLocationRefreshFieldComponentDefinitionFrame, FieldComponentDefinitionOutline {
   class: PublishDataLocationRefreshComponentNameType;
   config?: PublishDataLocationRefreshFieldComponentConfigOutline;
 }
@@ -63,8 +58,7 @@ export interface PublishDataLocationRefreshFormComponentDefinitionFrame extends 
  * @see https://github.com/redbox-mint/redbox-portal/wiki/Configuring-Record-Forms
  */
 export interface PublishDataLocationRefreshFormComponentDefinitionOutline
-  extends PublishDataLocationRefreshFormComponentDefinitionFrame,
-    FormComponentDefinitionOutline {
+  extends PublishDataLocationRefreshFormComponentDefinitionFrame, FormComponentDefinitionOutline {
   component: PublishDataLocationRefreshFieldComponentDefinitionOutline;
   model?: never;
   layout?: AvailableFieldLayoutDefinitionOutlines;

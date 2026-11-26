@@ -14,36 +14,38 @@ import type {
 
 const require = createRequire(import.meta.url);
 
-const {
-  clearCapturedOpenTelemetryMeasurements,
-  getCapturedOpenTelemetryMeasurements,
-} = require('../setup') as typeof import('../setup.js');
-const {
-  RECORD_VALIDATION_DIAGNOSTIC_CODES,
-  resolveValidationMode,
-  RecordValidation,
-} = require('../../src/services/RecordValidationService') as
-  typeof import('../../src/services/RecordValidationService.js');
-const { createRecordValidationFixture, validationForm } = require('../fixtures/record-validation.fixtures') as
-  typeof import('../fixtures/record-validation.fixtures.js');
+const { clearCapturedOpenTelemetryMeasurements, getCapturedOpenTelemetryMeasurements } =
+  require('../setup') as typeof import('../setup.js');
+const { RECORD_VALIDATION_DIAGNOSTIC_CODES, resolveValidationMode, RecordValidation } =
+  require('../../src/services/RecordValidationService') as typeof import('../../src/services/RecordValidationService.js');
+const { createRecordValidationFixture, validationForm } =
+  require('../fixtures/record-validation.fixtures') as typeof import('../fixtures/record-validation.fixtures.js');
 import { createSinonStubLogger } from '../logger.test.js';
 import * as sinon from 'sinon';
-const { Services: DomSanitizerServices } = require('../../src/services/DomSanitizerService') as
-  typeof import('../../src/services/DomSanitizerService.js');
+const { Services: DomSanitizerServices } =
+  require('../../src/services/DomSanitizerService') as typeof import('../../src/services/DomSanitizerService.js');
 
 let expect: Chai.ExpectStatic;
 
 let environment: any;
 let sanitizer: InstanceType<typeof DomSanitizerServices.DomSanitizer>;
 function createValidation(dependencies: any) {
-  return new RecordValidation({
-    get log() { return environment.log; }, get config() { return environment.config; },
-    readers: dependencies,
-    html: {
-      sanitizeWithProfile: (value, profile) => sanitizer.sanitizeWithProfile(value, profile),
-      htmlSanitizationMode: () => environment.config.record?.form?.htmlSanitizationMode ?? 'sanitize',
+  return new RecordValidation(
+    {
+      get log() {
+        return environment.log;
+      },
+      get config() {
+        return environment.config;
+      },
+      readers: dependencies,
+      html: {
+        sanitizeWithProfile: (value, profile) => sanitizer.sanitizeWithProfile(value, profile),
+        htmlSanitizationMode: () => environment.config.record?.form?.htmlSanitizationMode ?? 'sanitize',
+      },
     },
-  }, dependencies);
+    dependencies
+  );
 }
 
 function configure(mode: 'shadow' | 'enforce' = 'shadow', operations?: Record<string, unknown>): void {
@@ -151,7 +153,9 @@ function richHtmlTransformation(
 }
 
 describe('RecordValidationService', function () {
-  before(async function () { expect = (await import('chai')).expect; });
+  before(async function () {
+    expect = (await import('chai')).expect;
+  });
   beforeEach(function () {
     clearCapturedOpenTelemetryMeasurements();
     environment = { config: {}, log: createSinonStubLogger(sinon) };
@@ -308,11 +312,13 @@ describe('RecordValidationService', function () {
           },
         },
       });
-      const result = requireResolved(await createValidation(fixture.dependencies).resolve({
-        ...fixture.request,
-        writeKind: 'transition',
-        targetStep: 'published',
-      }));
+      const result = requireResolved(
+        await createValidation(fixture.dependencies).resolve({
+          ...fixture.request,
+          writeKind: 'transition',
+          targetStep: 'published',
+        })
+      );
       expect(result.shouldBlock).to.equal(true);
       expect(codes(result)).to.include(RECORD_VALIDATION_DIAGNOSTIC_CODES.formReferenceDivergence);
       expect(result.formName).to.equal('dataset-2.4-published');
@@ -396,32 +402,40 @@ describe('RecordValidationService', function () {
 
   it('keeps malformed stored current-step references mode-aware so shadow records remain repairable', async function () {
     const shadowFixture = createRecordValidationFixture();
-    const shadow = requireResolved(await createValidation(shadowFixture.dependencies).resolve({
-      ...shadowFixture.request,
-      currentStep: '../legacy-bad-step',
-    }));
+    const shadow = requireResolved(
+      await createValidation(shadowFixture.dependencies).resolve({
+        ...shadowFixture.request,
+        currentStep: '../legacy-bad-step',
+      })
+    );
     expect(codes(shadow)).to.include(RECORD_VALIDATION_DIAGNOSTIC_CODES.workflowStepReferenceMalformed);
     expect(shadow.shouldBlock).to.equal(false);
 
     configure('enforce');
     const enforceFixture = createRecordValidationFixture();
-    const enforce = requireResolved(await createValidation(enforceFixture.dependencies).resolve({
-      ...enforceFixture.request,
-      currentStep: '../legacy-bad-step',
-    }));
+    const enforce = requireResolved(
+      await createValidation(enforceFixture.dependencies).resolve({
+        ...enforceFixture.request,
+        currentStep: '../legacy-bad-step',
+      })
+    );
     expect(enforce.shouldBlock).to.equal(false);
     expect(
       enforce.diagnostics.find(item => item.code === RECORD_VALIDATION_DIAGNOSTIC_CODES.workflowStepReferenceMalformed)
     ).to.have.property('severity', 'warning');
 
-    const namedOperation = requireResolved(await createValidation(enforceFixture.dependencies).resolve({
-      ...enforceFixture.request,
-      currentStep: '../legacy-bad-step',
-      validationOperation: 'submit',
-    }));
+    const namedOperation = requireResolved(
+      await createValidation(enforceFixture.dependencies).resolve({
+        ...enforceFixture.request,
+        currentStep: '../legacy-bad-step',
+        validationOperation: 'submit',
+      })
+    );
     expect(namedOperation.shouldBlock).to.equal(true);
     expect(
-      namedOperation.diagnostics.find(item => item.code === RECORD_VALIDATION_DIAGNOSTIC_CODES.workflowStepReferenceMalformed)
+      namedOperation.diagnostics.find(
+        item => item.code === RECORD_VALIDATION_DIAGNOSTIC_CODES.workflowStepReferenceMalformed
+      )
     ).to.have.property('severity', 'error');
   });
 
@@ -485,10 +499,12 @@ describe('RecordValidationService', function () {
       const shadowFixture = createRecordValidationFixture({
         candidate: { workflow: stage === undefined ? {} : { stage } },
       });
-      const shadow = requireResolved(await createValidation(shadowFixture.dependencies).resolve({
-        ...shadowFixture.request,
-        validationOperation: 'submit',
-      }));
+      const shadow = requireResolved(
+        await createValidation(shadowFixture.dependencies).resolve({
+          ...shadowFixture.request,
+          validationOperation: 'submit',
+        })
+      );
       expect(shadow.shouldBlock).to.equal(false);
       expect(shadow.effectiveGroups).to.deep.equal(['submit']);
       expect(shadowFixture.calls.validatorGroups).to.deep.equal([['submit']]);
@@ -502,10 +518,12 @@ describe('RecordValidationService', function () {
       const enforceFixture = createRecordValidationFixture({
         candidate: { workflow: stage === undefined ? {} : { stage } },
       });
-      const enforce = requireResolved(await createValidation(enforceFixture.dependencies).resolve({
-        ...enforceFixture.request,
-        validationOperation: 'submit',
-      }));
+      const enforce = requireResolved(
+        await createValidation(enforceFixture.dependencies).resolve({
+          ...enforceFixture.request,
+          validationOperation: 'submit',
+        })
+      );
       expect(enforce.shouldBlock).to.equal(true);
       expect(enforce.effectiveGroups).to.deep.equal(['submit']);
     }
@@ -536,9 +554,7 @@ describe('RecordValidationService', function () {
     shadow.dependencies.loadForm = async () => {
       throw new Error('mongo timeout: connection refused to 10.0.0.5');
     };
-    const shadowResult = await createValidation(shadow.dependencies).resolve(
-      shadow.request
-    );
+    const shadowResult = await createValidation(shadow.dependencies).resolve(shadow.request);
     expect(shadowResult).to.deep.include({ status: 'unresolved', shouldBlock: false });
     expect(codes(shadowResult)).to.include(RECORD_VALIDATION_DIAGNOSTIC_CODES.resolutionFailed);
     expect(resolutionEvents()).to.have.length(1);
@@ -552,9 +568,7 @@ describe('RecordValidationService', function () {
     configure('enforce');
     const enforce = createRecordValidationFixture();
     enforce.dependencies.loadForm = shadow.dependencies.loadForm;
-    const enforceResult = await createValidation(enforce.dependencies).resolve(
-      enforce.request
-    );
+    const enforceResult = await createValidation(enforce.dependencies).resolve(enforce.request);
     expect(enforceResult).to.deep.include({ status: 'unresolved', shouldBlock: true });
     expect(resolutionEvents()).to.have.length(2);
   });
@@ -853,13 +867,7 @@ describe('RecordValidationService', function () {
       },
     ]);
     const transported = JSON.stringify(operations);
-    for (const forbidden of [
-      'roles',
-      'enabledValidationGroups',
-      'exceptionText',
-      'database password',
-      'validators',
-    ]) {
+    for (const forbidden of ['roles', 'enabledValidationGroups', 'exceptionText', 'database password', 'validators']) {
       expect(transported).not.to.include(forbidden);
     }
     expect(fixture.calls.validatorGroups).to.deep.equal([]);
@@ -911,12 +919,14 @@ describe('RecordValidationService', function () {
     fixture.dependencies.loadForm = async (formName, brand) => {
       fixture.calls.forms.push({ formName, brand });
       const configuration = forms.get(formName);
-      return configuration ? {
-        id: `form-${formName}`,
-        name: formName,
-        branding: brand,
-        configuration,
-      } as never : null;
+      return configuration
+        ? ({
+            id: `form-${formName}`,
+            name: formName,
+            branding: brand,
+            configuration,
+          } as never)
+        : null;
     };
 
     const operations = await createValidation(fixture.dependencies).discoverOperations({
@@ -963,12 +973,14 @@ describe('RecordValidationService', function () {
     fixture.dependencies.loadForm = async (formName, brand) => {
       fixture.calls.forms.push({ formName, brand });
       const configuration = forms.get(formName);
-      return configuration ? {
-        id: `form-${formName}`,
-        name: formName,
-        branding: brand,
-        configuration,
-      } as never : null;
+      return configuration
+        ? ({
+            id: `form-${formName}`,
+            name: formName,
+            branding: brand,
+            configuration,
+          } as never)
+        : null;
     };
 
     const operations = await createValidation(fixture.dependencies).discoverOperations({
@@ -1056,10 +1068,12 @@ describe('RecordValidationService', function () {
       authorizedTargetSteps: ['review', 'published'],
     });
 
-    expect(operations).to.deep.equal([{
-      name: 'submit',
-      allowedTargetSteps: ['published', 'review'],
-    }]);
+    expect(operations).to.deep.equal([
+      {
+        name: 'submit',
+        allowedTargetSteps: ['published', 'review'],
+      },
+    ]);
     expect(fixture.calls.workflowStepLists).to.equal(1);
     expect(fixture.calls.workflowSteps).to.deep.equal([]);
     expect(fixture.calls.forms).to.deep.equal([
@@ -1151,16 +1165,20 @@ describe('RecordValidationService', function () {
       authorizedTargetSteps: ['review', 'published'],
     };
 
-    expect(await service.discoverOperations(request)).to.deep.equal([{
-      name: 'submit',
-      label: 'Stage submit',
-      description: 'Record type description',
-      allowedTargetSteps: ['published'],
-    }]);
-    expect(await service.discoverOperations({
-      ...request,
-      actor: { authenticated: true, roles: ['Researcher'] },
-    })).to.deep.equal([]);
+    expect(await service.discoverOperations(request)).to.deep.equal([
+      {
+        name: 'submit',
+        label: 'Stage submit',
+        description: 'Record type description',
+        allowedTargetSteps: ['published'],
+      },
+    ]);
+    expect(
+      await service.discoverOperations({
+        ...request,
+        actor: { authenticated: true, roles: ['Researcher'] },
+      })
+    ).to.deep.equal([]);
   });
 
   it('fails operation discovery safely when edit, actor, target, or policy authorization is absent', async function () {
@@ -1176,27 +1194,33 @@ describe('RecordValidationService', function () {
     };
 
     expect(await service.discoverOperations({ ...base, canEdit: false })).to.deep.equal([]);
-    expect(await service.discoverOperations({
-      ...base,
-      actor: { authenticated: false, roles: ['Researcher'] },
-    })).to.deep.equal([]);
+    expect(
+      await service.discoverOperations({
+        ...base,
+        actor: { authenticated: false, roles: ['Researcher'] },
+      })
+    ).to.deep.equal([]);
     expect(await service.discoverOperations({ ...base, authorizedTargetSteps: ['review'] })).to.deep.equal([]);
-    expect(await service.discoverOperations({
-      ...base,
-      actor: { authenticated: true, roles: ['Guest'] },
-    })).to.deep.equal([]);
+    expect(
+      await service.discoverOperations({
+        ...base,
+        actor: { authenticated: true, roles: ['Guest'] },
+      })
+    ).to.deep.equal([]);
 
     const missingStage = createRecordValidationFixture({
       startingStep: null,
       workflowSteps: { draft: null },
     });
-    expect(await createValidation(missingStage.dependencies).discoverOperations({
-      candidate: missingStage.request.candidate,
-      writeKind: 'update',
-      actor: { authenticated: true, roles: ['Researcher'] },
-      canEdit: true,
-      authorizedTargetSteps: [],
-    })).to.deep.equal([]);
+    expect(
+      await createValidation(missingStage.dependencies).discoverOperations({
+        candidate: missingStage.request.candidate,
+        writeKind: 'update',
+        actor: { authenticated: true, roles: ['Researcher'] },
+        canEdit: true,
+        authorizedTargetSteps: [],
+      })
+    ).to.deep.equal([]);
   });
 
   it('diagnoses malformed policy arrays and fails closed only when enforced', async function () {
@@ -1244,10 +1268,12 @@ describe('RecordValidationService', function () {
         },
       },
     });
-    const result = requireResolved(await createValidation(fixture.dependencies).resolve({
-      ...fixture.request,
-      validationOperation: 'submit',
-    }));
+    const result = requireResolved(
+      await createValidation(fixture.dependencies).resolve({
+        ...fixture.request,
+        validationOperation: 'submit',
+      })
+    );
 
     expect(result.effectiveGroups).to.deep.equal(['submit']);
     expect(fixture.calls.validatorGroups).to.deep.equal([['submit']]);
@@ -1255,25 +1281,40 @@ describe('RecordValidationService', function () {
 
   it('never traverses submitted object branches as expressions, summaries, or nested form groups', async function () {
     const injectedCandidateConfiguration = {
-      expressions: [{
-        name: 'candidate-selects-none',
-        config: { target: 'form.enabledValidationGroups', template: '{"initial":"none"}' },
-      }],
+      expressions: [
+        {
+          name: 'candidate-selects-none',
+          config: { target: 'form.enabledValidationGroups', template: '{"initial":"none"}' },
+        },
+      ],
       component: {
         class: 'SuggestedValidationSummaryComponent',
         config: { enabledValidationGroups: ['conditional'] },
       },
-      tabs: [{ expressions: [{
-        name: 'nested-candidate-selects-none',
-        config: { target: 'form.enabledValidationGroups', template: '{"initial":"none"}' },
-      }] }],
+      tabs: [
+        {
+          expressions: [
+            {
+              name: 'nested-candidate-selects-none',
+              config: { target: 'form.enabledValidationGroups', template: '{"initial":"none"}' },
+            },
+          ],
+        },
+      ],
     };
-    const form = validationForm({ componentDefinitions: [{
-      name: 'payload',
-      component: { class: 'SimpleInputComponent' },
-      model: { class: 'SimpleInputModel', config: {} },
-    } as never] });
-    const fixture = createRecordValidationFixture({ form, candidate: { metadata: { payload: injectedCandidateConfiguration } } });
+    const form = validationForm({
+      componentDefinitions: [
+        {
+          name: 'payload',
+          component: { class: 'SimpleInputComponent' },
+          model: { class: 'SimpleInputModel', config: {} },
+        } as never,
+      ],
+    });
+    const fixture = createRecordValidationFixture({
+      form,
+      candidate: { metadata: { payload: injectedCandidateConfiguration } },
+    });
     fixture.dependencies.constructForm = async rawForm => {
       fixture.calls.constructions += 1;
       const constructed = structuredClone(rawForm) as unknown as {
@@ -1384,9 +1425,7 @@ describe('RecordValidationService', function () {
     };
     const fixture = createRecordValidationFixture({ candidate: { metadata } });
 
-    const result = requireResolved(
-      await createValidation(fixture.dependencies).resolve(fixture.request)
-    );
+    const result = requireResolved(await createValidation(fixture.dependencies).resolve(fixture.request));
 
     expect(result.shouldBlock).to.equal(false);
     expect(result.resolved.expressionContext?.formData).to.deep.equal({
@@ -1535,44 +1574,55 @@ describe('RecordValidationService', function () {
       '$count(formData.items{value: event}) > 0',
       '$count(formData.items^(event)) > 0',
     ]) {
-      const form = validationForm({ componentDefinitions: [{
-        name: 'nested-browser-context',
-        expressions: [{
-          name: 'nested-browser-context-expression',
-          config: {
-            target: 'form.enabledValidationGroups',
-            conditionKind: 'jsonata',
-            condition,
-            template: '{"groups":{"include":["conditional"]}}',
-          },
-        }],
-      } as never] });
+      const form = validationForm({
+        componentDefinitions: [
+          {
+            name: 'nested-browser-context',
+            expressions: [
+              {
+                name: 'nested-browser-context-expression',
+                config: {
+                  target: 'form.enabledValidationGroups',
+                  conditionKind: 'jsonata',
+                  condition,
+                  template: '{"groups":{"include":["conditional"]}}',
+                },
+              },
+            ],
+          } as never,
+        ],
+      });
       const fixture = createRecordValidationFixture({
         form,
         candidate: { metadata: { items: [{ value: 1 }] } },
       });
 
-      const result = requireResolved(
-        await createValidation(fixture.dependencies).resolve(fixture.request)
-      );
+      const result = requireResolved(await createValidation(fixture.dependencies).resolve(fixture.request));
 
       expect(codes(result), condition).not.to.include(RECORD_VALIDATION_DIAGNOSTIC_CODES.expressionUnsupported);
     }
   });
 
   it('allows value identifiers in predicates and bound JSONata lambdas', async function () {
-    const form = validationForm({ componentDefinitions: [{
-      name: 'legitimate-value-identifiers',
-      expressions: [{
-        name: 'predicate-and-lambda',
-        config: {
-          target: 'form.enabledValidationGroups',
-          conditionKind: 'jsonata',
-          condition: '$count(formData.items[value > 0]) > 0',
-          template: '($mapped := $map(formData.items, function($value){$value}); {"groups":{"include":["conditional"]}})',
-        },
-      }],
-    } as never] });
+    const form = validationForm({
+      componentDefinitions: [
+        {
+          name: 'legitimate-value-identifiers',
+          expressions: [
+            {
+              name: 'predicate-and-lambda',
+              config: {
+                target: 'form.enabledValidationGroups',
+                conditionKind: 'jsonata',
+                condition: '$count(formData.items[value > 0]) > 0',
+                template:
+                  '($mapped := $map(formData.items, function($value){$value}); {"groups":{"include":["conditional"]}})',
+              },
+            },
+          ],
+        } as never,
+      ],
+    });
     const fixture = createRecordValidationFixture({ form, candidate: { metadata: { items: [{ value: 1 }] } } });
     const result = requireResolved(await createValidation(fixture.dependencies).resolve(fixture.request));
     expect(result.resolved.conditionalGroups).to.deep.equal(['base', 'conditional']);
@@ -1820,9 +1870,10 @@ describe('RecordValidationService', function () {
       });
     }
 
-    const unresolvedRuns = getCapturedOpenTelemetryMeasurements().filter(measurement =>
-      measurement.name === 'redbox.record_validation.runs' &&
-      measurement.attributes['record_validation.status'] === 'unresolved'
+    const unresolvedRuns = getCapturedOpenTelemetryMeasurements().filter(
+      measurement =>
+        measurement.name === 'redbox.record_validation.runs' &&
+        measurement.attributes['record_validation.status'] === 'unresolved'
     );
     expect(unresolvedRuns).to.have.length(16);
     for (const measurement of unresolvedRuns) {
@@ -1840,25 +1891,28 @@ describe('RecordValidationService', function () {
       const pointerSegment = `hostile-pointer-${index}`;
       hostileValues.push(validatorClass, validatorCode, field, pointerSegment);
       const fixture = createRecordValidationFixture();
-      fixture.dependencies.executeValidators = async () => validatorExecution([
-        validatorSummary({
-          id: field,
-          errors: [{
-            class: validatorClass,
-            message: `@${validatorCode}`,
-            params: {},
-            targetField: { angularComponents: [pointerSegment, index] },
-          }],
-          lineagePaths: {
-            formConfig: ['componentDefinitions', index],
-            dataModel: [pointerSegment, index],
-            angularComponents: [pointerSegment, index],
-            angularComponentsJsonPointer: `/${pointerSegment}/${index}`,
-            layout: [`${pointerSegment}-layout`, index],
-            layoutJsonPointer: `/${pointerSegment}-layout/${index}`,
-          },
-        }),
-      ]);
+      fixture.dependencies.executeValidators = async () =>
+        validatorExecution([
+          validatorSummary({
+            id: field,
+            errors: [
+              {
+                class: validatorClass,
+                message: `@${validatorCode}`,
+                params: {},
+                targetField: { angularComponents: [pointerSegment, index] },
+              },
+            ],
+            lineagePaths: {
+              formConfig: ['componentDefinitions', index],
+              dataModel: [pointerSegment, index],
+              angularComponents: [pointerSegment, index],
+              angularComponentsJsonPointer: `/${pointerSegment}/${index}`,
+              layout: [`${pointerSegment}-layout`, index],
+              layoutJsonPointer: `/${pointerSegment}-layout/${index}`,
+            },
+          }),
+        ]);
       await createValidation(fixture.dependencies).resolve(fixture.request);
     }
 
@@ -1874,9 +1928,10 @@ describe('RecordValidationService', function () {
     for (const measurement of measurements) {
       expect(Object.keys(measurement.attributes)).not.to.include.members(prohibitedAttributeNames);
     }
-    const validatorDiagnostics = measurements.filter(measurement =>
-      measurement.name === 'redbox.record_validation.diagnostics' &&
-      measurement.attributes['record_validation.code'] === 'record-validation-validator-failure'
+    const validatorDiagnostics = measurements.filter(
+      measurement =>
+        measurement.name === 'redbox.record_validation.diagnostics' &&
+        measurement.attributes['record_validation.code'] === 'record-validation-validator-failure'
     );
     expect(validatorDiagnostics).to.have.length(16);
     expect(new Set(validatorDiagnostics.map(measurement => JSON.stringify(measurement.attributes))).size).to.equal(1);
@@ -1899,7 +1954,9 @@ describe('RecordValidationService', function () {
     const observable = JSON.stringify({
       logs: environment.log.info.args,
     });
-    expect(observable).not.to.match(/raw-secret-title|raw-secret-token|raw-secret-parameter|raw-secret-runtime|raw-secret-role/);
+    expect(observable).not.to.match(
+      /raw-secret-title|raw-secret-token|raw-secret-parameter|raw-secret-runtime|raw-secret-role/
+    );
   });
 
   it('buckets unknown client operation names before logs and telemetry', async function () {
@@ -2012,11 +2069,13 @@ describe('RecordValidationService', function () {
   it('returns an immutable sanitized candidate and treats htmlSanitized as nonblocking in every rollout mode', async function () {
     const dirtyHtml = '<p>Safe</p><script>alert(1)</script><img src="x" onerror="alert(2)">';
     const form = validationForm({
-      componentDefinitions: [{
-        name: 'description',
-        component: { class: 'RichTextEditorComponent' },
-        model: { class: 'RichTextEditorModel' },
-      } as never],
+      componentDefinitions: [
+        {
+          name: 'description',
+          component: { class: 'RichTextEditorComponent' },
+          model: { class: 'RichTextEditorModel' },
+        } as never,
+      ],
     });
 
     for (const mode of ['shadow', 'enforce'] as const) {
@@ -2025,16 +2084,20 @@ describe('RecordValidationService', function () {
       environment.config.validators = { definitions: formValidatorsSharedDefinitions };
       const metadata = { description: dirtyHtml, untouched: { retained: true } };
       const fixture = createRecordValidationFixture({ form, candidate: { metadata } });
-      const { constructForm: _construct, executeValidators: _execute, ...productionDependencies } =
-        fixture.dependencies;
+      const {
+        constructForm: _construct,
+        executeValidators: _execute,
+        ...productionDependencies
+      } = fixture.dependencies;
 
-      const result = requireResolved(
-        await createValidation(productionDependencies).resolve(fixture.request)
-      );
+      const result = requireResolved(await createValidation(productionDependencies).resolve(fixture.request));
 
       expect(result.shouldBlock, mode).to.equal(false);
       expect(result.blockingErrors, mode).to.deep.equal([]);
-      expect(result.advisoryErrors.map(issue => issue.class), mode).to.deep.equal(['htmlSanitized']);
+      expect(
+        result.advisoryErrors.map(issue => issue.class),
+        mode
+      ).to.deep.equal(['htmlSanitized']);
       expect(result.transformedCandidate.metadata.description, mode).to.equal('<p>Safe</p><img src="x">');
       expect(result.transformedCandidate.metadata.untouched, mode).to.deep.equal({ retained: true });
       expect(fixture.request.candidate.metadata, mode).to.deep.equal(metadata);
@@ -2051,62 +2114,63 @@ describe('RecordValidationService', function () {
     environment.config.record = { form: { htmlSanitizationMode: 'sanitize' } };
     environment.config.validators = { definitions: formValidatorsSharedDefinitions };
     const form = validationForm({
-      componentDefinitions: [{
-        name: 'contributors',
-        component: {
-          class: 'RepeatableComponent',
-          config: {
-            elementTemplate: {
-              name: '',
-              component: {
-                class: 'GroupComponent',
-                config: {
-                  componentDefinitions: [{
-                    name: 'biography',
-                    component: { class: 'RichTextEditorComponent' },
-                    model: {
-                      class: 'RichTextEditorModel',
-                      config: { validators: [{ class: 'required' }] },
-                    },
-                  }],
+      componentDefinitions: [
+        {
+          name: 'contributors',
+          component: {
+            class: 'RepeatableComponent',
+            config: {
+              elementTemplate: {
+                name: '',
+                component: {
+                  class: 'GroupComponent',
+                  config: {
+                    componentDefinitions: [
+                      {
+                        name: 'biography',
+                        component: { class: 'RichTextEditorComponent' },
+                        model: {
+                          class: 'RichTextEditorModel',
+                          config: { validators: [{ class: 'required' }] },
+                        },
+                      },
+                    ],
+                  },
                 },
               },
             },
           },
-        },
-        model: { class: 'RepeatableModel' },
-      } as never],
+          model: { class: 'RepeatableModel' },
+        } as never,
+      ],
     });
     const metadata = { contributors: [{ biography: '<script>alert(1)</script>' }] };
     const fixture = createRecordValidationFixture({ form, candidate: { metadata } });
-    const { constructForm: _construct, executeValidators: _execute, ...productionDependencies } =
-      fixture.dependencies;
+    const { constructForm: _construct, executeValidators: _execute, ...productionDependencies } = fixture.dependencies;
 
-    const result = requireResolved(
-      await createValidation(productionDependencies).resolve(fixture.request)
-    );
+    const result = requireResolved(await createValidation(productionDependencies).resolve(fixture.request));
 
     expect(result.shouldBlock).to.equal(true);
     expect(result.blockingErrors.map(issue => issue.class)).to.deep.equal(['required']);
     expect(result.blockingErrors[0].pointer).to.equal('/contributors/0/biography');
     expect(result.advisoryErrors.map(issue => issue.class)).to.deep.equal(['htmlSanitized']);
-    expect((result.transformedCandidate.metadata.contributors as Array<{ biography: string }>)[0].biography)
-      .to.equal('');
+    expect((result.transformedCandidate.metadata.contributors as Array<{ biography: string }>)[0].biography).to.equal(
+      ''
+    );
     expect(fixture.request.candidate.metadata).to.deep.equal(metadata);
   });
 
   it('keeps an ordinary validator classed htmlSanitized blocking', async function () {
     configure('enforce');
     const fixture = createRecordValidationFixture();
-    fixture.dependencies.executeValidators = async () => validatorExecution([
-      validatorSummary({
-        errors: [{ class: 'htmlSanitized', message: '@validator-warning-html-sanitized', params: {} }],
-      }),
-    ]);
+    fixture.dependencies.executeValidators = async () =>
+      validatorExecution([
+        validatorSummary({
+          errors: [{ class: 'htmlSanitized', message: '@validator-warning-html-sanitized', params: {} }],
+        }),
+      ]);
 
-    const result = requireResolved(
-      await createValidation(fixture.dependencies).resolve(fixture.request)
-    );
+    const result = requireResolved(await createValidation(fixture.dependencies).resolve(fixture.request));
 
     expect(result.shouldBlock).to.equal(true);
     expect(result.blockingErrors.map(issue => issue.class)).to.deep.equal(['htmlSanitized']);
@@ -2119,9 +2183,7 @@ describe('RecordValidationService', function () {
     });
     fixture.dependencies.collectTransformations = async () => [];
 
-    const result = requireResolved(
-      await createValidation(fixture.dependencies).resolve(fixture.request)
-    );
+    const result = requireResolved(await createValidation(fixture.dependencies).resolve(fixture.request));
 
     expect(result.transformedCandidate).not.to.equal(fixture.request.candidate);
     expect(result.transformedCandidate.metadata).not.to.equal(fixture.request.candidate.metadata);
@@ -2150,9 +2212,7 @@ describe('RecordValidationService', function () {
         : [richHtmlTransformation(dirtyDescription, '<p>Description</p>')],
     });
 
-    const result = requireResolved(
-      await createValidation(fixture.dependencies).resolve(fixture.request)
-    );
+    const result = requireResolved(await createValidation(fixture.dependencies).resolve(fixture.request));
 
     expect(result.shouldBlock).to.equal(false);
     expect(result.transformedCandidate.metadata).to.deep.equal({
@@ -2186,17 +2246,17 @@ describe('RecordValidationService', function () {
         fixture.dependencies.collectTransformations = async () => [];
         fixture.dependencies.executeValidators = async (_form, groups) => ({
           summaries: [],
-          transformations: pass === 'blocking' || groups.includes('advisory')
-            ? [richHtmlTransformation(dirtyHtml, dirtyHtml)]
-            : [],
+          transformations:
+            pass === 'blocking' || groups.includes('advisory') ? [richHtmlTransformation(dirtyHtml, dirtyHtml)] : [],
         });
 
         const result = await createValidation(fixture.dependencies).resolve(fixture.request);
 
         expect(result, `${mode}/${pass}`).to.deep.include({ status: 'unresolved', shouldBlock: true });
         expect(result.transformedCandidate?.metadata.description, `${mode}/${pass}`).to.equal(dirtyHtml);
-        expect(codes(result), `${mode}/${pass}`)
-          .to.include(RECORD_VALIDATION_DIAGNOSTIC_CODES.transformationInapplicable);
+        expect(codes(result), `${mode}/${pass}`).to.include(
+          RECORD_VALIDATION_DIAGNOSTIC_CODES.transformationInapplicable
+        );
       }
     }
   });
@@ -2230,9 +2290,7 @@ describe('RecordValidationService', function () {
     for (const mode of ['shadow', 'enforce'] as const) {
       configure(mode);
       const fixture = createRecordValidationFixture({ candidate: { metadata: { description: dirtyHtml } } });
-      fixture.dependencies.collectTransformations = async () => [
-        richHtmlTransformation(dirtyHtml, '<p>Safe</p>'),
-      ];
+      fixture.dependencies.collectTransformations = async () => [richHtmlTransformation(dirtyHtml, '<p>Safe</p>')];
       fixture.dependencies.executeValidators = async () => ({
         summaries: [],
         transformations: [richHtmlTransformation(dirtyHtml, '<p>Stale replacement</p>')],
@@ -2269,12 +2327,16 @@ describe('RecordValidationService', function () {
 
       expect(result, mode).to.deep.include({ status: 'unresolved', shouldBlock: true });
       expect(result.transformedCandidate?.metadata, mode).to.deep.equal(originalMetadata);
-      expect(codes(result).filter(code =>
-        code === RECORD_VALIDATION_DIAGNOSTIC_CODES.transformationInapplicable
-      ), mode).to.have.length(3);
-      expect(result.diagnostics.filter(diagnostic =>
-        diagnostic.code === RECORD_VALIDATION_DIAGNOSTIC_CODES.transformationInapplicable
-      ).every(diagnostic => diagnostic.severity === 'error'), mode).to.equal(true);
+      expect(
+        codes(result).filter(code => code === RECORD_VALIDATION_DIAGNOSTIC_CODES.transformationInapplicable),
+        mode
+      ).to.have.length(3);
+      expect(
+        result.diagnostics
+          .filter(diagnostic => diagnostic.code === RECORD_VALIDATION_DIAGNOSTIC_CODES.transformationInapplicable)
+          .every(diagnostic => diagnostic.severity === 'error'),
+        mode
+      ).to.equal(true);
       expect(codes(result), mode).not.to.include(RECORD_VALIDATION_DIAGNOSTIC_CODES.blockingExecutionFailed);
     }
   });
@@ -2285,18 +2347,18 @@ describe('RecordValidationService', function () {
     environment.config.validators = { definitions: formValidatorsSharedDefinitions };
     const dirtyHtml = '<p>Unsafe</p><script>alert(1)</script>';
     const form = validationForm({
-      componentDefinitions: [{
-        name: 'description',
-        component: { class: 'RichTextEditorComponent' },
-        model: { class: 'RichTextEditorModel' },
-      } as never],
+      componentDefinitions: [
+        {
+          name: 'description',
+          component: { class: 'RichTextEditorComponent' },
+          model: { class: 'RichTextEditorModel' },
+        } as never,
+      ],
     });
     const fixture = createRecordValidationFixture({ form, candidate: { metadata: { description: dirtyHtml } } });
     const { constructForm: _construct, executeValidators: _execute, ...productionDependencies } = fixture.dependencies;
 
-    const result = requireResolved(
-      await createValidation(productionDependencies).resolve(fixture.request)
-    );
+    const result = requireResolved(await createValidation(productionDependencies).resolve(fixture.request));
 
     expect(result.shouldBlock).to.equal(true);
     expect(result.blockingErrors.map(issue => issue.class)).to.deep.equal(['htmlUnsafe']);
@@ -2371,15 +2433,15 @@ describe('RecordValidationService', function () {
     fixture.dependencies.executeValidators = async (_form, groups, _mapping, _factory, excludedGroups) => {
       expect(groups).to.deep.equal([]);
       expect(excludedGroups).to.deep.equal([]);
-      return validatorExecution([validatorSummary({
-        id: 'title',
-        errors: [{ class: 'required', message: '@validator-error-required', params: {} }],
-      })]);
+      return validatorExecution([
+        validatorSummary({
+          id: 'title',
+          errors: [{ class: 'required', message: '@validator-error-required', params: {} }],
+        }),
+      ]);
     };
 
-    const result = requireResolved(
-      await createValidation(fixture.dependencies).resolve(fixture.request)
-    );
+    const result = requireResolved(await createValidation(fixture.dependencies).resolve(fixture.request));
 
     expect(result.blockingErrors.map(issue => issue.class)).to.deep.equal(['required']);
     expect(result.advisoryGroups).to.deep.equal([]);
@@ -2390,18 +2452,19 @@ describe('RecordValidationService', function () {
   it('maps summaries to bounded safe issues while preserving nested lineage and targets', async function () {
     configure('enforce');
     const fixture = createRecordValidationFixture();
-    fixture.dependencies.executeValidators = async () => validatorExecution([
-      validatorSummary({
-        errors: [
-          {
-            class: 'required',
-            message: 'unsafe raw validator output: secret-record-value',
-            params: { safe: 'yes', nested: { secret: 'raw-value' } as never },
-            targetField: { angularComponents: ['contributors', 0, 'name'] },
-          },
-        ],
-      }),
-    ]);
+    fixture.dependencies.executeValidators = async () =>
+      validatorExecution([
+        validatorSummary({
+          errors: [
+            {
+              class: 'required',
+              message: 'unsafe raw validator output: secret-record-value',
+              params: { safe: 'yes', nested: { secret: 'raw-value' } as never },
+              targetField: { angularComponents: ['contributors', 0, 'name'] },
+            },
+          ],
+        }),
+      ]);
     const result = requireResolved(await createValidation(fixture.dependencies).resolve(fixture.request));
 
     expect(result.shouldBlock).to.equal(true);
@@ -2434,7 +2497,8 @@ describe('RecordValidationService', function () {
       validatorCode: 'validator-error-required',
       field: 'contributors',
       pointer: '/contributors/*/name',
-      lineage: 'formConfig=/componentDefinitions/*/component/config/elementTemplate|dataModel=/contributors/*/name|angularComponents=/contributors/*/name|layout=/contributors-layout/*/name-layout',
+      lineage:
+        'formConfig=/componentDefinitions/*/component/config/elementTemplate|dataModel=/contributors/*/name|angularComponents=/contributors/*/name|layout=/contributors-layout/*/name-layout',
     });
     expect(JSON.stringify(latestResolutionEvent())).not.to.include('private submitted value');
   });
@@ -2487,10 +2551,16 @@ describe('RecordValidationService', function () {
         RECORD_VALIDATION_DIAGNOSTIC_CODES.advisoryConfigurationMalformed,
         RECORD_VALIDATION_DIAGNOSTIC_CODES.advisoryGroupUnknown,
       ]);
-      expect(result.diagnostics.filter(diagnostic =>
-        diagnostic.code === RECORD_VALIDATION_DIAGNOSTIC_CODES.advisoryConfigurationMalformed ||
-        diagnostic.code === RECORD_VALIDATION_DIAGNOSTIC_CODES.advisoryGroupUnknown
-      ).every(diagnostic => diagnostic.severity === 'error'), mode).to.equal(true);
+      expect(
+        result.diagnostics
+          .filter(
+            diagnostic =>
+              diagnostic.code === RECORD_VALIDATION_DIAGNOSTIC_CODES.advisoryConfigurationMalformed ||
+              diagnostic.code === RECORD_VALIDATION_DIAGNOSTIC_CODES.advisoryGroupUnknown
+          )
+          .every(diagnostic => diagnostic.severity === 'error'),
+        mode
+      ).to.equal(true);
       expect(JSON.stringify(result.diagnostics), mode).not.to.contain('private-malformed-value');
     }
   });
@@ -2510,16 +2580,20 @@ describe('RecordValidationService', function () {
       if (groups.includes('advisory')) throw new Error('private downstream request and record value');
       return validatorExecution();
     };
-    const result = requireResolved(await createValidation(fixture.dependencies).resolve({
-      ...fixture.request,
-      validationOperation: 'submit',
-    }));
+    const result = requireResolved(
+      await createValidation(fixture.dependencies).resolve({
+        ...fixture.request,
+        validationOperation: 'submit',
+      })
+    );
     expect(result.shouldBlock).to.equal(false);
     expect(result.advisoryErrors).to.deep.equal([]);
     expect(codes(result)).to.include(RECORD_VALIDATION_DIAGNOSTIC_CODES.advisoryExecutionFailed);
-    expect(result.diagnostics.find(diagnostic =>
-      diagnostic.code === RECORD_VALIDATION_DIAGNOSTIC_CODES.advisoryExecutionFailed
-    )?.severity).to.equal('warning');
+    expect(
+      result.diagnostics.find(
+        diagnostic => diagnostic.code === RECORD_VALIDATION_DIAGNOSTIC_CODES.advisoryExecutionFailed
+      )?.severity
+    ).to.equal('warning');
     expect(JSON.stringify(result)).not.to.match(/private downstream|record value/);
   });
 
@@ -2540,11 +2614,13 @@ describe('RecordValidationService', function () {
           model: {
             class: 'SimpleInputModel',
             config: {
-              validators: [{
-                class: 'jsonata-expression',
-                groups: { include: ['advisory'] },
-                config: { expression: ')' },
-              }],
+              validators: [
+                {
+                  class: 'jsonata-expression',
+                  groups: { include: ['advisory'] },
+                  config: { expression: ')' },
+                },
+              ],
             },
           },
         } as never,
@@ -2556,8 +2632,7 @@ describe('RecordValidationService', function () {
       form,
       candidate: { metadata: { advisoryExpression: 'private value' } },
     });
-    const { constructForm: _construct, executeValidators: _execute, ...productionDependencies } =
-      fixture.dependencies;
+    const { constructForm: _construct, executeValidators: _execute, ...productionDependencies } = fixture.dependencies;
 
     const result = requireResolved(
       await createValidation(productionDependencies).resolve({
@@ -2571,9 +2646,11 @@ describe('RecordValidationService', function () {
     expect(result.advisoryErrors).to.deep.equal([]);
     expect(codes(result)).to.include(RECORD_VALIDATION_DIAGNOSTIC_CODES.advisoryExecutionFailed);
     expect(codes(result)).not.to.include(RECORD_VALIDATION_DIAGNOSTIC_CODES.blockingExecutionFailed);
-    expect(result.diagnostics.find(diagnostic =>
-      diagnostic.code === RECORD_VALIDATION_DIAGNOSTIC_CODES.advisoryExecutionFailed
-    )?.severity).to.equal('warning');
+    expect(
+      result.diagnostics.find(
+        diagnostic => diagnostic.code === RECORD_VALIDATION_DIAGNOSTIC_CODES.advisoryExecutionFailed
+      )?.severity
+    ).to.equal('warning');
     expect(latestResolutionEvent()).to.deep.include({
       outcome: 'valid',
       timeoutKind: 'none',
@@ -2601,9 +2678,7 @@ describe('RecordValidationService', function () {
     environment.config.recordValidation.timeoutMs = 10;
     const shadowFixture = createRecordValidationFixture();
     shadowFixture.dependencies.executeValidators = fixture.dependencies.executeValidators;
-    const shadow = await createValidation(shadowFixture.dependencies).resolve(
-      shadowFixture.request
-    );
+    const shadow = await createValidation(shadowFixture.dependencies).resolve(shadowFixture.request);
     expect(shadow).to.deep.include({ status: 'unresolved', shouldBlock: false });
     expect(latestResolutionEvent()).to.deep.include({
       outcome: 'timed-out',
@@ -2661,9 +2736,10 @@ describe('RecordValidationService', function () {
       );
       expect(result.shouldBlock).to.equal(false);
       expect(codes(result)).to.include(RECORD_VALIDATION_DIAGNOSTIC_CODES.advisoryTimeout);
-      expect(result.diagnostics.find(diagnostic =>
-        diagnostic.code === RECORD_VALIDATION_DIAGNOSTIC_CODES.advisoryTimeout
-      )?.severity).to.equal('warning');
+      expect(
+        result.diagnostics.find(diagnostic => diagnostic.code === RECORD_VALIDATION_DIAGNOSTIC_CODES.advisoryTimeout)
+          ?.severity
+      ).to.equal('warning');
       expect(latestResolutionEvent()).to.deep.include({
         outcome: 'valid',
         timeoutKind: 'advisory',
@@ -2713,7 +2789,9 @@ describe('RecordValidationService', function () {
     const newForm = validationForm({ componentDefinitions: [{ name: 'new-version' } as never] });
     const fixture = createRecordValidationFixture({ form: newForm });
     let releaseOld: (() => void) | undefined;
-    const oldGate = new Promise<void>(resolve => { releaseOld = resolve; });
+    const oldGate = new Promise<void>(resolve => {
+      releaseOld = resolve;
+    });
     let loadCount = 0;
     fixture.dependencies.loadForm = async (formName, brand) => {
       fixture.calls.forms.push({ formName, brand });
@@ -2756,9 +2834,7 @@ describe('RecordValidationService', function () {
 
     const questionTreeFixture = createRecordValidationFixture({
       form: validationForm({
-        componentDefinitions: [
-          { name: 'candidate-sensitive', component: { class: 'QuestionTreeComponent' } } as never,
-        ],
+        componentDefinitions: [{ name: 'candidate-sensitive', component: { class: 'QuestionTreeComponent' } } as never],
       }),
     });
     const questionTreeService = createValidation(questionTreeFixture.dependencies);
@@ -2784,9 +2860,7 @@ describe('RecordValidationService', function () {
       constructionCandidates.push(structuredClone(metadata));
       return {
         ...form,
-        componentDefinitions: [
-          { name: 'expanded-questions', component: { class: 'QuestionTreeComponent' } },
-        ],
+        componentDefinitions: [{ name: 'expanded-questions', component: { class: 'QuestionTreeComponent' } }],
       } as never;
     };
     const service = createValidation(fixture.dependencies);
@@ -2818,10 +2892,12 @@ describe('RecordValidationService', function () {
         template: '{"initial":"current"}',
       },
     };
-    const form = validationForm({ componentDefinitions: [
-      { name: 'field', expressions: [expression] } as never,
-      { name: 'candidate-sensitive', component: { class: 'QuestionTreeComponent' } } as never,
-    ] });
+    const form = validationForm({
+      componentDefinitions: [
+        { name: 'field', expressions: [expression] } as never,
+        { name: 'candidate-sensitive', component: { class: 'QuestionTreeComponent' } } as never,
+      ],
+    });
     const fixture = createRecordValidationFixture({ form });
     const service = createValidation(fixture.dependencies);
     expect((await service.resolve(fixture.request)).status).to.equal('resolved');

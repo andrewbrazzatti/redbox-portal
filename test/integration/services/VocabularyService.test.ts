@@ -1,9 +1,15 @@
-const { portalFixture: fixture } = require("../../helpers/portalFixture.cjs");
-import { fixtureRows, fixtureRemove, fixtureRemoveOne, fixtureCount, fixtureRow, fixtureCreate } from '../../helpers/persistenceFixtures';
-import type {VocabularyAttributes} from "../../../packages/redbox-core/dist/persistence/rows";
+const { portalFixture: fixture } = require('../../helpers/portalFixture.cjs');
+import {
+  fixtureRows,
+  fixtureRemove,
+  fixtureRemoveOne,
+  fixtureCount,
+  fixtureRow,
+  fixtureCreate,
+} from '../../helpers/persistenceFixtures';
+import type { VocabularyAttributes } from '../../../packages/redbox-core/dist/persistence/rows';
 
 describe('VocabularyService integration', function () {
-
   it('imports identified entries with normalized values and a complete parent tree', async function () {
     let vocabularyId: string | null = null;
     try {
@@ -37,7 +43,7 @@ describe('VocabularyService integration', function () {
         ],
       });
       vocabularyId = vocabulary.id;
-      const entries = await fixtureRows("VocabularyEntry", { vocabulary: vocabulary.id });
+      const entries = await fixtureRows('VocabularyEntry', { vocabulary: vocabulary.id });
       expect(entries).to.have.length(4);
       const byIdentifier = new Map(entries.map(entry => [entry.identifier, entry]));
       const root = byIdentifier.get('root');
@@ -58,8 +64,8 @@ describe('VocabularyService integration', function () {
       expect(tree[0].children).to.have.length(2);
     } finally {
       if (vocabularyId) {
-        await fixtureRemove("VocabularyEntry", { vocabulary: vocabularyId });
-        await fixtureRemoveOne("Vocabulary", { id: vocabularyId });
+        await fixtureRemove('VocabularyEntry', { vocabulary: vocabularyId });
+        await fixtureRemoveOne('Vocabulary', { id: vocabularyId });
       }
     }
   });
@@ -88,7 +94,7 @@ describe('VocabularyService integration', function () {
     ],
   ] as const) {
     it(`rejects ${name} and cleans up a failed import`, async function () {
-      const beforeCount = await fixtureCount("VocabularyEntry", {});
+      const beforeCount = await fixtureCount('VocabularyEntry', {});
       const vocabularyName = `Invalid ${name} ${Date.now()}`;
       let rejected: unknown;
       try {
@@ -102,8 +108,8 @@ describe('VocabularyService integration', function () {
         rejected = error;
       }
       expect((rejected as Error)?.message).to.contain(message);
-      expect(await fixtureRow("Vocabulary", { name: vocabularyName })).to.equal(null);
-      expect(await fixtureCount("VocabularyEntry", {})).to.equal(beforeCount);
+      expect(await fixtureRow('Vocabulary', { name: vocabularyName })).to.equal(null);
+      expect(await fixtureCount('VocabularyEntry', {})).to.equal(beforeCount);
     });
   }
 
@@ -111,38 +117,38 @@ describe('VocabularyService integration', function () {
     let vocabularyId: string | null = null;
 
     try {
-      const vocabulary = await fixtureCreate("Vocabulary", {
+      const vocabulary = await fixtureCreate('Vocabulary', {
         name: `Service Tree ${Date.now()}`,
         branding: 'default',
         type: 'tree',
-        source: 'local'
+        source: 'local',
       });
       vocabularyId = vocabulary.id;
 
-      const parent = await fixtureCreate("VocabularyEntry", {
+      const parent = await fixtureCreate('VocabularyEntry', {
         vocabulary: vocabulary.id,
         label: 'Parent',
         value: 'parent',
-        order: 0
+        order: 0,
       });
 
       // value can be empty string
-      await fixtureCreate("VocabularyEntry", {
+      await fixtureCreate('VocabularyEntry', {
         vocabulary: vocabulary.id,
         label: 'Child',
         value: '',
         parent: parent.id,
-        order: 1
+        order: 1,
       });
 
       let invalidEntryLabelErr = null;
       try {
-        await fixtureCreate("VocabularyEntry", {
+        await fixtureCreate('VocabularyEntry', {
           vocabulary: vocabulary.id,
           label: '',
           value: 'child2',
           parent: parent.id,
-          order: 2
+          order: 2,
         });
       } catch (err) {
         invalidEntryLabelErr = err;
@@ -155,8 +161,8 @@ describe('VocabularyService integration', function () {
       expect(tree[0].children).to.have.length(1);
     } finally {
       if (vocabularyId) {
-        await fixtureRemove("VocabularyEntry", { vocabulary: vocabularyId });
-        await fixtureRemoveOne("Vocabulary", { id: vocabularyId });
+        await fixtureRemove('VocabularyEntry', { vocabulary: vocabularyId });
+        await fixtureRemoveOne('Vocabulary', { id: vocabularyId });
       }
     }
   });
@@ -165,32 +171,37 @@ describe('VocabularyService integration', function () {
     let vocabularyId: string | null = null;
 
     try {
-      const vocabulary = await fixtureCreate("Vocabulary", {
+      const vocabulary = await fixtureCreate('Vocabulary', {
         name: `Service Expand Path ${Date.now()}`,
         branding: 'default',
         type: 'tree',
-        source: 'local'
+        source: 'local',
       });
       vocabularyId = vocabulary.id;
 
-      const root = await fixtureCreate("VocabularyEntry", {
+      const root = await fixtureCreate('VocabularyEntry', {
         vocabulary: vocabulary.id,
         label: 'Root',
         value: '08',
         identifier: '08',
-        order: 0
+        order: 0,
       });
 
-      const ai = await fixtureCreate("VocabularyEntry", {
+      const ai = await fixtureCreate('VocabularyEntry', {
         vocabulary: vocabulary.id,
         label: 'Artificial Intelligence',
         value: '0801',
         identifier: '0801',
         parent: root.id,
-        order: 1
+        order: 1,
       });
 
-      const data = await fixture.services.VocabularyService.expandPaths('default', vocabulary.id, ['0801', '0802', '0801', '9999']);
+      const data = await fixture.services.VocabularyService.expandPaths('default', vocabulary.id, [
+        '0801',
+        '0802',
+        '0801',
+        '9999',
+      ]);
       expect(data).to.not.equal(null);
       expect(data?.meta.vocabularyId).to.equal(vocabulary.id);
       expect(data?.meta.notations).to.deep.equal(['0801', '0802', '9999']);
@@ -204,8 +215,8 @@ describe('VocabularyService integration', function () {
       expect(data?.paths['9999']).to.deep.equal([]);
     } finally {
       if (vocabularyId) {
-        await fixtureRemove("VocabularyEntry", { vocabulary: vocabularyId });
-        await fixtureRemoveOne("Vocabulary", { id: vocabularyId });
+        await fixtureRemove('VocabularyEntry', { vocabulary: vocabularyId });
+        await fixtureRemoveOne('Vocabulary', { id: vocabularyId });
       }
     }
   });

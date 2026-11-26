@@ -91,8 +91,7 @@ export type ControllerAction<RouteGeneric extends RouteGenericInterface = RouteG
  * @extensionPoint Use through the public HTTP or extensions entrypoint; bind concrete application inputs and preserve route security.
  */
 export type HttpHookScope =
-  | { readonly kind: 'routes'; readonly names: readonly string[] }
-  | { readonly kind: 'application' };
+  { readonly kind: 'routes'; readonly names: readonly string[] } | { readonly kind: 'application' };
 
 /** Detached, immutable observation data. No live request, transport, session or logger.
  * @extensionPoint Use through the public HTTP or extensions entrypoint; bind concrete application inputs and preserve route security.

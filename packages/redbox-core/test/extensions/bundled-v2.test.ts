@@ -14,7 +14,9 @@ describe('FM-038 bundled extension migration', function () {
   this.timeout(60000);
 
   it('reconciles every bundled contribution against FM-037 without changing non-HTTP behavior', () => {
-    const { inventory } = require(sourcePath(import.meta.dirname, '../../../../support/specs/fastify-migration/evidence/reconcile-FM-038.cjs'));
+    const { inventory } = require(
+      sourcePath(import.meta.dirname, '../../../../support/specs/fastify-migration/evidence/reconcile-FM-038.cjs')
+    );
     const result = inventory();
     assert.equal(result.packages.filter((item: { extension: boolean }) => item.extension).length, 3);
     assert.equal(result.nonHttpParity, true);
@@ -24,9 +26,13 @@ describe('FM-038 bundled extension migration', function () {
     const directory = await mkdtemp(path.join(tmpdir(), 'fm038-api1-'));
     try {
       await mkdir(path.join(directory, 'node_modules'));
-      await cp(path.join(sourceDirectory(import.meta.dirname), 'fixtures/api1-http'), path.join(directory, 'node_modules/fm017-api1-http'), {
-        recursive: true,
-      });
+      await cp(
+        path.join(sourceDirectory(import.meta.dirname), 'fixtures/api1-http'),
+        path.join(directory, 'node_modules/fm017-api1-http'),
+        {
+          recursive: true,
+        }
+      );
       await writeFile(
         path.join(directory, 'package.json'),
         JSON.stringify({ dependencies: { 'fm017-api1-http': '1.0.0' } })

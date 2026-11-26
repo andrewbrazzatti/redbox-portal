@@ -71,7 +71,14 @@ describe('SolrSearchService', function () {
 
     // Import after mocks are set up
     const { Services } = require('../../src/services/SolrSearchService');
-    SolrSearchService = new Services.SolrSearchService({ config: fixture.config.solr, get queue() { return fixture.collaborators?.agendaqueueservice; }, log: fixture.log, retainFollowup: (work: () => any) => work });
+    SolrSearchService = new Services.SolrSearchService({
+      config: fixture.config.solr,
+      get queue() {
+        return fixture.collaborators?.agendaqueueservice;
+      },
+      log: fixture.log,
+      retainFollowup: (work: () => any) => work,
+    });
     SolrSearchService.queueService = mockQueueService;
   });
 
@@ -79,10 +86,13 @@ describe('SolrSearchService', function () {
     const secret = 'private-solr-provider-credential';
     sinon.stub(require('axios'), 'get').rejects(Object.assign(new Error(secret), { credentials: secret }));
     fixture.config.solr.maxWaitTries = 1;
-    await require('node:assert/strict').rejects(SolrSearchService.waitForSolr('default', SolrSearchService), /unavailable after 1 attempts/);
-    const calls = ['info', 'error'].flatMap((level) => fixture.log[level].getCalls());
+    await require('node:assert/strict').rejects(
+      SolrSearchService.waitForSolr('default', SolrSearchService),
+      /unavailable after 1 attempts/
+    );
+    const calls = ['info', 'error'].flatMap(level => fixture.log[level].getCalls());
     expect(calls.length).to.be.greaterThan(0);
-    expect(calls.some((call) => call.args.some((arg: any) => String(arg).includes(secret)))).to.equal(false);
+    expect(calls.some(call => call.args.some((arg: any) => String(arg).includes(secret)))).to.equal(false);
   });
 
   for (const operation of ['add', 'delete', 'commit']) {
@@ -94,7 +104,11 @@ describe('SolrSearchService', function () {
       const client = SolrSearchService.clients.default;
       sinon.stub(client.axios, 'post').rejects(failure);
       let caught: unknown;
-      try { await client[operation]('id', 'test'); } catch (error) { caught = error; }
+      try {
+        await client[operation]('id', 'test');
+      } catch (error) {
+        caught = error;
+      }
       expect(caught).to.equal(failure);
       expect(consoleError.calledOnce).to.equal(true);
       expect(JSON.stringify(consoleError.args)).not.to.include(secret);
@@ -830,7 +844,14 @@ describe('SolrClient', function () {
       installRepositoryFixtures();
 
       const { Services } = require('../../src/services/SolrSearchService');
-      const service = new Services.SolrSearchService({ config: fixture.config.solr, get queue() { return fixture.collaborators?.agendaqueueservice; }, log: fixture.log, retainFollowup: (work: () => any) => work });
+      const service = new Services.SolrSearchService({
+        config: fixture.config.solr,
+        get queue() {
+          return fixture.collaborators?.agendaqueueservice;
+        },
+        log: fixture.log,
+        retainFollowup: (work: () => any) => work,
+      });
       (service as any).initClient();
 
       expect(service.clients.default).to.exist;

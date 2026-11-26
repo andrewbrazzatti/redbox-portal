@@ -6,7 +6,9 @@ import {
   Injector,
   ViewChild,
   ViewContainerRef,
-  inject, signal, ChangeDetectionStrategy,
+  inject,
+  signal,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { FormFieldBaseComponent, FormFieldCompMapEntry } from '@researchdatabox/portal-ng-common';
@@ -283,8 +285,12 @@ export class AccordionPanelComponent extends FormFieldBaseComponent<undefined> {
   panel?: AccordionPanelFormComponentDefinitionFrame;
   panelIndex = 0;
   private readonly openState = signal(true);
-  get isOpen(): boolean { return this.openState(); }
-  set isOpen(value: boolean) { this.openState.set(value); }
+  get isOpen(): boolean {
+    return this.openState();
+  }
+  set isOpen(value: boolean) {
+    this.openState.set(value);
+  }
   ariaLiveMessage = '';
 
   @ViewChild('panelToggleButton', { read: ElementRef, static: false })
@@ -302,7 +308,12 @@ export class AccordionPanelComponent extends FormFieldBaseComponent<undefined> {
 
   protected override async initData() {
     const formCompDef = this.formFieldCompMapEntry?.compConfigJson;
-    if (isTypeFormComponentDefinitionName<AccordionPanelFormComponentDefinitionFrame>(formCompDef, AccordionPanelComponentName)) {
+    if (
+      isTypeFormComponentDefinitionName<AccordionPanelFormComponentDefinitionFrame>(
+        formCompDef,
+        AccordionPanelComponentName
+      )
+    ) {
       this.panel = formCompDef;
     }
   }
@@ -329,7 +340,12 @@ export class AccordionPanelComponent extends FormFieldBaseComponent<undefined> {
   public get panelLabel(): string {
     const layoutConfig = this.panel?.layout?.config as { buttonLabel?: string; label?: string } | undefined;
     const componentConfig = this.panel?.component?.config as { label?: string } | undefined;
-    const label = layoutConfig?.buttonLabel ?? layoutConfig?.label ?? componentConfig?.label ?? this.panel?.name ?? `${this.panelIndex}`;
+    const label =
+      layoutConfig?.buttonLabel ??
+      layoutConfig?.label ??
+      componentConfig?.label ??
+      this.panel?.name ??
+      `${this.panelIndex}`;
     return this.translate(label);
   }
 

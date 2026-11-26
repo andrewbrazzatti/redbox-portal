@@ -1,13 +1,16 @@
-import {Component, ChangeDetectionStrategy} from '@angular/core';
-import {CancelButtonComponentName, CancelButtonFieldComponentDefinitionOutline} from '@researchdatabox/sails-ng-common';
-import {ButtonBaseComponent} from "./button-base.component";
-import {createFormRedirectRequestedEvent} from "../form-state";
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import {
+  CancelButtonComponentName,
+  CancelButtonFieldComponentDefinitionOutline,
+} from '@researchdatabox/sails-ng-common';
+import { ButtonBaseComponent } from './button-base.component';
+import { createFormRedirectRequestedEvent } from '../form-state';
 
 @Component({
   selector: 'redbox-form-cancel-button',
   template: `
     @if (isVisible) {
-      <ng-container *ngTemplateOutlet="getTemplateRef('before')"/>
+      <ng-container *ngTemplateOutlet="getTemplateRef('before')" />
       <div class="rb-form-cancel-button">
         <button
           type="button"
@@ -17,7 +20,7 @@ import {createFormRedirectRequestedEvent} from "../form-state";
           [innerHtml]="displayLabel"
         ></button>
       </div>
-      <ng-container *ngTemplateOutlet="getTemplateRef('after')"/>
+      <ng-container *ngTemplateOutlet="getTemplateRef('after')" />
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -56,7 +59,7 @@ export class CancelButtonComponent extends ButtonBaseComponent {
 
     const redirectLocationRaw = String(this.componentDefinition?.config?.redirectLocation ?? '').trim();
     const redirectLocationRendered = await this.resolveRedirectLocation(redirectLocationRaw);
-    const oid = String(this.getFormComponent.trimmedParams.oid() ?? "").trim();
+    const oid = String(this.getFormComponent.trimmedParams.oid() ?? '').trim();
     const redirectLocationCandidate = String(redirectLocationRendered || redirectLocationRaw).trim();
     const redirectLocation = this.formComponent.resolveRedirectLocation(redirectLocationCandidate, oid).trim();
     this.eventBus.publish(

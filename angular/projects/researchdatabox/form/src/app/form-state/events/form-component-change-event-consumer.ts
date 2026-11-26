@@ -5,7 +5,7 @@ import {
   FormComponentEventTypeValue,
 } from './form-component-event.types';
 import { FormComponentEventBaseConsumer } from './form-component-base-event-consumer';
-import {  FormExpressionsConfigFrame} from '@researchdatabox/sails-ng-common';
+import { FormExpressionsConfigFrame } from '@researchdatabox/sails-ng-common';
 
 /**
  * Consumes `valueChange` events from the `FormComponentEventBus` and updates the component's form control.

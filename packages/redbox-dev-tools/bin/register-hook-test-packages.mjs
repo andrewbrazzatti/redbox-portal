@@ -18,7 +18,8 @@ registerHooks({
         !context.conditions.includes('import') ||
         !context.parentURL?.startsWith('file:') ||
         !hookSharedPackages.some(name => specifier === name || specifier.startsWith(name + '/'))
-      ) throw error;
+      )
+        throw error;
 
       const parent = path.relative(project, fileURLToPath(context.parentURL));
       const parts = parent.split(path.sep);

@@ -20,7 +20,9 @@ if (!process.env.HTTP_PILOT_TEST_MONGO_URL || !process.env.HTTP_READ_SOLR_PORT)
 
 // This retained ownership assertion inspects the packed core's private adapter seam.
 function companion(raw: import('../../../src/application/portal/rawHttp.js').PortalRawHttp) {
-  const module = require(path.join(packedDirectory, 'node_modules/@researchdatabox/redbox-core/dist/application/portal/rawHttp')) as typeof import('../../../src/application/portal/rawHttp.js');
+  const module = require(
+    path.join(packedDirectory, 'node_modules/@researchdatabox/redbox-core/dist/application/portal/rawHttp')
+  ) as typeof import('../../../src/application/portal/rawHttp.js');
   return module.portalCompanion(raw);
 }
 let packedDirectory: string;

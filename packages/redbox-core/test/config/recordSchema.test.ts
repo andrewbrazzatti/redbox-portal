@@ -231,7 +231,6 @@ describe('record-schema configuration', function () {
   });
 
   it('retains schema overrides in storage record-type representations', function () {
-
     const storedRecordType = new RecordTypeModel();
     storedRecordType.recordValidation = { mode: 'shadow' };
     storedRecordType.recordSchema = { unknownProperties: 'declared' };

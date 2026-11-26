@@ -18,7 +18,12 @@ import { sendApiErrors } from './responses.js';
 import { httpReplySubmitted } from './errorBoundary.js';
 import { adminApiRoutes } from '../../api-routes/groups/admin.js';
 import { assertPortalRouter, createNativeRouter, requestPathname, routerConstraints, routerUrl } from './router.js';
-import { HttpTargetNamespace, assertPublicHttpName, automaticOptionsTarget, automaticHeadTarget } from './targetNames.js';
+import {
+  HttpTargetNamespace,
+  assertPublicHttpName,
+  automaticOptionsTarget,
+  automaticHeadTarget,
+} from './targetNames.js';
 export { createPortalRouter, portalRouterOptions } from './router.js';
 export { coreRoutePrecedence } from './precedence.js';
 /** The route plan needs only these registration capabilities; both the native
@@ -33,9 +38,7 @@ interface RouteInstaller {
 type NativeRouter = ReturnType<typeof createNativeRouter>;
 
 export type HeadPolicy =
-  | { readonly kind: 'implicit' }
-  | { readonly kind: 'none' }
-  | { readonly kind: 'deny'; readonly allow?: string };
+  { readonly kind: 'implicit' } | { readonly kind: 'none' } | { readonly kind: 'deny'; readonly allow?: string };
 
 /** ALL is an internal compatibility input, not a new public extension method. */
 export interface RouteDeclaration extends Omit<HttpRouteDeclaration, 'method'> {

@@ -41,7 +41,11 @@ describe('SassCompiler compatibility', () => {
     const exports = service.exports();
 
     expect(Object.keys(exports)).to.deep.equal([
-      'convertToType', 'getAllowedVariableKeys', 'normalizeHex', 'validateVariables', 'compile',
+      'convertToType',
+      'getAllowedVariableKeys',
+      'normalizeHex',
+      'validateVariables',
+      'compile',
     ]);
     expect(exports.normalizeHex).to.be.a('function');
     expect((exports.normalizeHex as (hex: string) => string)('#ABC')).to.equal('#aabbcc');
@@ -49,11 +53,9 @@ describe('SassCompiler compatibility', () => {
 });
 
 describe('BrandingThemeCssService', function () {
-  beforeEach(function () {
-  });
+  beforeEach(function () {});
 
-  afterEach(function () {
-  });
+  afterEach(function () {});
 
   it('generates default runtime css and hash', function () {
     const { Services } = require('../../src/services/BrandingThemeCssService');
@@ -251,7 +253,16 @@ describe('BrandingThemeCssService', function () {
   });
 
   it('wires text roles through the brand variable while keeping icon and code families', function () {
-    const themePath = path.join(sourceDirectory(import.meta.dirname), '..', '..', '..', '..', 'assets', 'styles', 'default-theme.scss');
+    const themePath = path.join(
+      sourceDirectory(import.meta.dirname),
+      '..',
+      '..',
+      '..',
+      '..',
+      'assets',
+      'styles',
+      'default-theme.scss'
+    );
     const theme = fs.readFileSync(themePath, 'utf8');
     expect(theme).to.contain('font-family: var(--rb-brand-font-family, $body-font-family)');
     expect(theme).to.contain('font-family: var(--rb-brand-font-family, $main-menu-branding-font-family)');
@@ -260,14 +271,32 @@ describe('BrandingThemeCssService', function () {
     expect(theme).to.contain('font-family: "Glyphicons Halflings"');
     expect(theme).to.contain('font-family: monospace,monospace;');
     expect(theme).to.contain(`font-family: Menlo,Monaco,Consolas,"Courier New",monospace`);
-    const iconPath = path.join(sourceDirectory(import.meta.dirname), '..', '..', '..', '..', 'assets', 'styles', 'redbox-font.scss');
+    const iconPath = path.join(
+      sourceDirectory(import.meta.dirname),
+      '..',
+      '..',
+      '..',
+      '..',
+      'assets',
+      'styles',
+      'redbox-font.scss'
+    );
     const icon = fs.readFileSync(iconPath, 'utf8');
     expect(icon).to.contain(`font-family: 'redboxresearchdata'`);
     expect(icon).to.not.contain('--rb-brand-font-family');
   });
 
   it('routes print output through the brand variable', function () {
-    const printPath = path.join(sourceDirectory(import.meta.dirname), '..', '..', '..', '..', 'assets', 'styles', 'print.scss');
+    const printPath = path.join(
+      sourceDirectory(import.meta.dirname),
+      '..',
+      '..',
+      '..',
+      '..',
+      'assets',
+      'styles',
+      'print.scss'
+    );
     const print = fs.readFileSync(printPath, 'utf8');
     expect(print).to.contain('--rb-print-font-family: var(--rb-brand-font-family,');
   });

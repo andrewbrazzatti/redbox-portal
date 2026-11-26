@@ -17,7 +17,9 @@ import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixtu
 
 function buildWoff2(variant = 64): Buffer {
   const name = variant === 64 ? 'regular' : variant === 65 ? 'bold' : 'italic';
-  return fs.readFileSync(path.resolve(sourceDirectory(import.meta.dirname), '../../../../test/resources/fonts/test-font-' + name + '.woff2'));
+  return fs.readFileSync(
+    path.resolve(sourceDirectory(import.meta.dirname), '../../../../test/resources/fonts/test-font-' + name + '.woff2')
+  );
 }
 
 interface FakeRow {
@@ -185,7 +187,6 @@ describe('BrandingService lifecycle', function () {
           throw new Error('must not attach a transaction connection');
         },
       }),
-
     };
     repositoryFixtures.BrandingConfigHistory = {
       find: (criteria: Record<string, unknown>) => {

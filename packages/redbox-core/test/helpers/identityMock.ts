@@ -61,7 +61,8 @@ export function installIdentityRepositoryMock() {
     findByApiTokenHash: async (token: string, options?: unknown) =>
       safeIdentityValue(await read('user', { token }, options, true)),
   };
-  stubModule(require('../../src/persistence/identity/runtime'), 'getIdentityRepositories')
-    .returns(repository as unknown as ReturnType<typeof runtime.getIdentityRepositories>);
+  stubModule(require('../../src/persistence/identity/runtime'), 'getIdentityRepositories').returns(
+    repository as unknown as ReturnType<typeof runtime.getIdentityRepositories>
+  );
   return repository;
 }

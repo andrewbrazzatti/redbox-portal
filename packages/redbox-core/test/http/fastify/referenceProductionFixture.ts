@@ -14,7 +14,10 @@ import { prepareSelectedPersistenceIndexes } from '../../../src/persistence/main
 import { selectedAgendaMongoOptions } from '../../../src/queues/indexes.js';
 import { initializeBrandingPersistence, getBrandingRepository } from '../../../src/persistence/branding/runtime.js';
 import { initializeIdentityPersistence, getIdentityRepositories } from '../../../src/persistence/identity/runtime.js';
-import { initializeReferencePersistence, getReferenceRepositories } from '../../../src/persistence/reference/runtime.js';
+import {
+  initializeReferencePersistence,
+  getReferenceRepositories,
+} from '../../../src/persistence/reference/runtime.js';
 import { HttpIdentity } from '../../../src/authentication/HttpIdentity.js';
 import { BrandingModel } from '../../../src/model/storage/BrandingModel.js';
 import { referenceReadDeclarations } from '../../../src/http/referenceRoutes.js';
@@ -54,7 +57,9 @@ export async function referenceProductionFixture(
     readonly hooksModule?: string;
     readonly bindings?: import('../../../src/application/portal/application.js').PortalApplicationOptions['bindings'];
     readonly httpBindings?: import('../../../src/application/portal/installation.js').PortalFastifySelection['bindings'];
-    readonly actions?: Readonly<Record<string, import('../../../src/http/actions/configuredActions.js').ConfiguredAction>>;
+    readonly actions?: Readonly<
+      Record<string, import('../../../src/http/actions/configuredActions.js').ConfiguredAction>
+    >;
   }
 ) {
   assert(
@@ -105,7 +110,11 @@ export async function referenceProductionFixture(
     );
     for (const name of ['views', 'assets', '.tmp/public']) await mkdir(path.join(directory, name), { recursive: true });
     if (scope?.pages)
-      await cp(path.resolve(sourceDirectory(import.meta.dirname), '../../../../../views'), path.join(directory, 'views'), { recursive: true });
+      await cp(
+        path.resolve(sourceDirectory(import.meta.dirname), '../../../../../views'),
+        path.join(directory, 'views'),
+        { recursive: true }
+      );
     await scope?.artifacts?.(directory, providerDirectory);
     const configFile = path.join(directory, 'config.cjs');
     await writeFile(

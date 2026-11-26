@@ -6,8 +6,7 @@ const group = definePersistenceGroup<FigshareSyncRepository>('figshare', async a
   const { inspectFigsharePersistence } = await import('./preflight.js');
   const { requirePersistenceIndex } = await import('../indexes.js');
   (await inspectFigsharePersistence(app)).forEach(requirePersistenceIndex);
-  const { prismaFigshareRepository } =
-    await import('./PrismaFigshareRepository.js');
+  const { prismaFigshareRepository } = await import('./PrismaFigshareRepository.js');
   const repository: FigshareSyncRepository = prismaFigshareRepository(await prismaDatabase(app, 'mongodb'));
   return repository;
 });

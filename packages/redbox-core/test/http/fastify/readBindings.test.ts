@@ -13,7 +13,10 @@ describe('FM-024 production read scope and bindings', () => {
   it('binds the 45 new inventory declarations once, excludes the pilot, and preserves ALL/HEAD and request metadata', async () => {
     const inventory = JSON.parse(
       readFileSync(
-        path.resolve(sourceDirectory(import.meta.dirname), '../../../../../support/specs/fastify-migration/evidence/FM-002.inventory.json'),
+        path.resolve(
+          sourceDirectory(import.meta.dirname),
+          '../../../../../support/specs/fastify-migration/evidence/FM-002.inventory.json'
+        ),
         'utf8'
       )
     );

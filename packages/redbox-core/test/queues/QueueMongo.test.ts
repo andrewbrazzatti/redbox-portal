@@ -99,12 +99,22 @@ describe('standalone Agenda lifecycle on MongoDB', function () {
     );
     assert.equal(calls, 0);
     await db.collection('agendaJobs').deleteOne({ _id: invalid.insertedId });
-    const unregistered = await db.collection('agendaJobs').insertOne({ name: 'pdf', data: {
-      ...data, triggerConfiguration: { function: 'pdf.create', options: { onNotifySuccess: [{ function: 'removedInstitution.callback' }] } },
-    } });
-    const resolveOperation = (name: string) => name === 'pdf.create' ? async () => {} : undefined;
+    const unregistered = await db.collection('agendaJobs').insertOne({
+      name: 'pdf',
+      data: {
+        ...data,
+        triggerConfiguration: {
+          function: 'pdf.create',
+          options: { onNotifySuccess: [{ function: 'removedInstitution.callback' }] },
+        },
+      },
+    });
+    const resolveOperation = (name: string) => (name === 'pdf.create' ? async () => {} : undefined);
     await assert.rejects(migrateQueuedRecordHooks(owner, config, resolveOperation), /conversion failed/);
-    assert.equal((await db.collection('agendaJobs').findOne({ _id: valid.insertedId }))!.data.triggerConfiguration.function, 'sails.services.pdfservice.createPDF');
+    assert.equal(
+      (await db.collection('agendaJobs').findOne({ _id: valid.insertedId }))!.data.triggerConfiguration.function,
+      'sails.services.pdfservice.createPDF'
+    );
     assert.equal(calls, 0);
     await db.collection('agendaJobs').deleteOne({ _id: unregistered.insertedId });
     const app = new ApplicationRuntime(owner, [{ name: 'queue', create: () => queue }], {
@@ -364,95 +374,95 @@ describe('standalone Agenda lifecycle on MongoDB', function () {
     assert.equal(persistenceStatus(owner).pools, 0);
   });
   for (const ownDeadline of [false, true])
-  it(`preserves real handler completion through ${ownDeadline ? 'queue and host' : 'host'} deadline/retry`, async () => {
-    const { promise: held, resolve: release } = Promise.withResolvers<void>();
-    const { promise: entered, resolve: enter } = Promise.withResolvers<void>();
-    const { promise: detachedGate, resolve: detach } = Promise.withResolvers<void>();
-    let detached!: Promise<void>;
-    let queue!: AgendaQueue;
-    const fixtureInput = await fixture(
-      {
-        work: { fnName: 'work', options: { lockLifetime: 2000 } },
-        audit: { fnName: 'audit' },
-      },
-      name =>
-        name === 'audit'
-          ? async () => {}
-          : async () => {
-              detached = (async () => {
-                await detachedGate;
-                await persistenceOperation(owner, async () => {});
-              })();
-              void detached.catch(() => {});
-              enter();
-              await held;
-              await getReferenceRepositories(owner).recordTypes.createDefinition({
-                branding: brand,
-                name: 'completion',
-                packageType: 'dataset',
-              });
-              await bytes.put('audit.txt', 'completed');
-              await queue.now('audit', { result: 'completed' });
-            }
-    );
-    const { owner, db } = fixtureInput;
-    queue = fixtureInput.queue;
-    const brand = new ObjectId().toHexString();
-    const bytes = new GridFSDriver({ bucketName: 'completion-bytes' }, undefined, undefined, owner);
-    await ensureReferencePersistenceIndexes(owner);
-    const app = new ApplicationRuntime(owner, [
-      {
-        name: 'reference',
-        create: () => ({ initialize: () => initializeReferencePersistence(owner), close: async () => {} }),
-      },
-      { name: 'queue', create: () => queue },
-    ]);
-    apps.push(app);
-    await app.initialize();
-    await app.activate();
-    if (ownDeadline) Reflect.set(queue, 'drainTimeoutMs', 25);
-    await queue.now('work');
-    await entered;
-    const stopping = app.stop({ deadlineMs: 10 });
-    const failedStop = assert.rejects(stopping, /deadline/);
-    assert.equal(app.status().ready, false);
-    await assert.rejects(queue.now('audit'), /draining/);
-    assert.throws(() => getReferenceRepositories(owner), /not been initialized/);
-    await failedStop;
-    if (ownDeadline) {
-      await assert.rejects(queue.drain(), /deadline/);
-      // The first attempt deliberately expires the queue's own deadline. Allow
-      // real backend finalization on retry; completing Mongo I/O within 25 ms
-      // is not part of the admission contract being exercised.
-      Reflect.set(queue, 'drainTimeoutMs', 5000);
-    }
-    assert.equal(app.status().cleanupPending, true);
-    assert.equal(app.status().stopFailed, true);
-    assert(persistenceStatus(owner).pools > 0);
-    assert(persistenceStatus(owner).prismaClients > 0);
-    release();
-    try {
-      await app.stop({ deadlineMs: 5000 });
-      assert.equal(await db.collection('recordtype').countDocuments({ name: 'completion' }), 1);
-      assert.equal(await db.collection('completion-bytes.files').countDocuments({ filename: 'audit.txt' }), 1);
-      assert.equal(
-        await db.collection('agendaJobs').countDocuments({ name: 'audit' }),
-        1,
-        'accepted completion enqueue is durable'
+    it(`preserves real handler completion through ${ownDeadline ? 'queue and host' : 'host'} deadline/retry`, async () => {
+      const { promise: held, resolve: release } = Promise.withResolvers<void>();
+      const { promise: entered, resolve: enter } = Promise.withResolvers<void>();
+      const { promise: detachedGate, resolve: detach } = Promise.withResolvers<void>();
+      let detached!: Promise<void>;
+      let queue!: AgendaQueue;
+      const fixtureInput = await fixture(
+        {
+          work: { fnName: 'work', options: { lockLifetime: 2000 } },
+          audit: { fnName: 'audit' },
+        },
+        name =>
+          name === 'audit'
+            ? async () => {}
+            : async () => {
+                detached = (async () => {
+                  await detachedGate;
+                  await persistenceOperation(owner, async () => {});
+                })();
+                void detached.catch(() => {});
+                enter();
+                await held;
+                await getReferenceRepositories(owner).recordTypes.createDefinition({
+                  branding: brand,
+                  name: 'completion',
+                  packageType: 'dataset',
+                });
+                await bytes.put('audit.txt', 'completed');
+                await queue.now('audit', { result: 'completed' });
+              }
       );
-      assert.equal(
-        await db.collection('agendaJobs').countDocuments({ name: 'work', lastFinishedAt: { $type: 'date' } }),
-        1
-      );
-      assert.equal(persistenceStatus(owner).pools, 0);
-      assert.equal(persistenceStatus(owner).prismaClients, 0);
-      detach();
-      await assert.rejects(detached, /draining/);
-    } finally {
+      const { owner, db } = fixtureInput;
+      queue = fixtureInput.queue;
+      const brand = new ObjectId().toHexString();
+      const bytes = new GridFSDriver({ bucketName: 'completion-bytes' }, undefined, undefined, owner);
+      await ensureReferencePersistenceIndexes(owner);
+      const app = new ApplicationRuntime(owner, [
+        {
+          name: 'reference',
+          create: () => ({ initialize: () => initializeReferencePersistence(owner), close: async () => {} }),
+        },
+        { name: 'queue', create: () => queue },
+      ]);
+      apps.push(app);
+      await app.initialize();
+      await app.activate();
+      if (ownDeadline) Reflect.set(queue, 'drainTimeoutMs', 25);
+      await queue.now('work');
+      await entered;
+      const stopping = app.stop({ deadlineMs: 10 });
+      const failedStop = assert.rejects(stopping, /deadline/);
+      assert.equal(app.status().ready, false);
+      await assert.rejects(queue.now('audit'), /draining/);
+      assert.throws(() => getReferenceRepositories(owner), /not been initialized/);
+      await failedStop;
+      if (ownDeadline) {
+        await assert.rejects(queue.drain(), /deadline/);
+        // The first attempt deliberately expires the queue's own deadline. Allow
+        // real backend finalization on retry; completing Mongo I/O within 25 ms
+        // is not part of the admission contract being exercised.
+        Reflect.set(queue, 'drainTimeoutMs', 5000);
+      }
+      assert.equal(app.status().cleanupPending, true);
+      assert.equal(app.status().stopFailed, true);
+      assert(persistenceStatus(owner).pools > 0);
+      assert(persistenceStatus(owner).prismaClients > 0);
       release();
-      detach();
-    }
-  });
+      try {
+        await app.stop({ deadlineMs: 5000 });
+        assert.equal(await db.collection('recordtype').countDocuments({ name: 'completion' }), 1);
+        assert.equal(await db.collection('completion-bytes.files').countDocuments({ filename: 'audit.txt' }), 1);
+        assert.equal(
+          await db.collection('agendaJobs').countDocuments({ name: 'audit' }),
+          1,
+          'accepted completion enqueue is durable'
+        );
+        assert.equal(
+          await db.collection('agendaJobs').countDocuments({ name: 'work', lastFinishedAt: { $type: 'date' } }),
+          1
+        );
+        assert.equal(persistenceStatus(owner).pools, 0);
+        assert.equal(persistenceStatus(owner).prismaClients, 0);
+        detach();
+        await assert.rejects(detached, /draining/);
+      } finally {
+        release();
+        detach();
+      }
+    });
 
   for (const aborted of [false, true]) {
     it(`retains actual HTTP completion after ${aborted ? 'transport abort' : 'response finish'} and closes pools only after a retry`, async () => {

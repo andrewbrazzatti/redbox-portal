@@ -9,7 +9,11 @@ import type { FastifySessionOptions, SessionStore } from '@fastify/session';
 import type { FastifyRequest, FastifyReply, Session } from 'fastify';
 import type { Collection, Db } from 'mongodb';
 import type { PersistenceOwner } from '../../persistence/owner.js';
-import { mongoSessionDatabase, registerPersistenceResource, hasActivePersistenceWork } from '../../persistence/runtime.js';
+import {
+  mongoSessionDatabase,
+  registerPersistenceResource,
+  hasActivePersistenceWork,
+} from '../../persistence/runtime.js';
 import { prepareSessionIndexes } from '../../persistence/sessions/indexes.js';
 import { hasActiveHttpRequest, retainHttpRequestFollowup } from '../../middleware/requestLifetime.js';
 import type { FastifyPreparation } from './preparation.js';

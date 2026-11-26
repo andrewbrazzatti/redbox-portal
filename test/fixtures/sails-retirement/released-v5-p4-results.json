@@ -14,22 +14,13 @@
       "versionHeader": null,
       "status": 200,
       "cacheControl": "no-cache, private",
-      "bodyKeys": [
-        "records",
-        "summary"
-      ],
+      "bodyKeys": ["records", "summary"],
       "summary": {
         "numFound": 5,
         "page": 1,
         "start": 0
       },
-      "names": [
-        "dataPublication",
-        "dataRecord",
-        "existing-locations",
-        "party",
-        "rdmp"
-      ]
+      "names": ["dataPublication", "dataRecord", "existing-locations", "party", "rdmp"]
     },
     {
       "label": "get-v1",
@@ -128,22 +119,13 @@
       "versionHeader": "2.0",
       "status": 200,
       "cacheControl": "no-cache, private",
-      "bodyKeys": [
-        "data",
-        "meta"
-      ],
+      "bodyKeys": ["data", "meta"],
       "summary": {
         "numFound": 5,
         "page": 1,
         "start": 0
       },
-      "names": [
-        "dataPublication",
-        "dataRecord",
-        "existing-locations",
-        "party",
-        "rdmp"
-      ]
+      "names": ["dataPublication", "dataRecord", "existing-locations", "party", "rdmp"]
     },
     {
       "label": "get-v2",
@@ -152,10 +134,7 @@
       "versionHeader": "2.0",
       "status": 200,
       "cacheControl": "no-cache, private",
-      "bodyKeys": [
-        "data",
-        "meta"
-      ],
+      "bodyKeys": ["data", "meta"],
       "definition": {
         "name": "dataRecord",
         "packageType": "dataRecord",
@@ -185,10 +164,7 @@
       "versionHeader": null,
       "status": 500,
       "cacheControl": "no-cache, private",
-      "bodyKeys": [
-        "errors",
-        "meta"
-      ],
+      "bodyKeys": ["errors", "meta"],
       "error": {
         "errors": [
           {
@@ -205,10 +181,7 @@
       "versionHeader": "2.0",
       "status": 500,
       "cacheControl": "no-cache, private",
-      "bodyKeys": [
-        "errors",
-        "meta"
-      ],
+      "bodyKeys": ["errors", "meta"],
       "error": {
         "errors": [
           {
@@ -225,10 +198,7 @@
       "versionHeader": null,
       "status": 400,
       "cacheControl": "no-cache, private",
-      "bodyKeys": [
-        "details",
-        "message"
-      ],
+      "bodyKeys": ["details", "message"],
       "error": {
         "message": "query.name",
         "details": "Invalid input: expected string, received undefined"
@@ -241,10 +211,7 @@
       "versionHeader": "2.0",
       "status": 400,
       "cacheControl": "no-cache, private",
-      "bodyKeys": [
-        "errors",
-        "meta"
-      ],
+      "bodyKeys": ["errors", "meta"],
       "error": {
         "errors": [
           {
@@ -262,10 +229,7 @@
       "versionHeader": null,
       "status": 400,
       "cacheControl": "no-cache, private",
-      "bodyKeys": [
-        "details",
-        "message"
-      ],
+      "bodyKeys": ["details", "message"],
       "error": {
         "message": "query.name",
         "details": "Invalid input: expected string, received array"
@@ -323,10 +287,7 @@
       "versionHeader": "2.0",
       "status": 400,
       "cacheControl": "no-cache, private",
-      "bodyKeys": [
-        "errors",
-        "meta"
-      ],
+      "bodyKeys": ["errors", "meta"],
       "error": {
         "errors": [
           {

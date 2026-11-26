@@ -1,4 +1,4 @@
-const { portalFixture: fixture } = require("../../helpers/portalFixture.cjs");
+const { portalFixture: fixture } = require('../../helpers/portalFixture.cjs');
 import assert from 'node:assert/strict';
 import { getReferenceRepositories } from '@researchdatabox/redbox-core';
 describe('reference persistence', () => {

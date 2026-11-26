@@ -13,14 +13,16 @@ export async function runWebpack(webpack, options, env = process.env, log = cons
   }));
   const compiler = webpack(configs);
   try {
-    await new Promise((resolve, reject) => compiler.run((error, stats) => {
-      if (error) return reject(error);
-      log.log(stats.toString({ colors: Boolean(process.stdout.isTTY), chunks: false }));
-      if (stats.hasErrors()) reject(new Error('Webpack compilation failed'));
-      else resolve();
-    }));
+    await new Promise((resolve, reject) =>
+      compiler.run((error, stats) => {
+        if (error) return reject(error);
+        log.log(stats.toString({ colors: Boolean(process.stdout.isTTY), chunks: false }));
+        if (stats.hasErrors()) reject(new Error('Webpack compilation failed'));
+        else resolve();
+      })
+    );
   } finally {
-    await new Promise((resolve, reject) => compiler.close(error => error ? reject(error) : resolve()));
+    await new Promise((resolve, reject) => compiler.close(error => (error ? reject(error) : resolve())));
   }
 }
 const api = { runWebpack };
@@ -28,6 +30,8 @@ export default api;
 export { api as 'module.exports' };
 
 if (import.meta.main && process.env.WEBPACK_SKIP !== 'true') {
-  runWebpack(require('webpack'), require('../dist/webpack/portal-webpack.config.js').webpack)
-    .catch(error => { console.error(error); process.exitCode = 1; });
+  runWebpack(require('webpack'), require('../dist/webpack/portal-webpack.config.js').webpack).catch(error => {
+    console.error(error);
+    process.exitCode = 1;
+  });
 }

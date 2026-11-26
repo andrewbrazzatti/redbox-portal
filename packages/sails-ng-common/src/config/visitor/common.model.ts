@@ -22,7 +22,7 @@ import {
   LineagePath,
   LineagePaths,
   LineagePathsPartial,
-  normaliseVisual
+  normaliseVisual,
 } from '../names/naming-helpers.js';
 import { AllFormComponentDefinitionOutlines } from '../dictionary.outline.js';
 import { FieldLayoutDefinitionKind, FieldModelDefinitionKind, FormComponentDefinitionKind } from '../shared.outline.js';
@@ -246,27 +246,27 @@ export class PropertiesHelper {
     // Normalise the string to a form useful for comparing identifiers.
     const fieldRaw = normaliseVisual(value);
     // see: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/codePointAt
-    const fieldReference = [...fieldRaw].map((char) => {
+    const fieldReference = [...fieldRaw].map(char => {
       const codePoint = char.codePointAt(0);
       if (codePoint === undefined) {
-        return ''
+        return '';
       }
       // Numbers 0 - 9
       if (codePoint >= 48 && codePoint <= 57) {
-        return char
+        return char;
       }
       // Letters A - Z
       if (codePoint >= 65 && codePoint <= 90) {
-        return char
+        return char;
       }
       // Letters a - z
       if (codePoint >= 97 && codePoint <= 122) {
-        return char
+        return char;
       }
       // Selected punctuation used in identifiers - : colon 58, @ at sign 64,
       // - hyphen minus 45, . full stop 46, _ low line 95
       if ([58, 64, 45, 46, 95].includes(codePoint)) {
-        return char
+        return char;
       }
       // Anything else is replaced with '_'
       return '_';
@@ -321,8 +321,8 @@ export class FormPathHelper {
   }
 
   /**
-     * Get the current form paths.
-     */
+   * Get the current form paths.
+   */
   get formPath(): LineagePaths {
     // Return a copy so the current form paths cannot be changed.
     return {
@@ -377,12 +377,12 @@ export class FormPathHelper {
    * @param item The form component definition outline.
    */
   public async acceptFormComponentDefinition(item: FormComponentDefinitionOutline): Promise<void> {
-    await this.acceptFormPath(item.component, {formConfig: ['component']});
+    await this.acceptFormPath(item.component, { formConfig: ['component'] });
     if (item.model) {
-      await this.acceptFormPath(item.model, {formConfig: ['model']});
+      await this.acceptFormPath(item.model, { formConfig: ['model'] });
     }
     if (item.layout) {
-      await this.acceptFormPath(item.layout, {formConfig: ['layout']});
+      await this.acceptFormPath(item.layout, { formConfig: ['layout'] });
     }
   }
 
@@ -502,7 +502,7 @@ export class FormPathHelper {
 
     const dataModel = [];
     const isGroupWithoutModel = className === 'GroupComponent' && (item.model === undefined || item.model === null);
-    if (itemName && (item.model !== undefined && item.model !== null || isGroupWithoutModel)) {
+    if (itemName && ((item.model !== undefined && item.model !== null) || isGroupWithoutModel)) {
       dataModel.push(itemName);
     }
 

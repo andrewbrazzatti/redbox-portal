@@ -24,10 +24,22 @@ async function expectRejects(fn: () => Promise<unknown>, message: string) {
 function institutionRecord(oid: string, institution: boolean | string): RecordModel {
   const grants = { edit: [], view: [], editRoles: [], viewRoles: [], editPending: [], viewPending: [] };
   return {
-    id: oid, redboxOid: oid, harvestId: '', metadata: { institution },
-    metaMetadata: { brandId: 'brand-1', createdBy: 'fixture', type: 'rdmp', searchCore: 'default', form: 'rdmp', attachmentFields: [] },
+    id: oid,
+    redboxOid: oid,
+    harvestId: '',
+    metadata: { institution },
+    metaMetadata: {
+      brandId: 'brand-1',
+      createdBy: 'fixture',
+      type: 'rdmp',
+      searchCore: 'default',
+      form: 'rdmp',
+      attachmentFields: [],
+    },
     workflow: { stage: 'draft', stageLabel: 'Draft' },
-    authorization: { ...grants, stored: { ...grants } }, dateCreated: '2026-01-01', lastSaveDate: '2026-01-01',
+    authorization: { ...grants, stored: { ...grants } },
+    dateCreated: '2026-01-01',
+    lastSaveDate: '2026-01-01',
   };
 }
 
@@ -230,7 +242,9 @@ describe('MongoStorageService', function () {
   });
 
   it('allows institution services to override an owned operation with an arrow method', async () => {
-    const { PrismaStorage }: typeof import('../../src/persistence/PrismaStorage.js') = require('../../src/persistence/PrismaStorage');
+    const {
+      PrismaStorage,
+    }: typeof import('../../src/persistence/PrismaStorage.js') = require('../../src/persistence/PrismaStorage');
     class InstitutionStorageService extends PrismaStorage {
       getMeta = async (oid: string) => institutionRecord(oid, true);
     }
@@ -239,7 +253,9 @@ describe('MongoStorageService', function () {
   });
 
   it('allows institution services to override an owned operation with an ordinary method', async () => {
-    const { PrismaStorage }: typeof import('../../src/persistence/PrismaStorage.js') = require('../../src/persistence/PrismaStorage');
+    const {
+      PrismaStorage,
+    }: typeof import('../../src/persistence/PrismaStorage.js') = require('../../src/persistence/PrismaStorage');
     class InstitutionStorageService extends PrismaStorage {
       async getMeta(oid: string) {
         return institutionRecord(oid, 'method');
@@ -591,7 +607,12 @@ describe('MongoStorageService', function () {
   it('bounds failed mutation diagnostics without serializing actor credentials', async function () {
     const secret = 'private-mongo-mutation-provider-credential';
     recordCollection.findOneAndUpdate.rejects(Object.assign(new Error(secret), { credentials: secret }));
-    const response = await service.updateMeta({ id: 'brand-1' }, 'oid-1', { metadata: {} }, { username: 'alice', password: secret, token: secret });
+    const response = await service.updateMeta(
+      { id: 'brand-1' },
+      'oid-1',
+      { metadata: {} },
+      { username: 'alice', password: secret, token: secret }
+    );
     expect(response.success).to.equal(false);
     expect(response.applicationState).to.equal('unknown');
     expect(owner.log.error.called).to.equal(true);
@@ -2352,9 +2373,16 @@ describe('MongoStorageService', function () {
   it('refuses foreign cancelled staging rather than trusting the journal file id', async function () {
     const disk = {
       exists: sandbox.stub().resolves(true),
-      get: sandbox.stub().resolves(JSON.stringify({ id: 'file-1', size: 9, offset: 3,
-        metadata: { redboxActor: 'other-actor', redboxBrand: 'other-brand', redboxRecord: 'other-record' } })),
-      delete: sandbox.stub().resolves(), deleteAll: sandbox.stub().resolves(),
+      get: sandbox.stub().resolves(
+        JSON.stringify({
+          id: 'file-1',
+          size: 9,
+          offset: 3,
+          metadata: { redboxActor: 'other-actor', redboxBrand: 'other-brand', redboxRecord: 'other-record' },
+        })
+      ),
+      delete: sandbox.stub().resolves(),
+      deleteAll: sandbox.stub().resolves(),
     };
     collaborators.disks.stagingDisk.returns(disk);
     await expectRejects(
@@ -2603,8 +2631,20 @@ describe('MongoStorageService', function () {
       const guarded = guardPrismaStorage(owner, service);
       try {
         const failure = await guarded[method](
-          'draft', ['rdmp'], 0, 20, 'user', [], { id: 'brand-1' }, undefined, undefined, 'title:sideways'
-        ).then(() => undefined, (error: unknown) => error);
+          'draft',
+          ['rdmp'],
+          0,
+          20,
+          'user',
+          [],
+          { id: 'brand-1' },
+          undefined,
+          undefined,
+          'title:sideways'
+        ).then(
+          () => undefined,
+          (error: unknown) => error
+        );
         expect(failure).to.be.instanceOf(runtime.RBValidationError);
         expect(failure).to.have.property('message', 'Invalid record sort direction');
         expect(failure).to.have.nested.property('displayErrors[0].status', '400');

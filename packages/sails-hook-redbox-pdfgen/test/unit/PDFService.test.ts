@@ -142,7 +142,9 @@ describe('PDFService Unit Tests', () => {
   it('navigates once through the canonical deployment root', async () => {
     input.config.appUrl = 'http://localhost:1500/research';
     await Effect.runPromise(pdfService.attemptPDFGeneration('oid-root', {}, {}, { name: 'default' }, 1));
-    expect(mockPage.goto.firstCall.args[0]).to.equal('http://localhost:1500/research/default/rdmp/record/view/oid-root');
+    expect(mockPage.goto.firstCall.args[0]).to.equal(
+      'http://localhost:1500/research/default/rdmp/record/view/oid-root'
+    );
   });
 
   it('rejects a login redirect even when the final page returns HTTP 200', async () => {
@@ -499,14 +501,20 @@ describe('PDFService Unit Tests', () => {
 
   it('awaits print media before loading and waiting for the printable form', async () => {
     let finishEmulation!: () => void;
-    mockPage.emulateMediaType.returns(new Promise<void>((resolve) => {
-      finishEmulation = resolve;
-    }));
-    const generation = Effect.runPromise(pdfService.attemptPDFGeneration(
-      'oid-print', { metaMetadata: { brandId: 1 } },
-      { readinessStrategy: 'networkIdle+selector', waitForSelector: '#ready' },
-      { name: 'default' }, 1
-    ));
+    mockPage.emulateMediaType.returns(
+      new Promise<void>(resolve => {
+        finishEmulation = resolve;
+      })
+    );
+    const generation = Effect.runPromise(
+      pdfService.attemptPDFGeneration(
+        'oid-print',
+        { metaMetadata: { brandId: 1 } },
+        { readinessStrategy: 'networkIdle+selector', waitForSelector: '#ready' },
+        { name: 'default' },
+        1
+      )
+    );
 
     await waitForAssertion(() => {
       expect(mockPage.emulateMediaType.calledOnceWithExactly('print')).to.be.true;
@@ -516,15 +524,20 @@ describe('PDFService Unit Tests', () => {
     finishEmulation();
     await generation;
 
-    sinon.assert.callOrder(mockPage.emulateMediaType, mockPage.goto,
-      mockPage.waitForNetworkIdle, mockPage.waitForSelector, mockPage.pdf);
+    sinon.assert.callOrder(
+      mockPage.emulateMediaType,
+      mockPage.goto,
+      mockPage.waitForNetworkIdle,
+      mockPage.waitForSelector,
+      mockPage.pdf
+    );
   });
 
   it('cleans up without rendering if print media cannot be prepared', async () => {
     mockPage.emulateMediaType.rejects(new Error('Print emulation failed'));
-    const exit = await Effect.runPromiseExit(pdfService.attemptPDFGeneration(
-      'oid-print-failed', { metaMetadata: { brandId: 1 } }, {}, { name: 'default' }, 1
-    ));
+    const exit = await Effect.runPromiseExit(
+      pdfService.attemptPDFGeneration('oid-print-failed', { metaMetadata: { brandId: 1 } }, {}, { name: 'default' }, 1)
+    );
 
     expect(exit._tag).to.equal('Failure');
     const failure = Cause.failureOption(exit.cause);

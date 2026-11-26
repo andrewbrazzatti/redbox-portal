@@ -82,8 +82,7 @@ export type FormBehaviourFetchMetadataProcessorConfig = FormBehaviourProcessorCo
 };
 
 export type FormBehaviourProcessorConfig =
-  | FormBehaviourJsonataTransformProcessorConfig
-  | FormBehaviourFetchMetadataProcessorConfig;
+  FormBehaviourJsonataTransformProcessorConfig | FormBehaviourFetchMetadataProcessorConfig;
 
 /**
  * `fieldPath` points at an `angularComponentsJsonPointer`.
@@ -243,9 +242,10 @@ export type FormBehaviourRunTemplateAction = FormBehaviourActionConfigFrame<Form
   type: typeof FormBehaviourActionType.RunTemplate;
 };
 
-export type FormBehaviourSetUIPropertyAction = FormBehaviourActionConfigFrame<FormBehaviourSetUIPropertyActionConfig> & {
-  type: typeof FormBehaviourActionType.SetUIProperty;
-};
+export type FormBehaviourSetUIPropertyAction =
+  FormBehaviourActionConfigFrame<FormBehaviourSetUIPropertyActionConfig> & {
+    type: typeof FormBehaviourActionType.SetUIProperty;
+  };
 
 export type FormBehaviourSetUIPropertiesAction =
   FormBehaviourActionConfigFrame<FormBehaviourSetUIPropertiesActionConfig> & {
@@ -258,8 +258,7 @@ export type FormBehaviourActionConfig =
   | FormBehaviourEmitEventAction
   | FormBehaviourRunTemplateAction
   | FormBehaviourSetUIPropertyAction
-  | FormBehaviourSetUIPropertiesAction
-  ;
+  | FormBehaviourSetUIPropertiesAction;
 
 /**
  * Top-level behaviour definition stored on `FormConfigFrame.behaviours`.

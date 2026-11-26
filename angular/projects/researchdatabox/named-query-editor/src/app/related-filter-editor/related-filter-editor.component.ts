@@ -1,4 +1,12 @@
-import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  OnChanges,
+  SimpleChanges,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 
 interface RelatedRecordFilterDefinition {
   collectionName: string;
@@ -16,7 +24,7 @@ interface FilterEntry extends RelatedRecordFilterDefinition {
   selector: 'related-filter-editor',
   templateUrl: './related-filter-editor.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class RelatedFilterEditorComponent implements OnChanges {
   @Input() relatedRecordFilters: RelatedRecordFilterDefinition[] | undefined = [];
@@ -65,14 +73,17 @@ export class RelatedFilterEditorComponent implements OnChanges {
 
   addFilter(): void {
     const id = this.nextEntryId++;
-    this.filters = [...this.filters, {
-      id,
-      collectionName: '',
-      mongoQuery: {},
-      mongoQueryJson: '{}',
-      localField: '',
-      foreignField: ''
-    }];
+    this.filters = [
+      ...this.filters,
+      {
+        id,
+        collectionName: '',
+        mongoQuery: {},
+        mongoQueryJson: '{}',
+        localField: '',
+        foreignField: '',
+      },
+    ];
     this.expandedId = id;
     this.emitFromFilters();
   }
@@ -86,14 +97,15 @@ export class RelatedFilterEditorComponent implements OnChanges {
   }
 
   private emitFromFilters(): void {
-    const value = this.filters.length > 0
-      ? this.filters.map(f => ({
-          collectionName: f.collectionName,
-          mongoQuery: f.mongoQuery,
-          localField: f.localField,
-          foreignField: f.foreignField
-        }))
-      : undefined;
+    const value =
+      this.filters.length > 0
+        ? this.filters.map(f => ({
+            collectionName: f.collectionName,
+            mongoQuery: f.mongoQuery,
+            localField: f.localField,
+            foreignField: f.foreignField,
+          }))
+        : undefined;
     this.lastEmitted = value;
     this.relatedRecordFilters = value;
     this.relatedRecordFiltersChange.emit(value);
@@ -107,7 +119,7 @@ export class RelatedFilterEditorComponent implements OnChanges {
       mongoQuery: f.mongoQuery,
       mongoQueryJson: JSON.stringify(f.mongoQuery || {}, null, 2),
       localField: f.localField,
-      foreignField: f.foreignField
+      foreignField: f.foreignField,
     }));
   }
 }

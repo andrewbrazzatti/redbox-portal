@@ -73,7 +73,11 @@ describe('institution startup acceptance', () => {
     const publishing = new FigsharePublishing();
     publishing.enabled = true;
     Reflect.deleteProperty(publishing.embargo.accessRights, 'embargoType');
-    publishing.embargo.accessRights.accessRights = { kind: 'path', path: 'metadata.institutionAccess', defaultValue: '' };
+    publishing.embargo.accessRights.accessRights = {
+      kind: 'path',
+      path: 'metadata.institutionAccess',
+      defaultValue: '',
+    };
     const supplied = JSON.parse(JSON.stringify(publishing));
     const config = await load({ brandingConfigurationDefaults: { figsharePublishing: supplied } });
     assert.deepEqual(config.brandingConfigurationDefaults.figsharePublishing, supplied);

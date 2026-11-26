@@ -7,10 +7,17 @@ describe('owned application persistence shutdown', () => {
     const owner = { config: {}, log: { warn() {} } };
     const application = new ApplicationRuntime(owner, []);
     await application.initialize();
-    let refuse = true, closed = 0, drains = 0;
+    let refuse = true,
+      closed = 0,
+      drains = 0;
     registerPersistenceResource(owner, 'held', {
-      drain: async () => { drains++; if (refuse) throw new Error('Synthetic drain failure.'); },
-      close: async () => { closed++; },
+      drain: async () => {
+        drains++;
+        if (refuse) throw new Error('Synthetic drain failure.');
+      },
+      close: async () => {
+        closed++;
+      },
     });
     const stop = () => application.stop().catch(error => error);
     const [failure, concurrent] = await Promise.all([stop(), stop()]);
@@ -21,7 +28,10 @@ describe('owned application persistence shutdown', () => {
       assert.equal(application.status().state, 'failed');
       assert.equal(application.status().cleanupPending, true);
       assert.equal(closed, 0);
-    } finally { refuse = false; await application.stop(); }
+    } finally {
+      refuse = false;
+      await application.stop();
+    }
     assert.equal(application.status().state, 'stopped');
     assert.equal(application.status().cleanupPending, false);
     assert.equal(closed, 1);

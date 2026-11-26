@@ -11,7 +11,7 @@ import {
   LoggerService,
   TranslationService,
   UserService,
-  UtilityService
+  UtilityService,
 } from '@researchdatabox/portal-ng-common';
 
 // Custom richer mock translation service implementing the API used by the component
@@ -19,14 +19,14 @@ class RichMockTranslationService {
   languages = [
     { code: 'en', displayName: 'English', enabled: true },
     { code: 'fr', displayName: 'French', enabled: true },
-    { code: 'de', displayName: 'German', enabled: false }
+    { code: 'de', displayName: 'German', enabled: false },
   ];
   entriesMap: Record<string, any[]> = {
     'en:translation': [
       { key: 'app.title', value: 'Title EN', category: 'meta' },
       { key: 'greet.hello', value: 'Hello', category: 'greetings' },
-      { key: 'greet.bye', value: 'Bye', category: 'greetings' }
-    ]
+      { key: 'greet.bye', value: 'Bye', category: 'greetings' },
+    ],
   };
 
   // Spies counters
@@ -38,8 +38,13 @@ class RichMockTranslationService {
   updateLanguageDisplayNameCalls: any[] = [];
   updateBundleEnabledCalls: any[] = [];
 
-  async waitForInit() { /* no-op */ }
-  async listLanguages() { this.listLanguagesCalls++; return this.languages.slice(); }
+  async waitForInit() {
+    /* no-op */
+  }
+  async listLanguages() {
+    this.listLanguagesCalls++;
+    return this.languages.slice();
+  }
   async getBundle(code: string, ns: string) {
     this.getBundleCalls.push(`${code}:${ns}`);
     // Return metadata bundle including enabled state & displayName
@@ -102,8 +107,8 @@ describe('AppComponent (translation)', () => {
         UtilityService,
         { provide: TranslationService, useValue: translationService },
         { provide: ConfigService, useValue: configService },
-        { provide: UserService, useValue: userService }
-      ]
+        { provide: UserService, useValue: userService },
+      ],
     }).compileComponents();
   });
 
@@ -141,7 +146,7 @@ describe('AppComponent (translation)', () => {
     const { comp } = create();
     comp.entries.set([
       { key: 'b.key', value: '2', category: 'c2' },
-      { key: 'a.key', value: '1', category: 'c1' }
+      { key: 'a.key', value: '1', category: 'c1' },
     ]);
     comp.setSort('key'); // initial -> asc
     const firstAsc = comp.viewEntries()[0].key;
@@ -154,7 +159,7 @@ describe('AppComponent (translation)', () => {
     const { comp } = create();
     comp.entries.set([
       { key: 'x', value: '1', category: 'A' },
-      { key: 'y', value: '2', category: 'B' }
+      { key: 'y', value: '2', category: 'B' },
     ]);
     // Trigger derived calc by sorting
     comp.setSort('key');
@@ -170,7 +175,7 @@ describe('AppComponent (translation)', () => {
     comp.entries.set([
       { key: 'app.title', value: 'Main Title', category: 'meta' },
       { key: 'app.subtitle', value: 'Secondary', category: 'meta' },
-      { key: 'greet.hello', value: 'Hello', category: 'greetings' }
+      { key: 'greet.hello', value: 'Hello', category: 'greetings' },
     ]);
     comp.selectedCategory = 'meta';
     comp.filterText = 'Main';
@@ -193,7 +198,7 @@ describe('AppComponent (translation)', () => {
     comp.entries.set([
       { key: 'b.key', value: '2', category: 'c2' },
       { key: 'a.key', value: '1', category: 'c1' },
-      { key: 'c.key', value: 'match', category: 'c3' }
+      { key: 'c.key', value: 'match', category: 'c3' },
     ]);
     comp.sortBy = 'value';
     comp.setSort('key');
@@ -216,7 +221,7 @@ describe('AppComponent (translation)', () => {
     const mockEditor = {
       getHTML: () => '<p>Hi</p>',
       destroy: jasmine.createSpy('destroy'),
-      commands: { setContent: jasmine.createSpy('setContent') }
+      commands: { setContent: jasmine.createSpy('setContent') },
     } as any;
     spyOn<any>(comp, 'createRichTextEditor').and.returnValue(mockEditor);
     comp.openEdit({ key: 'greet.hello', value: 'Hello' });
@@ -234,7 +239,7 @@ describe('AppComponent (translation)', () => {
     const mockEditor = {
       getHTML: () => '<p>Hello</p>',
       destroy: jasmine.createSpy('destroy'),
-      commands: { setContent: jasmine.createSpy('setContent') }
+      commands: { setContent: jasmine.createSpy('setContent') },
     } as any;
     spyOn<any>(comp, 'createRichTextEditor').and.returnValue(mockEditor);
     comp.openEdit({ key: 'greet.hello', value: '<p>Hello</p>', description: 'desc', contentFormat: 'html' });
@@ -269,7 +274,7 @@ describe('AppComponent (translation)', () => {
       getHTML: () => '&lt;p&gt;&lt;/p&gt;',
       getText: () => '<p></p>',
       destroy: jasmine.createSpy('destroy'),
-      commands: { setContent: jasmine.createSpy('setContent') }
+      commands: { setContent: jasmine.createSpy('setContent') },
     } as any;
     spyOn<any>(comp, 'createRichTextEditor').and.returnValue(mockEditor);
 
@@ -287,11 +292,11 @@ describe('AppComponent (translation)', () => {
       focus: () => chain,
       extendMarkRange: () => chain,
       setLink,
-      unsetLink
+      unsetLink,
     } as any;
     comp.richTextEditor = {
       getAttributes: () => ({ href: '' }),
-      chain: () => chain
+      chain: () => chain,
     } as any;
     spyOn(window, 'prompt').and.returnValue('javascript:alert(1)');
     spyOn(window, 'alert');
@@ -311,11 +316,11 @@ describe('AppComponent (translation)', () => {
       focus: () => chain,
       extendMarkRange: () => chain,
       setLink,
-      unsetLink: jasmine.createSpy('unsetLink').and.returnValue({ run: jasmine.createSpy('run') })
+      unsetLink: jasmine.createSpy('unsetLink').and.returnValue({ run: jasmine.createSpy('run') }),
     } as any;
     comp.richTextEditor = {
       getAttributes: () => ({ href: '' }),
-      chain: () => chain
+      chain: () => chain,
     } as any;
     spyOn(window, 'prompt').and.returnValue('https://example.com/path');
 
@@ -333,7 +338,7 @@ describe('AppComponent (translation)', () => {
       getHTML: () => '<p>Edited</p>',
       getText: () => 'Edited',
       destroy: jasmine.createSpy('destroy'),
-      commands: { setContent: jasmine.createSpy('setContent') }
+      commands: { setContent: jasmine.createSpy('setContent') },
     } as any;
     spyOn<any>(comp, 'createRichTextEditor').and.returnValue(mockEditor);
     comp.openEdit({ key: 'greet.hello', value: 'Hello' });
@@ -346,9 +351,13 @@ describe('AppComponent (translation)', () => {
     configService.getConfig().translationEditor = { allowedClasses: { th: ['classification-public'] } };
     const { comp } = create();
     await comp.ngOnInit();
-    comp.openEdit({ key: 'intro', contentFormat: 'html',
-      value: '<table class="table table-bordered"><thead class="table-light"><tr><th>Level</th></tr></thead>'
-        + '<tbody class="table-group-divider"><tr><th class="classification-public">Public</th></tr></tbody></table>' });
+    comp.openEdit({
+      key: 'intro',
+      contentFormat: 'html',
+      value:
+        '<table class="table table-bordered"><thead class="table-light"><tr><th>Level</th></tr></thead>' +
+        '<tbody class="table-group-divider"><tr><th class="classification-public">Public</th></tr></tbody></table>',
+    });
     expect(comp.richTextEditor).not.toBeNull();
     comp.setEditorMode('html');
     comp.onHtmlSourceChange(comp.htmlSourceValue.replace('Public', 'Official (Public)'));
@@ -380,8 +389,13 @@ describe('AppComponent (translation)', () => {
   it('retains table widths through rich/source switches, saving and reopening', async () => {
     const { comp } = create();
     comp.selectedLang = 'en';
-    comp.entries.set([{ key: 'intro', contentFormat: 'html',
-      value: '<table><tr><th colwidth="220">Level</th><th colwidth="400">Description</th></tr></table>' }]);
+    comp.entries.set([
+      {
+        key: 'intro',
+        contentFormat: 'html',
+        value: '<table><tr><th colwidth="220">Level</th><th colwidth="400">Description</th></tr></table>',
+      },
+    ]);
     comp.openEdit(comp.entries()[0]);
     comp.setEditorMode('html');
     comp.onHtmlSourceChange(comp.htmlSourceValue.replace('Level', 'Classification'));
@@ -410,7 +424,7 @@ describe('AppComponent (translation)', () => {
       getHTML: () => '<p>Edited</p>',
       getText: () => 'Edited',
       destroy: jasmine.createSpy('destroy'),
-      commands: { setContent: jasmine.createSpy('setContent') }
+      commands: { setContent: jasmine.createSpy('setContent') },
     } as any;
     spyOn<any>(comp, 'createRichTextEditor').and.returnValue(mockEditor);
     comp.openEdit({ key: 'greet.hello', value: 'Hello', contentFormat: 'html' });
@@ -426,7 +440,7 @@ describe('AppComponent (translation)', () => {
       getHTML: () => '&lt;strong&gt;Not HTML&lt;/strong&gt;',
       getText: () => '<strong>Not HTML</strong>',
       destroy: jasmine.createSpy('destroy'),
-      commands: { setContent: jasmine.createSpy('setContent') }
+      commands: { setContent: jasmine.createSpy('setContent') },
     } as any;
     spyOn<any>(comp, 'createRichTextEditor').and.returnValue(mockEditor);
 
@@ -442,7 +456,7 @@ describe('AppComponent (translation)', () => {
       getHTML: () => 'Progress',
       getText: () => 'Progress',
       destroy: jasmine.createSpy('destroy'),
-      commands: { setContent: jasmine.createSpy('setContent') }
+      commands: { setContent: jasmine.createSpy('setContent') },
     } as any;
     spyOn<any>(comp, 'createRichTextEditor').and.returnValue(mockEditor);
 
@@ -461,7 +475,7 @@ describe('AppComponent (translation)', () => {
       getHTML: () => '<p>Progress</p>',
       getText: () => 'Progress',
       destroy: jasmine.createSpy('destroy'),
-      commands: { setContent: jasmine.createSpy('setContent') }
+      commands: { setContent: jasmine.createSpy('setContent') },
     } as any;
     spyOn<any>(comp, 'createRichTextEditor').and.returnValue(mockEditor);
 
@@ -483,7 +497,7 @@ describe('AppComponent (translation)', () => {
       getHTML: () => '<p>Edited</p>',
       getText: () => 'Edited',
       destroy: jasmine.createSpy('destroy'),
-      commands: { setContent: jasmine.createSpy('setContent') }
+      commands: { setContent: jasmine.createSpy('setContent') },
     } as any;
     spyOn<any>(comp, 'createRichTextEditor').and.returnValue(mockEditor);
 

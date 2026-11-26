@@ -29,19 +29,34 @@ export class ReportConfigService extends HttpClientService {
   }
 
   public list(): Promise<ReportConfigDto[]> {
-    return this.unwrapResponse<ReportConfigDto[]>(this.http.get(`${this.brandingAndPortalUrl}/admin/report-config`, this.reqOptsJsonBodyOnly));
+    return this.unwrapResponse<ReportConfigDto[]>(
+      this.http.get(`${this.brandingAndPortalUrl}/admin/report-config`, this.reqOptsJsonBodyOnly)
+    );
   }
 
   public create(report: ReportConfigDto): Promise<ReportConfigDto> {
-    return this.unwrapResponse<ReportConfigDto>(this.http.post(`${this.brandingAndPortalUrl}/admin/report-config`, report, this.reqOptsJsonBodyOnly));
+    return this.unwrapResponse<ReportConfigDto>(
+      this.http.post(`${this.brandingAndPortalUrl}/admin/report-config`, report, this.reqOptsJsonBodyOnly)
+    );
   }
 
   public update(report: ReportConfigDto): Promise<ReportConfigDto> {
-    return this.unwrapResponse<ReportConfigDto>(this.http.put(`${this.brandingAndPortalUrl}/admin/report-config/${encodeURIComponent(report.name)}`, report, this.reqOptsJsonBodyOnly));
+    return this.unwrapResponse<ReportConfigDto>(
+      this.http.put(
+        `${this.brandingAndPortalUrl}/admin/report-config/${encodeURIComponent(report.name)}`,
+        report,
+        this.reqOptsJsonBodyOnly
+      )
+    );
   }
 
   public delete(name: string): Promise<{ deleted: boolean }> {
-    return this.unwrapResponse<{ deleted: boolean }>(this.http.delete(`${this.brandingAndPortalUrl}/admin/report-config/${encodeURIComponent(name)}`, this.reqOptsJsonBodyOnly));
+    return this.unwrapResponse<{ deleted: boolean }>(
+      this.http.delete(
+        `${this.brandingAndPortalUrl}/admin/report-config/${encodeURIComponent(name)}`,
+        this.reqOptsJsonBodyOnly
+      )
+    );
   }
 
   public preview(report: ReportConfigDto, filterValues: Record<string, string> = {}): Promise<ReportConfigPreviewDto> {
@@ -49,21 +64,24 @@ export class ReportConfigService extends HttpClientService {
     Object.entries(filterValues).forEach(([key, value]) => {
       params = params.set(key, value);
     });
-    return this.unwrapResponse<ReportConfigPreviewDto>(this.http.post(
-      `${this.brandingAndPortalUrl}/admin/report-config/preview`,
-      report,
-      { ...this.reqOptsJsonBodyOnly, params }
-    ));
+    return this.unwrapResponse<ReportConfigPreviewDto>(
+      this.http.post(`${this.brandingAndPortalUrl}/admin/report-config/preview`, report, {
+        ...this.reqOptsJsonBodyOnly,
+        params,
+      })
+    );
   }
 
   public async listNamedQueries(): Promise<{ name: string }[]> {
-    const queries = await this.unwrapResponse<{ name: string }[]>(this.http.get(`${this.brandingAndPortalUrl}/api/named-query`, this.reqOptsJsonBodyOnly));
+    const queries = await this.unwrapResponse<{ name: string }[]>(
+      this.http.get(`${this.brandingAndPortalUrl}/api/named-query`, this.reqOptsJsonBodyOnly)
+    );
     return Array.isArray(queries) ? queries : [];
   }
 
   private async unwrapResponse<T>(request: Observable<unknown>): Promise<T> {
     const response = await firstValueFrom(request);
     const wrapped = response as DataEnvelope<T>;
-    return wrapped && typeof wrapped === 'object' && 'data' in wrapped ? wrapped.data as T : response as T;
+    return wrapped && typeof wrapped === 'object' && 'data' in wrapped ? (wrapped.data as T) : (response as T);
   }
 }

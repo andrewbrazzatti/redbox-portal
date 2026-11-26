@@ -251,7 +251,7 @@ function executeAction(
       retryFields.delay_ms = delay;
       dependencies.logger?.warn?.('record_hook_action_retry_scheduled', retryFields);
       if (delay > 0) {
-        yield* (dependencies.sleep?.(delay) ?? Effect.sleep(`${delay} millis`));
+        yield* dependencies.sleep?.(delay) ?? Effect.sleep(`${delay} millis`);
       }
     }
 
@@ -494,9 +494,7 @@ export function dispatchDetachedActionPlan(
     // each action still happens in configuration order.
     const fiber = Effect.runFork(
       executeAction(action, dependencies, context, true).pipe(
-        Effect.tap(executed =>
-          Effect.sync(() => dependencies.onDetachedActionComplete?.(context, executed.result))
-        ),
+        Effect.tap(executed => Effect.sync(() => dependencies.onDetachedActionComplete?.(context, executed.result))),
         Effect.onExit(exit => {
           if (exit._tag === 'Failure') {
             const interrupted = Cause.hasInterruptsOnly(exit.cause);

@@ -76,7 +76,11 @@ describe('ConfigModels', function () {
       // But I can register a new key.
 
       ConfigModels.register('uniqueKey', { modelName: 'Original', class: TestConfigClass, schema: {} });
-      ConfigModels.register('uniqueKey', { modelName: 'New', class: TestConfigClass, schema: {} }, { preventOverride: true });
+      ConfigModels.register(
+        'uniqueKey',
+        { modelName: 'New', class: TestConfigClass, schema: {} },
+        { preventOverride: true }
+      );
 
       const info = ConfigModels.getModelInfo('uniqueKey');
       expect(info).to.have.property('modelName', 'Original');

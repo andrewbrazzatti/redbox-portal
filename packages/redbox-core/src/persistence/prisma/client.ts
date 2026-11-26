@@ -8,16 +8,16 @@ import type { Contract as StorageContract } from './storage-generated/contract.j
 
 /** Offline construction over a borrowed pool. The application runtime owns its lifetime. */
 export function createCorePrismaClient(client: MongoClient, dbName: string) {
-  const contractJson: unknown = JSON.parse(readFileSync(new URL('persistence/prisma/generated/contract.json', coreModuleUrl), 'utf8'));
+  const contractJson: unknown = JSON.parse(
+    readFileSync(new URL('persistence/prisma/generated/contract.json', coreModuleUrl), 'utf8')
+  );
   return mongo({ contract: contractFromJson<Contract>(contractJson), mongoClient: client, dbName });
 }
-export function createStoragePrismaClient(
-  client: MongoClient,
-  dbName: string
-) {
-  const contractJson: unknown = JSON.parse(readFileSync(new URL('persistence/prisma/storage-generated/contract.json', coreModuleUrl), 'utf8'));
+export function createStoragePrismaClient(client: MongoClient, dbName: string) {
+  const contractJson: unknown = JSON.parse(
+    readFileSync(new URL('persistence/prisma/storage-generated/contract.json', coreModuleUrl), 'utf8')
+  );
   return mongo({ contract: contractFromJson<StorageContract>(contractJson), mongoClient: client, dbName });
 }
 export type CorePrismaClient = ReturnType<typeof createCorePrismaClient>;
 export type StoragePrismaClient = ReturnType<typeof createStoragePrismaClient>;
-

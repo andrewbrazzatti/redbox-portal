@@ -5,7 +5,7 @@ import { FigshareCrosswalkSummary } from '../services/figshare-vocabulary-api.se
   selector: 'figshare-crosswalk-list',
   templateUrl: './figshare-crosswalk-list.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class FigshareCrosswalkListComponent {
   @Input() crosswalks: FigshareCrosswalkSummary[] = [];

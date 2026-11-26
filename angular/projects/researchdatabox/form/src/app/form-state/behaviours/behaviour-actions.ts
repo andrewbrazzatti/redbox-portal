@@ -15,7 +15,12 @@ import { createFieldValueChangedEvent } from '../events/form-component-event.typ
 import { applyExpressionTarget, ApplyExpressionTargetContext, ExpressionTargetHost } from '../apply-expression-target';
 import { BehaviourCompiledTemplateEvaluator } from './behaviour-compiled-template-evaluator';
 import { BehaviourPipelineContext } from './behaviour-processors';
-import { BehaviourFieldResolverContext, ResolvedField, resolveFieldByIdentity, resolveFieldByPointer } from './behaviour-field-resolver';
+import {
+  BehaviourFieldResolverContext,
+  ResolvedField,
+  resolveFieldByIdentity,
+  resolveFieldByPointer,
+} from './behaviour-field-resolver';
 
 /**
  * Dependencies shared by action execution.
@@ -225,7 +230,11 @@ async function applyRunTemplateInstructions(
   pipelineContext: BehaviourPipelineContext,
   ctx: BehaviourActionExecutionContext
 ): Promise<void> {
-  const instructions = Array.isArray(result) ? result : typeof result === 'object' && result !== null ? [result] : undefined;
+  const instructions = Array.isArray(result)
+    ? result
+    : typeof result === 'object' && result !== null
+      ? [result]
+      : undefined;
   if (!instructions) {
     ctx.logger.warn('Behaviour action runTemplate: applyResults expected an instruction object or array.', {
       behaviourIndex: ctx.behaviourIndex,
@@ -238,8 +247,7 @@ async function applyRunTemplateInstructions(
 
   for (const [instructionIndex, candidate] of instructions.entries()) {
     const instruction = (typeof candidate === 'object' && candidate !== null ? candidate : undefined) as
-      | FormBehaviourFieldAssignmentInstruction
-      | undefined;
+      FormBehaviourFieldAssignmentInstruction | undefined;
     const target = instruction?.target ?? FormExpressionsTargetModelValue;
     const warnContext = {
       behaviourIndex: ctx.behaviourIndex,
@@ -422,12 +430,15 @@ async function resolveActionValue(
     return pipelineContext.value;
   }
   if (entryConfig.valueTemplate !== undefined) {
-    ctx.logger.warn('Behaviour action valueTemplate: ignored raw template because hasValueTemplate is false; falling back to pipeline value.', {
-      behaviourIndex: ctx.behaviourIndex,
-      actionIndex: ctx.actionIndex,
-      listName: ctx.listName,
-      configKeyPath,
-    });
+    ctx.logger.warn(
+      'Behaviour action valueTemplate: ignored raw template because hasValueTemplate is false; falling back to pipeline value.',
+      {
+        behaviourIndex: ctx.behaviourIndex,
+        actionIndex: ctx.actionIndex,
+        listName: ctx.listName,
+        configKeyPath,
+      }
+    );
     return pipelineContext.value;
   }
   if (options?.allowLiteralValue && 'value' in entryConfig) {

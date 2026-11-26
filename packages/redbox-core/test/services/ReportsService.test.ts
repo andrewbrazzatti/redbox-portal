@@ -9,7 +9,12 @@ import { createSinonStubLogger } from '../logger.test.js';
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 import * as sinon from 'sinon';
-import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture, createQueryObject } from './testHelper.js';
+import {
+  installRepositoryFixtures,
+  restoreRepositoryFixtures,
+  createDomainFixture,
+  createQueryObject,
+} from './testHelper.js';
 import { of } from 'rxjs';
 import luxon = require('luxon');
 import DateTime = luxon.DateTime;
@@ -68,7 +73,19 @@ describe('ReportsService', function () {
     };
 
     const { Services } = require('../../src/services/ReportsService');
-    ReportsService = new Services.Reports({ reports: referenceFixtures().reports, get namedQueries() { return collaborators.NamedQueryService; }, get search() { return fixture.collaborators.solrsearchservice; }, config: fixture.config, log: fixture.log, portalUrl: (parameters: Record<string, unknown>) => collaborators.BrandingService.getFullPath(parameters.branding, parameters.portal) });
+    ReportsService = new Services.Reports({
+      reports: referenceFixtures().reports,
+      get namedQueries() {
+        return collaborators.NamedQueryService;
+      },
+      get search() {
+        return fixture.collaborators.solrsearchservice;
+      },
+      config: fixture.config,
+      log: fixture.log,
+      portalUrl: (parameters: Record<string, unknown>) =>
+        collaborators.BrandingService.getFullPath(parameters.branding, parameters.portal),
+    });
   });
 
   afterEach(function () {
@@ -81,12 +98,15 @@ describe('ReportsService', function () {
 
   for (const value of [undefined, '']) {
     it(`preserves omitted/empty report filter normalization: ${JSON.stringify(value)}`, function () {
-      const params = ReportsService.buildNamedQueryParamMap({ param: () => value || undefined }, {
-        filter: [
-          { type: 'text', paramName: 'term' },
-          { type: 'date-range', paramName: 'dates', database: { fromProperty: 'from', toProperty: 'to' } }
-        ]
-      });
+      const params = ReportsService.buildNamedQueryParamMap(
+        { param: () => value || undefined },
+        {
+          filter: [
+            { type: 'text', paramName: 'term' },
+            { type: 'date-range', paramName: 'dates', database: { fromProperty: 'from', toProperty: 'to' } },
+          ],
+        }
+      );
       expect(params).to.deep.equal({ term: undefined, from: undefined, to: undefined });
       expect(Object.hasOwn(params, 'term')).to.equal(true);
     });

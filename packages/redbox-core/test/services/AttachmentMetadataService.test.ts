@@ -67,8 +67,12 @@ describe('AttachmentMetadataService mutation journal', function () {
   });
 
   it('increments attempts when pending and preserves the count when applied', async function () {
-    model.findOne.onFirstCall().resolves({ id: '0915b0773a08030bc1713d7e', attemptCount: 2, mutationState: 'prepared' });
-    model.findOne.onSecondCall().resolves({ id: '0915b0773a08030bc1713d7e', attemptCount: 3, mutationState: 'pending' });
+    model.findOne
+      .onFirstCall()
+      .resolves({ id: '0915b0773a08030bc1713d7e', attemptCount: 2, mutationState: 'prepared' });
+    model.findOne
+      .onSecondCall()
+      .resolves({ id: '0915b0773a08030bc1713d7e', attemptCount: 3, mutationState: 'pending' });
     const set = sinon.stub().resolves({ id: '0915b0773a08030bc1713d7e' });
     model.updateOne.returns({ set });
 
@@ -175,7 +179,8 @@ describe('AttachmentMetadataService mutation journal', function () {
     }));
     model.updateOne.callsFake((criteria: any) => ({
       set: async (updates: any) => {
-        if (criteria.id !== 'd2699ae8d32e1ee3e0cef08b' || coordinator.mutationState !== criteria.mutationState) return null;
+        if (criteria.id !== 'd2699ae8d32e1ee3e0cef08b' || coordinator.mutationState !== criteria.mutationState)
+          return null;
         coordinator = { ...coordinator, ...updates };
         events.push(updates.mutationState);
         return coordinator;
@@ -194,12 +199,7 @@ describe('AttachmentMetadataService mutation journal', function () {
     ]);
 
     expect(competingCleanupBegan).to.equal(false);
-    expect(events).to.deep.equal([
-      'coordinator-created',
-      'staging-preparing',
-      'prepared-created',
-      'staging-available',
-    ]);
+    expect(events).to.deep.equal(['coordinator-created', 'staging-preparing', 'prepared-created', 'staging-available']);
     expect(model.updateOne.lastCall.args[0]).to.include({
       id: 'd2699ae8d32e1ee3e0cef08b',
       oid: '__global_attachment_staging__',
@@ -260,7 +260,7 @@ describe('AttachmentMetadataService mutation journal', function () {
   it('fails preparation closed when another worker reclaims the coordinator before release', async function () {
     let coordinator: any;
     model.findOne.callsFake(async (criteria: any) =>
-      criteria.storageKey?.startsWith('journal/staging-coordinator/') ? coordinator ?? null : null
+      criteria.storageKey?.startsWith('journal/staging-coordinator/') ? (coordinator ?? null) : null
     );
     model.create.callsFake((payload: any) => ({
       fetch: async () => {
@@ -331,8 +331,7 @@ describe('AttachmentMetadataService mutation journal', function () {
       if (criteria.storageKey?.startsWith('journal/staging-coordinator/')) return coordinator ?? null;
       const requestedState = criteria.mutationState;
       const stateMatches =
-        requestedState === claimState ||
-        (Array.isArray(requestedState?.in) && requestedState.in.includes(claimState));
+        requestedState === claimState || (Array.isArray(requestedState?.in) && requestedState.in.includes(claimState));
       return criteria.coordinationToken === claim.token && stateMatches
         ? { id: '0915b0773a08030bc1713d7e', ...claim, mutationFileId: claim.fileId, mutationState: claimState }
         : null;
@@ -435,7 +434,8 @@ describe('AttachmentMetadataService mutation journal', function () {
         oid: 'oid-1',
         attachmentId: 'a',
         mutationFileId: 'file-1',
-        stagingActorId: 'saved-actor', stagingBrandId: 'saved-brand',
+        stagingActorId: 'saved-actor',
+        stagingBrandId: 'saved-brand',
         generation: 'generation-1',
         mutationState: 'cancelled',
         storageKey: '/private/staging/path',
@@ -475,7 +475,8 @@ describe('AttachmentMetadataService mutation journal', function () {
         oid: 'oid-1',
         attachmentId: 'a',
         fileId: 'file-1',
-        actorId: 'saved-actor', brandId: 'saved-brand',
+        actorId: 'saved-actor',
+        brandId: 'saved-brand',
         generation: 'generation-1',
         token: set.firstCall.args[0].coordinationToken,
         phase: 'checking',
@@ -488,7 +489,7 @@ describe('AttachmentMetadataService mutation journal', function () {
   it('creates a separate journal row instead of overwriting physical attachment metadata', async function () {
     let coordinator: any;
     model.findOne.callsFake(async (criteria: any) =>
-      criteria.storageKey?.startsWith('journal/staging-coordinator/') ? coordinator ?? null : null
+      criteria.storageKey?.startsWith('journal/staging-coordinator/') ? (coordinator ?? null) : null
     );
     model.create.callsFake((payload: any) => ({
       fetch: async () => {
@@ -502,7 +503,8 @@ describe('AttachmentMetadataService mutation journal', function () {
     }));
     model.updateOne.callsFake((criteria: any) => ({
       set: async (updates: any) => {
-        if (criteria.id !== 'd2699ae8d32e1ee3e0cef08b' || coordinator.mutationState !== criteria.mutationState) return null;
+        if (criteria.id !== 'd2699ae8d32e1ee3e0cef08b' || coordinator.mutationState !== criteria.mutationState)
+          return null;
         coordinator = { ...coordinator, ...updates };
         return coordinator;
       },
@@ -515,7 +517,8 @@ describe('AttachmentMetadataService mutation journal', function () {
         storageKey: 'journal/oid-1/a/generation-1',
         attachmentId: 'a',
         operation: 'delete',
-        stagingActorId: 'saved-actor', stagingBrandId: 'saved-brand',
+        stagingActorId: 'saved-actor',
+        stagingBrandId: 'saved-brand',
         generation: 'generation-1',
       },
     ]);
@@ -528,7 +531,8 @@ describe('AttachmentMetadataService mutation journal', function () {
       mutationFileId: 'file-1',
       isJournal: true,
       mutationState: 'prepared',
-      stagingActorId: 'saved-actor', stagingBrandId: 'saved-brand',
+      stagingActorId: 'saved-actor',
+      stagingBrandId: 'saved-brand',
     });
     expect(model.create.secondCall.args[0].fileId).to.match(/^journal-a-generation-1-/);
   });
@@ -537,15 +541,16 @@ describe('AttachmentMetadataService mutation journal', function () {
     const coordinators = new Map<string, any>();
     model.findOne.callsFake(async (criteria: any) =>
       criteria.storageKey?.startsWith('journal/staging-coordinator/')
-        ? coordinators.get(criteria.storageKey) ?? null
+        ? (coordinators.get(criteria.storageKey) ?? null)
         : null
     );
     model.create.callsFake((payload: any) => ({
       fetch: async () => {
         const created = {
-          id: payload.mutationState === 'staging-available'
-            ? String(coordinators.size + 1).padStart(24, '0')
-            : '123456789012345678901234',
+          id:
+            payload.mutationState === 'staging-available'
+              ? String(coordinators.size + 1).padStart(24, '0')
+              : '123456789012345678901234',
           ...payload,
         };
         if (payload.mutationState === 'staging-available') coordinators.set(payload.storageKey, created);
@@ -602,13 +607,15 @@ describe('AttachmentMetadataService mutation journal', function () {
     const result = await service.markMutation('oid-1', 'a', 'generation-1', 'unknown', 'upload-failed', 'new-file');
 
     expect(result).to.equal(true);
-    expect(model.findOne.calledOnceWithExactly({
-      oid: 'oid-1',
-      attachmentId: 'a',
-      generation: 'generation-1',
-      isJournal: true,
-      mutationFileId: 'new-file',
-    })).to.equal(true);
+    expect(
+      model.findOne.calledOnceWithExactly({
+        oid: 'oid-1',
+        attachmentId: 'a',
+        generation: 'generation-1',
+        isJournal: true,
+        mutationFileId: 'new-file',
+      })
+    ).to.equal(true);
     expect(set.firstCall.args[0]).to.include({ mutationState: 'unknown', lastSafeErrorCode: 'upload-failed' });
   });
 
@@ -769,7 +776,9 @@ describe('AttachmentMetadataService mutation journal', function () {
 
   it('does not count list access and bounds audit errors before callers log them', async function () {
     const failure = Object.assign(new Error('private audit payload'), {
-      code: 121, errInfo: { document: 'private audit document' }, cause: new Error('private audit credentials'),
+      code: 121,
+      errInfo: { document: 'private audit document' },
+      cause: new Error('private audit credentials'),
     });
     const logger = { error: sinon.spy(), verbose: sinon.spy() };
     service = attachmentFixture({ log: logger });

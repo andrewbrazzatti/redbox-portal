@@ -3,8 +3,12 @@ let expect: Chai.ExpectStatic;
 import { normalizeAttachmentMetadata } from '../../src/persistence/storage/attachmentNormalization.js';
 const AttachmentMetadataContract = {};
 function runHook(_def: unknown, hook: string, record: Record<string, unknown>) {
-  try { normalizeAttachmentMetadata(record, hook === 'beforeCreate'); return { record, error: undefined }; }
-  catch(error) { return { record, error: error as Error }; }
+  try {
+    normalizeAttachmentMetadata(record, hook === 'beforeCreate');
+    return { record, error: undefined };
+  } catch (error) {
+    return { record, error: error as Error };
+  }
 }
 
 describe('AttachmentMetadata normalization', function () {

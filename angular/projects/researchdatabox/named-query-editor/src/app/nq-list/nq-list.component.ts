@@ -1,4 +1,13 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  OnDestroy,
+  Output,
+  SimpleChanges,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { NamedQueryDefinition } from '../named-query-api.service';
 
 export type NamedQueryListQueryState = {
@@ -10,7 +19,7 @@ export type NamedQueryListQueryState = {
   templateUrl: './nq-list.component.html',
   styleUrls: ['./nq-list.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class NqListComponent implements OnChanges, OnDestroy {
   @Input() queries: NamedQueryDefinition[] = [];

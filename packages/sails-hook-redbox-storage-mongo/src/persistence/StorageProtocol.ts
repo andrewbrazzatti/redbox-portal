@@ -9,14 +9,7 @@ import luxon = require('luxon');
 import DateTime = luxon.DateTime;
 
 import mongodb = require('mongodb');
-import type {
-  Document,
-  Filter,
-  FindCursor,
-  FindOptions,
-  GridFSFile,
-  SortDirection,
-} from 'mongodb';
+import type { Document, Filter, FindCursor, FindOptions, GridFSFile, SortDirection } from 'mongodb';
 import stream = require('node:stream');
 import { Transform, transforms } from 'json2csv';
 import {
@@ -3015,8 +3008,8 @@ export class PrismaStorage implements StorageService, DatastreamService {
     if (_.isDate(params.dateFrom)) range.$gte = params.dateFrom.toISOString();
     if (_.isDate(params.dateTo)) range.$lte = params.dateTo.toISOString();
     if (Object.keys(range).length) criteria.createdAt = range;
-    return (await this.auditModel('recordaudit').where(prismaModelFilter(criteria)).all().toArray()).map(
-      row => prismaModelRow(row)!
+    return (await this.auditModel('recordaudit').where(prismaModelFilter(criteria)).all().toArray()).map(row =>
+      prismaModelRow(row)!
     );
   }
 

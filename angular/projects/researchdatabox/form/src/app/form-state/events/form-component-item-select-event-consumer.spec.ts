@@ -14,7 +14,7 @@ describe('FormComponentItemSelectEventConsumer', () => {
   let scopedBus: jasmine.SpyObj<ScopedEventBus>;
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [LoggerService]
+      providers: [LoggerService],
     });
 
     eventStream$ = new Subject<FieldItemSelectedEvent>();
@@ -34,13 +34,13 @@ describe('FormComponentItemSelectEventConsumer', () => {
     ownPointer = '/record/contributors/0/funderName',
     onItemSelect: { rawPath: string; clearValue?: unknown } | null = {
       rawPath: 'label',
-      clearValue: ''
+      clearValue: '',
     }
   ) {
     const control = new FormControl('');
     new FormGroup({
       funderName: control,
-      funderSearch: new FormControl('')
+      funderSearch: new FormControl(''),
     });
 
     const config = onItemSelect === null ? {} : { onItemSelect };
@@ -51,17 +51,17 @@ describe('FormComponentItemSelectEventConsumer', () => {
         definition: {
           model: { formControl: control },
           lineagePaths: {
-            angularComponentsJsonPointer: ownPointer
+            angularComponentsJsonPointer: ownPointer,
           },
           compConfigJson: {
             component: {
               config: {
-                ...config
-              }
-            }
-          }
-        }
-      }
+                ...config,
+              },
+            },
+          },
+        },
+      },
     };
   }
 
@@ -71,7 +71,7 @@ describe('FormComponentItemSelectEventConsumer', () => {
       fieldId,
       sourceId: fieldId,
       selectedItem,
-      timestamp: Date.now()
+      timestamp: Date.now(),
     });
   }
 
@@ -94,16 +94,16 @@ describe('FormComponentItemSelectEventConsumer', () => {
   it('should set control value from selectedItem.raw path for sibling event', async () => {
     const { control, options } = createBindOptions('/record/contributors/0/funderName', {
       rawPath: 'identifier',
-      clearValue: ''
+      clearValue: '',
     });
 
     consumer.bind(options as any);
 
     emitEvent('/record/contributors/0/funderSearch', {
       raw: {
-        identifier: 'https://example.org/funder/123'
+        identifier: 'https://example.org/funder/123',
       },
-      identifier: 'fallback-value'
+      identifier: 'fallback-value',
     });
     await Promise.resolve();
 
@@ -115,18 +115,18 @@ describe('FormComponentItemSelectEventConsumer', () => {
   it('should broadcast form status after silent item selection updates', async () => {
     const { options } = createBindOptions('/record/contributors/0/funderName', {
       rawPath: 'identifier',
-      clearValue: ''
+      clearValue: '',
     });
     const formComponent = {
-      broadcastFormStatus: jasmine.createSpy('broadcastFormStatus')
+      broadcastFormStatus: jasmine.createSpy('broadcastFormStatus'),
     };
 
     consumer.bind({ ...options, formComponent } as any);
 
     emitEvent('/record/contributors/0/funderSearch', {
       raw: {
-        identifier: 'https://example.org/funder/status'
-      }
+        identifier: 'https://example.org/funder/status',
+      },
     });
     await Promise.resolve();
 
@@ -136,13 +136,13 @@ describe('FormComponentItemSelectEventConsumer', () => {
   it('should fall back to selectedItem path when raw path is unavailable', () => {
     const { control, options } = createBindOptions('/record/contributors/0/funderName', {
       rawPath: 'identifier',
-      clearValue: ''
+      clearValue: '',
     });
 
     consumer.bind(options as any);
 
     emitEvent('/record/contributors/0/funderSearch', {
-      identifier: 'https://example.org/funder/direct'
+      identifier: 'https://example.org/funder/direct',
     });
 
     expect(control.value).toBe('https://example.org/funder/direct');
@@ -151,7 +151,7 @@ describe('FormComponentItemSelectEventConsumer', () => {
   it('should set clearValue when selected item is null', async () => {
     const { control, options } = createBindOptions('/record/contributors/0/funderName', {
       rawPath: 'identifier',
-      clearValue: 'N/A'
+      clearValue: 'N/A',
     });
 
     consumer.bind(options as any);
@@ -167,7 +167,7 @@ describe('FormComponentItemSelectEventConsumer', () => {
 
   it('should default clear value to null when no clearValue configured', () => {
     const { control, options } = createBindOptions('/record/contributors/0/funderName', {
-      rawPath: 'identifier'
+      rawPath: 'identifier',
     });
 
     consumer.bind(options as any);
@@ -181,7 +181,7 @@ describe('FormComponentItemSelectEventConsumer', () => {
   it('should use a custom control value setter when one is registered', async () => {
     const { options } = createBindOptions('/record/contributors/0/funderName', {
       rawPath: 'identifier',
-      clearValue: ''
+      clearValue: '',
     });
     const control = options.definition.model.formControl as FormControl & CustomSetValueControl<unknown>;
     const customSetter = jasmine.createSpy('customSetter').and.resolveTo(undefined);
@@ -192,8 +192,8 @@ describe('FormComponentItemSelectEventConsumer', () => {
 
     emitEvent('/record/contributors/0/funderSearch', {
       raw: {
-        identifier: 'https://example.org/funder/custom'
-      }
+        identifier: 'https://example.org/funder/custom',
+      },
     });
     await Promise.resolve();
 
@@ -204,42 +204,46 @@ describe('FormComponentItemSelectEventConsumer', () => {
   it('should rebroadcast the parent group value after applying an item selection', async () => {
     const { options } = createBindOptions('/record/contributors/0/funderName', {
       rawPath: 'identifier',
-      clearValue: ''
+      clearValue: '',
     });
 
     consumer.bind(options as any);
 
     emitEvent('/record/contributors/0/funderSearch', {
       raw: {
-        identifier: 'https://example.org/funder/parent'
-      }
+        identifier: 'https://example.org/funder/parent',
+      },
     });
     await Promise.resolve();
 
     expect(eventBus.scoped).toHaveBeenCalledWith('/record/contributors/0');
-    expect(scopedBus.publish).toHaveBeenCalledWith(jasmine.objectContaining({
-      fieldId: '/record/contributors/0'
-    }));
-    expect(eventBus.publish).toHaveBeenCalledWith(jasmine.objectContaining({
-      fieldId: '/record/contributors/0',
-      sourceId: '*',
-      value: {
-        funderName: 'https://example.org/funder/parent',
-        funderSearch: ''
-      }
-    }));
+    expect(scopedBus.publish).toHaveBeenCalledWith(
+      jasmine.objectContaining({
+        fieldId: '/record/contributors/0',
+      })
+    );
+    expect(eventBus.publish).toHaveBeenCalledWith(
+      jasmine.objectContaining({
+        fieldId: '/record/contributors/0',
+        sourceId: '*',
+        value: {
+          funderName: 'https://example.org/funder/parent',
+          funderSearch: '',
+        },
+      })
+    );
   });
 
   it('should ignore events from same field (self)', () => {
     const { control, options } = createBindOptions('/record/contributors/0/funderName', {
       rawPath: 'identifier',
-      clearValue: ''
+      clearValue: '',
     });
 
     consumer.bind(options as any);
 
     emitEvent('/record/contributors/0/funderName', {
-      raw: { identifier: 'self-value' }
+      raw: { identifier: 'self-value' },
     });
 
     expect(control.value).toBe('');
@@ -248,13 +252,13 @@ describe('FormComponentItemSelectEventConsumer', () => {
   it('should ignore sibling events when the consumer pointer has no parent scope', () => {
     const { control, options } = createBindOptions('/funderName', {
       rawPath: 'identifier',
-      clearValue: ''
+      clearValue: '',
     });
 
     consumer.bind(options as any);
 
     emitEvent('/record/contributors/0/funderSearch', {
-      raw: { identifier: 'other-value' }
+      raw: { identifier: 'other-value' },
     });
 
     expect(control.value).toBe('');
@@ -264,13 +268,13 @@ describe('FormComponentItemSelectEventConsumer', () => {
   it('should ignore events outside sibling scope', () => {
     const { control, options } = createBindOptions('/record/contributors/0/funderName', {
       rawPath: 'identifier',
-      clearValue: ''
+      clearValue: '',
     });
 
     consumer.bind(options as any);
 
     emitEvent('/record/contributors/1/funderSearch', {
-      raw: { identifier: 'other-row-value' }
+      raw: { identifier: 'other-row-value' },
     });
 
     expect(control.value).toBe('');
@@ -279,14 +283,14 @@ describe('FormComponentItemSelectEventConsumer', () => {
   it('should stop reacting to events after destroy', () => {
     const { control, options } = createBindOptions('/record/contributors/0/funderName', {
       rawPath: 'identifier',
-      clearValue: ''
+      clearValue: '',
     });
 
     consumer.bind(options as any);
     consumer.destroy();
 
     emitEvent('/record/contributors/0/funderSearch', {
-      raw: { identifier: 'value-after-destroy' }
+      raw: { identifier: 'value-after-destroy' },
     });
 
     expect(control.value).toBe('');

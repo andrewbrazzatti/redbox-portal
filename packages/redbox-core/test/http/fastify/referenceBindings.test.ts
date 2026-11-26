@@ -15,7 +15,10 @@ describe('FM-023 declaration-derived reference bindings', () => {
     assert.equal(referenceReadDeclarations.length, 43);
     const inventory = JSON.parse(
       readFileSync(
-        path.resolve(sourceDirectory(import.meta.dirname), '../../../../../support/specs/fastify-migration/evidence/FM-002.inventory.json'),
+        path.resolve(
+          sourceDirectory(import.meta.dirname),
+          '../../../../../support/specs/fastify-migration/evidence/FM-002.inventory.json'
+        ),
         'utf8'
       )
     );

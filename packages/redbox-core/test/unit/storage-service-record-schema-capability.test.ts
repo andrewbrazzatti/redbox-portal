@@ -1,6 +1,9 @@
 import { expect } from 'chai';
 
-import { RECORD_SCHEMA_STORAGE_CAPABILITY_METHODS, getMissingRecordSchemaStorageCapabilities } from '../../src/index.js';
+import {
+  RECORD_SCHEMA_STORAGE_CAPABILITY_METHODS,
+  getMissingRecordSchemaStorageCapabilities,
+} from '../../src/index.js';
 import type { RecordSchemaStorageCapabilityMethod, StorageService } from '../../src/index.js';
 
 type LegacyStorageService = Omit<StorageService, RecordSchemaStorageCapabilityMethod>;

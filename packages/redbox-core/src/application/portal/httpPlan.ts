@@ -46,7 +46,9 @@ export function portalHttpPlan(
 }
 
 /** The same deployment selection feeds both production listeners. */
-export function portalHostSettings(server: import('../../configuration/deployment.js').DeploymentConfiguration['server']) {
+export function portalHostSettings(
+  server: import('../../configuration/deployment.js').DeploymentConfiguration['server']
+) {
   const { hostname, port, trustProxy, stopDeadlineMs, rootContext } = server;
   return { hostname, port, trustProxy, stopDeadlineMs, rootContext };
 }

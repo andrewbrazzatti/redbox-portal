@@ -1,5 +1,5 @@
 import { fixtureBuild } from '../../helpers/fixtureBuild';
-const { portalFixture: fixture } = require("../../helpers/portalFixture.cjs");
+const { portalFixture: fixture } = require('../../helpers/portalFixture.cjs');
 declare var _: any;
 
 describe('NavigationService', function () {
@@ -11,21 +11,37 @@ describe('NavigationService', function () {
   let mockReq;
   let mockBrand;
 
-  const { Services } = (fixtureBuild('redbox-core', 'navigation/Navigation') as typeof import('../../../packages/redbox-core/dist/navigation/Navigation'));
+  const { Services } = fixtureBuild(
+    'redbox-core',
+    'navigation/Navigation'
+  ) as typeof import('../../../packages/redbox-core/dist/navigation/Navigation');
   type NavigationInput = ConstructorParameters<typeof Services.Navigation>[0];
   function navigationFor(req = mockReq) {
     const brand = fixture.services.BrandingService.getBrand(req?.params?.branding ?? fixture.config.auth.defaultBrand);
     return new Services.Navigation({
-      get context() { return { isAuthenticated: req?.isAuthenticated?.() === true, user: req?.user, brand,
-        brandPortalPath: fixture.config.server.rootContext + '/' + (brand?.name ?? fixture.config.auth.defaultBrand) + '/' + (req?.params?.portal ?? fixture.config.auth.defaultPortal),
-        currentPath: req?.path ?? '' }; },
-      configuration: fixture.config.brandingAware(brand?.name), appmode: fixture.config.appmode,
-      log: fixture.log, translate: key => fixture.services.TranslationService.t(key),
-      hasRole: (user, brand, role) => !!fixture.services.UsersService.hasRole(user, fixture.services.RolesService.getRole(brand, role)),
+      get context() {
+        return {
+          isAuthenticated: req?.isAuthenticated?.() === true,
+          user: req?.user,
+          brand,
+          brandPortalPath:
+            fixture.config.server.rootContext +
+            '/' +
+            (brand?.name ?? fixture.config.auth.defaultBrand) +
+            '/' +
+            (req?.params?.portal ?? fixture.config.auth.defaultPortal),
+          currentPath: req?.path ?? '',
+        };
+      },
+      configuration: fixture.config.brandingAware(brand?.name),
+      appmode: fixture.config.appmode,
+      log: fixture.log,
+      translate: key => fixture.services.TranslationService.t(key),
+      hasRole: (user, brand, role) =>
+        !!fixture.services.UsersService.hasRole(user, fixture.services.RolesService.getRole(brand, role)),
     });
   }
   beforeEach(() => {
-
     originalBrandingAware = fixture.config.brandingAware;
 
     // Setup mock brand
@@ -40,8 +56,8 @@ describe('NavigationService', function () {
       user: {
         id: 'test-user-id',
         name: 'Test User',
-        roles: mockBrand.roles || []
-      }
+        roles: mockBrand.roles || [],
+      },
     };
 
     translationMap = {};
@@ -72,7 +88,10 @@ describe('NavigationService', function () {
 
   describe('getDefaultHomePanelConfig', function () {
     it('should return the default home panel configuration', function () {
-      const defaultConfig = new Services.Navigation({ configuration: {}, log: fixture.log } as NavigationInput).getDefaultHomePanelConfig();
+      const defaultConfig = new Services.Navigation({
+        configuration: {},
+        log: fixture.log,
+      } as NavigationInput).getDefaultHomePanelConfig();
 
       expect(defaultConfig).to.have.property('panels');
       expect(defaultConfig.panels).to.be.an('array');
@@ -80,7 +99,10 @@ describe('NavigationService', function () {
     });
 
     it('should have Plan panel with correct structure', function () {
-      const defaultConfig = new Services.Navigation({ configuration: {}, log: fixture.log } as NavigationInput).getDefaultHomePanelConfig();
+      const defaultConfig = new Services.Navigation({
+        configuration: {},
+        log: fixture.log,
+      } as NavigationInput).getDefaultHomePanelConfig();
       const planPanel = defaultConfig.panels.find(p => p.id === 'plan');
 
       expect(planPanel).to.exist;
@@ -91,7 +113,10 @@ describe('NavigationService', function () {
     });
 
     it('should have Organise panel with correct structure', function () {
-      const defaultConfig = new Services.Navigation({ configuration: {}, log: fixture.log } as NavigationInput).getDefaultHomePanelConfig();
+      const defaultConfig = new Services.Navigation({
+        configuration: {},
+        log: fixture.log,
+      } as NavigationInput).getDefaultHomePanelConfig();
       const organisePanel = defaultConfig.panels.find(p => p.id === 'organise');
 
       expect(organisePanel).to.exist;
@@ -100,7 +125,10 @@ describe('NavigationService', function () {
     });
 
     it('should have Manage panel with correct structure', function () {
-      const defaultConfig = new Services.Navigation({ configuration: {}, log: fixture.log } as NavigationInput).getDefaultHomePanelConfig();
+      const defaultConfig = new Services.Navigation({
+        configuration: {},
+        log: fixture.log,
+      } as NavigationInput).getDefaultHomePanelConfig();
       const managePanel = defaultConfig.panels.find(p => p.id === 'manage');
 
       expect(managePanel).to.exist;
@@ -109,7 +137,10 @@ describe('NavigationService', function () {
     });
 
     it('should have Publish panel with correct structure', function () {
-      const defaultConfig = new Services.Navigation({ configuration: {}, log: fixture.log } as NavigationInput).getDefaultHomePanelConfig();
+      const defaultConfig = new Services.Navigation({
+        configuration: {},
+        log: fixture.log,
+      } as NavigationInput).getDefaultHomePanelConfig();
       const publishPanel = defaultConfig.panels.find(p => p.id === 'publish');
 
       expect(publishPanel).to.exist;
@@ -143,9 +174,7 @@ describe('NavigationService', function () {
       const resolvedMenu = await navigationFor(mockReq).resolveMenu();
 
       // Home item for authenticated users should be present (researcher/home)
-      const homeAuthItem = resolvedMenu.items.find(
-        item => item.href && item.href.includes('/researcher/home')
-      );
+      const homeAuthItem = resolvedMenu.items.find(item => item.href && item.href.includes('/researcher/home'));
       expect(homeAuthItem).to.exist;
     });
 
@@ -153,16 +182,14 @@ describe('NavigationService', function () {
       const unauthReq = {
         ...mockReq,
         isAuthenticated: () => false,
-        user: null
+        user: null,
       };
 
       const resolvedMenu = await navigationFor(unauthReq).resolveMenu();
 
       // Most items require auth, so should be filtered out
       // Only home-anon (requiresAuth: false, hideWhenAuth: true) should show
-      const authHomeItem = resolvedMenu.items.find(
-        item => item.href && item.href.includes('/researcher/home')
-      );
+      const authHomeItem = resolvedMenu.items.find(item => item.href && item.href.includes('/researcher/home'));
       expect(authHomeItem).to.not.exist;
     });
 
@@ -171,10 +198,8 @@ describe('NavigationService', function () {
       fixture.config.brandingAware = () => ({
         menu: {
           showSearch: false,
-          items: [
-            { id: 'custom', labelKey: 'custom-label', href: '/custom', requiresAuth: true }
-          ]
-        }
+          items: [{ id: 'custom', labelKey: 'custom-label', href: '/custom', requiresAuth: true }],
+        },
       });
 
       const resolvedMenu = await navigationFor(mockReq).resolveMenu();
@@ -196,12 +221,10 @@ describe('NavigationService', function () {
               id: 'parent',
               labelKey: 'parent',
               href: '#',
-              children: [
-                { id: 'child', labelKey: 'child', href: '/child' }
-              ]
-            }
-          ]
-        }
+              children: [{ id: 'child', labelKey: 'child', href: '/child' }],
+            },
+          ],
+        },
       });
 
       const req = { ...mockReq, path: '/default/rdmp/child' };
@@ -216,10 +239,8 @@ describe('NavigationService', function () {
       fixture.config.appmode = { features: { menuItem: false } };
       fixture.config.brandingAware = () => ({
         menu: {
-          items: [
-            { id: 'flagged', labelKey: 'flagged', href: '/flagged', featureFlag: 'features.menuItem' }
-          ]
-        }
+          items: [{ id: 'flagged', labelKey: 'flagged', href: '/flagged', featureFlag: 'features.menuItem' }],
+        },
       });
 
       const resolvedMenu = await navigationFor(mockReq).resolveMenu();
@@ -235,10 +256,10 @@ describe('NavigationService', function () {
               id: 'needs-translation',
               labelKey: 'missing-translation',
               href: '/missing',
-              visibleWhenTranslationExists: true
-            }
-          ]
-        }
+              visibleWhenTranslationExists: true,
+            },
+          ],
+        },
       });
 
       const resolvedMenu = await navigationFor(mockReq).resolveMenu();
@@ -252,7 +273,9 @@ describe('NavigationService', function () {
     it('should return empty menu on error', async function () {
       const badReq = {
         ...mockReq,
-        isAuthenticated: () => { throw new Error('Test error'); }
+        isAuthenticated: () => {
+          throw new Error('Test error');
+        },
       };
 
       const resolvedMenu = await navigationFor(badReq).resolveMenu();
@@ -272,7 +295,10 @@ describe('NavigationService', function () {
 
     it('should resolve panel titles from translation keys', async function () {
       fixture.config.brandingAware = () => ({
-        homePanels: new Services.Navigation({ configuration: {}, log: fixture.log } as NavigationInput).getDefaultHomePanelConfig()
+        homePanels: new Services.Navigation({
+          configuration: {},
+          log: fixture.log,
+        } as NavigationInput).getDefaultHomePanelConfig(),
       });
 
       const resolvedPanels = await navigationFor(mockReq).resolveHomePanels();
@@ -290,7 +316,10 @@ describe('NavigationService', function () {
 
     it('should resolve panel items with proper URLs', async function () {
       fixture.config.brandingAware = () => ({
-        homePanels: new Services.Navigation({ configuration: {}, log: fixture.log } as NavigationInput).getDefaultHomePanelConfig()
+        homePanels: new Services.Navigation({
+          configuration: {},
+          log: fixture.log,
+        } as NavigationInput).getDefaultHomePanelConfig(),
       });
 
       const resolvedPanels = await navigationFor(mockReq).resolveHomePanels();
@@ -310,7 +339,10 @@ describe('NavigationService', function () {
 
     it('should include Plan panel with RDMP items', async function () {
       fixture.config.brandingAware = () => ({
-        homePanels: new Services.Navigation({ configuration: {}, log: fixture.log } as NavigationInput).getDefaultHomePanelConfig()
+        homePanels: new Services.Navigation({
+          configuration: {},
+          log: fixture.log,
+        } as NavigationInput).getDefaultHomePanelConfig(),
       });
 
       const resolvedPanels = await navigationFor(mockReq).resolveHomePanels();
@@ -320,15 +352,16 @@ describe('NavigationService', function () {
       expect(planPanel.items.length).to.be.greaterThan(0);
 
       // Should have create RDMP link
-      const createRdmpItem = planPanel.items.find(item =>
-        item.href && item.href.includes('/record/rdmp/edit')
-      );
+      const createRdmpItem = planPanel.items.find(item => item.href && item.href.includes('/record/rdmp/edit'));
       expect(createRdmpItem).to.exist;
     });
 
     it('should include Manage panel with data record items', async function () {
       fixture.config.brandingAware = () => ({
-        homePanels: new Services.Navigation({ configuration: {}, log: fixture.log } as NavigationInput).getDefaultHomePanelConfig()
+        homePanels: new Services.Navigation({
+          configuration: {},
+          log: fixture.log,
+        } as NavigationInput).getDefaultHomePanelConfig(),
       });
 
       const resolvedPanels = await navigationFor(mockReq).resolveHomePanels();
@@ -338,15 +371,18 @@ describe('NavigationService', function () {
       expect(managePanel.items.length).to.be.greaterThan(0);
 
       // Should have create data record link
-      const createDataRecordItem = managePanel.items.find(item =>
-        item.href && item.href.includes('/record/dataRecord/edit')
+      const createDataRecordItem = managePanel.items.find(
+        item => item.href && item.href.includes('/record/dataRecord/edit')
       );
       expect(createDataRecordItem).to.exist;
     });
 
     it('should include Publish panel with publication items', async function () {
       fixture.config.brandingAware = () => ({
-        homePanels: new Services.Navigation({ configuration: {}, log: fixture.log } as NavigationInput).getDefaultHomePanelConfig()
+        homePanels: new Services.Navigation({
+          configuration: {},
+          log: fixture.log,
+        } as NavigationInput).getDefaultHomePanelConfig(),
       });
 
       const resolvedPanels = await navigationFor(mockReq).resolveHomePanels();
@@ -356,8 +392,8 @@ describe('NavigationService', function () {
       expect(publishPanel.items.length).to.be.greaterThan(0);
 
       // Should have create publication link
-      const createPubItem = publishPanel.items.find(item =>
-        item.href && item.href.includes('/record/dataPublication/edit')
+      const createPubItem = publishPanel.items.find(
+        item => item.href && item.href.includes('/record/dataPublication/edit')
       );
       expect(createPubItem).to.exist;
     });
@@ -368,7 +404,9 @@ describe('NavigationService', function () {
         params: {},
         session: {},
         path: null,
-        isAuthenticated: () => { throw new Error('Test error'); }
+        isAuthenticated: () => {
+          throw new Error('Test error');
+        },
       };
 
       const resolvedPanels = await navigationFor(badReq).resolveHomePanels();
@@ -386,18 +424,16 @@ describe('NavigationService', function () {
               id: 'private',
               titleKey: 'private-panel',
               iconClass: 'fa fa-lock',
-              items: [
-                { labelKey: 'private-item', href: '/private', requiresAuth: true }
-              ]
-            }
-          ]
-        }
+              items: [{ labelKey: 'private-item', href: '/private', requiresAuth: true }],
+            },
+          ],
+        },
       });
 
       const req = {
         ...mockReq,
         isAuthenticated: () => false,
-        user: null
+        user: null,
       };
 
       const resolvedPanels = await navigationFor(req).resolveHomePanels();
@@ -416,12 +452,10 @@ describe('NavigationService', function () {
               id: 'custom',
               titleKey: 'custom-title',
               iconClass: 'fa fa-custom fa-3x',
-              items: [
-                { labelKey: 'custom-item', href: '/custom/path' }
-              ]
-            }
-          ]
-        }
+              items: [{ labelKey: 'custom-item', href: '/custom/path' }],
+            },
+          ],
+        },
       };
 
       fixture.config.brandingAware = () => customConfig;
@@ -448,21 +482,17 @@ describe('NavigationService', function () {
               id: 'admin',
               titleKey: 'admin-section',
               requiredRoles: ['Admin'],
-              items: [
-                { id: 'roles', labelKey: 'admin-item', href: '/admin/roles' }
-              ]
-            }
+              items: [{ id: 'roles', labelKey: 'admin-item', href: '/admin/roles' }],
+            },
           ],
-          footerLinks: [
-            { id: 'help', labelKey: 'help-link', href: '/help' }
-          ]
-        }
+          footerLinks: [{ id: 'help', labelKey: 'help-link', href: '/help' }],
+        },
       });
 
       const adminRole = mockBrand.roles.find((role: any) => role.name === 'Admin') || mockBrand.roles[0];
       const req = {
         ...mockReq,
-        user: { ...mockReq.user, roles: [adminRole] }
+        user: { ...mockReq.user, roles: [adminRole] },
       };
 
       const resolvedSidebar = await navigationFor(req).resolveAdminSidebar();
@@ -483,27 +513,23 @@ describe('NavigationService', function () {
               id: 'admin',
               titleKey: 'admin-section',
               requiredRoles: ['Admin'],
-              items: [
-                { id: 'roles', labelKey: 'admin-item', href: '/admin/roles' }
-              ]
+              items: [{ id: 'roles', labelKey: 'admin-item', href: '/admin/roles' }],
             },
             {
               id: 'flagged',
               titleKey: 'flagged-section',
               featureFlag: 'flags.showSection',
-              items: [
-                { id: 'flagged', labelKey: 'flagged-item', href: '/flagged' }
-              ]
-            }
+              items: [{ id: 'flagged', labelKey: 'flagged-item', href: '/flagged' }],
+            },
           ],
-          footerLinks: []
-        }
+          footerLinks: [],
+        },
       });
 
       const researcherRole = mockBrand.roles.find((role: any) => role.name === 'Researcher') || mockBrand.roles[0];
       const req = {
         ...mockReq,
-        user: { ...mockReq.user, roles: [researcherRole] }
+        user: { ...mockReq.user, roles: [researcherRole] },
       };
 
       const resolvedSidebar = await navigationFor(req).resolveAdminSidebar();
@@ -544,7 +570,9 @@ describe('NavigationService', function () {
       it('should filter out anonymous-only items for authenticated user', async function () {
         const resolvedMenu = await navigationFor(mockReq).resolveMenu();
         // Home item for authenticated users should be present (researcher/home)
-        const homeItems = resolvedMenu.items.filter((item: any) => item.label === fixture.services.TranslationService.t('menu-home'));
+        const homeItems = resolvedMenu.items.filter(
+          (item: any) => item.label === fixture.services.TranslationService.t('menu-home')
+        );
         // Should only have authenticated home, not anonymous home
         homeItems.forEach((item: any) => {
           expect(item.href).to.not.equal('/default/rdmp/home');
@@ -555,7 +583,7 @@ describe('NavigationService', function () {
         const unauthReq = {
           ...mockReq,
           isAuthenticated: () => false,
-          user: null
+          user: null,
         };
         const resolvedMenu = await navigationFor(unauthReq).resolveMenu();
         // Should have items (at minimum the anonymous home)
@@ -576,7 +604,10 @@ describe('NavigationService', function () {
       });
       it('should handle dropdown menus with children', async function () {
         fixture.config.brandingAware = () => ({
-          menu: new Services.Navigation({ configuration: {}, log: fixture.log } as NavigationInput).getDefaultMenuConfig()
+          menu: new Services.Navigation({
+            configuration: {},
+            log: fixture.log,
+          } as NavigationInput).getDefaultMenuConfig(),
         });
 
         const resolvedMenu = await navigationFor(mockReq).resolveMenu();
@@ -603,13 +634,13 @@ describe('NavigationService', function () {
               id: 'custom-item',
               labelKey: 'menu-home',
               href: '/custom-path',
-              requiresAuth: true
-            }
+              requiresAuth: true,
+            },
           ],
-          showSearch: false
+          showSearch: false,
         };
         fixture.config.brandingAware = (brandName: string) => ({
-          menu: customMenuConfig
+          menu: customMenuConfig,
         });
         const resolvedMenu = await navigationFor(mockReq).resolveMenu();
         expect(resolvedMenu.showSearch).to.equal(false);
@@ -631,14 +662,20 @@ describe('NavigationService', function () {
       });
       it('should bubble active state to parent dropdown', async function () {
         fixture.config.brandingAware = () => ({
-          menu: new Services.Navigation({ configuration: {}, log: fixture.log } as NavigationInput).getDefaultMenuConfig()
+          menu: new Services.Navigation({
+            configuration: {},
+            log: fixture.log,
+          } as NavigationInput).getDefaultMenuConfig(),
         });
 
         // Set path to match a child item (e.g., dashboard/rdmp)
         mockReq.path = '/default/rdmp/dashboard/rdmp';
         const resolvedMenu = await navigationFor(mockReq).resolveMenu();
         // Find Plan dropdown - should be active because child is active
-        const planDropdown = resolvedMenu.items.find((item: any) => item.children && item.children.some((child: any) => child.href && child.href.includes('/dashboard/rdmp')));
+        const planDropdown = resolvedMenu.items.find(
+          (item: any) =>
+            item.children && item.children.some((child: any) => child.href && child.href.includes('/dashboard/rdmp'))
+        );
         expect(planDropdown).to.exist;
         expect(planDropdown.active).to.equal(true);
       });
@@ -653,13 +690,13 @@ describe('NavigationService', function () {
               labelKey: 'menu-home',
               href: 'https://example.com',
               requiresAuth: true,
-              external: true
-            }
+              external: true,
+            },
           ],
-          showSearch: true
+          showSearch: true,
         };
         fixture.config.brandingAware = (brandName: string) => ({
-          menu: customMenuConfig
+          menu: customMenuConfig,
         });
         const resolvedMenu = await navigationFor(mockReq).resolveMenu();
         expect(resolvedMenu.items[0].href).to.equal('https://example.com');

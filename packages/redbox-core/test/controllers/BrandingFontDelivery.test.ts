@@ -11,7 +11,9 @@ import { Services as Branding } from '../../src/branding/Branding.js';
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 function buildWoff2(size = 0): Buffer {
-  const bytes = fs.readFileSync(path.resolve(sourceDirectory(import.meta.dirname), '../../../../test/resources/fonts/test-font-regular.woff2'));
+  const bytes = fs.readFileSync(
+    path.resolve(sourceDirectory(import.meta.dirname), '../../../../test/resources/fonts/test-font-regular.woff2')
+  );
   return size > bytes.length ? Buffer.concat([bytes, Buffer.alloc(size - bytes.length)]) : bytes;
 }
 class FakeDisk {
@@ -51,14 +53,13 @@ function repoPath(...segments: string[]): string {
   return path.join(sourceDirectory(import.meta.dirname), '..', '..', '..', '..', ...segments);
 }
 describe('Branding public font delivery and layouts', function () {
-
-let disk: FakeDisk;
-let inputs: ReturnType<typeof brandingInput>;
-let service: Branding.Branding;
-let updateCalls: Array<Record<string, unknown>>;
-const brandRow = { id: 'brand-1', name: 'default', css: 'body { color: red; }', hash: 'stale-hash', variables: {} };
-let faceSha = '';
-beforeEach(async function () {
+  let disk: FakeDisk;
+  let inputs: ReturnType<typeof brandingInput>;
+  let service: Branding.Branding;
+  let updateCalls: Array<Record<string, unknown>>;
+  const brandRow = { id: 'brand-1', name: 'default', css: 'body { color: red; }', hash: 'stale-hash', variables: {} };
+  let faceSha = '';
+  beforeEach(async function () {
     disk = new FakeDisk();
     inputs = brandingInput(
       { config: { http: { rootContext: '' }, branding: {} }, log: createSinonStubLogger(sinon) },
@@ -85,12 +86,12 @@ beforeEach(async function () {
     });
     faceSha = face.sha256;
   });
-afterEach(function () {
+  afterEach(function () {
     sinon.restore();
     delete repositoryFixtures.BrandingConfig;
     delete repositoryFixtures.BrandingConfigHistory;
   });
-it('exposes active custom state and Regular preload URLs from the brand cache', function () {
+  it('exposes active custom state and Regular preload URLs from the brand cache', function () {
     const service = new Branding.Branding(inputs);
     expect(service.hasActiveCustomTypeface('default')).to.equal(false);
     expect(service.getActiveTypefaceFontInfo('default')).to.equal(null);
@@ -103,7 +104,7 @@ it('exposes active custom state and Regular preload URLs from the brand cache', 
     });
     expect(service.hasActiveCustomTypeface('unknown')).to.equal(false);
   });
-it('conditions Google fonts on Default Typography with a single Regular preload', function () {
+  it('conditions Google fonts on Default Typography with a single Regular preload', function () {
     for (const file of LAYOUTS) {
       const content = fs.readFileSync(repoPath(file), 'utf8');
       expect(content, file).to.contain('page.typeface');
@@ -125,11 +126,11 @@ it('conditions Google fonts on Default Typography with a single Regular preload'
     const remaining = [...LAYOUTS, ...PARTIALS];
     void remaining;
   });
-it('keeps hook CSS after the generated theme stylesheet', function () {
+  it('keeps hook CSS after the generated theme stylesheet', function () {
     const content = fs.readFileSync(repoPath('views/default/default/layout.ejs'), 'utf8');
     expect(content.indexOf('styles/theme.css')).to.be.lessThan(content.indexOf('head-extra'));
   });
-it('versions theme stylesheet URLs by publication hash in every layout', function () {
+  it('versions theme stylesheet URLs by publication hash in every layout', function () {
     for (const file of LAYOUTS) {
       const content = fs.readFileSync(repoPath(file), 'utf8');
       expect(content, `${file} version logic`).to.contain('__themeCssVer');
@@ -137,7 +138,7 @@ it('versions theme stylesheet URLs by publication hash in every layout', functio
       expect(content, `${file} hash source`).to.contain('.hash');
     }
   });
-it('keeps embedded Angular apps from pinning a hardcoded body font', function () {
+  it('keeps embedded Angular apps from pinning a hardcoded body font', function () {
     // An app bundle loads after theme.css, so a hardcoded body font-family
     // would permanently beat the generated brand variable (see T13 report).
     const appsRoot = repoPath('angular', 'projects', 'researchdatabox');
@@ -159,5 +160,5 @@ it('keeps embedded Angular apps from pinning a hardcoded body font', function ()
     const brandingStyles = fs.readFileSync(path.join(appsRoot, 'branding', 'src', 'styles.scss'), 'utf8');
     expect(brandingStyles).to.contain('var(--rb-brand-font-family, Arial, Helvetica, sans-serif)');
   });
-afterEach(() => sinon.restore());
+  afterEach(() => sinon.restore());
 });

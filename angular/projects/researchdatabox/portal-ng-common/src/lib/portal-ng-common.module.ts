@@ -17,8 +17,8 @@ export { trimLastSlashFromUrl } from './portal-core-services.module';
     RedboxPortalCoreServicesModule,
     RedboxPortalRecordsModule,
     RedboxPortalRecordTableModule,
-    RedboxPortalReportsModule
+    RedboxPortalReportsModule,
   ],
-  exports: [RedboxPortalCoreServicesModule, RedboxPortalRecordTableModule]
+  exports: [RedboxPortalCoreServicesModule, RedboxPortalRecordTableModule],
 })
 export class RedboxPortalCoreModule {}

@@ -1,5 +1,5 @@
 let expect: Chai.ExpectStatic;
-import("chai").then(mod => expect = mod.expect);
+import('chai').then(mod => (expect = mod.expect));
 import { FormConfigExports } from '../src/index.js';
 
 describe('FormConfigExports', function () {

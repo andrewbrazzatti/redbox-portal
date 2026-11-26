@@ -25,5 +25,17 @@ const { createHash } = require('node:crypto');
   assert.equal(config.os, 'linux');
   const hash = createHash('sha256');
   for await (const chunk of createReadStream(archive)) hash.update(chunk);
-  console.log(JSON.stringify({ checks: 1, platform: 'linux/amd64', layers: manifest.Layers.length, bytes: (await stat(archive)).size, sha256: hash.digest('hex'), completePayload: true }));
-})().catch(error => { console.error(error); process.exitCode = 1; });
+  console.log(
+    JSON.stringify({
+      checks: 1,
+      platform: 'linux/amd64',
+      layers: manifest.Layers.length,
+      bytes: (await stat(archive)).size,
+      sha256: hash.digest('hex'),
+      completePayload: true,
+    })
+  );
+})().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});

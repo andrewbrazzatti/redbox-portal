@@ -23,7 +23,10 @@ function buildWoff2(
         ? 'italic'
         : 'regular';
   let font = require('node:fs').readFileSync(
-    require('node:path').resolve(sourceDirectory(import.meta.dirname), '../../../../test/resources/fonts/test-font-' + name + '.woff2')
+    require('node:path').resolve(
+      sourceDirectory(import.meta.dirname),
+      '../../../../test/resources/fonts/test-font-' + name + '.woff2'
+    )
   ) as Buffer;
   if (opts.metaXml) {
     const metadata = zlib.brotliCompressSync(Buffer.from(opts.metaXml));
@@ -135,11 +138,16 @@ describe('BrandingTypefaceService', function () {
     repositoryFixtures.BrandingConfig = { find: async () => [], findOne: async () => null };
     repositoryFixtures.BrandingConfigHistory = { find: async () => [] };
     const { Services } = require('../../src/services/BrandingTypefaceService');
-    service = new Services.BrandingTypeface({ ...brandingInput(fixture, disk), disk: () => disk, get rootContext() { return fixture.config.http.rootContext; } });
+    service = new Services.BrandingTypeface({
+      ...brandingInput(fixture, disk),
+      disk: () => disk,
+      get rootContext() {
+        return fixture.config.http.rootContext;
+      },
+    });
   });
 
-  afterEach(function () {
-  });
+  afterEach(function () {});
 
   async function storeError(promise: Promise<unknown>): Promise<BrandingTypefaceError> {
     try {
@@ -155,8 +163,7 @@ describe('BrandingTypefaceService', function () {
     expect(service.storageKey('brand-1', sha)).to.equal(`branding-fonts/brand-1/${sha}.woff2`);
     expect(service.publicUrl('default', sha)).to.equal(`/fonts/branding/default/${sha}.woff2`);
     expect(service.publicUrl('my brand', sha)).to.equal('/fonts/branding/my%20brand/' + sha + '.woff2');
-    fixture.config.http.rootContext =
-      'portal';
+    fixture.config.http.rootContext = 'portal';
     expect(service.publicUrl('default', sha)).to.equal(`/portal/fonts/branding/default/${sha}.woff2`);
     expect(service.parseStorageKey(`branding-fonts/brand-1/${sha}.woff2`)).to.deep.equal({
       brandingId: 'brand-1',
@@ -243,8 +250,7 @@ describe('BrandingTypefaceService', function () {
     expect((await storeError(service.inspectAndStoreFace({ brandingId: 'b', slot: 'regular', bytes }))).code).to.equal(
       'typeface-face-too-large'
     );
-    delete fixture.config.branding
-      .typefaceFaceMaxBytes;
+    delete fixture.config.branding.typefaceFaceMaxBytes;
     fixture.config.branding.typefaceFamilyMaxBytes = bytes.length + 1;
     const first = await service.inspectAndStoreFace({ brandingId: 'b', slot: 'regular', bytes });
     expect(

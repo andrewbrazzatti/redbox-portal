@@ -1,4 +1,4 @@
-const { portalFixture: fixture } = require("../../helpers/portalFixture.cjs");
+const { portalFixture: fixture } = require('../../helpers/portalFixture.cjs');
 describe('The RolesService', function () {
   before(function (done) {
     done();
@@ -12,10 +12,9 @@ describe('The RolesService', function () {
 
   it('should return roles for a brand, have default unauthenticated roles', function (done) {
     var brand = fixture.services.BrandingService.getDefault();
-    fixture.services.RolesService.getRolesWithBrand(brand).subscribe(function(roles) {
+    fixture.services.RolesService.getRolesWithBrand(brand).subscribe(function (roles) {
       expect(fixture.services.RolesService.getDefUnathenticatedRole(brand)).to.have.property('name', 'Guest');
       done();
     });
   });
-
 });

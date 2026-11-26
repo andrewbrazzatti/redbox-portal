@@ -42,9 +42,29 @@ describe('FM-024 narrow named-query injection guard', () => {
       assert.equal(JSON.stringify(value), before);
     });
 
-  for (const queryType of ['$eq', '$ne', '$gt', '$gte', '$lt', '$lte', '$in', '$nin', '>', '>=', '<', '<=', '!=', 'in', 'nin']) {
+  for (const queryType of [
+    '$eq',
+    '$ne',
+    '$gt',
+    '$gte',
+    '$lt',
+    '$lte',
+    '$in',
+    '$nin',
+    '>',
+    '>=',
+    '<',
+    '<=',
+    '!=',
+    'in',
+    'nin',
+  ]) {
     for (const type of ['object', 'array'])
-      for (const value of [{ $schema: 'https://example.org/schema' }, { 'schema.org': 'Dataset' }, [{ kind: 'literal', $schema: 'schema', nested: { 'schema.org': 'Dataset' } }]])
+      for (const value of [
+        { $schema: 'https://example.org/schema' },
+        { 'schema.org': 'Dataset' },
+        [{ kind: 'literal', $schema: 'schema', nested: { 'schema.org': 'Dataset' } }],
+      ])
         it(`preserves literal ${type} operands under ${queryType}: ${JSON.stringify(value)}`, () => {
           const before = JSON.stringify(value);
           assertNamedQueryParameterSafe('value', { type, queryType }, value);
@@ -53,14 +73,34 @@ describe('FM-024 narrow named-query injection guard', () => {
     for (const type of ['string', 'number', 'date', 'boolean', undefined])
       for (const value of [{ ordinary: 'data' }, [{ $schema: 'schema' }]])
         it(`still rejects scalar ${type} objects under ${queryType}: ${JSON.stringify(value)}`, () => {
-          assert.throws(() => assertNamedQueryParameterSafe('value', { type, queryType }, value), NamedQueryParameterError);
+          assert.throws(
+            () => assertNamedQueryParameterSafe('value', { type, queryType }, value),
+            NamedQueryParameterError
+          );
         });
   }
-  for (const queryType of [undefined, '', '$elemMatch', '$not', '$expr', '$where', '$all', '$regex', '$exists', 'contains', 'startsWith', 'endsWith', '$unknown'])
+  for (const queryType of [
+    undefined,
+    '',
+    '$elemMatch',
+    '$not',
+    '$expr',
+    '$where',
+    '$all',
+    '$regex',
+    '$exists',
+    'contains',
+    'startsWith',
+    'endsWith',
+    '$unknown',
+  ])
     for (const type of ['object', 'array'])
       for (const value of [{ ordinary: 'data' }, { $schema: 'schema' }, [{ 'schema.org': 'Dataset' }]])
         it(`refuses interpreted ${type} data under ${queryType}: ${JSON.stringify(value)}`, () => {
-          assert.throws(() => assertNamedQueryParameterSafe('value', { type, queryType }, value), NamedQueryParameterError);
+          assert.throws(
+            () => assertNamedQueryParameterSafe('value', { type, queryType }, value),
+            NamedQueryParameterError
+          );
         });
 
   for (const type of ['array', 'object'])

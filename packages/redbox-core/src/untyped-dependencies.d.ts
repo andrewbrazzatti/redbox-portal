@@ -10,10 +10,7 @@ declare module 'encodeurl' {
 }
 
 declare module 'fresh' {
-  export default function fresh(
-    request: Record<string, unknown>,
-    response: Record<string, unknown>
-  ): boolean;
+  export default function fresh(request: Record<string, unknown>, response: Record<string, unknown>): boolean;
 }
 
 declare module 'js-yaml' {

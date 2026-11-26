@@ -425,13 +425,7 @@ export class I18nEntries {
           await this.input.repository.bundles.reviseBundle(String(bundle.id), { data: bundle.data });
         }
       } catch {
-        this.logger.warn(
-          'Bundle sync (remove) failed for',
-          brandingId,
-          locale,
-          namespace,
-          key
-        );
+        this.logger.warn('Bundle sync (remove) failed for', brandingId, locale, namespace, key);
       }
     }
     return !!deleted;

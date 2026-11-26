@@ -13,7 +13,10 @@ import { prepareSelectedPersistenceIndexes } from '../../../src/persistence/main
 import { selectedAgendaMongoOptions } from '../../../src/queues/indexes.js';
 import { initializeBrandingPersistence, getBrandingRepository } from '../../../src/persistence/branding/runtime.js';
 import { initializeIdentityPersistence, getIdentityRepositories } from '../../../src/persistence/identity/runtime.js';
-import { initializeReferencePersistence, getReferenceRepositories } from '../../../src/persistence/reference/runtime.js';
+import {
+  initializeReferencePersistence,
+  getReferenceRepositories,
+} from '../../../src/persistence/reference/runtime.js';
 import { HttpIdentity } from '../../../src/authentication/HttpIdentity.js';
 import { BrandingModel } from '../../../src/model/storage/BrandingModel.js';
 import type { AuthBrandConfig } from '../../../src/authentication/Accounts.js';

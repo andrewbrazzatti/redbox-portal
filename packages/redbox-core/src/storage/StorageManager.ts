@@ -83,7 +83,6 @@ export namespace Services {
   }
 
   export class StorageManager {
-
     protected logHeader: string = 'StorageManagerService::';
 
     // Flydrive module references (loaded dynamically since ESM-only)

@@ -1,31 +1,42 @@
-import {FormConfigFrame, FormFieldComponentStatus, handlebarsCompile, handlebarsPrecompile, handlebarsTemplate, loadMarkdownParser} from '@researchdatabox/sails-ng-common';
-import {ContentComponent} from "./content.component";
-import {SimpleInputComponent} from "./simple-input.component";
-import {createFormAndWaitForReady, createTestbedModule, DynamicAssetOptions, setUpDynamicAssets} from "../helpers.spec";
-import {TestBed} from "@angular/core/testing";
-import { UtilityService, HandlebarsTemplateService, TranslationService } from "@researchdatabox/portal-ng-common";
+import {
+  FormConfigFrame,
+  FormFieldComponentStatus,
+  handlebarsCompile,
+  handlebarsPrecompile,
+  handlebarsTemplate,
+  loadMarkdownParser,
+} from '@researchdatabox/sails-ng-common';
+import { ContentComponent } from './content.component';
+import { SimpleInputComponent } from './simple-input.component';
+import {
+  createFormAndWaitForReady,
+  createTestbedModule,
+  DynamicAssetOptions,
+  setUpDynamicAssets,
+} from '../helpers.spec';
+import { TestBed } from '@angular/core/testing';
+import { UtilityService, HandlebarsTemplateService, TranslationService } from '@researchdatabox/portal-ng-common';
 import { FormControl, FormGroup } from '@angular/forms';
-
-
 
 describe('ContentComponent', () => {
   let utilityService: UtilityService;
   let translationService: any;
   let lastTemplateContext: any;
-  let dynamicAssetOptions: DynamicAssetOptions
+  let dynamicAssetOptions: DynamicAssetOptions;
   let mockHandlebarsTemplateService: jasmine.SpyObj<HandlebarsTemplateService>;
 
   beforeEach(async () => {
     lastTemplateContext = undefined;
     mockHandlebarsTemplateService = jasmine.createSpyObj('HandlebarsTemplateService', ['prepareTemplates']);
     mockHandlebarsTemplateService.prepareTemplates.and.callFake(templates =>
-      HandlebarsTemplateService.prototype.prepareTemplates.call({ loadMarkdownParser } as any, templates));
+      HandlebarsTemplateService.prototype.prepareTemplates.call({ loadMarkdownParser } as any, templates)
+    );
     await createTestbedModule({
-      declarations: {"ContentComponent": ContentComponent, "SimpleInputComponent": SimpleInputComponent},
+      declarations: { ContentComponent: ContentComponent, SimpleInputComponent: SimpleInputComponent },
       providers: {
-        "UtilityService": null,
-        "HandlebarsTemplateService": {provide: HandlebarsTemplateService, useValue: mockHandlebarsTemplateService}
-      }
+        UtilityService: null,
+        HandlebarsTemplateService: { provide: HandlebarsTemplateService, useValue: mockHandlebarsTemplateService },
+      },
     });
     utilityService = TestBed.inject(UtilityService);
     translationService = TestBed.inject(TranslationService as any);
@@ -35,28 +46,32 @@ describe('ContentComponent', () => {
     spyOn(translationService, 't').and.callFake((key: string) => translationService.translationMap[key] ?? key);
 
     dynamicAssetOptions = {
-      entries: [{
-        urlKeyStart: "http://localhost/default/rdmp/dynamicAsset/formCompiledItems/rdmp/oid-generated-",
-        callable: function (keyStr: string, key: (string | number)[], context: any, extra?: any) {
-          lastTemplateContext = context;
-          switch (keyStr) {
-            case "componentDefinitions__0__component__config__template":
-              if (context?.content === 'USE_TRANSLATION_TEMPLATE') {
-                return context?.translationService?.t?.('@dmpt-project-title') ?? '';
-              }
-              if (context?.content === 'USE_MISSING_TRANSLATION_TEMPLATE') {
-                return context?.translationService?.t?.('@missing.translation.key') ?? '';
-              }
-              if (context?.outputFormat === 'markdown') {
-                const spec = new Function('return ' + handlebarsPrecompile('{{{markdownToHtml content outputFormat}}}'))();
-                return extra?.libraries?.handlebars?.(spec)(context);
-              }
-              return handlebarsCompile('<h3>{{content}}</h3>')(context);
-            default:
-              throw new Error(`Unknown key: ${keyStr}`);
-          }
-        }
-      }]
+      entries: [
+        {
+          urlKeyStart: 'http://localhost/default/rdmp/dynamicAsset/formCompiledItems/rdmp/oid-generated-',
+          callable: function (keyStr: string, key: (string | number)[], context: any, extra?: any) {
+            lastTemplateContext = context;
+            switch (keyStr) {
+              case 'componentDefinitions__0__component__config__template':
+                if (context?.content === 'USE_TRANSLATION_TEMPLATE') {
+                  return context?.translationService?.t?.('@dmpt-project-title') ?? '';
+                }
+                if (context?.content === 'USE_MISSING_TRANSLATION_TEMPLATE') {
+                  return context?.translationService?.t?.('@missing.translation.key') ?? '';
+                }
+                if (context?.outputFormat === 'markdown') {
+                  const spec = new Function(
+                    'return ' + handlebarsPrecompile('{{{markdownToHtml content outputFormat}}}')
+                  )();
+                  return extra?.libraries?.handlebars?.(spec)(context);
+                }
+                return handlebarsCompile('<h3>{{content}}</h3>')(context);
+              default:
+                throw new Error(`Unknown key: ${keyStr}`);
+            }
+          },
+        },
+      ],
     };
   });
 
@@ -71,15 +86,23 @@ describe('ContentComponent', () => {
   function createMarkdownContent(template = '{{{markdownToHtml content outputFormat}}}') {
     const fixture = TestBed.createComponent(ContentComponent);
     const component = fixture.componentInstance;
-    component.componentDefinition = { class: 'ContentComponent', config: {
-      content: '**first**', outputFormat: 'markdown', template,
-    } };
+    component.componentDefinition = {
+      class: 'ContentComponent',
+      config: {
+        content: '**first**',
+        outputFormat: 'markdown',
+        template,
+      },
+    };
     const spec = new Function('return ' + handlebarsPrecompile(template))();
-    const evaluate = jasmine.createSpy('evaluate').and.callFake((_key, context, extra) =>
-      extra.libraries.handlebars(spec)(context));
+    const evaluate = jasmine
+      .createSpy('evaluate')
+      .and.callFake((_key, context, extra) => extra.libraries.handlebars(spec)(context));
     const form = new FormGroup({ description: new FormControl('**initial**') });
     const formComponent = {
-      getRecordCompiledItems: async () => ({ evaluate }), form, formConfigMeta: {},
+      getRecordCompiledItems: async () => ({ evaluate }),
+      form,
+      formConfigMeta: {},
       trimmedParams: { oid: () => 'oid', branding: () => 'default', portal: () => 'rdmp' },
     };
     Object.defineProperty(component, 'getFormComponent', { get: () => formComponent });
@@ -89,7 +112,7 @@ describe('ContentComponent', () => {
 
   it('keeps initial content blank and busy until the parser is ready, then renders HTML', async () => {
     let ready!: () => void;
-    mockHandlebarsTemplateService.prepareTemplates.and.returnValue(new Promise<void>(resolve => ready = resolve));
+    mockHandlebarsTemplateService.prepareTemplates.and.returnValue(new Promise<void>(resolve => (ready = resolve)));
     const { component, evaluate, fixture } = createMarkdownContent();
     const initialisation = (component as any).initData();
     expect(component.isContentLoading()).toBeTrue();
@@ -130,7 +153,7 @@ describe('ContentComponent', () => {
 
   it('does not render or subscribe after destruction during a pending parser load', async () => {
     let ready!: () => void;
-    mockHandlebarsTemplateService.prepareTemplates.and.returnValue(new Promise<void>(resolve => ready = resolve));
+    mockHandlebarsTemplateService.prepareTemplates.and.returnValue(new Promise<void>(resolve => (ready = resolve)));
     const { component, fixture, evaluate } = createMarkdownContent();
     const initialisation = (component as any).initData();
     fixture.destroy();
@@ -142,7 +165,7 @@ describe('ContentComponent', () => {
 
   it('does not replace newer content when an older preparation completes later', async () => {
     let ready!: () => void;
-    mockHandlebarsTemplateService.prepareTemplates.and.returnValue(new Promise<void>(resolve => ready = resolve));
+    mockHandlebarsTemplateService.prepareTemplates.and.returnValue(new Promise<void>(resolve => (ready = resolve)));
     const { component, evaluate } = createMarkdownContent();
     const olderInitialisation = (component as any).initData();
     component.componentDefinition = { class: 'ContentComponent', config: { content: 'Newer content' } };
@@ -161,7 +184,7 @@ describe('ContentComponent', () => {
       defaultComponentConfig: {
         defaultComponentCssClasses: 'row',
       },
-      editCssClasses: "redbox-form form",
+      editCssClasses: 'redbox-form form',
       componentDefinitions: [
         {
           name: 'text_1_event',
@@ -169,16 +192,20 @@ describe('ContentComponent', () => {
             class: 'ContentComponent',
             config: {
               content: 'My first text block component!!!',
-              template: '<h3>{{content}}</h3>'
-            }
-          }
-        }
-      ]
+              template: '<h3>{{content}}</h3>',
+            },
+          },
+        },
+      ],
     };
 
     // act
-    const {fixture, formComponent} = await createFormAndWaitForReady(
-      formConfig, undefined, undefined, dynamicAssetOptions);
+    const { fixture, formComponent } = await createFormAndWaitForReady(
+      formConfig,
+      undefined,
+      undefined,
+      dynamicAssetOptions
+    );
 
     // assert
     expect(utilityService.getDynamicImport).toHaveBeenCalled();
@@ -200,15 +227,14 @@ describe('ContentComponent', () => {
               class: 'ContentComponent',
               config: {
                 content,
-                template: '<h3>{{content}}</h3>'
-              }
-            }
-          }
-        ]
+                template: '<h3>{{content}}</h3>',
+              },
+            },
+          },
+        ],
       };
 
-      const {fixture} = await createFormAndWaitForReady(
-        formConfig, undefined, undefined, dynamicAssetOptions);
+      const { fixture } = await createFormAndWaitForReady(formConfig, undefined, undefined, dynamicAssetOptions);
 
       expect(lastTemplateContext?.content).toBe(content);
       expect(fixture.nativeElement.querySelector('h3')?.textContent).toBe(String(content));
@@ -222,24 +248,24 @@ describe('ContentComponent', () => {
       defaultComponentConfig: {
         defaultComponentCssClasses: 'row',
       },
-      editCssClasses: "redbox-form form",
+      editCssClasses: 'redbox-form form',
       componentDefinitions: [
         {
           name: 'markdown_content',
           component: {
             class: 'ContentComponent',
             config: {
-              content: '## Hi **How does this render**\n\n| a | b | c |\n| --- | --- | --- |\n| and | not | something |',
+              content:
+                '## Hi **How does this render**\n\n| a | b | c |\n| --- | --- | --- |\n| and | not | something |',
               outputFormat: 'markdown',
-              template: '{{{markdownToHtml content outputFormat}}}'
-            }
-          }
-        }
-      ]
+              template: '{{{markdownToHtml content outputFormat}}}',
+            },
+          },
+        },
+      ],
     };
 
-    const {fixture} = await createFormAndWaitForReady(
-      formConfig, undefined, undefined, dynamicAssetOptions);
+    const { fixture } = await createFormAndWaitForReady(formConfig, undefined, undefined, dynamicAssetOptions);
 
     const compiled = fixture.nativeElement as HTMLElement;
     expect(lastTemplateContext?.outputFormat).toEqual('markdown');
@@ -256,7 +282,7 @@ describe('ContentComponent', () => {
       defaultComponentConfig: {
         defaultComponentCssClasses: 'row',
       },
-      editCssClasses: "redbox-form form",
+      editCssClasses: 'redbox-form form',
       componentDefinitions: [
         {
           name: 'text_1_event',
@@ -264,16 +290,20 @@ describe('ContentComponent', () => {
             class: 'ContentComponent',
             config: {
               content: '@dmpt-project-title',
-              contentIsTranslationCode: false
-            } as any
-          }
-        }
-      ]
+              contentIsTranslationCode: false,
+            } as any,
+          },
+        },
+      ],
     };
 
     // act
-    const {fixture} = await createFormAndWaitForReady(
-      formConfig, { editMode: true } as any, undefined, dynamicAssetOptions);
+    const { fixture } = await createFormAndWaitForReady(
+      formConfig,
+      { editMode: true } as any,
+      undefined,
+      dynamicAssetOptions
+    );
 
     // assert
     const compiled = fixture.nativeElement as HTMLElement;
@@ -289,7 +319,7 @@ describe('ContentComponent', () => {
       defaultComponentConfig: {
         defaultComponentCssClasses: 'row',
       },
-      editCssClasses: "redbox-form form",
+      editCssClasses: 'redbox-form form',
       componentDefinitions: [
         {
           name: 'text_1_event',
@@ -297,16 +327,15 @@ describe('ContentComponent', () => {
             class: 'ContentComponent',
             config: {
               content: '@dmpt-project-title',
-              contentIsTranslationCode: true
-            } as any
-          }
-        }
-      ]
+              contentIsTranslationCode: true,
+            } as any,
+          },
+        },
+      ],
     };
 
     // act
-    const {fixture} = await createFormAndWaitForReady(
-      formConfig, undefined, undefined, dynamicAssetOptions);
+    const { fixture } = await createFormAndWaitForReady(formConfig, undefined, undefined, dynamicAssetOptions);
 
     // assert
     const compiled = fixture.nativeElement as HTMLElement;
@@ -321,7 +350,7 @@ describe('ContentComponent', () => {
       defaultComponentConfig: {
         defaultComponentCssClasses: 'row',
       },
-      editCssClasses: "redbox-form form",
+      editCssClasses: 'redbox-form form',
       componentDefinitions: [
         {
           name: 'text_1_event',
@@ -330,14 +359,14 @@ describe('ContentComponent', () => {
             config: {
               content: '@html-like-plain',
               contentIsTranslationCode: true,
-              translationContentFormat: 'plain'
-            } as any
-          }
-        }
-      ]
+              translationContentFormat: 'plain',
+            } as any,
+          },
+        },
+      ],
     };
 
-    const {fixture} = await createFormAndWaitForReady(formConfig);
+    const { fixture } = await createFormAndWaitForReady(formConfig);
 
     const compiled = fixture.nativeElement as HTMLElement;
     const element = compiled.querySelector('span') as HTMLSpanElement;
@@ -352,7 +381,7 @@ describe('ContentComponent', () => {
       defaultComponentConfig: {
         defaultComponentCssClasses: 'row',
       },
-      editCssClasses: "redbox-form form",
+      editCssClasses: 'redbox-form form',
       componentDefinitions: [
         {
           name: 'text_1_event',
@@ -361,14 +390,14 @@ describe('ContentComponent', () => {
             config: {
               content: '@html-content',
               contentIsTranslationCode: true,
-              translationContentFormat: 'html'
-            } as any
-          }
-        }
-      ]
+              translationContentFormat: 'html',
+            } as any,
+          },
+        },
+      ],
     };
 
-    const {fixture} = await createFormAndWaitForReady(formConfig);
+    const { fixture } = await createFormAndWaitForReady(formConfig);
 
     const compiled = fixture.nativeElement as HTMLElement;
     const element = compiled.querySelector('span') as HTMLSpanElement;
@@ -383,7 +412,7 @@ describe('ContentComponent', () => {
       defaultComponentConfig: {
         defaultComponentCssClasses: 'row',
       },
-      editCssClasses: "redbox-form form",
+      editCssClasses: 'redbox-form form',
       componentDefinitions: [
         {
           name: 'text_1_event',
@@ -391,15 +420,14 @@ describe('ContentComponent', () => {
             class: 'ContentComponent',
             config: {
               content: 'USE_TRANSLATION_TEMPLATE',
-              template: '{{t "@dmpt-project-title"}}'
-            }
-          }
-        }
-      ]
+              template: '{{t "@dmpt-project-title"}}',
+            },
+          },
+        },
+      ],
     };
 
-    const {fixture} = await createFormAndWaitForReady(
-      formConfig, undefined, undefined, dynamicAssetOptions);
+    const { fixture } = await createFormAndWaitForReady(formConfig, undefined, undefined, dynamicAssetOptions);
     const compiled = fixture.nativeElement as HTMLElement;
     const element = compiled.querySelector('span');
     expect((element as HTMLSpanElement)?.textContent).toEqual('Project name');
@@ -414,7 +442,7 @@ describe('ContentComponent', () => {
       defaultComponentConfig: {
         defaultComponentCssClasses: 'row',
       },
-      editCssClasses: "redbox-form form",
+      editCssClasses: 'redbox-form form',
       componentDefinitions: [
         {
           name: 'text_1_event',
@@ -422,18 +450,16 @@ describe('ContentComponent', () => {
             class: 'ContentComponent',
             config: {
               content: 'USE_MISSING_TRANSLATION_TEMPLATE',
-              template: '{{t "@missing.translation.key"}}'
-            }
-          }
-        }
-      ]
+              template: '{{t "@missing.translation.key"}}',
+            },
+          },
+        },
+      ],
     };
 
-    const {fixture} = await createFormAndWaitForReady(
-      formConfig, undefined, undefined, dynamicAssetOptions);
+    const { fixture } = await createFormAndWaitForReady(formConfig, undefined, undefined, dynamicAssetOptions);
     const compiled = fixture.nativeElement as HTMLElement;
     const element = compiled.querySelector('span');
     expect((element as HTMLSpanElement)?.textContent).toEqual('@missing.translation.key');
   });
-
 });

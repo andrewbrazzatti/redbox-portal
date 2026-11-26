@@ -32,7 +32,10 @@ fs.appendFileSync('npm.log', JSON.stringify(args) + '\\n');
     encoding: 'utf8',
   });
   assert.equal(result.status, 0, result.stderr + result.stdout);
-  const calls = fs.readFileSync(path.join(fixture, 'npm.log'), 'utf8').trim().split('\n')
+  const calls = fs
+    .readFileSync(path.join(fixture, 'npm.log'), 'utf8')
+    .trim()
+    .split('\n')
     .map(line => JSON.parse(line));
   assert.deepEqual(calls, [
     ['ci', '--ignore-scripts', '--strict-peer-deps'],

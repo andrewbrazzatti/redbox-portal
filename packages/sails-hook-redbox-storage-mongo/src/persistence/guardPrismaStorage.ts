@@ -1,6 +1,10 @@
 import { PassThrough } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
-import { PersistenceError, persistenceOperation, RBValidationError } from '@researchdatabox/redbox-core/extensions/storage';
+import {
+  PersistenceError,
+  persistenceOperation,
+  RBValidationError,
+} from '@researchdatabox/redbox-core/extensions/storage';
 import { RecordSchemaPersistenceError } from './recordSchemaCodec.js';
 import { storageOperations } from './StoragePersistence.js';
 import { PrismaStorage } from './StorageProtocol.js';
@@ -49,7 +53,12 @@ export function guardPrismaStorage<T extends PrismaStorage>(app: PersistenceOwne
     if (name !== 'getCapabilities' && name !== 'updateDatastream')
       Reflect.set(guarded, name, (...args: unknown[]) =>
         persistenceOperation(app, () => Reflect.apply(method, repository, args)).catch((error: unknown) => {
-          if (error instanceof PersistenceError || error instanceof RecordSchemaPersistenceError || error instanceof RBValidationError) throw error;
+          if (
+            error instanceof PersistenceError ||
+            error instanceof RecordSchemaPersistenceError ||
+            error instanceof RBValidationError
+          )
+            throw error;
           if (reads.has(name))
             throw new PersistenceError(
               'storage-read',

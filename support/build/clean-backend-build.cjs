@@ -9,7 +9,8 @@ const workspaces = references.map(({ path: project }) =>
   path.resolve(root, project.endsWith('.json') ? path.dirname(project) : project)
 );
 const cwd = fs.realpathSync(process.cwd());
-if (cwd !== root && !workspaces.includes(cwd)) throw new Error('Run build cleanup from the root or a backend workspace');
+if (cwd !== root && !workspaces.includes(cwd))
+  throw new Error('Run build cleanup from the root or a backend workspace');
 
 // Never follow a workspace path that is redirected (e.g. by a symlink) outside the checkout.
 function checkedWorkspace(directory) {
@@ -24,7 +25,9 @@ function checkedWorkspace(directory) {
 // directories as well as the caches before building the selected projects.
 // dist/ is generated output only (ignored by .gitignore and never tracked).
 // Validate every selected workspace before deleting anything.
-const selected = (cwd === root ? workspaces : [cwd]).filter((directory) => fs.existsSync(directory)).map(checkedWorkspace);
+const selected = (cwd === root ? workspaces : [cwd])
+  .filter(directory => fs.existsSync(directory))
+  .map(checkedWorkspace);
 for (const directory of selected) {
   fs.rmSync(path.join(directory, 'dist'), { recursive: true, force: true });
   fs.rmSync(path.join(directory, 'tsconfig.tsbuildinfo'), { force: true });

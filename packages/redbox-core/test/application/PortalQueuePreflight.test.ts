@@ -53,7 +53,7 @@ describe('production queue index preflight', () => {
         );
         const portal = await createPortalFastifyApplication({
           appPath: directory,
-        http: { declarations: [getMetaRoute] },
+          http: { declarations: [getMetaRoute] },
           log: nothingLogger,
           files: { application },
           env: { REDBOX_SESSION_SECRET: 'queue-preflight-secret-at-least-32-characters' },

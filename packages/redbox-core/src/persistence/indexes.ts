@@ -178,13 +178,9 @@ export async function ensurePersistenceIndex(
         if (descriptor.hidden !== undefined) {
           await db.collection(descriptor.collection).createIndex(descriptor.keys, options);
         } else {
-          const {
-            MongoControlAdapterImpl,
-          } = await import('@prisma/orm-mongo/adapter/control');
+          const { MongoControlAdapterImpl } = await import('@prisma/orm-mongo/adapter/control');
           const { MongoDriverImpl } = await import('@prisma/orm-mongo/driver');
-          const {
-            CreateIndexCommand,
-          } = await import('@prisma/orm-mongo/query-ast/control');
+          const { CreateIndexCommand } = await import('@prisma/orm-mongo/query-ast/control');
           await new MongoControlAdapterImpl().executeDdl(
             MongoDriverImpl.fromDb(db),
             new CreateIndexCommand(

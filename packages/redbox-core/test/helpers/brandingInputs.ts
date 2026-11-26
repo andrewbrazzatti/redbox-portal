@@ -9,9 +9,21 @@ export function brandingInput(fixture: { config: any; log: any }, disk?: any) {
     const value = fixture.config.branding?.[key];
     return typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : fallback;
   };
-  const shared = { repository: brandingFixtures(), log: fixture.log, positiveInt,
-    get rootContext() { return fixture.config.http?.rootContext ?? ''; } };
-  return { ...shared, cacheEntries: () => getCacheEntryRepository(), theme: new Themes.BrandingThemeCss(),
+  const shared = {
+    repository: brandingFixtures(),
+    log: fixture.log,
+    positiveInt,
+    get rootContext() {
+      return fixture.config.http?.rootContext ?? '';
+    },
+  };
+  return {
+    ...shared,
+    cacheEntries: () => getCacheEntryRepository(),
+    theme: new Themes.BrandingThemeCss(),
     typeface: new Typefaces.BrandingTypeface({ ...shared, disk: () => disk }),
-    get previewTtlSeconds() { return fixture.config.branding?.previewTtlSeconds; } };
+    get previewTtlSeconds() {
+      return fixture.config.branding?.previewTtlSeconds;
+    },
+  };
 }

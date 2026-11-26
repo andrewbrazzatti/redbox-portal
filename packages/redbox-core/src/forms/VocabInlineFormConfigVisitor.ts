@@ -93,7 +93,9 @@ export class VocabInlineFormConfigVisitor extends FormConfigVisitor {
     }
   }
 
-  override async visitDropdownInputFormComponentDefinition(item: DropdownInputFormComponentDefinitionOutline): Promise<void> {
+  override async visitDropdownInputFormComponentDefinition(
+    item: DropdownInputFormComponentDefinitionOutline
+  ): Promise<void> {
     await this.enqueueIfInlineVocab(item, item.component?.config, false);
   }
 
@@ -101,11 +103,15 @@ export class VocabInlineFormConfigVisitor extends FormConfigVisitor {
     await this.enqueueIfInlineVocab(item, item.component?.config, false);
   }
 
-  override async visitCheckboxInputFormComponentDefinition(item: CheckboxInputFormComponentDefinitionOutline): Promise<void> {
+  override async visitCheckboxInputFormComponentDefinition(
+    item: CheckboxInputFormComponentDefinitionOutline
+  ): Promise<void> {
     await this.enqueueIfInlineVocab(item, item.component?.config, false);
   }
 
-  override async visitCheckboxTreeFormComponentDefinition(item: CheckboxTreeFormComponentDefinitionOutline): Promise<void> {
+  override async visitCheckboxTreeFormComponentDefinition(
+    item: CheckboxTreeFormComponentDefinitionOutline
+  ): Promise<void> {
     await this.enqueueIfInlineVocab(item, item.component?.config, true);
   }
 
@@ -139,7 +145,9 @@ export class VocabInlineFormConfigVisitor extends FormConfigVisitor {
     }
   }
 
-  override async visitAccordionPanelFormComponentDefinition(item: AccordionPanelFormComponentDefinitionOutline): Promise<void> {
+  override async visitAccordionPanelFormComponentDefinition(
+    item: AccordionPanelFormComponentDefinitionOutline
+  ): Promise<void> {
     await item.component.accept(this);
   }
 
@@ -155,7 +163,9 @@ export class VocabInlineFormConfigVisitor extends FormConfigVisitor {
     await item.component.accept(this);
   }
 
-  override async visitTabContentFieldComponentDefinition(item: TabContentFieldComponentDefinitionOutline): Promise<void> {
+  override async visitTabContentFieldComponentDefinition(
+    item: TabContentFieldComponentDefinitionOutline
+  ): Promise<void> {
     for (const def of item.config?.componentDefinitions ?? []) {
       await def.accept(this);
     }
@@ -165,7 +175,9 @@ export class VocabInlineFormConfigVisitor extends FormConfigVisitor {
     await item.component.accept(this);
   }
 
-  override async visitRepeatableFieldComponentDefinition(item: RepeatableFieldComponentDefinitionOutline): Promise<void> {
+  override async visitRepeatableFieldComponentDefinition(
+    item: RepeatableFieldComponentDefinitionOutline
+  ): Promise<void> {
     await item.config?.elementTemplate?.accept(this);
   }
 

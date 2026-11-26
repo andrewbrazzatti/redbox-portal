@@ -20,24 +20,49 @@ describe('dynamic brand settings and declared configuration writes', () => {
     const owner = { config: {}, log: { warn() {} } };
     const failure = Error('private database failure');
     let done!: () => void, entered!: () => void;
-    const pending = new Promise<void>(resolve => { done = resolve; });
-    const started = new Promise<void>(resolve => { entered = resolve; });
-    const application = new ApplicationRuntime(owner, [], {
-      coreBootstrap: [{ name: 'configuration-write', run: async () => { entered(); await pending; throw failure; } }],
+    const pending = new Promise<void>(resolve => {
+      done = resolve;
     });
-    let settled = false, closed = false;
-    const waiting = application.initialize().catch(error => { settled = true; throw error; });
+    const started = new Promise<void>(resolve => {
+      entered = resolve;
+    });
+    const application = new ApplicationRuntime(owner, [], {
+      coreBootstrap: [
+        {
+          name: 'configuration-write',
+          run: async () => {
+            entered();
+            await pending;
+            throw failure;
+          },
+        },
+      ],
+    });
+    let settled = false,
+      closed = false;
+    const waiting = application.initialize().catch(error => {
+      settled = true;
+      throw error;
+    });
     const rejection = assert.rejects(waiting, error => error === failure);
     await started;
-    const cleanup = application.stop().then(() => { closed = true; });
+    const cleanup = application.stop().then(() => {
+      closed = true;
+    });
     await new Promise<void>(resolve => setImmediate(resolve));
     assert.equal(application.status().ready, false);
-    assert.equal(settled, false); assert.equal(closed, false);
+    assert.equal(settled, false);
+    assert.equal(closed, false);
     done();
-    await rejection; await cleanup;
+    await rejection;
+    await cleanup;
     assert.equal(application.status().state, 'failed');
     assert.equal(application.status().cleanupPending, false);
-    assert.deepEqual(application.status().failure, { phase: 'initialize', module: undefined, stage: 'coreBootstrap:configuration-write' });
+    assert.deepEqual(application.status().failure, {
+      phase: 'initialize',
+      module: undefined,
+      stage: 'coreBootstrap:configuration-write',
+    });
     assert.equal(application.status().persistence.resources.length, 0);
   });
 });

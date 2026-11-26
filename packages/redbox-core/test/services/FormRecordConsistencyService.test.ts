@@ -1,10 +1,10 @@
 import { createRequire } from 'node:module';
-import {createSinonStubLogger} from "../logger.test.js";
+import { createSinonStubLogger } from '../logger.test.js';
 
 const require = createRequire(import.meta.url);
 
 let expect: Chai.ExpectStatic;
-import("chai").then(mod => expect = mod.expect);
+import('chai').then(mod => (expect = mod.expect));
 import * as sinon from 'sinon';
 import { createDomainFixture } from './testHelper.js';
 import { of } from 'rxjs';
@@ -19,8 +19,8 @@ describe('FormRecordConsistencyService', function () {
     environment = createDomainFixture({
       config: {
         validators: {
-          definitions: {}
-        }
+          definitions: {},
+        },
       },
       log: createSinonStubLogger(sinon),
     });
@@ -28,7 +28,10 @@ describe('FormRecordConsistencyService', function () {
     const { FormProjection } = require('../../src/forms/FormProjection');
     FormRecordConsistencyService = new FormProjection(environment.log);
     const { Forms } = require('../../src/forms/Forms');
-    templateForms = new Forms({ log: environment.log, vocabulary: { defaultBrand: () => 'default', getEntries: async () => null } });
+    templateForms = new Forms({
+      log: environment.log,
+      vocabulary: { defaultBrand: () => 'default', getEntries: async () => null },
+    });
   });
   afterEach(() => sinon.restore());
 
@@ -67,7 +70,7 @@ describe('FormRecordConsistencyService', function () {
             name: 'title',
             component: { class: 'SimpleInputComponent', config: { type: 'text' } },
             model: { class: 'SimpleInputModel', config: { validators: [], value: 'asfsafasfa' } },
-            layout: { class: 'DefaultLayout', config: {} }
+            layout: { class: 'DefaultLayout', config: {} },
           },
           {
             name: 'group',
@@ -79,14 +82,14 @@ describe('FormRecordConsistencyService', function () {
                     name: 'nested',
                     component: { class: 'SimpleInputComponent', config: { type: 'text' } },
                     model: { class: 'SimpleInputModel', config: { validators: [], value: 'nested-value' } },
-                    layout: { class: 'DefaultLayout', config: {} }
-                  }
-                ]
-              }
+                    layout: { class: 'DefaultLayout', config: {} },
+                  },
+                ],
+              },
             },
-            layout: { class: 'DefaultLayout', config: {} }
-          }
-        ]
+            layout: { class: 'DefaultLayout', config: {} },
+          },
+        ],
       };
 
       const buildSchemaStub = sinon.stub(FormRecordConsistencyService, 'buildSchemaForFormConfig').returns({});
@@ -97,9 +100,11 @@ describe('FormRecordConsistencyService', function () {
 
       const schemaInput = buildSchemaStub.firstCall.args[0];
       const strippedTopLevel = schemaInput.componentDefinitions?.[0]?.model?.config?.value;
-      const strippedNested = schemaInput.componentDefinitions?.[1]?.component?.config?.componentDefinitions?.[0]?.model?.config?.value;
+      const strippedNested =
+        schemaInput.componentDefinitions?.[1]?.component?.config?.componentDefinitions?.[0]?.model?.config?.value;
       const originalTopLevel = config.componentDefinitions?.[0]?.model?.config?.value;
-      const originalNested = config.componentDefinitions?.[1]?.component?.config?.componentDefinitions?.[0]?.model?.config?.value;
+      const originalNested =
+        config.componentDefinitions?.[1]?.component?.config?.componentDefinitions?.[0]?.model?.config?.value;
 
       expect(strippedTopLevel).to.equal(undefined);
       expect(strippedNested).to.equal(undefined);
@@ -109,41 +114,37 @@ describe('FormRecordConsistencyService', function () {
   });
 
   describe('projectMetadataClientFormConfig', function () {
-    it("projects DataLocation values through the real schema visitor without exposing server-only metadata", async function () {
+    it('projects DataLocation values through the real schema visitor without exposing server-only metadata', async function () {
       const metadata = {
         ...dataRecordProjectedMetadata,
         contributor_data_manager: {
           ...dataRecordProjectedMetadata.contributor_data_manager,
-          serverOnly: "hidden",
+          serverOnly: 'hidden',
         },
-        serverOnly: { credentials: "hidden" },
+        serverOnly: { credentials: 'hidden' },
       };
 
-      const result =
-        await FormRecordConsistencyService.projectMetadataClientFormConfig(
-          metadata,
-          dataRecordProjectionForm,
-          "edit",
-        );
+      const result = await FormRecordConsistencyService.projectMetadataClientFormConfig(
+        metadata,
+        dataRecordProjectionForm,
+        'edit'
+      );
 
       expect(result).to.deep.equal(dataRecordProjectedMetadata);
-      expect(metadata).to.have.property("serverOnly");
-      expect(metadata.contributor_data_manager).to.have.property(
-        "serverOnly",
-        "hidden",
-      );
+      expect(metadata).to.have.property('serverOnly');
+      expect(metadata.contributor_data_manager).to.have.property('serverOnly', 'hidden');
     });
 
-    it("replaces permitted DataLocation arrays on save while retaining existing server-only metadata", async function () {
+    it('replaces permitted DataLocation arrays on save while retaining existing server-only metadata', async function () {
       const original = {
-        redboxOid: "representative-data-record",
+        redboxOid: 'representative-data-record',
         metadata: {
-          dataLocations: [{ type: "url", location: "https://example.test/old" }],
+          dataLocations: [{ type: 'url', location: 'https://example.test/old' }],
           contributor_data_manager: {
-            given_name: "Previous",
-            serverOnly: "retained",
+            given_name: 'Previous',
+            serverOnly: 'retained',
           },
-          serverOnly: { audit: "retained" },
+          serverOnly: { audit: 'retained' },
         },
       };
       const changed = {
@@ -152,10 +153,10 @@ describe('FormRecordConsistencyService', function () {
           ...dataRecordProjectedMetadata,
           contributor_data_manager: {
             ...dataRecordProjectedMetadata.contributor_data_manager,
-            serverOnly: "overwrite",
+            serverOnly: 'overwrite',
           },
-          serverOnly: { audit: "overwrite" },
-          unpermitted: "not stored",
+          serverOnly: { audit: 'overwrite' },
+          unpermitted: 'not stored',
         },
       };
 
@@ -163,18 +164,18 @@ describe('FormRecordConsistencyService', function () {
         original,
         changed,
         dataRecordProjectionForm,
-        "edit",
+        'edit'
       );
 
       expect(result.metadata).to.deep.equal({
         ...dataRecordProjectedMetadata,
         contributor_data_manager: {
           ...dataRecordProjectedMetadata.contributor_data_manager,
-          serverOnly: "retained",
+          serverOnly: 'retained',
         },
-        serverOnly: { audit: "retained" },
+        serverOnly: { audit: 'retained' },
       });
-      expect(original.metadata.dataLocations[0].type).to.equal("url");
+      expect(original.metadata.dataLocations[0].type).to.equal('url');
     });
 
     it('projects only metadata permitted by the client form', async function () {
@@ -191,57 +192,57 @@ describe('FormRecordConsistencyService', function () {
       );
 
       expect(result).to.deep.equal({ title: 'visible' });
-      expect((FormRecordConsistencyService.mergeRecordClientFormConfig as sinon.SinonStub).calledWith(
-        { redboxOid: '', metadata: {} },
-        { redboxOid: '', metadata: { title: 'visible', serverOnly: 'hidden' } },
-        { componentDefinitions: [] },
-        'edit',
-        { shared: {} }
-      )).to.be.true;
+      expect(
+        (FormRecordConsistencyService.mergeRecordClientFormConfig as sinon.SinonStub).calledWith(
+          { redboxOid: '', metadata: {} },
+          { redboxOid: '', metadata: { title: 'visible', serverOnly: 'hidden' } },
+          { componentDefinitions: [] },
+          'edit',
+          { shared: {} }
+        )
+      ).to.be.true;
     });
   });
 
   describe('mergeRecordMetadataPermitted', function () {
-    it("accepts the reported DataLocation reproduction with an unwrapped property map", function () {
+    it('accepts the reported DataLocation reproduction with an unwrapped property map', function () {
       const changed = {
-        dataLocations: [
-          { type: "file", location: "/research-data/projects/coastal" },
-        ],
+        dataLocations: [{ type: 'file', location: '/research-data/projects/coastal' }],
       };
       const result = FormRecordConsistencyService.mergeRecordMetadataPermitted(
         {},
         changed,
-        { dataLocations: { elements: { type: "object" } } },
-        [],
+        { dataLocations: { elements: { type: 'object' } } },
+        []
       );
       expect(result).to.deep.equal(changed);
     });
 
-    it("continues filtering structured object arrays even when data keys resemble schema keywords", function () {
+    it('continues filtering structured object arrays even when data keys resemble schema keywords', function () {
       const result = FormRecordConsistencyService.mergeRecordMetadataPermitted(
         {},
         {
           entries: [
             {
-              type: "file",
-              properties: "permitted data",
-              elements: "hidden",
-              secret: "hidden",
+              type: 'file',
+              properties: 'permitted data',
+              elements: 'hidden',
+              secret: 'hidden',
             },
           ],
         },
         {
           entries: {
             elements: {
-              properties: { type: { type: "string" } },
-              optionalProperties: { properties: { type: "string" } },
+              properties: { type: { type: 'string' } },
+              optionalProperties: { properties: { type: 'string' } },
             },
           },
         },
-        [],
+        []
       );
       expect(result).to.deep.equal({
-        entries: [{ type: "file", properties: "permitted data" }],
+        entries: [{ type: 'file', properties: 'permitted data' }],
       });
     });
 
@@ -249,33 +250,33 @@ describe('FormRecordConsistencyService', function () {
       it(`preserves an explicit ${JSON.stringify(value)} DataLocation value`, function () {
         const result = FormRecordConsistencyService.mergeRecordMetadataPermitted(
           {
-            dataLocations: [{ type: "file", location: "old" }],
-            serverOnly: "retained",
+            dataLocations: [{ type: 'file', location: 'old' }],
+            serverOnly: 'retained',
           },
           { dataLocations: value },
-          { dataLocations: { elements: { type: "object" } } },
-          [],
+          { dataLocations: { elements: { type: 'object' } } },
+          []
         );
         expect(result).to.deep.equal({
           dataLocations: value,
-          serverOnly: "retained",
+          serverOnly: 'retained',
         });
       });
     }
 
-    it("preserves primitive array ordering and explicit null nested fields", function () {
+    it('preserves primitive array ordering and explicit null nested fields', function () {
       const changed = {
-        tags: ["coastal", "resilience"],
-        details: { description: null, secret: "hidden" },
+        tags: ['coastal', 'resilience'],
+        details: { description: null, secret: 'hidden' },
       };
       const result = FormRecordConsistencyService.mergeRecordMetadataPermitted(
         {},
         changed,
         {
-          tags: { elements: { type: "string" } },
-          details: { properties: { description: { type: "string" } } },
+          tags: { elements: { type: 'string' } },
+          details: { properties: { description: { type: 'string' } } },
         },
-        [],
+        []
       );
       expect(result).to.deep.equal({
         tags: changed.tags,
@@ -304,12 +305,7 @@ describe('FormRecordConsistencyService', function () {
         },
       };
 
-      const result = FormRecordConsistencyService.mergeRecordMetadataPermitted(
-        {},
-        changed,
-        permittedChanges,
-        []
-      );
+      const result = FormRecordConsistencyService.mergeRecordMetadataPermitted({}, changed, permittedChanges, []);
 
       expect(result).to.deep.equal(changed);
     });
@@ -331,23 +327,13 @@ describe('FormRecordConsistencyService', function () {
         },
       };
 
-      const result = FormRecordConsistencyService.mergeRecordMetadataPermitted(
-        {},
-        changed,
-        permittedChanges,
-        []
-      );
+      const result = FormRecordConsistencyService.mergeRecordMetadataPermitted({}, changed, permittedChanges, []);
 
       expect(result).to.deep.equal(changed);
     });
 
     it('continues to filter metadata when a form has no permitted fields', function () {
-      const result = FormRecordConsistencyService.mergeRecordMetadataPermitted(
-        {},
-        { serverOnly: 'hidden' },
-        {},
-        []
-      );
+      const result = FormRecordConsistencyService.mergeRecordMetadataPermitted({}, { serverOnly: 'hidden' }, {}, []);
 
       expect(result).to.deep.equal({});
     });
@@ -398,24 +384,26 @@ describe('FormRecordConsistencyService', function () {
     });
 
     it('reports malformed primitive property schemas as validation errors', function () {
-      const merge = () => FormRecordConsistencyService.mergeRecordMetadataPermitted(
-        {},
-        { title: 'Dataset' },
-        { properties: { title: 'string' } },
-        []
-      );
+      const merge = () =>
+        FormRecordConsistencyService.mergeRecordMetadataPermitted(
+          {},
+          { title: 'Dataset' },
+          { properties: { title: 'string' } },
+          []
+        );
 
       expect(merge).to.throw(Error, 'Invalid permittedChanges object');
     });
 
     it('reports malformed primitive array element schemas as validation errors', function () {
       for (const elementSchema of [123, false, 'string']) {
-        const merge = () => FormRecordConsistencyService.mergeRecordMetadataPermitted(
-          {},
-          { dataLocations: [{ type: 'url', location: 'https://example.com/dataset' }] },
-          { properties: { dataLocations: { elements: elementSchema } } },
-          []
-        );
+        const merge = () =>
+          FormRecordConsistencyService.mergeRecordMetadataPermitted(
+            {},
+            { dataLocations: [{ type: 'url', location: 'https://example.com/dataset' }] },
+            { properties: { dataLocations: { elements: elementSchema } } },
+            []
+          );
 
         expect(merge).to.throw(Error, 'Invalid permittedChanges object');
       }
@@ -472,7 +460,7 @@ describe('FormRecordConsistencyService', function () {
         expect(result).to.be.an('array');
       } catch (e) {
         // If dependencies are missing, we might skip
-        }
+      }
     });
 
     it('should extract form behaviour compiled item entries before client stripping', async function () {
@@ -483,8 +471,8 @@ describe('FormRecordConsistencyService', function () {
             name: 'title',
             component: { class: 'SimpleInputComponent', config: { type: 'text' } },
             model: { class: 'SimpleInputModel', config: { validators: [] } },
-            layout: { class: 'DefaultLayout', config: {} }
-          }
+            layout: { class: 'DefaultLayout', config: {} },
+          },
         ],
         behaviours: [
           {
@@ -496,9 +484,9 @@ describe('FormRecordConsistencyService', function () {
               {
                 type: 'jsonataTransform',
                 config: {
-                  template: 'runtimeContext.requestParams.rdmpOid'
-                }
-              }
+                  template: 'runtimeContext.requestParams.rdmpOid',
+                },
+              },
             ],
             actions: [
               {
@@ -506,12 +494,12 @@ describe('FormRecordConsistencyService', function () {
                 config: {
                   fieldPath: '$substringBefore(event.fieldId, "/title") & "/description"',
                   fieldPathKind: 'jsonata',
-                  valueTemplate: 'value.title'
-                }
-              }
-            ]
-          }
-        ]
+                  valueTemplate: 'value.title',
+                },
+              },
+            ],
+          },
+        ],
       } as any;
 
       const result = await templateForms.extractRawTemplates(item, 'edit');
@@ -519,22 +507,22 @@ describe('FormRecordConsistencyService', function () {
       expect(result).to.deep.include({
         key: ['behaviours', '0', 'condition'],
         kind: 'jsonata',
-        value: '$exists(runtimeContext.requestParams.rdmpOid)'
+        value: '$exists(runtimeContext.requestParams.rdmpOid)',
       });
       expect(result).to.deep.include({
         key: ['behaviours', '0', 'processors', '0', 'config', 'template'],
         kind: 'jsonata',
-        value: 'runtimeContext.requestParams.rdmpOid'
+        value: 'runtimeContext.requestParams.rdmpOid',
       });
       expect(result).to.deep.include({
         key: ['behaviours', '0', 'actions', '0', 'config', 'fieldPath'],
         kind: 'jsonata',
-        value: '$substringBefore(event.fieldId, "/title") & "/description"'
+        value: '$substringBefore(event.fieldId, "/title") & "/description"',
       });
       expect(result).to.deep.include({
         key: ['behaviours', '0', 'actions', '0', 'config', 'valueTemplate'],
         kind: 'jsonata',
-        value: 'value.title'
+        value: 'value.title',
       });
     });
 
@@ -552,13 +540,13 @@ describe('FormRecordConsistencyService', function () {
                   condition: '/title::field.value.changed',
                   target: 'model.value',
                   template: 'event.value',
-                }
-              }
+                },
+              },
             ],
             component: { class: 'SimpleInputComponent', config: { type: 'text' } },
             model: { class: 'SimpleInputModel', config: { validators: [] } },
-            layout: { class: 'DefaultLayout', config: {} }
-          }
+            layout: { class: 'DefaultLayout', config: {} },
+          },
         ],
         behaviours: [
           {
@@ -572,12 +560,12 @@ describe('FormRecordConsistencyService', function () {
                   eventType: 'field.value.changed',
                   fieldId: '/title',
                   sourceId: '*',
-                  valueTemplate: 'value'
-                }
-              }
-            ]
-          }
-        ]
+                  valueTemplate: 'value',
+                },
+              },
+            ],
+          },
+        ],
       } as any;
 
       const result = await templateForms.extractRawTemplates(item, 'edit');
@@ -585,17 +573,17 @@ describe('FormRecordConsistencyService', function () {
       expect(result).to.deep.include({
         key: ['componentDefinitions', '0', 'expressions', '0', 'config', 'template'],
         kind: 'jsonata',
-        value: 'event.value'
+        value: 'event.value',
       });
       expect(result).to.deep.include({
         key: ['behaviours', '0', 'condition'],
         kind: 'jsonata',
-        value: '$exists(event.value)'
+        value: '$exists(event.value)',
       });
       expect(result).to.deep.include({
         key: ['behaviours', '0', 'actions', '0', 'config', 'valueTemplate'],
         kind: 'jsonata',
-        value: 'value'
+        value: 'value',
       });
     });
   });

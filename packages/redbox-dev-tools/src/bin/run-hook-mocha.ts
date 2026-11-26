@@ -15,10 +15,14 @@ const env = {
 };
 function main(): number {
   const project = createHookTsConfig(process.env.REDBOX_HOOK_TEST_PROJECT ?? 'test/tsconfig.json', true);
-  const build = spawnSync(process.execPath, [path.resolve(import.meta.dirname, '../../bin/build-test-project.cjs'), project], {
-    stdio: 'inherit',
-    env,
-  });
+  const build = spawnSync(
+    process.execPath,
+    [path.resolve(import.meta.dirname, '../../bin/build-test-project.cjs'), project],
+    {
+      stdio: 'inherit',
+      env,
+    }
+  );
   if (build.error) throw build.error;
   if (build.status !== 0) return build.status ?? 1;
 

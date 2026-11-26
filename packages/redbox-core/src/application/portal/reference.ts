@@ -45,7 +45,10 @@ import { Forms } from '../../forms/Forms.js';
 import { RecordValidation } from '../../forms/RecordValidation.js';
 import { Services as Sanitizer } from '../../forms/DomSanitizer.js';
 import { Services as Schema } from '../../recordSchema/RecordSchema.js';
-import { RecordContractContributorRegistry, createCoreRecordContractContributors } from '../../record-contract/index.js';
+import {
+  RecordContractContributorRegistry,
+  createCoreRecordContractContributors,
+} from '../../record-contract/index.js';
 import { hasViewAccess, hasEditAccess, hasTransitionRoleAuthorization } from '../../records/access.js';
 import type { ConfigModelRegistry } from '../../configuration/ConfigModelRegistry.js';
 import { AppConfigs } from '../../configuration/AppConfigs.js';

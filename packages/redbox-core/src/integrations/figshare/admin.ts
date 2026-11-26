@@ -59,7 +59,7 @@ export function createFigshareAdministration(input: FigshareAdminInput) {
       if (!scan) throw new Error('Storage adapter cannot scan records for migration');
       // Two paged passes hold one page at a time: the first counts legacy bindings, the second migrates.
       const pages = async function* (): AsyncGenerator<RecordModel[]> {
-        for (let after = ''; ; ) {
+        for (let after = ''; ;) {
           const page = await scan(after, 100);
           yield page;
           if (page.length < 100) return;

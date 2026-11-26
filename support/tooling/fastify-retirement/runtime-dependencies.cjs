@@ -54,8 +54,7 @@ function matches(edge, parse) {
   // override only changes descendants of the dependency.
   const from = edge.spec === edge.rawSpec ? edge.from.realpath : edge.from.root.realpath;
   const request = parse.resolve(edge.name, edge.spec, from);
-  if (request.type === 'directory')
-    return edge.to.isLink && edge.to.realpath === request.fetchSpec;
+  if (request.type === 'directory') return edge.to.isLink && edge.to.realpath === request.fetchSpec;
   return edge.valid;
 }
 
@@ -72,8 +71,13 @@ async function productionPaths(root, packages) {
     const { node, optional } = pending.pop();
     const key = node.location;
     const record = packages[key];
-    if (!record || record.dev || packages[node.target.location]?.dev ||
-        (optional ? optionalProduction : reachable).has(key)) continue;
+    if (
+      !record ||
+      record.dev ||
+      packages[node.target.location]?.dev ||
+      (optional ? optionalProduction : reachable).has(key)
+    )
+      continue;
     reachable.add(key);
     if (optional) optionalProduction.add(key);
     if (node.isLink) {
@@ -87,12 +91,12 @@ async function productionPaths(root, packages) {
         edge.type === 'workspace' &&
         !Object.hasOwn(node.package.dependencies ?? {}, edge.name) &&
         !Object.hasOwn(node.package.optionalDependencies ?? {}, edge.name)
-      ) continue;
+      )
+        continue;
       // TypeScript's optional peer edges only support authoring. A hard runtime
       // edge would retain the package and the build-tool audit would reject it.
       if (edge.type === 'peerOptional' && edge.name === 'typescript') continue;
-      if (!edge.dev && matches(edge, parse))
-        pending.push({ node: edge.to, optional: optional || edge.optional });
+      if (!edge.dev && matches(edge, parse)) pending.push({ node: edge.to, optional: optional || edge.optional });
     }
   }
   return { reachable, optionalProduction };
@@ -196,7 +200,10 @@ async function pruneDevelopmentDependencies(root, pruneVendorArtifacts) {
   const { reachable } = await productionPaths(root, packages);
   // An extension install can restore vendor build dependencies and their
   // hoisted children even after their manifest edges have been removed.
-  const detached = removePaths(root, Object.keys(packages).filter(key => key && !reachable.has(key)));
+  const detached = removePaths(
+    root,
+    Object.keys(packages).filter(key => key && !reachable.has(key))
+  );
   removeDanglingBins(root);
   return { development, vendorArtifacts, detached };
 }

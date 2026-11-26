@@ -2,7 +2,11 @@ import * as sinon from 'sinon';
 import { Layer } from 'effect';
 import { FigsharePublishing } from '../../../src/configmodels/FigsharePublishing.js';
 import type { AxiosError } from 'axios';
-import { describeFigshareHttpFailure, FigshareClientTag, FigshareHttpError } from '../../../src/services/figshare-v2/http.js';
+import {
+  describeFigshareHttpFailure,
+  FigshareClientTag,
+  FigshareHttpError,
+} from '../../../src/services/figshare-v2/http.js';
 import { createFigshareRuntime } from '../../../src/integrations/figshare/runtime.js';
 
 import { createFigshareMetadata } from '../../../src/integrations/figshare/metadata.js';
@@ -26,7 +30,7 @@ describe('figshare-v2 runtime', function () {
       code: 'ERR_BAD_REQUEST',
       config: { headers: { Authorization: `token ${token}` } },
       request: { headers: { Authorization: `token ${token}` } },
-      response: { data: { code: 'BadRequest', message: `Missing mandatory value: ${token}` } }
+      response: { data: { code: 'BadRequest', message: `Missing mandatory value: ${token}` } },
     } as unknown as AxiosError;
     const details = describeFigshareHttpFailure(error, token);
 
@@ -34,7 +38,7 @@ describe('figshare-v2 runtime', function () {
       errorName: 'AxiosError',
       errorCode: 'ERR_BAD_REQUEST',
       responseCode: 'BadRequest',
-      responseMessage: 'Missing mandatory value: [REDACTED]'
+      responseMessage: 'Missing mandatory value: [REDACTED]',
     });
     expect(JSON.stringify(details)).not.to.include(token);
     expect(JSON.stringify(details)).not.to.include('Authorization');
@@ -80,9 +84,14 @@ describe('figshare-v2 runtime', function () {
 
     const log = { warn() {} };
     const { runBuildMetadataPayload } = createFigshareRuntime({
-      brandName: () => 'default', clientLayer,
-      metadata: createFigshareMetadata({ bindings: createFigshareBindings({ crosswalk: {}, log }),
-        bindingContext: record => ({ brandId: 'default', record }), licenseCache: new Map(), log }),
+      brandName: () => 'default',
+      clientLayer,
+      metadata: createFigshareMetadata({
+        bindings: createFigshareBindings({ crosswalk: {}, log }),
+        bindingContext: record => ({ brandId: 'default', record }),
+        licenseCache: new Map(),
+        log,
+      }),
     });
     let thrown: unknown;
     try {

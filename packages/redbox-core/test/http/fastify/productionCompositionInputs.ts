@@ -16,7 +16,10 @@ import type { composeHttpFallbacks } from '../../../src/http/fastify/fallbacks.j
 import type { composeHttpHooks } from '../../../src/http/fastify/hooks.js';
 import type { composeControllers } from '../../../src/http/fastify/registration.js';
 import type { HttpRouteRegistry, CoreNamespaceConfiguration } from '../../../src/http/fastify/registry.js';
-import type { ResolvedPortalInstallation, PortalFastifySelection } from '../../../src/application/portal/installation.js';
+import type {
+  ResolvedPortalInstallation,
+  PortalFastifySelection,
+} from '../../../src/application/portal/installation.js';
 import type { createPortalFastifyHost } from '../../../src/application/portal/host.js';
 import { packed, fixture, login } from './pilotMongoFixture.js';
 

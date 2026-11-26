@@ -1,25 +1,25 @@
-import type { RoleModel } from "./RoleModel.js"
-import type { WorkspaceAppModel } from "./WorkspaceAppModel.js"
+import type { RoleModel } from './RoleModel.js';
+import type { WorkspaceAppModel } from './WorkspaceAppModel.js';
 
 export class UserModel {
-    [key: string]: unknown;
-    id: string = ''
-    username: string = ''
-    password?: string
-    type: string = ''
-    name: string = ''
-    email: string = ''
-    token?: string
-    lastLogin: Date = new Date()
-    additionalAttributes: Record<string, unknown> = {};
-    linkedPrimaryUserId?: string
-    accountLinkState?: 'active' | 'linked-alias' = 'active'
-    effectivePrimaryUsername?: string
-    linkedAccountCount?: number
-    loginDisabled: boolean = false
-    effectiveLoginDisabled?: boolean
-    disabledByPrimaryUserId?: string
-    disabledByPrimaryUsername?: string
-    workspaceApps: WorkspaceAppModel[] = [];
-    roles: RoleModel[] = [];
+  [key: string]: unknown;
+  id: string = '';
+  username: string = '';
+  password?: string;
+  type: string = '';
+  name: string = '';
+  email: string = '';
+  token?: string;
+  lastLogin: Date = new Date();
+  additionalAttributes: Record<string, unknown> = {};
+  linkedPrimaryUserId?: string;
+  accountLinkState?: 'active' | 'linked-alias' = 'active';
+  effectivePrimaryUsername?: string;
+  linkedAccountCount?: number;
+  loginDisabled: boolean = false;
+  effectiveLoginDisabled?: boolean;
+  disabledByPrimaryUserId?: string;
+  disabledByPrimaryUsername?: string;
+  workspaceApps: WorkspaceAppModel[] = [];
+  roles: RoleModel[] = [];
 }

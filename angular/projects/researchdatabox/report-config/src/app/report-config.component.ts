@@ -8,7 +8,7 @@ import { ReportConfigService } from './report-config.service';
   templateUrl: './report-config.component.html',
   styleUrls: ['./report-config.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class ReportConfigComponent extends BaseComponent {
   reports: ReportConfigDto[] = [];
@@ -165,7 +165,14 @@ export class ReportConfigComponent extends BaseComponent {
   }
 
   addColumn(): void {
-    this.selectedReport?.columns.push({ label: '', property: '', hide: false, exportTemplate: '', template: '', multivalue: false });
+    this.selectedReport?.columns.push({
+      label: '',
+      property: '',
+      hide: false,
+      exportTemplate: '',
+      template: '',
+      multivalue: false,
+    });
   }
 
   removeColumn(index: number): void {
@@ -204,7 +211,7 @@ export class ReportConfigComponent extends BaseComponent {
       readOnly: false,
       canEdit: true,
       canDelete: true,
-      canPreview: true
+      canPreview: true,
     };
   }
 

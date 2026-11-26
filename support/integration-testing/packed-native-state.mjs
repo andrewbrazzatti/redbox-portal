@@ -124,7 +124,9 @@ test('PDF background work uses the CommonJS Effect 3 runner', async () => {
     calls++;
     return runFork(...args);
   };
-  const { Services: { PDF } } = await import(name);
+  const {
+    Services: { PDF },
+  } = await import(name);
   const work = [];
   const pdf = new PDF({
     config: { appUrl: 'https://example.invalid' },
@@ -162,13 +164,28 @@ test('Prisma identity hashes through the CommonJS bcryptjs instance', async () =
     const file = path.join(path.dirname(manifest), 'dist/persistence/identity/PrismaIdentityRepositories.js');
     const { prismaIdentityRepositories } = await import(pathToFileURL(file));
     let password;
-    const repos = prismaIdentityRepositories({
-      orm: { user: { create: async row => { password = row.password; return row; } } },
-    }, async () => {}, async () => {});
+    const repos = prismaIdentityRepositories(
+      {
+        orm: {
+          user: {
+            create: async row => {
+              password = row.password;
+              return row;
+            },
+          },
+        },
+      },
+      async () => {},
+      async () => {}
+    );
     const input = 'synthetic-probe-password';
     await repos.create('user', {
-      id: '000000000000000000000001', username: 'offline-probe', name: 'Offline Probe',
-      type: 'local', email: 'offline@example.invalid', password: input,
+      id: '000000000000000000000001',
+      username: 'offline-probe',
+      name: 'Offline Probe',
+      type: 'local',
+      email: 'offline@example.invalid',
+      password: input,
     });
     assert.equal(await bcrypt.compare(input, password), true);
     assert.equal(calls, 1);
@@ -178,7 +195,12 @@ test('Prisma identity hashes through the CommonJS bcryptjs instance', async () =
 });
 
 test('both core sanitizers instantiate the CommonJS DOMPurify factory', () => {
-  execFileSync(process.execPath, ['--input-type=module', '--eval', `
+  execFileSync(
+    process.execPath,
+    [
+      '--input-type=module',
+      '--eval',
+      `
     import assert from 'node:assert/strict';
     import { createRequire } from 'node:module';
     import { pathToFileURL } from 'node:url';
@@ -201,5 +223,8 @@ test('both core sanitizers instantiate the CommonJS DOMPurify factory', () => {
     const { sanitizeTranslationHtml } = await import(new URL('utilities/TranslationHtml.js', dist));
     assert.equal(sanitizeTranslationHtml('<strong>test</strong>'), '<strong>test</strong>');
     assert.equal(calls, 2);
-  `], { timeout: 30000, stdio: 'inherit' });
+  `,
+    ],
+    { timeout: 30000, stdio: 'inherit' }
+  );
 });

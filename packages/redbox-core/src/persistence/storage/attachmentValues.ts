@@ -1,5 +1,9 @@
 import { normalizeAttachmentStagingFileId } from '../../AttachmentStagingIdentity.js';
-import type { AttachmentMetadataInput, AttachmentAccessEvent, AttachmentAccessAuditInput } from './StorageRepositories.js';
+import type {
+  AttachmentMetadataInput,
+  AttachmentAccessEvent,
+  AttachmentAccessAuditInput,
+} from './StorageRepositories.js';
 import type { AttachmentRow as AttachmentMetadataAttributes } from './AttachmentRows.js';
 
 // Shared legacy service normalization, before either model or driver field validation.

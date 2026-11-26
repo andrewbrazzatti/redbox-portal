@@ -1,5 +1,11 @@
 import { apiRoute } from '../route-factory.js';
-import { apiErrorResponseSchema, appConfigValueSchema, objectField, responseField, stringField } from '../schemas/common.js';
+import {
+  apiErrorResponseSchema,
+  appConfigValueSchema,
+  objectField,
+  responseField,
+  stringField,
+} from '../schemas/common.js';
 
 const badRequestResponse = responseField(apiErrorResponseSchema, 'Bad request');
 const internalServerErrorResponse = responseField(apiErrorResponseSchema, 'Internal server error');
@@ -14,9 +20,14 @@ export const getAppConfigByIdRoute = apiRoute(
     tags: ['AppConfig'],
     summary: 'Get app config',
     responses: {
-      200: { ...responseField(appConfigValueSchema, 'App config'), headers: {
-        'X-ReDBox-Config-Source': stringField('override when the active brand has a persisted override; otherwise default'),
-      } },
+      200: {
+        ...responseField(appConfigValueSchema, 'App config'),
+        headers: {
+          'X-ReDBox-Config-Source': stringField(
+            'override when the active brand has a persisted override; otherwise default'
+          ),
+        },
+      },
       400: badRequestResponse,
       500: internalServerErrorResponse,
     },
@@ -57,9 +68,12 @@ export const resetAppConfigByIdRoute = apiRoute(
     summary: 'Reset app config to its configured defaults',
     description: 'Removes only the active brand’s persisted override. Repeated resets are idempotent.',
     responses: {
-      200: { ...responseField(appConfigValueSchema, 'Resolved default configuration'), headers: {
-        'X-ReDBox-Config-Source': stringField('default after the persisted override is removed'),
-      } },
+      200: {
+        ...responseField(appConfigValueSchema, 'Resolved default configuration'),
+        headers: {
+          'X-ReDBox-Config-Source': stringField('default after the persisted override is removed'),
+        },
+      },
       400: badRequestResponse,
       500: internalServerErrorResponse,
     },

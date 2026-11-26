@@ -1,18 +1,12 @@
-const { portalFixture: fixture } = require("../../helpers/portalFixture.cjs");
+const { portalFixture: fixture } = require('../../helpers/portalFixture.cjs');
 import assert from 'node:assert/strict';
-import {
-  getMigrationLedgerRepository,
-  DashboardConfigService,
-} from '@researchdatabox/redbox-core';
+import { getMigrationLedgerRepository, DashboardConfigService } from '@researchdatabox/redbox-core';
 import { runApplicationMigrations } from '@researchdatabox/redbox-core/application';
 
 describe('Migration ledger in the loaded portal', function () {
   it('asserts the selected adapter and dashboard migration history before serving dashboards', async () => {
     const repository = getMigrationLedgerRepository(fixture.owner);
-    assert.equal(
-      repository.constructor.name,
-      'PrismaMigrationLedgerRepository'
-    );
+    assert.equal(repository.constructor.name, 'PrismaMigrationLedgerRepository');
     assert.equal(await repository.isExecuted(DashboardConfigService.DASHBOARD_CONFIGURATION_MIGRATION_NAME), true);
   });
 
@@ -20,7 +14,8 @@ describe('Migration ledger in the loaded portal', function () {
     const repository = getMigrationLedgerRepository(fixture.owner);
     const prefix = '20990101T000000-p2-portal-';
     const calls: string[] = [];
-    const run = (selected: Parameters<typeof runApplicationMigrations>[0]) => runApplicationMigrations(selected, { ledger: repository, context: fixture.owner, log: fixture.log });
+    const run = (selected: Parameters<typeof runApplicationMigrations>[0]) =>
+      runApplicationMigrations(selected, { ledger: repository, context: fixture.owner, log: fixture.log });
     const migrations = [
       {
         name: `${prefix}02`,

@@ -8,7 +8,7 @@ import { NamedQueryListQueryState } from './nq-list/nq-list.component';
   templateUrl: './named-query-editor.component.html',
   styleUrls: ['./named-query-editor.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class NamedQueryEditorComponent extends BaseComponent implements OnDestroy {
   queries: NamedQueryDefinition[] = [];
@@ -49,7 +49,11 @@ export class NamedQueryEditorComponent extends BaseComponent implements OnDestro
       this.collections = await this.api.getCollections();
     } catch (err) {
       this.collections = [];
-      this.logger.error(this.t('named-query-error-load-collections', 'Failed to load collections: {{error}}', { error: this.asErrorMessage(err) }));
+      this.logger.error(
+        this.t('named-query-error-load-collections', 'Failed to load collections: {{error}}', {
+          error: this.asErrorMessage(err),
+        })
+      );
     }
   }
 
@@ -93,7 +97,9 @@ export class NamedQueryEditorComponent extends BaseComponent implements OnDestro
       this.queries = await this.api.list();
       this.applyFilter();
     } catch (err) {
-      this.error = this.t('named-query-error-load', 'Failed to load named queries: {{error}}', { error: this.asErrorMessage(err) });
+      this.error = this.t('named-query-error-load', 'Failed to load named queries: {{error}}', {
+        error: this.asErrorMessage(err),
+      });
       this.logger.error(this.error);
     }
   }
@@ -137,7 +143,9 @@ export class NamedQueryEditorComponent extends BaseComponent implements OnDestro
       this.draft = this.cloneQuery(result);
       this.isEditModalOpen = true;
     } catch (err) {
-      this.error = this.t('named-query-error-load-one', 'Failed to load named query: {{error}}', { error: this.asErrorMessage(err) });
+      this.error = this.t('named-query-error-load-one', 'Failed to load named query: {{error}}', {
+        error: this.asErrorMessage(err),
+      });
       this.logger.error(this.error);
     }
   }
@@ -154,7 +162,10 @@ export class NamedQueryEditorComponent extends BaseComponent implements OnDestro
         if (!trimmed) {
           this.error = this.t('named-query-error-name-required', 'Named query name is required');
         } else if (!/^[A-Za-z0-9_-]+$/.test(trimmed)) {
-          this.error = this.t('named-query-error-name-invalid', 'Named query name must be URL safe (letters, numbers, underscores, hyphens only)');
+          this.error = this.t(
+            'named-query-error-name-invalid',
+            'Named query name must be URL safe (letters, numbers, underscores, hyphens only)'
+          );
         } else if (trimmed === 'collections') {
           this.error = this.t('named-query-error-name-reserved', "'collections' is a reserved name and cannot be used");
         }
@@ -169,16 +180,22 @@ export class NamedQueryEditorComponent extends BaseComponent implements OnDestro
     try {
       if (this.isNew) {
         await this.api.create(payload);
-        this.setMessage(this.t('named-query-message-created', 'Named query "{{name}}" created', { name: payload.name ?? '' }));
+        this.setMessage(
+          this.t('named-query-message-created', 'Named query "{{name}}" created', { name: payload.name ?? '' })
+        );
       } else {
         await this.api.update(payload.name as string, payload);
-        this.setMessage(this.t('named-query-message-updated', 'Named query "{{name}}" updated', { name: payload.name ?? '' }));
+        this.setMessage(
+          this.t('named-query-message-updated', 'Named query "{{name}}" updated', { name: payload.name ?? '' })
+        );
       }
       await this.loadQueries();
       this.closeEditModal();
     } catch (err) {
       const key = this.isNew ? 'named-query-error-create' : 'named-query-error-update';
-      const fallback = this.isNew ? 'Failed to create named query: {{error}}' : 'Failed to update named query: {{error}}';
+      const fallback = this.isNew
+        ? 'Failed to create named query: {{error}}'
+        : 'Failed to update named query: {{error}}';
       this.error = this.t(key, fallback, { error: this.asErrorMessage(err) });
       this.logger.error(this.error);
     }
@@ -215,7 +232,9 @@ export class NamedQueryEditorComponent extends BaseComponent implements OnDestro
       }
       await this.loadQueries();
     } catch (err) {
-      this.error = this.t('named-query-error-delete', 'Failed to delete named query: {{error}}', { error: this.asErrorMessage(err) });
+      this.error = this.t('named-query-error-delete', 'Failed to delete named query: {{error}}', {
+        error: this.asErrorMessage(err),
+      });
       this.logger.error(this.error);
     } finally {
       this.restoreDeleteModalTrigger();
@@ -239,7 +258,7 @@ export class NamedQueryEditorComponent extends BaseComponent implements OnDestro
       resultObjectMapping: {},
       sort: [],
       expandRelations: false,
-      relatedRecordFilters: []
+      relatedRecordFilters: [],
     };
   }
 
@@ -262,7 +281,8 @@ export class NamedQueryEditorComponent extends BaseComponent implements OnDestro
       resultObjectMapping: q.resultObjectMapping || {},
       sort: q.sort && q.sort.length > 0 ? q.sort : undefined,
       expandRelations: !!q.expandRelations,
-      relatedRecordFilters: q.relatedRecordFilters && q.relatedRecordFilters.length > 0 ? q.relatedRecordFilters : undefined
+      relatedRecordFilters:
+        q.relatedRecordFilters && q.relatedRecordFilters.length > 0 ? q.relatedRecordFilters : undefined,
     };
   }
 

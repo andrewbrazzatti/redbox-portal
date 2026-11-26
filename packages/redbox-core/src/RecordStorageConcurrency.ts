@@ -38,12 +38,7 @@ export interface RecordStorageMutationOptions extends RecordWriteOptions {
 }
 
 export type StorageMutationNonApplicationReason =
-  | 'stale-revision'
-  | 'not-found'
-  | 'brand-mismatch'
-  | 'deleted'
-  | 'lifecycle-conflict'
-  | 'capability-unavailable';
+  'stale-revision' | 'not-found' | 'brand-mismatch' | 'deleted' | 'lifecycle-conflict' | 'capability-unavailable';
 
 export interface StorageServiceCapabilities {
   /** Versioned token for the complete strict record-concurrency contract. */

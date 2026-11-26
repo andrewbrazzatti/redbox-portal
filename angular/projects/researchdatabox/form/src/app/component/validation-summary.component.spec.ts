@@ -1,8 +1,8 @@
-import { createFormAndWaitForReady, createTestbedModule } from "../helpers.spec";
+import { createFormAndWaitForReady, createTestbedModule } from '../helpers.spec';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { ValidationSummaryFieldComponent } from "./validation-summary.component";
+import { ValidationSummaryFieldComponent } from './validation-summary.component';
 import { FormConfigFrame, TabFieldComponentConfigFrame } from '@researchdatabox/sails-ng-common';
-import { SimpleInputComponent } from "./simple-input.component";
+import { SimpleInputComponent } from './simple-input.component';
 import { GroupFieldComponent } from './group.component';
 import { RepeatableComponent, RepeatableElementLayoutComponent } from './repeatable.component';
 import { TabComponent } from './tab.component';
@@ -14,18 +14,54 @@ describe('ValidationSummaryFieldComponent', () => {
   let translationService: { translationMap: Record<string, string>; t: (key: string) => string };
 
   it('opens a closed accordion panel and focuses its invalid field from the summary', async () => {
-    const config: FormConfigFrame = { name: 'closed-panel-focus', componentDefinitions: [
-      { name: 'panels', layout: { class: 'AccordionLayout' }, component: { class: 'AccordionComponent', config: { startingOpenMode: 'first-open', panels: [
-        { name: 'intro', layout: { class: 'AccordionPanelLayout', config: { buttonLabel: 'Introduction' } }, component: { class: 'AccordionPanelComponent', config: { componentDefinitions: [] } } },
-        { name: 'details', layout: { class: 'AccordionPanelLayout', config: { buttonLabel: 'Details' } }, component: { class: 'AccordionPanelComponent', config: { componentDefinitions: [
-          { name: 'required', layout: { class: 'DefaultLayout', config: { label: 'Required detail' } }, model: { class: 'SimpleInputModel', config: { value: '', validators: [{ class: 'required' }] } }, component: { class: 'SimpleInputComponent' } },
-        ] } } },
-      ] } } },
-      { name: 'errors', component: { class: 'ValidationSummaryComponent' } },
-    ] };
+    const config: FormConfigFrame = {
+      name: 'closed-panel-focus',
+      componentDefinitions: [
+        {
+          name: 'panels',
+          layout: { class: 'AccordionLayout' },
+          component: {
+            class: 'AccordionComponent',
+            config: {
+              startingOpenMode: 'first-open',
+              panels: [
+                {
+                  name: 'intro',
+                  layout: { class: 'AccordionPanelLayout', config: { buttonLabel: 'Introduction' } },
+                  component: { class: 'AccordionPanelComponent', config: { componentDefinitions: [] } },
+                },
+                {
+                  name: 'details',
+                  layout: { class: 'AccordionPanelLayout', config: { buttonLabel: 'Details' } },
+                  component: {
+                    class: 'AccordionPanelComponent',
+                    config: {
+                      componentDefinitions: [
+                        {
+                          name: 'required',
+                          layout: { class: 'DefaultLayout', config: { label: 'Required detail' } },
+                          model: {
+                            class: 'SimpleInputModel',
+                            config: { value: '', validators: [{ class: 'required' }] },
+                          },
+                          component: { class: 'SimpleInputComponent' },
+                        },
+                      ],
+                    },
+                  },
+                },
+              ],
+            },
+          },
+        },
+        { name: 'errors', component: { class: 'ValidationSummaryComponent' } },
+      ],
+    };
     const { fixture } = await createFormAndWaitForReady(config);
     const nativeEl: HTMLElement = fixture.nativeElement;
-    const button = Array.from(nativeEl.querySelectorAll('button[aria-expanded]')).find(element => element.textContent?.includes('Details'));
+    const button = Array.from(nativeEl.querySelectorAll('button[aria-expanded]')).find(element =>
+      element.textContent?.includes('Details')
+    );
     expect(button?.getAttribute('aria-expanded')).toBe('false');
     nativeEl.querySelector<HTMLAnchorElement>('a[data-validation-summary-id]')?.click();
     await fixture.whenStable();
@@ -37,12 +73,12 @@ describe('ValidationSummaryFieldComponent', () => {
   beforeEach(async () => {
     await createTestbedModule({
       declarations: {
-        "ValidationSummaryFieldComponent": ValidationSummaryFieldComponent,
-        "SimpleInputComponent": SimpleInputComponent,
-        "GroupFieldComponent": GroupFieldComponent,
-        "RepeatableComponent": RepeatableComponent,
-        "RepeatableElementLayoutComponent": RepeatableElementLayoutComponent,
-      }
+        ValidationSummaryFieldComponent: ValidationSummaryFieldComponent,
+        SimpleInputComponent: SimpleInputComponent,
+        GroupFieldComponent: GroupFieldComponent,
+        RepeatableComponent: RepeatableComponent,
+        RepeatableElementLayoutComponent: RepeatableElementLayoutComponent,
+      },
     });
 
     translationService = TestBed.inject(TranslationService as any);
@@ -66,7 +102,9 @@ describe('ValidationSummaryFieldComponent', () => {
     const event = new MouseEvent('click', { cancelable: true });
 
     fixture.componentInstance.onValidationSummaryClick(event, {
-      id: input.id, message: 'Required field', errors: [],
+      id: input.id,
+      message: 'Required field',
+      errors: [],
       lineagePaths: { angularComponents: [], dataModel: [], formConfig: [], layout: [] },
     });
     tick(0);
@@ -85,7 +123,9 @@ describe('ValidationSummaryFieldComponent', () => {
       input.focus();
 
       fixture.componentInstance.onValidationSummaryClick(new MouseEvent('click'), {
-        id: targetId, message: 'Unavailable field', errors: [],
+        id: targetId,
+        message: 'Unavailable field',
+        errors: [],
         lineagePaths: { angularComponents: [], dataModel: [], formConfig: [], layout: [] },
       });
       tick(0);
@@ -115,13 +155,13 @@ describe('ValidationSummaryFieldComponent', () => {
       defaultComponentConfig: {
         defaultComponentCssClasses: 'row',
       },
-      editCssClasses: "redbox-form form",
+      editCssClasses: 'redbox-form form',
       componentDefinitions: [
         {
           name: 'validation_summary_1',
-          component: { class: "ValidationSummaryComponent" }
+          component: { class: 'ValidationSummaryComponent' },
         },
-      ]
+      ],
     };
 
     // act
@@ -140,18 +180,18 @@ describe('ValidationSummaryFieldComponent', () => {
       defaultComponentConfig: {
         defaultComponentCssClasses: 'row',
       },
-      editCssClasses: "redbox-form form",
+      editCssClasses: 'redbox-form form',
       componentDefinitions: [
         {
           name: 'validation_summary_1',
           component: {
-            class: "ValidationSummaryComponent",
+            class: 'ValidationSummaryComponent',
             config: {
-              showWhenValid: true
-            }
-          }
+              showWhenValid: true,
+            },
+          },
         },
-      ]
+      ],
     };
 
     const { fixture } = await createFormAndWaitForReady(formConfig);
@@ -169,7 +209,7 @@ describe('ValidationSummaryFieldComponent', () => {
       defaultComponentConfig: {
         defaultComponentCssClasses: 'row',
       },
-      editCssClasses: "redbox-form form",
+      editCssClasses: 'redbox-form form',
       componentDefinitions: [
         {
           name: 'text_1_event',
@@ -177,20 +217,18 @@ describe('ValidationSummaryFieldComponent', () => {
             class: 'SimpleInputModel',
             config: {
               value: '',
-              validators: [
-                { class: 'required' },
-              ]
-            }
+              validators: [{ class: 'required' }],
+            },
           },
           component: {
-            class: 'SimpleInputComponent'
-          }
+            class: 'SimpleInputComponent',
+          },
         },
         {
           name: 'validation_summary_1',
-          component: { class: "ValidationSummaryComponent" }
+          component: { class: 'ValidationSummaryComponent' },
         },
-      ]
+      ],
     };
 
     // act
@@ -200,7 +238,9 @@ describe('ValidationSummaryFieldComponent', () => {
     const nativeEl: HTMLElement = fixture.nativeElement;
     const el = nativeEl.querySelector('div.alert-danger');
     const link = el?.querySelector('a[data-validation-summary-id="form-item-id-text-1-event"]');
-    const errorItem = el?.querySelector('li[data-validation-error-class="required"][data-validation-error-message="@validator-error-required"]');
+    const errorItem = el?.querySelector(
+      'li[data-validation-error-class="required"][data-validation-error-message="@validator-error-required"]'
+    );
     expect(link).toBeTruthy();
     expect(link?.textContent).toContain('form-item-id-text-1-event');
     expect(errorItem).toBeTruthy();
@@ -211,16 +251,16 @@ describe('ValidationSummaryFieldComponent', () => {
       {
         id: 'form-item-id-text-1-event',
         message: null,
-        errors: [{ class: 'required', message: "@validator-error-required", params: { required: true, actual: '' } }],
+        errors: [{ class: 'required', message: '@validator-error-required', params: { required: true, actual: '' } }],
         lineagePaths: {
           formConfig: ['componentDefinitions', 0],
           dataModel: ['text_1_event'],
           angularComponents: ['text_1_event'],
           angularComponentsJsonPointer: '/text_1_event',
           layout: ['text_1_event-layout'],
-          layoutJsonPointer: '/text_1_event-layout'
-        }
-      }
+          layoutJsonPointer: '/text_1_event-layout',
+        },
+      },
     ]);
   });
 
@@ -233,7 +273,7 @@ describe('ValidationSummaryFieldComponent', () => {
       defaultComponentConfig: {
         defaultComponentCssClasses: 'row',
       },
-      editCssClasses: "redbox-form form",
+      editCssClasses: 'redbox-form form',
       componentDefinitions: [
         {
           name: 'text_1_event',
@@ -241,25 +281,25 @@ describe('ValidationSummaryFieldComponent', () => {
             class: 'SimpleInputModel',
             config: {
               value: '',
-              validators: [
-                { class: 'required' },
-              ]
-            }
+              validators: [{ class: 'required' }],
+            },
           },
           component: {
-            class: 'SimpleInputComponent'
-          }
+            class: 'SimpleInputComponent',
+          },
         },
         {
           name: 'validation_summary_1',
-          component: { class: "ValidationSummaryComponent" }
+          component: { class: 'ValidationSummaryComponent' },
         },
-      ]
+      ],
     };
 
     const { fixture } = await createFormAndWaitForReady(formConfig);
 
-    const link = (fixture.nativeElement as HTMLElement).querySelector('a[data-validation-summary-id="form-item-id-text-1-event"]');
+    const link = (fixture.nativeElement as HTMLElement).querySelector(
+      'a[data-validation-summary-id="form-item-id-text-1-event"]'
+    );
     expect(link?.textContent).toContain('Translated Text Field');
   });
 
@@ -271,22 +311,20 @@ describe('ValidationSummaryFieldComponent', () => {
       defaultComponentConfig: {
         defaultComponentCssClasses: 'row',
       },
-      editCssClasses: "redbox-form form",
+      editCssClasses: 'redbox-form form',
       componentDefinitions: [
         {
           name: 'validation_summary_1',
-          component: { class: "ValidationSummaryComponent" }
+          component: { class: 'ValidationSummaryComponent' },
         },
         {
           name: 'contributor_dmp_permissions',
           model: {
             class: 'RepeatableModel',
             config: {
-              value: [
-                { name: 'Existing User', email: 'existing@example.edu', role: 'View&Edit' }
-              ],
-              validators: [{ class: 'required' }]
-            }
+              value: [{ name: 'Existing User', email: 'existing@example.edu', role: 'View&Edit' }],
+              validators: [{ class: 'required' }],
+            },
           },
           component: {
             class: 'RepeatableComponent',
@@ -295,22 +333,22 @@ describe('ValidationSummaryFieldComponent', () => {
                 name: '',
                 model: {
                   class: 'SimpleInputModel',
-                  config: {}
+                  config: {},
                 },
                 component: {
-                  class: 'SimpleInputComponent'
-                }
-              }
-            }
+                  class: 'SimpleInputComponent',
+                },
+              },
+            },
           },
           layout: {
             class: 'DefaultLayout',
             config: {
-              label: '@dmpt-user-permissions-tab-dmp-permissions'
-            }
-          }
+              label: '@dmpt-user-permissions-tab-dmp-permissions',
+            },
+          },
         },
-      ]
+      ],
     };
 
     const { fixture } = await createFormAndWaitForReady(formConfig);
@@ -319,8 +357,10 @@ describe('ValidationSummaryFieldComponent', () => {
 
     const validationSummary = fixture.componentInstance.componentDefArr[0].component as ValidationSummaryFieldComponent;
     const summaryErrors = await validationSummary.allValidationErrorsDisplay();
-    expect(summaryErrors.map((summary) => summary.id)).not.toContain('form-item-id-contributor-dmp-permissions');
-    expect(fixture.nativeElement.querySelector('[data-validation-summary-id="form-item-id-contributor-dmp-permissions"]')).toBeNull();
+    expect(summaryErrors.map(summary => summary.id)).not.toContain('form-item-id-contributor-dmp-permissions');
+    expect(
+      fixture.nativeElement.querySelector('[data-validation-summary-id="form-item-id-contributor-dmp-permissions"]')
+    ).toBeNull();
   });
 
   it('should remove a validation summary item when the field becomes valid while the form remains invalid', async () => {
@@ -331,7 +371,7 @@ describe('ValidationSummaryFieldComponent', () => {
       defaultComponentConfig: {
         defaultComponentCssClasses: 'row',
       },
-      editCssClasses: "redbox-form form",
+      editCssClasses: 'redbox-form form',
       componentDefinitions: [
         {
           name: 'text_1_event',
@@ -339,14 +379,12 @@ describe('ValidationSummaryFieldComponent', () => {
             class: 'SimpleInputModel',
             config: {
               value: '',
-              validators: [
-                { class: 'required' },
-              ]
-            }
+              validators: [{ class: 'required' }],
+            },
           },
           component: {
-            class: 'SimpleInputComponent'
-          }
+            class: 'SimpleInputComponent',
+          },
         },
         {
           name: 'text_2_event',
@@ -354,27 +392,25 @@ describe('ValidationSummaryFieldComponent', () => {
             class: 'SimpleInputModel',
             config: {
               value: '',
-              validators: [
-                { class: 'required' },
-              ]
-            }
+              validators: [{ class: 'required' }],
+            },
           },
           component: {
-            class: 'SimpleInputComponent'
-          }
+            class: 'SimpleInputComponent',
+          },
         },
         {
           name: 'validation_summary_1',
-          component: { class: "ValidationSummaryComponent" }
+          component: { class: 'ValidationSummaryComponent' },
         },
-      ]
+      ],
     };
 
     const { fixture, formComponent } = await createFormAndWaitForReady(formConfig);
     const validationSummary = fixture.componentInstance.componentDefArr[2].component as ValidationSummaryFieldComponent;
     const initialSummaryErrors = await validationSummary.allValidationErrorsDisplay();
-    expect(initialSummaryErrors.map((summary) => summary.id)).toContain('form-item-id-text-1-event');
-    expect(initialSummaryErrors.map((summary) => summary.id)).toContain('form-item-id-text-2-event');
+    expect(initialSummaryErrors.map(summary => summary.id)).toContain('form-item-id-text-1-event');
+    expect(initialSummaryErrors.map(summary => summary.id)).toContain('form-item-id-text-2-event');
 
     formComponent.form?.get('text_1_event')?.setValue('Valid project name');
     await fixture.whenStable();
@@ -382,8 +418,8 @@ describe('ValidationSummaryFieldComponent', () => {
 
     const updatedSummaryErrors = await validationSummary.allValidationErrorsDisplay();
     expect(formComponent.form?.status).toBe('INVALID');
-    expect(updatedSummaryErrors.map((summary) => summary.id)).not.toContain('form-item-id-text-1-event');
-    expect(updatedSummaryErrors.map((summary) => summary.id)).toContain('form-item-id-text-2-event');
+    expect(updatedSummaryErrors.map(summary => summary.id)).not.toContain('form-item-id-text-1-event');
+    expect(updatedSummaryErrors.map(summary => summary.id)).toContain('form-item-id-text-2-event');
   });
 
   it('should produce unique error track keys across summaries for matching errors', async () => {
@@ -395,7 +431,7 @@ describe('ValidationSummaryFieldComponent', () => {
       defaultComponentConfig: {
         defaultComponentCssClasses: 'row',
       },
-      editCssClasses: "redbox-form form",
+      editCssClasses: 'redbox-form form',
       componentDefinitions: [
         {
           name: 'text_1_event',
@@ -403,14 +439,12 @@ describe('ValidationSummaryFieldComponent', () => {
             class: 'SimpleInputModel',
             config: {
               value: '',
-              validators: [
-                { class: 'required' },
-              ]
-            }
+              validators: [{ class: 'required' }],
+            },
           },
           component: {
-            class: 'SimpleInputComponent'
-          }
+            class: 'SimpleInputComponent',
+          },
         },
         {
           name: 'text_2_event',
@@ -418,20 +452,18 @@ describe('ValidationSummaryFieldComponent', () => {
             class: 'SimpleInputModel',
             config: {
               value: '',
-              validators: [
-                { class: 'required' },
-              ]
-            }
+              validators: [{ class: 'required' }],
+            },
           },
           component: {
-            class: 'SimpleInputComponent'
-          }
+            class: 'SimpleInputComponent',
+          },
         },
         {
           name: 'validation_summary_1',
-          component: { class: "ValidationSummaryComponent" }
+          component: { class: 'ValidationSummaryComponent' },
         },
-      ]
+      ],
     };
 
     // act
@@ -459,7 +491,7 @@ describe('ValidationSummaryFieldComponent', () => {
       defaultComponentConfig: {
         defaultComponentCssClasses: 'row',
       },
-      editCssClasses: "redbox-form form",
+      editCssClasses: 'redbox-form form',
       componentDefinitions: [
         {
           name: 'text_1_event',
@@ -467,25 +499,27 @@ describe('ValidationSummaryFieldComponent', () => {
             class: 'SimpleInputModel',
             config: {
               value: '',
-              validators: [{ class: 'required' }]
-            }
+              validators: [{ class: 'required' }],
+            },
           },
           component: {
-            class: 'SimpleInputComponent'
-          }
+            class: 'SimpleInputComponent',
+          },
         },
         {
           name: 'validation_summary_1',
-          component: { class: "ValidationSummaryComponent" }
+          component: { class: 'ValidationSummaryComponent' },
         },
-      ]
+      ],
     };
 
     const eventBus = TestBed.inject(FormComponentEventBus);
     const publishSpy = spyOn(eventBus, 'publish').and.callThrough();
     const { fixture, formComponent } = await createFormAndWaitForReady(formConfig);
     const nativeEl: HTMLElement = fixture.nativeElement;
-    const link = nativeEl.querySelector('a[data-validation-summary-id="form-item-id-text-1-event"]') as HTMLAnchorElement | null;
+    const link = nativeEl.querySelector(
+      'a[data-validation-summary-id="form-item-id-text-1-event"]'
+    ) as HTMLAnchorElement | null;
     const input = nativeEl.querySelector<HTMLInputElement>('input')!;
     const focusSpy = spyOn(input, 'focus').and.callThrough();
 
@@ -493,9 +527,10 @@ describe('ValidationSummaryFieldComponent', () => {
     link?.click();
 
     expect(publishSpy).toHaveBeenCalled();
-    const focusRequest = publishSpy.calls.allArgs()
+    const focusRequest = publishSpy.calls
+      .allArgs()
       .map(args => args[0] as any)
-      .find((event) => event.type === FormComponentEventType.FIELD_FOCUS_REQUEST);
+      .find(event => event.type === FormComponentEventType.FIELD_FOCUS_REQUEST);
     expect(focusRequest).toBeTruthy();
     expect(focusRequest.fieldId).toBe('form-item-id-text-1-event');
     expect(focusRequest.targetElementId).toBe('form-item-id-text-1-event');
@@ -517,7 +552,7 @@ describe('ValidationSummaryFieldComponent', () => {
       defaultComponentConfig: {
         defaultComponentCssClasses: 'row',
       },
-      editCssClasses: "redbox-form form",
+      editCssClasses: 'redbox-form form',
       componentDefinitions: [
         {
           name: 'main_tab',
@@ -537,16 +572,16 @@ describe('ValidationSummaryFieldComponent', () => {
                           model: {
                             class: 'SimpleInputModel',
                             config: {
-                              value: 'Tab one'
-                            }
+                              value: 'Tab one',
+                            },
                           },
                           component: {
-                            class: 'SimpleInputComponent'
-                          }
-                        }
-                      ]
-                    }
-                  }
+                            class: 'SimpleInputComponent',
+                          },
+                        },
+                      ],
+                    },
+                  },
                 },
                 {
                   name: 'tab2',
@@ -561,31 +596,29 @@ describe('ValidationSummaryFieldComponent', () => {
                             class: 'SimpleInputModel',
                             config: {
                               value: '',
-                              validators: [
-                                { class: 'required' },
-                              ]
-                            }
+                              validators: [{ class: 'required' }],
+                            },
                           },
                           component: {
-                            class: 'SimpleInputComponent'
-                          }
-                        }
-                      ]
-                    }
-                  }
-                }
-              ]
-            }
+                            class: 'SimpleInputComponent',
+                          },
+                        },
+                      ],
+                    },
+                  },
+                },
+              ],
+            },
           },
           layout: {
-            class: 'TabLayout'
-          }
+            class: 'TabLayout',
+          },
         },
         {
           name: 'validation_summary_1',
-          component: { class: "ValidationSummaryComponent" }
+          component: { class: 'ValidationSummaryComponent' },
         },
-      ]
+      ],
     };
 
     // act
@@ -594,11 +627,13 @@ describe('ValidationSummaryFieldComponent', () => {
     const mainTab = fixture.componentInstance.componentDefArr[0].component as TabComponent;
     expect(mainTab.activeTabId).toBe('tab1');
 
-    const link = nativeEl.querySelector('a[data-validation-summary-id="form-item-id-textfield-2"]') as HTMLAnchorElement | null;
+    const link = nativeEl.querySelector(
+      'a[data-validation-summary-id="form-item-id-textfield-2"]'
+    ) as HTMLAnchorElement | null;
     expect(link).toBeTruthy();
     link?.click();
     await fixture.whenStable();
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise(resolve => setTimeout(resolve, 0));
 
     // assert
     expect(mainTab.activeTabId).toBe('tab2');
@@ -615,7 +650,7 @@ describe('ValidationSummaryFieldComponent', () => {
       defaultComponentConfig: {
         defaultComponentCssClasses: 'row',
       },
-      editCssClasses: "redbox-form form",
+      editCssClasses: 'redbox-form form',
       componentDefinitions: [
         {
           name: 'main_tab',
@@ -635,16 +670,16 @@ describe('ValidationSummaryFieldComponent', () => {
                           model: {
                             class: 'SimpleInputModel',
                             config: {
-                              value: 'Tab one'
-                            }
+                              value: 'Tab one',
+                            },
                           },
                           component: {
-                            class: 'SimpleInputComponent'
-                          }
-                        }
-                      ]
-                    }
-                  }
+                            class: 'SimpleInputComponent',
+                          },
+                        },
+                      ],
+                    },
+                  },
                 },
                 {
                   name: 'tab2',
@@ -658,8 +693,8 @@ describe('ValidationSummaryFieldComponent', () => {
                           model: {
                             class: 'RepeatableModel',
                             config: {
-                              value: ['']
-                            }
+                              value: [''],
+                            },
                           },
                           component: {
                             class: 'RepeatableComponent',
@@ -670,38 +705,38 @@ describe('ValidationSummaryFieldComponent', () => {
                                   class: 'SimpleInputModel',
                                   config: {
                                     value: '',
-                                    validators: [{ class: 'required' }]
-                                  }
+                                    validators: [{ class: 'required' }],
+                                  },
                                 },
                                 component: {
-                                  class: 'SimpleInputComponent'
-                                }
-                              }
-                            }
+                                  class: 'SimpleInputComponent',
+                                },
+                              },
+                            },
                           },
                           layout: {
                             class: 'DefaultLayout',
                             config: {
-                              label: 'Repeatable TextField with default wrapper defined'
-                            }
-                          }
-                        }
-                      ]
-                    }
-                  }
-                }
-              ]
-            }
+                              label: 'Repeatable TextField with default wrapper defined',
+                            },
+                          },
+                        },
+                      ],
+                    },
+                  },
+                },
+              ],
+            },
           },
           layout: {
-            class: 'TabLayout'
-          }
+            class: 'TabLayout',
+          },
         },
         {
           name: 'validation_summary_1',
-          component: { class: "ValidationSummaryComponent" }
+          component: { class: 'ValidationSummaryComponent' },
         },
-      ]
+      ],
     };
 
     const { fixture } = await createFormAndWaitForReady(formConfig);
@@ -709,11 +744,13 @@ describe('ValidationSummaryFieldComponent', () => {
     const mainTab = fixture.componentInstance.componentDefArr[0].component as TabComponent;
     expect(mainTab.activeTabId).toBe('tab1');
 
-    const link = nativeEl.querySelector('a[data-validation-summary-id^="form-item-id-repeatable-textfield-1-"]') as HTMLAnchorElement | null;
+    const link = nativeEl.querySelector(
+      'a[data-validation-summary-id^="form-item-id-repeatable-textfield-1-"]'
+    ) as HTMLAnchorElement | null;
     expect(link).toBeTruthy();
     link?.click();
     await fixture.whenStable();
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise(resolve => setTimeout(resolve, 0));
 
     expect(mainTab.activeTabId).toBe('tab2');
     const repeatableInput = nativeEl.querySelector('#tab2-tab-content input[type="text"]') as HTMLInputElement | null;
@@ -729,7 +766,7 @@ describe('ValidationSummaryFieldComponent', () => {
       defaultComponentConfig: {
         defaultComponentCssClasses: 'row',
       },
-      editCssClasses: "redbox-form form",
+      editCssClasses: 'redbox-form form',
       componentDefinitions: [
         {
           name: 'group_1_component',
@@ -761,22 +798,22 @@ describe('ValidationSummaryFieldComponent', () => {
                     class: 'SimpleInputModel',
                     config: {
                       value: '',
-                      validators: [{ class: 'required' }]
-                    }
+                      validators: [{ class: 'required' }],
+                    },
                   },
                   component: {
-                    class: 'SimpleInputComponent'
-                  }
+                    class: 'SimpleInputComponent',
+                  },
                 },
-              ]
-            }
-          }
+              ],
+            },
+          },
         },
         {
           name: 'validation_summary_1',
-          component: { class: "ValidationSummaryComponent" }
+          component: { class: 'ValidationSummaryComponent' },
         },
-      ]
+      ],
     };
 
     const { fixture } = await createFormAndWaitForReady(formConfig);
@@ -794,7 +831,7 @@ describe('ValidationSummaryFieldComponent', () => {
       defaultComponentConfig: {
         defaultComponentCssClasses: 'row',
       },
-      editCssClasses: "redbox-form form",
+      editCssClasses: 'redbox-form form',
       componentDefinitions: [
         {
           name: 'group_1_component',
@@ -835,23 +872,23 @@ describe('ValidationSummaryFieldComponent', () => {
                             config: {
                               value: '',
                               validators: [{ class: 'required' }],
-                            }
+                            },
                           },
-                          component: { class: 'SimpleInputComponent' }
+                          component: { class: 'SimpleInputComponent' },
                         },
-                      ]
-                    }
-                  }
+                      ],
+                    },
+                  },
                 },
-              ]
-            }
-          }
+              ],
+            },
+          },
         },
         {
           name: 'validation_summary_1',
-          component: { class: "ValidationSummaryComponent" }
+          component: { class: 'ValidationSummaryComponent' },
         },
-      ]
+      ],
     };
 
     const { fixture } = await createFormAndWaitForReady(formConfig);
@@ -872,7 +909,7 @@ describe('ValidationSummaryFieldComponent', () => {
               name: 'project_tab',
               layout: {
                 class: 'TabContentLayout',
-                config: { buttonLabel: 'Project' }
+                config: { buttonLabel: 'Project' },
               },
               component: {
                 class: 'TabContentComponent',
@@ -882,25 +919,25 @@ describe('ValidationSummaryFieldComponent', () => {
                       name: 'project_name',
                       layout: {
                         class: 'DefaultLayout',
-                        config: { label: 'Project name' }
+                        config: { label: 'Project name' },
                       },
                       model: {
                         class: 'SimpleInputModel',
                         config: {
                           value: '',
-                          validators: [{ class: 'required' }]
-                        }
+                          validators: [{ class: 'required' }],
+                        },
                       },
-                      component: { class: 'SimpleInputComponent' }
+                      component: { class: 'SimpleInputComponent' },
                     },
-                  ]
-                }
-              }
-            }
-          ]
-        }
+                  ],
+                },
+              },
+            },
+          ],
+        },
       },
-      layout: { class: 'TabLayout' }
+      layout: { class: 'TabLayout' },
     });
 
     const formConfigWithoutTabLabel: FormConfigFrame = {
@@ -908,14 +945,14 @@ describe('ValidationSummaryFieldComponent', () => {
       debugValue: true,
       domElementType: 'form',
       defaultComponentConfig: { defaultComponentCssClasses: 'row' },
-      editCssClasses: "redbox-form form",
+      editCssClasses: 'redbox-form form',
       componentDefinitions: [
         createTabComponentDefinition(),
         {
           name: 'validation_summary_1',
-          component: { class: "ValidationSummaryComponent" }
+          component: { class: 'ValidationSummaryComponent' },
         },
-      ]
+      ],
     };
 
     const formConfigWithTabLabel: FormConfigFrame = {
@@ -925,20 +962,24 @@ describe('ValidationSummaryFieldComponent', () => {
         {
           name: 'validation_summary_1',
           component: {
-            class: "ValidationSummaryComponent",
-            config: { includeTabLabel: true } as any
-          }
+            class: 'ValidationSummaryComponent',
+            config: { includeTabLabel: true } as any,
+          },
         },
-      ]
+      ],
     };
 
     const { fixture: fixtureWithoutTabLabel } = await createFormAndWaitForReady(formConfigWithoutTabLabel);
     const { fixture: fixtureWithTabLabel } = await createFormAndWaitForReady(formConfigWithTabLabel);
 
-    const linkWithoutTabLabel = (fixtureWithoutTabLabel.nativeElement as HTMLElement).querySelector('.validation-summary-item a');
+    const linkWithoutTabLabel = (fixtureWithoutTabLabel.nativeElement as HTMLElement).querySelector(
+      '.validation-summary-item a'
+    );
     expect(linkWithoutTabLabel?.textContent?.trim()).toBe('Project name');
 
-    const linkWithTabLabel = (fixtureWithTabLabel.nativeElement as HTMLElement).querySelector('.validation-summary-item a');
+    const linkWithTabLabel = (fixtureWithTabLabel.nativeElement as HTMLElement).querySelector(
+      '.validation-summary-item a'
+    );
     expect(linkWithTabLabel?.textContent?.trim()).toBe('Project - Project name');
   });
 
@@ -950,7 +991,7 @@ describe('ValidationSummaryFieldComponent', () => {
       defaultComponentConfig: {
         defaultComponentCssClasses: 'row',
       },
-      editCssClasses: "redbox-form form",
+      editCssClasses: 'redbox-form form',
       componentDefinitions: [
         {
           name: 'repeatable_textfield_1',
@@ -997,9 +1038,9 @@ describe('ValidationSummaryFieldComponent', () => {
         },
         {
           name: 'validation_summary_1',
-          component: { class: "ValidationSummaryComponent" }
+          component: { class: 'ValidationSummaryComponent' },
         },
-      ]
+      ],
     };
 
     const { fixture } = await createFormAndWaitForReady(formConfig);
@@ -1017,16 +1058,16 @@ describe('ValidationSummaryFieldComponent', () => {
       defaultComponentConfig: {
         defaultComponentCssClasses: 'row',
       },
-      editCssClasses: "redbox-form form",
-      validators : [
+      editCssClasses: 'redbox-form form',
+      validators: [
         {
           class: 'pattern',
-          config: {pattern: '[0-9]+', description: "must be a number"},
+          config: { pattern: '[0-9]+', description: 'must be a number' },
         },
         {
           class: 'different-values',
-          config: {controlNames: ['text_1_event', 'text_2_event']},
-          targetField: {formConfig: ['componentDefinitions', 0]},
+          config: { controlNames: ['text_1_event', 'text_2_event'] },
+          targetField: { formConfig: ['componentDefinitions', 0] },
         },
       ],
       componentDefinitions: [
@@ -1034,23 +1075,23 @@ describe('ValidationSummaryFieldComponent', () => {
           name: 'text_1_event',
           model: {
             class: 'SimpleInputModel',
-            config: {value: ''},
+            config: { value: '' },
           },
-          component: {class: 'SimpleInputComponent'}
+          component: { class: 'SimpleInputComponent' },
         },
         {
           name: 'text_2_event',
           model: {
             class: 'SimpleInputModel',
-            config: {value: '', validators: [{class: 'required'}]},
+            config: { value: '', validators: [{ class: 'required' }] },
           },
-          component: {class: 'SimpleInputComponent'}
+          component: { class: 'SimpleInputComponent' },
         },
         {
           name: 'validation_summary_1',
-          component: { class: "ValidationSummaryComponent" }
+          component: { class: 'ValidationSummaryComponent' },
         },
-      ]
+      ],
     };
     const { fixture, formComponent } = await createFormAndWaitForReady(formConfig);
 
@@ -1067,15 +1108,17 @@ describe('ValidationSummaryFieldComponent', () => {
     expect(await summaryComponent.allValidationErrorsDisplay()).toEqual([
       {
         id: null,
-        message:  '@validator-error-form-level',
+        message: '@validator-error-form-level',
         errors: [
           {
-            class: 'pattern', message: '@validator-error-pattern', params: {
+            class: 'pattern',
+            message: '@validator-error-pattern',
+            params: {
               requiredPattern: '^[0-9]+$',
               description: 'must be a number',
               actual: '[object Object]',
             },
-          }
+          },
         ],
         lineagePaths: {
           formConfig: [],
@@ -1083,32 +1126,37 @@ describe('ValidationSummaryFieldComponent', () => {
           angularComponents: [],
           layout: [],
           angularComponentsJsonPointer: '',
-          layoutJsonPointer: ''
-        }
+          layoutJsonPointer: '',
+        },
       },
       {
         id: 'form-item-id-text-2-event',
         message: null,
-        errors: [{class: 'required', message: '@validator-error-required', params: {required: true, actual: ''}}],
+        errors: [{ class: 'required', message: '@validator-error-required', params: { required: true, actual: '' } }],
         lineagePaths: {
           formConfig: ['componentDefinitions', 1],
           dataModel: ['text_2_event'],
           angularComponents: ['text_2_event'],
           layout: ['text_2_event-layout'],
           angularComponentsJsonPointer: '/text_2_event',
-          layoutJsonPointer: '/text_2_event-layout'
-        }
+          layoutJsonPointer: '/text_2_event-layout',
+        },
       },
       {
         id: 'form-item-id-text-1-event',
         message: null,
         errors: [
           {
-            class: 'different-values', message: '@validator-error-different-values', params: {
-              controlNames: ['text_1_event', 'text_2_event'], controlCount: 2, valueCount: 1, values: ['']
+            class: 'different-values',
+            message: '@validator-error-different-values',
+            params: {
+              controlNames: ['text_1_event', 'text_2_event'],
+              controlCount: 2,
+              valueCount: 1,
+              values: [''],
             },
-            targetField: {formConfig: ['componentDefinitions', 0]},
-          }
+            targetField: { formConfig: ['componentDefinitions', 0] },
+          },
         ],
         lineagePaths: {
           formConfig: ['componentDefinitions', 0],
@@ -1116,8 +1164,8 @@ describe('ValidationSummaryFieldComponent', () => {
           angularComponents: ['text_1_event'],
           layout: ['text_1_event-layout'],
           angularComponentsJsonPointer: '/text_1_event',
-          layoutJsonPointer: '/text_1_event-layout'
-        }
+          layoutJsonPointer: '/text_1_event-layout',
+        },
       },
     ]);
 

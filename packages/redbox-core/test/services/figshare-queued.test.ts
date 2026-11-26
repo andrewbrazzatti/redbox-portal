@@ -326,8 +326,9 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
       await persistence.initializeFigsharePersistence(owner!);
       store = persistence.getFigshareSyncRepository(owner!);
     }
-    repositoryStub = stubModule(require('../../src/persistence/figshare/runtime'), 'getFigshareSyncRepository')
-      .returns(store);
+    repositoryStub = stubModule(require('../../src/persistence/figshare/runtime'), 'getFigshareSyncRepository').returns(
+      store
+    );
     articles = [];
     requests = [];
     createFailure = undefined;
@@ -697,15 +698,13 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
   });
   it('imports beyond paused brands and isolates invalid configuration before delivering due work', async () => {
     const source = await seed();
-    await db
-      .collection('records')
-      .insertMany(
-        Array.from({ length: 100 }, (_, i) => ({
-          ...source,
-          redboxOid: `paused-${String(i).padStart(3, '0')}`,
-          metaMetadata: { ...source.metaMetadata, brandId: 'paused' },
-        }))
-      );
+    await db.collection('records').insertMany(
+      Array.from({ length: 100 }, (_, i) => ({
+        ...source,
+        redboxOid: `paused-${String(i).padStart(3, '0')}`,
+        metaMetadata: { ...source.metaMetadata, brandId: 'paused' },
+      }))
+    );
     await db
       .collection('records')
       .insertOne({ ...source, redboxOid: 'bad-config', metaMetadata: { ...source.metaMetadata, brandId: 'bad' } });
@@ -744,15 +743,13 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
   it('dispatches eligible work queued behind more than a page of paused due records', async () => {
     const source = await seed();
     await importRecordIntent(store, source);
-    await db
-      .collection('records')
-      .insertMany(
-        Array.from({ length: 120 }, (_, i) => ({
-          ...source,
-          redboxOid: `bad-${String(i).padStart(3, '0')}`,
-          metaMetadata: { ...source.metaMetadata, brandId: 'bad' },
-        }))
-      );
+    await db.collection('records').insertMany(
+      Array.from({ length: 120 }, (_, i) => ({
+        ...source,
+        redboxOid: `bad-${String(i).padStart(3, '0')}`,
+        metaMetadata: { ...source.metaMetadata, brandId: 'bad' },
+      }))
+    );
     for (let i = 0; i < 120; i++) {
       const oid = `bad-${String(i).padStart(3, '0')}`;
       await store.initialise(oid, 'bad');
@@ -1428,18 +1425,16 @@ mongoDescribe('Figshare durable worker against Mongo and controlled HTTP', funct
   it('completes publication observation after a failed save abandons its only intent', async () => {
     await run();
     Object.assign(articles[0], { is_public: true, published_date: '2026-01-01', version: 2 });
-    await db
-      .collection('records')
-      .updateOne(
-        { redboxOid: 'record-1' },
-        {
-          $set: {
-            'figshareSyncIntent.generation': 2,
-            'figshareSyncIntent.pending': true,
-            'figshareSyncIntent.readiness': 'abandoned',
-          },
-        }
-      );
+    await db.collection('records').updateOne(
+      { redboxOid: 'record-1' },
+      {
+        $set: {
+          'figshareSyncIntent.generation': 2,
+          'figshareSyncIntent.pending': true,
+          'figshareSyncIntent.readiness': 'abandoned',
+        },
+      }
+    );
     await store.change('record-1', (s: FigshareSyncModel) => {
       s.work.observe.dueAt = Date.now() - 1;
     });

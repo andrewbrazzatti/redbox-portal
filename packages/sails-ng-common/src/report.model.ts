@@ -1,4 +1,4 @@
-import {RecordPageDto, RecordPropViewMetaDto} from "./record.model.js";
+import { RecordPageDto, RecordPropViewMetaDto } from './record.model.js';
 
 export interface ReportFilterDto {
   type: string;
@@ -14,9 +14,9 @@ export class ReportDto {
   filter: ReportFilterDto[];
   columns: RecordPropViewMetaDto[];
   constructor() {
-    this.title = "";
-    this.name = "";
-    this.solrQuery = "";
+    this.title = '';
+    this.name = '';
+    this.solrQuery = '';
     this.filter = [];
     this.columns = [];
   }

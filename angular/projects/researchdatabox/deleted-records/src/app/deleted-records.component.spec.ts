@@ -2,7 +2,9 @@ import { LOCALE_ID, inject as inject_1, provideAppInitializer, provideZonelessCh
 import { TestBed } from '@angular/core/testing';
 import { APP_BASE_HREF } from '@angular/common';
 import {
-  RedboxPortalCoreServicesModule, RedboxPortalRecordsModule, RedboxPortalRecordTableModule,
+  RedboxPortalCoreServicesModule,
+  RedboxPortalRecordsModule,
+  RedboxPortalRecordTableModule,
   UtilityService,
   LoggerService,
   TranslationService,
@@ -11,13 +13,13 @@ import {
   getStubTranslationService,
   getStubRecordService,
   RecordService,
-  RecordResponseTable
+  RecordResponseTable,
 } from '@researchdatabox/portal-ng-common';
 import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
-import { FormsModule } from "@angular/forms";
+import { FormsModule } from '@angular/forms';
 import { PaginationModule } from 'ngx-bootstrap/pagination';
 import { DeletedRecordsComponent } from './deleted-records.component';
-import { ModalModule } from "ngx-bootstrap/modal";
+import { ModalModule } from 'ngx-bootstrap/modal';
 
 describe('DeletedRecordsComponent', () => {
   let configService: any;
@@ -47,7 +49,7 @@ describe('DeletedRecordsComponent', () => {
         },
       ],
       noItems: 2,
-      totalItems: 2
+      totalItems: 2,
     };
     mockData = {
       deletedRecords: mockDeletedRecords,
@@ -63,42 +65,42 @@ describe('DeletedRecordsComponent', () => {
           packageType: 'dataRecord',
           searchFilters: [],
           searchable: false,
-        }
-      ]
+        },
+      ],
     };
     recordService = getStubRecordService(mockData);
     const testModule = await TestBed.configureTestingModule({
-      declarations: [
-        DeletedRecordsComponent,
-      ],
+      declarations: [DeletedRecordsComponent],
       imports: [
         FormsModule,
         BsDatepickerModule,
         PaginationModule,
         ModalModule,
-        RedboxPortalCoreServicesModule, RedboxPortalRecordsModule, RedboxPortalRecordTableModule
+        RedboxPortalCoreServicesModule,
+        RedboxPortalRecordsModule,
+        RedboxPortalRecordTableModule,
       ],
       providers: [
         provideZonelessChangeDetection(),
         {
           provide: APP_BASE_HREF,
-          useValue: 'base'
+          useValue: 'base',
         },
         LoggerService,
         UtilityService,
         {
           provide: TranslationService,
-          useValue: translationService
+          useValue: translationService,
         },
         {
           provide: ConfigService,
-          useValue: configService
+          useValue: configService,
         },
         {
           provide: RecordService,
-          useValue: recordService
-        }
-      ]
+          useValue: recordService,
+        },
+      ],
     });
     await testModule.compileComponents();
   });
@@ -120,7 +122,7 @@ describe('DeletedRecordsComponent', () => {
     await fixture.whenStable();
     expect(app.deletedRecordsResult.total).toEqual(2);
 
-    recordService.getDeletedRecords = async function(
+    recordService.getDeletedRecords = async function (
       recordType: string,
       state: string,
       pageNumber: number,
@@ -130,7 +132,7 @@ describe('DeletedRecordsComponent', () => {
       filterString: string = '',
       filterMode: string = '',
       secondarySort: string = ''
-      ){
+    ) {
       mockData.deletedRecords.items = mockData.deletedRecords.items.filter((item: any) => {
         if (recordType && !item.title.startsWith(recordType)) {
           console.debug(`item filtered out:
@@ -139,8 +141,12 @@ describe('DeletedRecordsComponent', () => {
         }
         console.info('filterFields', filterFields, filterFields.split(','));
         console.info('filterString', filterString, item.title);
-        if (filterFields && filterFields.split(',').includes('deletedRecordMetadata.metadata.title') &&
-          filterString && !item.title.includes(filterString)) {
+        if (
+          filterFields &&
+          filterFields.split(',').includes('deletedRecordMetadata.metadata.title') &&
+          filterString &&
+          !item.title.includes(filterString)
+        ) {
           console.debug(`item filtered out:
           filterFields does not include 'title' '${filterFields.split(',')}' or
           item title '${item.title}' does not contain filterString '${filterString}'`);
@@ -151,7 +157,7 @@ describe('DeletedRecordsComponent', () => {
       mockData.deletedRecords.noItems = mockData.deletedRecords.items.length;
       mockData.deletedRecords.totalItems = mockData.deletedRecords.items.length;
       return mockData.deletedRecords;
-    }
+    };
 
     // apply filter
     app.filterParams['title'] = 'record 1';
@@ -169,7 +175,7 @@ describe('DeletedRecordsComponent', () => {
     await fixture.whenStable();
 
     const requestedSorts: string[] = [];
-    recordService.getDeletedRecords = async function(
+    recordService.getDeletedRecords = async function (
       recordType: string,
       state: string,
       pageNumber: number,
@@ -236,7 +242,7 @@ describe('DeletedRecordsComponent', () => {
     };
 
     // trigger restore
-    await app.recordTableAction(undefined, {oid: 'rdmp-record-1', revision: 4}, 'restore');
+    await app.recordTableAction(undefined, { oid: 'rdmp-record-1', revision: 4 }, 'restore');
     expect(selectedRevision).toBe(4);
     expect(app.deletedRecordsResult.total).toEqual(1);
     await fixture.whenStable();
@@ -267,7 +273,7 @@ describe('DeletedRecordsComponent', () => {
     };
 
     // trigger destroy
-    await app.recordTableAction(undefined, {oid: 'rdmp-record-1', revision: 4}, 'destroy');
+    await app.recordTableAction(undefined, { oid: 'rdmp-record-1', revision: 4 }, 'destroy');
     expect(app.isDestroyRecordModalShown).toEqual(true);
     expect(app.currentDestroyRecordModalOid).toEqual('rdmp-record-1');
 

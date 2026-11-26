@@ -10,10 +10,13 @@ describe('AdminFigshareVocabularyComponent', () => {
   beforeEach(() => {
     const injector = Injector.create({
       providers: [
-        { provide: ChangeDetectorRef, useValue: jasmine.createSpyObj<ChangeDetectorRef>('ChangeDetectorRef', ['detectChanges']) },
+        {
+          provide: ChangeDetectorRef,
+          useValue: jasmine.createSpyObj<ChangeDetectorRef>('ChangeDetectorRef', ['detectChanges']),
+        },
         { provide: NgZone, useValue: jasmine.createSpyObj<NgZone>('NgZone', ['run']) },
-        { provide: ApplicationRef, useValue: jasmine.createSpyObj<ApplicationRef>('ApplicationRef', ['tick']) }
-      ]
+        { provide: ApplicationRef, useValue: jasmine.createSpyObj<ApplicationRef>('ApplicationRef', ['tick']) },
+      ],
     });
     const logger = jasmine.createSpyObj<LoggerService>('LoggerService', ['error']);
     const translations = jasmine.createSpyObj<TranslationService>('TranslationService', ['waitForInit', 't']);
@@ -30,12 +33,9 @@ describe('AdminFigshareVocabularyComponent', () => {
       'listCrosswalks',
       'listSyncRuns',
       'listLocalVocabularies',
-      'discoverTaxonomies'
+      'discoverTaxonomies',
     ]);
-    component = runInInjectionContext(
-      injector,
-      () => new AdminFigshareVocabularyComponent(logger, translations, api)
-    );
+    component = runInInjectionContext(injector, () => new AdminFigshareVocabularyComponent(logger, translations, api));
   });
 
   it('summarises sources, approved crosswalks, and historical warnings', () => {
@@ -52,8 +52,8 @@ describe('AdminFigshareVocabularyComponent', () => {
         archived: false,
         mirroredCount: 10,
         historicalCount: 2,
-        crosswalkCount: 1
-      }
+        crosswalkCount: 1,
+      },
     ];
     component.crosswalks = [
       {
@@ -70,7 +70,7 @@ describe('AdminFigshareVocabularyComponent', () => {
         taxonomyId: '1',
         approvedMappingCount: 5,
         workingMappingCount: 5,
-        historicalTargetCount: 0
+        historicalTargetCount: 0,
       },
       {
         id: 'crosswalk-2',
@@ -86,8 +86,8 @@ describe('AdminFigshareVocabularyComponent', () => {
         taxonomyId: '1',
         approvedMappingCount: 0,
         workingMappingCount: 2,
-        historicalTargetCount: 0
-      }
+        historicalTargetCount: 0,
+      },
     ];
 
     expect(component.totalSources).toBe(3);
@@ -97,7 +97,7 @@ describe('AdminFigshareVocabularyComponent', () => {
 
   it('starts an import after loading editable local vocabularies', async () => {
     api.listLocalVocabularies.and.resolveTo([
-      { id: 'local-1', name: 'Local taxonomy', slug: 'local-taxonomy', source: 'local' }
+      { id: 'local-1', name: 'Local taxonomy', slug: 'local-taxonomy', source: 'local' },
     ]);
 
     await component.startImport();
@@ -120,7 +120,7 @@ describe('AdminFigshareVocabularyComponent', () => {
   it('explains when ReDBox cannot be reached without exposing transport details', async () => {
     api.listLocalVocabularies.and.rejectWith({
       status: 0,
-      message: 'Http failure response for http://internal-host/api/vocabulary: 0 Unknown Error'
+      message: 'Http failure response for http://internal-host/api/vocabulary: 0 Unknown Error',
     });
 
     await component.startImport();
@@ -135,7 +135,7 @@ describe('AdminFigshareVocabularyComponent', () => {
   it('directs administrators to Figshare settings when catalogue access is unavailable', async () => {
     api.discoverTaxonomies.and.rejectWith({
       status: 502,
-      error: { errors: [{ title: 'Figshare unavailable', detail: 'Figshare is not configured for this brand' }] }
+      error: { errors: [{ title: 'Figshare unavailable', detail: 'Figshare is not configured for this brand' }] },
     });
 
     await component.discoverTaxonomies('public');
@@ -159,7 +159,8 @@ describe('AdminFigshareVocabularyComponent', () => {
 
   it('saves an added target against the working revision and reloads the page', async () => {
     component.activeCrosswalk = { id: 'crosswalk-1', workingRevision: 2 } as any;
-    (api as any).saveMappings = jasmine.createSpy('saveMappings')
+    (api as any).saveMappings = jasmine
+      .createSpy('saveMappings')
       .and.resolveTo({ id: 'crosswalk-1', workingRevision: 3 } as any);
     (api as any).listMappings = jasmine.createSpy('listMappings').and.resolveTo({ records: [], total: 0 });
     component.crosswalkError = 'a previous failure';
@@ -168,7 +169,7 @@ describe('AdminFigshareVocabularyComponent', () => {
 
     expect((api as any).saveMappings).toHaveBeenCalledWith('crosswalk-1', {
       revision: 2,
-      changes: [{ op: 'add', localEntryId: 'entry-1', figshareCategoryId: 'cat-9' }]
+      changes: [{ op: 'add', localEntryId: 'entry-1', figshareCategoryId: 'cat-9' }],
     });
     // The first edit of an approved crosswalk forks a revision server-side.
     expect(component.activeCrosswalk?.workingRevision).toBe(3);

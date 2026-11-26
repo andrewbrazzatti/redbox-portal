@@ -32,10 +32,10 @@ export async function saveForm(page: Page): Promise<void> {
  * Keep those warnings explicit while requiring a completed, persisted save. */
 export async function saveFormWithSchemaWarnings(
   page: Page,
-  issues: { code: string; pointer: string; expected?: { type: string } }[],
+  issues: { code: string; pointer: string; expected?: { type: string } }[]
 ): Promise<void> {
-  const response = page.waitForResponse(response =>
-    response.request().method() === 'PUT' && /\/recordmeta\/[^/]+$/.test(new URL(response.url()).pathname)
+  const response = page.waitForResponse(
+    response => response.request().method() === 'PUT' && /\/recordmeta\/[^/]+$/.test(new URL(response.url()).pathname)
   );
   const save = page.getByRole('button', { name: /save/i }).first();
   await expect(save).toBeEnabled();
@@ -46,11 +46,16 @@ export async function saveFormWithSchemaWarnings(
   expect(meta.success).toBe(true);
   expect(meta.outcome).toBe('saved-with-warnings');
   expect(meta.schemaOutcome.enforcement).toBe('shadow');
-  expect(meta.problems).toEqual([{
-    kind: 'validation', source: 'schema', phase: 'schema',
-    issues: issues.map(issue => expect.objectContaining(issue)),
-  }]);
+  expect(meta.problems).toEqual([
+    {
+      kind: 'validation',
+      source: 'schema',
+      phase: 'schema',
+      issues: issues.map(issue => expect.objectContaining(issue)),
+    },
+  ]);
   expect(meta.completion.attachments).toEqual({ status: 'not-required', items: [] });
-  await expect(page.locator('redbox-form-save-status [role="alert"]'))
-    .toContainText('Saved, but the record schema check reported a problem.');
+  await expect(page.locator('redbox-form-save-status [role="alert"]')).toContainText(
+    'Saved, but the record schema check reported a problem.'
+  );
 }

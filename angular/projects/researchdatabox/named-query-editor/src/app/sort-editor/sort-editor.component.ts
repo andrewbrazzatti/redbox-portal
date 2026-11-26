@@ -1,4 +1,12 @@
-import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  OnChanges,
+  SimpleChanges,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 
 interface SortEntry {
   id: number;
@@ -10,7 +18,7 @@ interface SortEntry {
   selector: 'sort-editor',
   templateUrl: './sort-editor.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class SortEditorComponent implements OnChanges {
   @Input() sort: Array<Record<string, 'ASC' | 'DESC'>> | undefined = [];
@@ -50,11 +58,14 @@ export class SortEditorComponent implements OnChanges {
 
   addEntry(): void {
     if (!this.newField) return;
-    this.entries = [...this.entries, {
-      id: this.nextEntryId++,
-      field: this.newField,
-      direction: this.newDirection
-    }];
+    this.entries = [
+      ...this.entries,
+      {
+        id: this.nextEntryId++,
+        field: this.newField,
+        direction: this.newDirection,
+      },
+    ];
     this.emitFromEntries();
     this.newField = '';
   }
@@ -67,7 +78,7 @@ export class SortEditorComponent implements OnChanges {
   private emitFromEntries(): void {
     const list = this.entries
       .filter(e => e.field)
-      .map(e => ({ [e.field]: e.direction } as Record<string, 'ASC' | 'DESC'>));
+      .map(e => ({ [e.field]: e.direction }) as Record<string, 'ASC' | 'DESC'>);
     const value = list.length > 0 ? list : undefined;
     this.lastEmitted = value;
     this.sort = value;
@@ -81,7 +92,7 @@ export class SortEditorComponent implements OnChanges {
       return {
         id: this.nextEntryId++,
         field: key,
-        direction: item[key]
+        direction: item[key],
       };
     });
   }

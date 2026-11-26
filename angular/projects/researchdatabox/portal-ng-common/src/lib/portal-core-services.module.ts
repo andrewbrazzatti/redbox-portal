@@ -13,7 +13,7 @@ import { TranslationService } from './translation.service';
 import { I18NextPipe } from './i18next.pipe';
 
 export function trimLastSlashFromUrl(baseUrl: string) {
-  if (!_isEmpty(baseUrl) && (baseUrl[baseUrl.length - 1] == '/')) {
+  if (!_isEmpty(baseUrl) && baseUrl[baseUrl.length - 1] == '/') {
     var trimmedUrl = baseUrl.substring(0, baseUrl.length - 1);
     return trimmedUrl;
   }
@@ -26,7 +26,7 @@ export function trimLastSlashFromUrl(baseUrl: string) {
     {
       provide: APP_BASE_HREF,
       useFactory: (s: PlatformLocation) => trimLastSlashFromUrl(s.getBaseHrefFromDOM()),
-      deps: [PlatformLocation]
+      deps: [PlatformLocation],
     },
     ConfigService,
     TranslationService,
@@ -36,17 +36,12 @@ export function trimLastSlashFromUrl(baseUrl: string) {
     {
       provide: HTTP_INTERCEPTORS,
       useClass: CsrfInterceptor,
-      multi: true
+      multi: true,
     },
     UserService,
-    provideAppInitializer(() => inject(TranslationService).waitForInit())
+    provideAppInitializer(() => inject(TranslationService).waitForInit()),
   ],
-  imports: [
-    HttpClientModule,
-    I18NextPipe
-  ],
-  exports: [
-    I18NextPipe,
-  ]
+  imports: [HttpClientModule, I18NextPipe],
+  exports: [I18NextPipe],
 })
-export class RedboxPortalCoreServicesModule { }
+export class RedboxPortalCoreServicesModule {}

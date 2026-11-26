@@ -1,6 +1,6 @@
 /**
  * Admin Sidebar Configuration Visual Editor
- * 
+ *
  * A custom Formly field type that provides a user-friendly visual editor
  * for managing admin sidebar configuration with support for:
  * - Header configuration
@@ -8,7 +8,15 @@
  * - Footer links
  * - Live preview
  */
-import { Component, OnInit, ChangeDetectorRef, ViewChild, ElementRef, HostListener, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  ChangeDetectorRef,
+  ViewChild,
+  ElementRef,
+  HostListener,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { FieldType, FieldTypeConfig } from '@ngx-formly/core';
 import { TranslationService } from '@researchdatabox/portal-ng-common';
@@ -19,7 +27,7 @@ import { AdminSidebarItem, AdminSidebarSection, AdminSidebarHeader } from './adm
   templateUrl: './admin-sidebar-editor.type.html',
   styleUrls: ['./admin-sidebar-editor.type.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class AdminSidebarEditorTypeComponent extends FieldType<FieldTypeConfig> implements OnInit {
   @ViewChild('modalDialog') modalDialog?: ElementRef;
@@ -27,16 +35,16 @@ export class AdminSidebarEditorTypeComponent extends FieldType<FieldTypeConfig> 
 
   /** Currently expanded section indices */
   expandedSections: Set<number> = new Set([0]);
-  
+
   /** Currently expanded footer link indices */
   expandedFooterLinks: Set<number> = new Set();
-  
+
   /** Resolve translation labels in preview */
   resolveTranslations = true;
-  
+
   /** Available roles for selection */
   availableRoles: string[] = ['Admin', 'Librarians', 'Researcher', 'Guest'];
-  
+
   /** Item editor modal state */
   itemEditorState: {
     visible: boolean;
@@ -51,10 +59,13 @@ export class AdminSidebarEditorTypeComponent extends FieldType<FieldTypeConfig> 
     context: 'section',
     sectionIndex: -1,
     itemIndex: -1,
-    item: {}
+    item: {},
   };
 
-  constructor(private cdr: ChangeDetectorRef, private translationService: TranslationService) {
+  constructor(
+    private cdr: ChangeDetectorRef,
+    private translationService: TranslationService
+  ) {
     super();
   }
 
@@ -79,7 +90,7 @@ export class AdminSidebarEditorTypeComponent extends FieldType<FieldTypeConfig> 
       const focusableElements = dialogElement.querySelectorAll(
         'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
       );
-      
+
       if (focusableElements.length === 0) return;
 
       const firstElement = focusableElements[0] as HTMLElement;
@@ -100,7 +111,7 @@ export class AdminSidebarEditorTypeComponent extends FieldType<FieldTypeConfig> 
   }
 
   // ============ Header Accessors ============
-  
+
   get header(): AdminSidebarHeader | undefined {
     return this.model?.header;
   }
@@ -126,7 +137,7 @@ export class AdminSidebarEditorTypeComponent extends FieldType<FieldTypeConfig> 
   }
 
   // ============ Sections Accessors ============
-  
+
   get sections(): AdminSidebarSection[] {
     return this.model?.sections || [];
   }
@@ -147,7 +158,7 @@ export class AdminSidebarEditorTypeComponent extends FieldType<FieldTypeConfig> 
   }
 
   // ============ Footer Links Accessors ============
-  
+
   get footerLinks(): AdminSidebarItem[] {
     return this.model?.footerLinks || [];
   }
@@ -168,7 +179,7 @@ export class AdminSidebarEditorTypeComponent extends FieldType<FieldTypeConfig> 
   }
 
   // ============ Section Management ============
-  
+
   toggleSection(index: number): void {
     if (this.expandedSections.has(index)) {
       this.expandedSections.delete(index);
@@ -186,7 +197,7 @@ export class AdminSidebarEditorTypeComponent extends FieldType<FieldTypeConfig> 
       id: `new-section-${Date.now()}`,
       titleKey: 'new-section-title',
       defaultExpanded: true,
-      items: []
+      items: [],
     };
     const sections = [...this.sections, newSection];
     this.updateSections(sections);
@@ -211,7 +222,7 @@ export class AdminSidebarEditorTypeComponent extends FieldType<FieldTypeConfig> 
     section.id = `${section.id}-copy-${Date.now()}`;
     section.items = section.items.map((item: AdminSidebarItem) => ({
       ...item,
-      id: item.id ? `${item.id}-copy` : undefined
+      id: item.id ? `${item.id}-copy` : undefined,
     }));
     const sections = [...this.sections];
     sections.splice(index + 1, 0, section);
@@ -223,10 +234,10 @@ export class AdminSidebarEditorTypeComponent extends FieldType<FieldTypeConfig> 
     const sections = [...this.sections];
     const newIndex = direction === 'up' ? index - 1 : index + 1;
     if (newIndex < 0 || newIndex >= sections.length) return;
-    
+
     [sections[index], sections[newIndex]] = [sections[newIndex], sections[index]];
     this.updateSections(sections);
-    
+
     // Update expanded state
     const wasExpanded = this.expandedSections.has(index);
     const targetWasExpanded = this.expandedSections.has(newIndex);
@@ -246,13 +257,13 @@ export class AdminSidebarEditorTypeComponent extends FieldType<FieldTypeConfig> 
     const sections = [...this.sections];
     const section = { ...sections[index] };
     const roles = new Set(section.requiredRoles || []);
-    
+
     if (roles.has(role)) {
       roles.delete(role);
     } else {
       roles.add(role);
     }
-    
+
     section.requiredRoles = Array.from(roles);
     sections[index] = section;
     this.updateSections(sections);
@@ -263,32 +274,33 @@ export class AdminSidebarEditorTypeComponent extends FieldType<FieldTypeConfig> 
   }
 
   // ============ Section Item Management ============
-  
+
   openItemEditor(sectionIndex: number, itemIndex: number = -1): void {
     this.previousActiveElement = document.activeElement as HTMLElement;
     const section = this.sections[sectionIndex];
-    
+
     // Validate edit request
     const isEditRequest = itemIndex >= 0;
     const hasItems = section && Array.isArray(section.items);
     const isValidIndex = hasItems && itemIndex < section.items.length;
-    
+
     const isEdit = isEditRequest && isValidIndex;
-    
+
     this.itemEditorState = {
       visible: true,
       mode: isEdit ? 'edit' : 'add',
       context: 'section',
       sectionIndex,
       itemIndex: isEdit ? itemIndex : -1,
-      item: isEdit && section.items
-        ? { ...section.items[itemIndex] }
-        : {
-            id: `${section?.id || 'section'}-item-${Date.now()}`,
-            labelKey: '',
-            href: '',
-            requiresAuth: true
-          }
+      item:
+        isEdit && section.items
+          ? { ...section.items[itemIndex] }
+          : {
+              id: `${section?.id || 'section'}-item-${Date.now()}`,
+              labelKey: '',
+              href: '',
+              requiresAuth: true,
+            },
     };
     this.cdr.detectChanges();
     this.focusFirstModalElement();
@@ -297,7 +309,7 @@ export class AdminSidebarEditorTypeComponent extends FieldType<FieldTypeConfig> 
   closeItemEditor(): void {
     this.itemEditorState.visible = false;
     this.cdr.detectChanges();
-    
+
     if (this.previousActiveElement) {
       this.previousActiveElement.focus();
       this.previousActiveElement = null;
@@ -307,7 +319,9 @@ export class AdminSidebarEditorTypeComponent extends FieldType<FieldTypeConfig> 
   private focusFirstModalElement(): void {
     setTimeout(() => {
       if (this.modalDialog) {
-        const focusable = this.modalDialog.nativeElement.querySelector('input, button, [href], [tabindex]:not([tabindex="-1"])');
+        const focusable = this.modalDialog.nativeElement.querySelector(
+          'input, button, [href], [tabindex]:not([tabindex="-1"])'
+        );
         if (focusable) {
           focusable.focus();
         } else {
@@ -319,13 +333,13 @@ export class AdminSidebarEditorTypeComponent extends FieldType<FieldTypeConfig> 
 
   saveItem(): void {
     const { sectionIndex, itemIndex, item, mode, context } = this.itemEditorState;
-    
+
     // Validate required fields
     if (!item.labelKey?.trim() || !item.href?.trim()) {
       console.error('Item must have labelKey and href');
       return;
     }
-    
+
     if (context === 'section') {
       const sections = [...this.sections];
       const section = { ...sections[sectionIndex] };
@@ -349,7 +363,7 @@ export class AdminSidebarEditorTypeComponent extends FieldType<FieldTypeConfig> 
       }
       this.updateFooterLinks(links);
     }
-    
+
     this.closeItemEditor();
   }
 
@@ -366,9 +380,9 @@ export class AdminSidebarEditorTypeComponent extends FieldType<FieldTypeConfig> 
     const section = { ...sections[sectionIndex] };
     const items = [...(section.items || [])];
     const newIndex = direction === 'up' ? itemIndex - 1 : itemIndex + 1;
-    
+
     if (newIndex < 0 || newIndex >= items.length) return;
-    
+
     [items[itemIndex], items[newIndex]] = [items[newIndex], items[itemIndex]];
     section.items = items;
     sections[sectionIndex] = section;
@@ -376,7 +390,7 @@ export class AdminSidebarEditorTypeComponent extends FieldType<FieldTypeConfig> 
   }
 
   // ============ Footer Link Management ============
-  
+
   toggleFooterLink(index: number): void {
     if (this.expandedFooterLinks.has(index)) {
       this.expandedFooterLinks.delete(index);
@@ -394,7 +408,7 @@ export class AdminSidebarEditorTypeComponent extends FieldType<FieldTypeConfig> 
       id: `footer-link-${Date.now()}`,
       labelKey: 'new-footer-link',
       href: '/',
-      requiresAuth: true
+      requiresAuth: true,
     };
     const links = [...this.footerLinks, newLink];
     this.updateFooterLinks(links);
@@ -418,10 +432,10 @@ export class AdminSidebarEditorTypeComponent extends FieldType<FieldTypeConfig> 
     const links = [...this.footerLinks];
     const newIndex = direction === 'up' ? index - 1 : index + 1;
     if (newIndex < 0 || newIndex >= links.length) return;
-    
+
     [links[index], links[newIndex]] = [links[newIndex], links[index]];
     this.updateFooterLinks(links);
-    
+
     // Update expanded state
     const wasExpanded = this.expandedFooterLinks.has(index);
     const targetWasExpanded = this.expandedFooterLinks.has(newIndex);
@@ -439,12 +453,12 @@ export class AdminSidebarEditorTypeComponent extends FieldType<FieldTypeConfig> 
 
   openFooterLinkEditor(itemIndex: number = -1): void {
     this.previousActiveElement = document.activeElement as HTMLElement;
-    
+
     // Validate edit request
     const isEditRequest = itemIndex >= 0;
     const isValidIndex = isEditRequest && itemIndex < this.footerLinks.length;
     const isEdit = isEditRequest && isValidIndex;
-    
+
     this.itemEditorState = {
       visible: true,
       mode: isEdit ? 'edit' : 'add',
@@ -457,15 +471,15 @@ export class AdminSidebarEditorTypeComponent extends FieldType<FieldTypeConfig> 
             id: `footer-link-${Date.now()}`,
             labelKey: '',
             href: '',
-            requiresAuth: true
-          }
+            requiresAuth: true,
+          },
     };
     this.cdr.detectChanges();
     this.focusFirstModalElement();
   }
 
   // ============ Preview Helpers ============
-  
+
   getResolvedLabel(labelKey: string): string {
     if (!this.resolveTranslations || !labelKey) return labelKey;
     return String(this.translationService.t(labelKey));
@@ -473,15 +487,11 @@ export class AdminSidebarEditorTypeComponent extends FieldType<FieldTypeConfig> 
 
   getVisibleSections(): AdminSidebarSection[] {
     // Filter sections based on visibility criteria for preview
-    return this.sections.filter(section => 
-      section.requiresAuth !== false && !section.hideWhenAuth
-    );
+    return this.sections.filter(section => section.requiresAuth !== false && !section.hideWhenAuth);
   }
 
   getVisibleItems(section: AdminSidebarSection): AdminSidebarItem[] {
-    return (section.items || []).filter(item =>
-      item.requiresAuth !== false && !item.hideWhenAuth
-    );
+    return (section.items || []).filter(item => item.requiresAuth !== false && !item.hideWhenAuth);
   }
 
   trackByIndex(index: number): number {

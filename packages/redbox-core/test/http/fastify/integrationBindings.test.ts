@@ -12,7 +12,10 @@ describe('FM-027 declaration-derived production integration bindings', () => {
   it('binds all 70 assigned declarations once and retains complete API inventory closure after FM-034', async () => {
     const inventory = JSON.parse(
       readFileSync(
-        path.resolve(sourceDirectory(import.meta.dirname), '../../../../../support/specs/fastify-migration/evidence/FM-002.inventory.json'),
+        path.resolve(
+          sourceDirectory(import.meta.dirname),
+          '../../../../../support/specs/fastify-migration/evidence/FM-002.inventory.json'
+        ),
         'utf8'
       )
     );

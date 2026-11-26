@@ -1,4 +1,13 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  OnDestroy,
+  Output,
+  SimpleChanges,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { VocabularySummary } from './vocabulary-api.service';
 
 type SourceFilter = 'all' | 'local' | 'rva';
@@ -14,7 +23,7 @@ type VocabularyListQueryState = {
   templateUrl: './vocab-list.component.html',
   styleUrls: ['./vocab-list.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class VocabListComponent implements OnChanges, OnDestroy {
   @Input() vocabularies: VocabularySummary[] = [];
@@ -25,7 +34,7 @@ export class VocabListComponent implements OnChanges, OnDestroy {
   @Input() query: VocabularyListQueryState = {
     searchTerm: '',
     sourceFilter: 'all',
-    typeFilter: 'all'
+    typeFilter: 'all',
   };
 
   @Output() selected = new EventEmitter<string>();
@@ -148,7 +157,7 @@ export class VocabListComponent implements OnChanges, OnDestroy {
     this.queryChanged.emit({
       searchTerm: this.searchTerm,
       sourceFilter: this.sourceFilter,
-      typeFilter: this.typeFilter
+      typeFilter: this.typeFilter,
     });
   }
 }

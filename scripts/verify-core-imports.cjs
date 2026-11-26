@@ -90,8 +90,14 @@ function checkFile(file) {
     }
     if (specifier && ts.isNewExpression(specifier) && isIdentifier(specifier.expression, 'URL')) {
       const [relative, base] = specifier.arguments ?? [];
-      if (relative && ts.isStringLiteralLike(relative) &&
-          base && ts.isPropertyAccessExpression(base) && base.name.text === 'url' && isImportMeta(base.expression)) {
+      if (
+        relative &&
+        ts.isStringLiteralLike(relative) &&
+        base &&
+        ts.isPropertyAccessExpression(base) &&
+        base.name.text === 'url' &&
+        isImportMeta(base.expression)
+      ) {
         const target = filePathFromUrl(relative.text, pathToFileURL(file));
         if (target !== undefined) report(relative.text, relative, target);
       }
@@ -99,7 +105,11 @@ function checkFile(file) {
     // A workspace-root path is also private when built with path.join/resolve.
     if (specifier && ts.isCallExpression(specifier) && ts.isPropertyAccessExpression(specifier.expression)) {
       const { expression, name } = specifier.expression;
-      if (ts.isIdentifier(expression) && expression.text === 'path' && (name.text === 'join' || name.text === 'resolve')) {
+      if (
+        ts.isIdentifier(expression) &&
+        expression.text === 'path' &&
+        (name.text === 'join' || name.text === 'resolve')
+      ) {
         const pieces = specifier.arguments.filter(ts.isStringLiteralLike);
         if (pieces.length) report(pieces.map(piece => piece.text).join('/'), pieces[0]);
       }
@@ -113,7 +123,8 @@ function visitDirectory(directory, recursive = true) {
   if (historicalEvidence.test(path.relative(root, directory).split(path.sep).join('/'))) return;
   for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
     const file = path.join(directory, entry.name);
-    if (recursive && entry.isDirectory() && !entry.name.startsWith('.') && !ignoredDirectories.has(entry.name)) visitDirectory(file);
+    if (recursive && entry.isDirectory() && !entry.name.startsWith('.') && !ignoredDirectories.has(entry.name))
+      visitDirectory(file);
     else if (entry.isFile() && codeExtension.test(entry.name)) checkFile(file);
   }
 }

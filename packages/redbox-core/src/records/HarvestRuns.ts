@@ -61,7 +61,6 @@ type ProcessTrackedRecordResult = {
 
 export namespace Services {
   export class HarvestRunService implements HarvestRunServiceContract {
-
     protected readonly logHeader = 'HarvestRunService::';
     public constructor(
       protected readonly input: {
@@ -1283,8 +1282,7 @@ export namespace Services {
         }
 
         const recordRequest = (_.isPlainObject(record['recordRequest']) ? record['recordRequest'] : undefined) as
-          | AnyRecord
-          | undefined;
+          AnyRecord | undefined;
         const existingRecord = await this.findExistingHarvestRecord(harvestId, recordType, this.resolveBrandId(brand));
         if (existingRecord[0] && !this.canUseExistingRecord(brand, user, existingRecord[0], saveContext)) {
           recordResponses.push(new APIHarvestResponse(harvestId, '', false, 'Access Denied'));
@@ -1375,8 +1373,7 @@ export namespace Services {
         }
 
         const metadata = (_.isPlainObject(record['metadata']) ? record['metadata'] : undefined) as
-          | AnyRecord
-          | undefined;
+          AnyRecord | undefined;
         const existingRecord = await this.findExistingHarvestRecord(harvestId, recordType, this.resolveBrandId(brand));
         if (existingRecord[0] && !this.canUseExistingRecord(brand, user, existingRecord[0], saveContext)) {
           responses.push(new APIHarvestResponse(harvestId, '', false, 'Access Denied'));

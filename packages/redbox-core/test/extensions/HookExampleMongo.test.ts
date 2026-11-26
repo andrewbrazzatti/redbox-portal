@@ -15,7 +15,9 @@ import { referenceProductionFixture } from '../http/fastify/referenceProductionF
 const require = createRequire(import.meta.url);
 
 type Example = ApplicationModule & { health(): boolean };
-const entry = require.resolve(sourcePath(import.meta.dirname, '../../../../.tmp/documentation/examples/hook-override.js'));
+const entry = require.resolve(
+  sourcePath(import.meta.dirname, '../../../../.tmp/documentation/examples/hook-override.js')
+);
 const published: {
   registerRedboxExtension(): RedboxExtensionV2;
   bindHealthController(example: Pick<Example, 'health'>): BoundControllerFactory;

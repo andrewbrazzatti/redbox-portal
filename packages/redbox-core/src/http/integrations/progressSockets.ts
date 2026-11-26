@@ -18,7 +18,9 @@ export const progressSocketPath = '/portal-socket.io';
  * Describe that same order for an unselected protocol owner; no protocol action
  * or static root is installed by these selection declarations. */
 export function progressSocketHttpOwners(canonicalOrigin: string, selected = false): readonly HttpOwnerDeclaration[] {
-  const clientFiles = readdirSync(path.join(path.dirname(requireFromCore.resolve('socket.io/package.json')), 'client-dist'));
+  const clientFiles = readdirSync(
+    path.join(path.dirname(requireFromCore.resolve('socket.io/package.json')), 'client-dist')
+  );
   return [
     ...clientFiles.map(file => ({
       route: { method: 'all', path: progressSocketPath + '/' + file },

@@ -10,8 +10,8 @@ const componentConfig = {
   name: 'integration_status',
   component: {
     class: 'IntegrationStatusComponent' as const,
-    config: { integrationNames: ['doi'], pollIntervalMs: 100, maxPollAttempts: 60 }
-  }
+    config: { integrationNames: ['doi'], pollIntervalMs: 100, maxPollAttempts: 60 },
+  },
 };
 
 let formConfig: FormConfigFrame;
@@ -34,7 +34,8 @@ function createMockUserService(getInfoResult?: any) {
     searchLinkCandidates: () => Promise.resolve([]),
     getUserLinks: () => Promise.resolve({ primary: null, linkedAccounts: [] }),
     getUserAudit: () => Promise.resolve({ user: null, records: [], summary: { returnedCount: 0, truncated: false } }),
-    linkAccounts: () => Promise.resolve({ primary: null, linkedAccounts: [], impact: { recordsRewritten: 0, rolesMerged: 0 } }),
+    linkAccounts: () =>
+      Promise.resolve({ primary: null, linkedAccounts: [], impact: { recordsRewritten: 0, rolesMerged: 0 } }),
     disableUser: () => Promise.resolve({ status: true, message: 'disabled' }),
     enableUser: () => Promise.resolve({ status: true, message: 'enabled' }),
   };
@@ -50,13 +51,13 @@ describe('IntegrationStatusComponent', () => {
 
     await createTestbedModule({
       declarations: {
-        "SimpleInputComponent": SimpleInputComponent,
-        "IntegrationStatusComponent": IntegrationStatusComponent,
+        SimpleInputComponent: SimpleInputComponent,
+        IntegrationStatusComponent: IntegrationStatusComponent,
       },
       providers: [
         { provide: RecordService, useValue: mockRecordService },
-        { provide: UserService, useValue: createMockUserService() }
-      ]
+        { provide: UserService, useValue: createMockUserService() },
+      ],
     });
     formConfig = {
       name: 'testing',
@@ -72,25 +73,41 @@ describe('IntegrationStatusComponent', () => {
           name: 'text_1_event',
           model: {
             class: 'SimpleInputModel',
-            config: { value: 'hello world default!' }
+            config: { value: 'hello world default!' },
           },
-          component: { class: 'SimpleInputComponent' }
+          component: { class: 'SimpleInputComponent' },
         },
-        componentConfig
-      ]
+        componentConfig,
+      ],
     };
   });
 
   it('keeps pending Figshare visible to researchers after reload without changing other integrations', async () => {
-    Reflect.set(TestBed.inject(UserService), 'getInfo', () => Promise.resolve({ user: { roles: [{ name: 'Researcher' }] } }));
+    Reflect.set(TestBed.inject(UserService), 'getInfo', () =>
+      Promise.resolve({ user: { roles: [{ name: 'Researcher' }] } })
+    );
     const fixture = TestBed.createComponent(IntegrationStatusComponent);
     const component = fixture.componentInstance;
     component.componentDefinition = componentConfig.component;
     component['oid'].set('record-1');
-    fixture.detectChanges(); await fixture.whenStable();
+    fixture.detectChanges();
+    await fixture.whenStable();
     component['integrations'].set([
-      { integrationName: 'figshare', status: 'pending', startedAt: '', traceId: 'live', outcome: { state: 'review', severity: 'pending', labelKey: '@figshare-live-review' }, keyResult: { publication: 'published', embargoed: true } },
-      { integrationName: 'doi', status: 'pending', startedAt: '', traceId: 'other', outcome: { state: 'reserved', severity: 'pending', labelKey: 'reserved' } }
+      {
+        integrationName: 'figshare',
+        status: 'pending',
+        startedAt: '',
+        traceId: 'live',
+        outcome: { state: 'review', severity: 'pending', labelKey: '@figshare-live-review' },
+        keyResult: { publication: 'published', embargoed: true },
+      },
+      {
+        integrationName: 'doi',
+        status: 'pending',
+        startedAt: '',
+        traceId: 'other',
+        outcome: { state: 'reserved', severity: 'pending', labelKey: 'reserved' },
+      },
     ]);
     fixture.detectChanges();
     expect(component['displayIntegrations']().map(item => item.integrationName)).toEqual(['figshare']);
@@ -100,27 +117,64 @@ describe('IntegrationStatusComponent', () => {
   });
 
   it('keeps Figshare completion visible after observing pending status without a started poll', fakeAsync(() => {
-    spyOn(TestBed.inject(UserService), 'getInfo').and.returnValue(Promise.resolve({ user: { roles: [{ name: 'Researcher' }] } } as any));
+    spyOn(TestBed.inject(UserService), 'getInfo').and.returnValue(
+      Promise.resolve({ user: { roles: [{ name: 'Researcher' }] } } as any)
+    );
     const fixture = TestBed.createComponent(IntegrationStatusComponent);
     const component = fixture.componentInstance as any;
     component.componentDefinition = componentConfig.component;
     component.oid.set('record-1');
     fixture.detectChanges();
-    mockRecordService.getRecordIntegrationStatus.and.returnValue(Promise.resolve({ integrations: [
-      { integrationName: 'figshare', status: 'pending', startedAt: '', traceId: 'live', outcome: { state: 'review', severity: 'pending', labelKey: '@figshare-live-review' } },
-      { integrationName: 'doi', status: 'pending', startedAt: '', traceId: 'other', outcome: { state: 'reserved', severity: 'pending', labelKey: 'reserved' } }
-    ] }));
-    component.fetchStatus(); tick(0);
+    mockRecordService.getRecordIntegrationStatus.and.returnValue(
+      Promise.resolve({
+        integrations: [
+          {
+            integrationName: 'figshare',
+            status: 'pending',
+            startedAt: '',
+            traceId: 'live',
+            outcome: { state: 'review', severity: 'pending', labelKey: '@figshare-live-review' },
+          },
+          {
+            integrationName: 'doi',
+            status: 'pending',
+            startedAt: '',
+            traceId: 'other',
+            outcome: { state: 'reserved', severity: 'pending', labelKey: 'reserved' },
+          },
+        ],
+      })
+    );
+    component.fetchStatus();
+    tick(0);
     expect(component.displayIntegrations().map((item: any) => item.integrationName)).toEqual(['figshare']);
-    mockRecordService.getRecordIntegrationStatus.and.returnValue(Promise.resolve({ integrations: [
-      { integrationName: 'figshare', status: 'success', startedAt: '', traceId: 'live', outcome: { state: 'synced', severity: 'success', labelKey: '@figshare-live-synced' } },
-      { integrationName: 'doi', status: 'success', startedAt: '', traceId: 'other', outcome: { state: 'published', severity: 'success', labelKey: 'published' } }
-    ] }));
-    component.fetchStatus(); tick(0);
+    mockRecordService.getRecordIntegrationStatus.and.returnValue(
+      Promise.resolve({
+        integrations: [
+          {
+            integrationName: 'figshare',
+            status: 'success',
+            startedAt: '',
+            traceId: 'live',
+            outcome: { state: 'synced', severity: 'success', labelKey: '@figshare-live-synced' },
+          },
+          {
+            integrationName: 'doi',
+            status: 'success',
+            startedAt: '',
+            traceId: 'other',
+            outcome: { state: 'published', severity: 'success', labelKey: 'published' },
+          },
+        ],
+      })
+    );
+    component.fetchStatus();
+    tick(0);
     expect(component.seenInProgress().has('figshare')).toBeTrue();
     expect(component.seenInProgress().has('doi')).toBeFalse();
     expect(component.displayIntegrations().map((item: any) => item.integrationName)).toEqual(['figshare']);
-    component.stopPolling(); fixture.destroy();
+    component.stopPolling();
+    fixture.destroy();
   }));
 
   it('should create IntegrationStatusComponent', () => {
@@ -147,7 +201,11 @@ describe('IntegrationStatusComponent', () => {
 
   it('should fetch status on save success with oid', fakeAsync(() => {
     mockRecordService.getRecordIntegrationStatus.and.returnValue(
-      Promise.resolve({ integrations: [{ integrationName: 'doi', status: 'success', startedAt: new Date().toISOString(), traceId: 't1' }] })
+      Promise.resolve({
+        integrations: [
+          { integrationName: 'doi', status: 'success', startedAt: new Date().toISOString(), traceId: 't1' },
+        ],
+      })
     );
 
     const fixture = TestBed.createComponent(IntegrationStatusComponent);
@@ -167,9 +225,7 @@ describe('IntegrationStatusComponent', () => {
   }));
 
   it('should start grace polling on save success even when no items are in flight', fakeAsync(() => {
-    mockRecordService.getRecordIntegrationStatus.and.returnValue(
-      Promise.resolve({ integrations: [] })
-    );
+    mockRecordService.getRecordIntegrationStatus.and.returnValue(Promise.resolve({ integrations: [] }));
 
     const fixture = TestBed.createComponent(IntegrationStatusComponent);
     const component = fixture.componentInstance as any;
@@ -190,9 +246,7 @@ describe('IntegrationStatusComponent', () => {
   }));
 
   it('should stop polling when grace is exhausted and no items are started', fakeAsync(() => {
-    mockRecordService.getRecordIntegrationStatus.and.returnValue(
-      Promise.resolve({ integrations: [] })
-    );
+    mockRecordService.getRecordIntegrationStatus.and.returnValue(Promise.resolve({ integrations: [] }));
 
     const fixture = TestBed.createComponent(IntegrationStatusComponent);
     const component = fixture.componentInstance as any;
@@ -222,7 +276,11 @@ describe('IntegrationStatusComponent', () => {
       if (callCount === 1) {
         return Promise.resolve({ integrations: [] });
       }
-      return Promise.resolve({ integrations: [{ integrationName: 'doi', status: 'started', startedAt: new Date().toISOString(), traceId: 't1' }] });
+      return Promise.resolve({
+        integrations: [
+          { integrationName: 'doi', status: 'started', startedAt: new Date().toISOString(), traceId: 't1' },
+        ],
+      });
     });
 
     const fixture = TestBed.createComponent(IntegrationStatusComponent);
@@ -261,13 +319,20 @@ describe('IntegrationStatusComponent', () => {
   }));
 
   it('renders outcome badge with severity class for doi published', fakeAsync(() => {
-    mockRecordService.getRecordIntegrationStatus.and.returnValue(Promise.resolve({
-      integrations: [{
-        integrationName: 'doi', status: 'success', startedAt: '', traceId: 't1',
-        outcome: { state: 'published', severity: 'success', labelKey: '@integration-status-outcome-doi-published' },
-        keyResult: { doi: '10.1234/test' }
-      }]
-    }));
+    mockRecordService.getRecordIntegrationStatus.and.returnValue(
+      Promise.resolve({
+        integrations: [
+          {
+            integrationName: 'doi',
+            status: 'success',
+            startedAt: '',
+            traceId: 't1',
+            outcome: { state: 'published', severity: 'success', labelKey: '@integration-status-outcome-doi-published' },
+            keyResult: { doi: '10.1234/test' },
+          },
+        ],
+      })
+    );
 
     const fixture = TestBed.createComponent(IntegrationStatusComponent);
     const component = fixture.componentInstance as any;
@@ -286,12 +351,24 @@ describe('IntegrationStatusComponent', () => {
   }));
 
   it('renders outcome help text when helpKey is present', fakeAsync(() => {
-    mockRecordService.getRecordIntegrationStatus.and.returnValue(Promise.resolve({
-      integrations: [{
-        integrationName: 'doi', status: 'success', startedAt: '', traceId: 't1',
-        outcome: { state: 'draft-assigned', severity: 'pending', labelKey: '@integration-status-outcome-doi-draft-assigned', helpKey: '@integration-status-outcome-doi-draft-assigned-help' }
-      }]
-    }));
+    mockRecordService.getRecordIntegrationStatus.and.returnValue(
+      Promise.resolve({
+        integrations: [
+          {
+            integrationName: 'doi',
+            status: 'success',
+            startedAt: '',
+            traceId: 't1',
+            outcome: {
+              state: 'draft-assigned',
+              severity: 'pending',
+              labelKey: '@integration-status-outcome-doi-draft-assigned',
+              helpKey: '@integration-status-outcome-doi-draft-assigned-help',
+            },
+          },
+        ],
+      })
+    );
 
     const fixture = TestBed.createComponent(IntegrationStatusComponent);
     const component = fixture.componentInstance as any;
@@ -308,7 +385,9 @@ describe('IntegrationStatusComponent', () => {
 
   it('technical toggle hidden for Researcher role', fakeAsync(async () => {
     const userService = TestBed.inject(UserService);
-    spyOn(userService, 'getInfo').and.returnValue(Promise.resolve({ user: { roles: [{ name: 'Researcher' }] } } as any));
+    spyOn(userService, 'getInfo').and.returnValue(
+      Promise.resolve({ user: { roles: [{ name: 'Researcher' }] } } as any)
+    );
 
     const fixture = TestBed.createComponent(IntegrationStatusComponent);
     const component = fixture.componentInstance as any;
@@ -354,11 +433,21 @@ describe('IntegrationStatusComponent', () => {
     const userService = TestBed.inject(UserService);
     spyOn(userService, 'getInfo').and.returnValue(Promise.resolve({ user: { roles: [{ name: 'Admin' }] } } as any));
 
-    mockRecordService.getRecordIntegrationStatus.and.returnValue(Promise.resolve({
-      integrations: [{
-        integrationName: 'doi', status: 'success', startedAt: new Date().toISOString(), completedAt: new Date().toISOString(), durationMs: 100, traceId: 't1', message: 'completed ok'
-      }]
-    }));
+    mockRecordService.getRecordIntegrationStatus.and.returnValue(
+      Promise.resolve({
+        integrations: [
+          {
+            integrationName: 'doi',
+            status: 'success',
+            startedAt: new Date().toISOString(),
+            completedAt: new Date().toISOString(),
+            durationMs: 100,
+            traceId: 't1',
+            message: 'completed ok',
+          },
+        ],
+      })
+    );
 
     const fixture = TestBed.createComponent(IntegrationStatusComponent);
     const component = fixture.componentInstance as any;
@@ -389,12 +478,28 @@ describe('IntegrationStatusComponent', () => {
     const userService = TestBed.inject(UserService);
     spyOn(userService, 'getInfo').and.returnValue(Promise.resolve({ user: { roles: [{ name: 'Admin' }] } } as any));
 
-    mockRecordService.getRecordIntegrationStatus.and.returnValue(Promise.resolve({
-      integrations: [
-        { integrationName: 'doi', status: 'none', startedAt: '', traceId: 'synthetic:doi', synthesized: true, outcome: { state: 'none', severity: 'none', labelKey: '@integration-status-outcome-doi-none' } },
-        { integrationName: 'figshare', status: 'success', startedAt: new Date().toISOString(), completedAt: new Date().toISOString(), durationMs: 100, traceId: 't2' }
-      ]
-    }));
+    mockRecordService.getRecordIntegrationStatus.and.returnValue(
+      Promise.resolve({
+        integrations: [
+          {
+            integrationName: 'doi',
+            status: 'none',
+            startedAt: '',
+            traceId: 'synthetic:doi',
+            synthesized: true,
+            outcome: { state: 'none', severity: 'none', labelKey: '@integration-status-outcome-doi-none' },
+          },
+          {
+            integrationName: 'figshare',
+            status: 'success',
+            startedAt: new Date().toISOString(),
+            completedAt: new Date().toISOString(),
+            durationMs: 100,
+            traceId: 't2',
+          },
+        ],
+      })
+    );
 
     const fixture = TestBed.createComponent(IntegrationStatusComponent);
     const component = fixture.componentInstance as any;
@@ -415,12 +520,20 @@ describe('IntegrationStatusComponent', () => {
   }));
 
   it('synthesized status none does not trigger polling', fakeAsync(() => {
-    mockRecordService.getRecordIntegrationStatus.and.returnValue(Promise.resolve({
-      integrations: [{
-        integrationName: 'doi', status: 'none', startedAt: '', traceId: 'synthetic:doi', synthesized: true,
-        outcome: { state: 'none', severity: 'none', labelKey: '@integration-status-outcome-doi-none' }
-      }]
-    }));
+    mockRecordService.getRecordIntegrationStatus.and.returnValue(
+      Promise.resolve({
+        integrations: [
+          {
+            integrationName: 'doi',
+            status: 'none',
+            startedAt: '',
+            traceId: 'synthetic:doi',
+            synthesized: true,
+            outcome: { state: 'none', severity: 'none', labelKey: '@integration-status-outcome-doi-none' },
+          },
+        ],
+      })
+    );
 
     const fixture = TestBed.createComponent(IntegrationStatusComponent);
     const component = fixture.componentInstance as any;
@@ -442,8 +555,13 @@ describe('IntegrationStatusComponent', () => {
       name: 'integration_status',
       component: {
         class: 'IntegrationStatusComponent' as const,
-        config: { integrationNames: ['doi'], pollIntervalMs: 100, maxPollAttempts: 60, technicalDetailRoles: ['Manager'] }
-      }
+        config: {
+          integrationNames: ['doi'],
+          pollIntervalMs: 100,
+          maxPollAttempts: 60,
+          technicalDetailRoles: ['Manager'],
+        },
+      },
     };
 
     const fixture = TestBed.createComponent(IntegrationStatusComponent);
@@ -472,7 +590,9 @@ describe('IntegrationStatusComponent', () => {
 
   it('default Librarians role sees technical details', fakeAsync(async () => {
     const userService = TestBed.inject(UserService);
-    spyOn(userService, 'getInfo').and.returnValue(Promise.resolve({ user: { roles: [{ name: 'Librarians' }] } } as any));
+    spyOn(userService, 'getInfo').and.returnValue(
+      Promise.resolve({ user: { roles: [{ name: 'Librarians' }] } } as any)
+    );
 
     const fixture = TestBed.createComponent(IntegrationStatusComponent);
     const component = fixture.componentInstance as any;
@@ -485,12 +605,19 @@ describe('IntegrationStatusComponent', () => {
   }));
 
   it('collapse toggle hides the body and updates aria-expanded', fakeAsync(() => {
-    mockRecordService.getRecordIntegrationStatus.and.returnValue(Promise.resolve({
-      integrations: [{
-        integrationName: 'doi', status: 'success', startedAt: '', traceId: 't1',
-        outcome: { state: 'published', severity: 'success', labelKey: '@integration-status-outcome-doi-published' }
-      }]
-    }));
+    mockRecordService.getRecordIntegrationStatus.and.returnValue(
+      Promise.resolve({
+        integrations: [
+          {
+            integrationName: 'doi',
+            status: 'success',
+            startedAt: '',
+            traceId: 't1',
+            outcome: { state: 'published', severity: 'success', labelKey: '@integration-status-outcome-doi-published' },
+          },
+        ],
+      })
+    );
 
     const fixture = TestBed.createComponent(IntegrationStatusComponent);
     const component = fixture.componentInstance as any;
@@ -518,13 +645,22 @@ describe('IntegrationStatusComponent', () => {
 
   it('researcher does not see an already-successful integration on fresh load', fakeAsync(() => {
     const userService = TestBed.inject(UserService);
-    spyOn(userService, 'getInfo').and.returnValue(Promise.resolve({ user: { roles: [{ name: 'Researcher' }] } } as any));
-    mockRecordService.getRecordIntegrationStatus.and.returnValue(Promise.resolve({
-      integrations: [{
-        integrationName: 'doi', status: 'success', startedAt: '', traceId: 't1',
-        outcome: { state: 'published', severity: 'success', labelKey: '@integration-status-outcome-doi-published' }
-      }]
-    }));
+    spyOn(userService, 'getInfo').and.returnValue(
+      Promise.resolve({ user: { roles: [{ name: 'Researcher' }] } } as any)
+    );
+    mockRecordService.getRecordIntegrationStatus.and.returnValue(
+      Promise.resolve({
+        integrations: [
+          {
+            integrationName: 'doi',
+            status: 'success',
+            startedAt: '',
+            traceId: 't1',
+            outcome: { state: 'published', severity: 'success', labelKey: '@integration-status-outcome-doi-published' },
+          },
+        ],
+      })
+    );
 
     const fixture = TestBed.createComponent(IntegrationStatusComponent);
     const component = fixture.componentInstance as any;
@@ -543,13 +679,26 @@ describe('IntegrationStatusComponent', () => {
 
   it('researcher always sees an in-progress integration', fakeAsync(() => {
     const userService = TestBed.inject(UserService);
-    spyOn(userService, 'getInfo').and.returnValue(Promise.resolve({ user: { roles: [{ name: 'Researcher' }] } } as any));
-    mockRecordService.getRecordIntegrationStatus.and.returnValue(Promise.resolve({
-      integrations: [{
-        integrationName: 'doi', status: 'started', startedAt: new Date().toISOString(), traceId: 't1',
-        outcome: { state: 'in-progress', severity: 'in-progress', labelKey: '@integration-status-outcome-doi-in-progress' }
-      }]
-    }));
+    spyOn(userService, 'getInfo').and.returnValue(
+      Promise.resolve({ user: { roles: [{ name: 'Researcher' }] } } as any)
+    );
+    mockRecordService.getRecordIntegrationStatus.and.returnValue(
+      Promise.resolve({
+        integrations: [
+          {
+            integrationName: 'doi',
+            status: 'started',
+            startedAt: new Date().toISOString(),
+            traceId: 't1',
+            outcome: {
+              state: 'in-progress',
+              severity: 'in-progress',
+              labelKey: '@integration-status-outcome-doi-in-progress',
+            },
+          },
+        ],
+      })
+    );
 
     const fixture = TestBed.createComponent(IntegrationStatusComponent);
     const component = fixture.componentInstance as any;
@@ -569,13 +718,23 @@ describe('IntegrationStatusComponent', () => {
 
   it('researcher always sees a failed integration', fakeAsync(() => {
     const userService = TestBed.inject(UserService);
-    spyOn(userService, 'getInfo').and.returnValue(Promise.resolve({ user: { roles: [{ name: 'Researcher' }] } } as any));
-    mockRecordService.getRecordIntegrationStatus.and.returnValue(Promise.resolve({
-      integrations: [{
-        integrationName: 'doi', status: 'failed', startedAt: new Date().toISOString(), traceId: 't1', message: 'boom',
-        outcome: { state: 'error', severity: 'error', labelKey: '@integration-status-outcome-doi-error' }
-      }]
-    }));
+    spyOn(userService, 'getInfo').and.returnValue(
+      Promise.resolve({ user: { roles: [{ name: 'Researcher' }] } } as any)
+    );
+    mockRecordService.getRecordIntegrationStatus.and.returnValue(
+      Promise.resolve({
+        integrations: [
+          {
+            integrationName: 'doi',
+            status: 'failed',
+            startedAt: new Date().toISOString(),
+            traceId: 't1',
+            message: 'boom',
+            outcome: { state: 'error', severity: 'error', labelKey: '@integration-status-outcome-doi-error' },
+          },
+        ],
+      })
+    );
 
     const fixture = TestBed.createComponent(IntegrationStatusComponent);
     const component = fixture.componentInstance as any;
@@ -593,19 +752,27 @@ describe('IntegrationStatusComponent', () => {
   it('hideWhenInactive hides the idle synthesized panel for privileged roles', fakeAsync(() => {
     const userService = TestBed.inject(UserService);
     spyOn(userService, 'getInfo').and.returnValue(Promise.resolve({ user: { roles: [{ name: 'Admin' }] } } as any));
-    mockRecordService.getRecordIntegrationStatus.and.returnValue(Promise.resolve({
-      integrations: [{
-        integrationName: 'doi', status: 'none', startedAt: '', traceId: 'synthetic:doi', synthesized: true,
-        outcome: { state: 'none', severity: 'none', labelKey: '@integration-status-outcome-doi-none' }
-      }]
-    }));
+    mockRecordService.getRecordIntegrationStatus.and.returnValue(
+      Promise.resolve({
+        integrations: [
+          {
+            integrationName: 'doi',
+            status: 'none',
+            startedAt: '',
+            traceId: 'synthetic:doi',
+            synthesized: true,
+            outcome: { state: 'none', severity: 'none', labelKey: '@integration-status-outcome-doi-none' },
+          },
+        ],
+      })
+    );
 
     const inactiveConfig = {
       name: 'integration_status',
       component: {
         class: 'IntegrationStatusComponent' as const,
-        config: { integrationNames: ['doi'], pollIntervalMs: 100, maxPollAttempts: 60, hideWhenInactive: true }
-      }
+        config: { integrationNames: ['doi'], pollIntervalMs: 100, maxPollAttempts: 60, hideWhenInactive: true },
+      },
     };
 
     const fixture = TestBed.createComponent(IntegrationStatusComponent);
@@ -628,19 +795,27 @@ describe('IntegrationStatusComponent', () => {
   it('hideWhenInactive still shows in-progress and failed integrations for privileged roles', fakeAsync(() => {
     const userService = TestBed.inject(UserService);
     spyOn(userService, 'getInfo').and.returnValue(Promise.resolve({ user: { roles: [{ name: 'Admin' }] } } as any));
-    mockRecordService.getRecordIntegrationStatus.and.returnValue(Promise.resolve({
-      integrations: [{
-        integrationName: 'doi', status: 'failed', startedAt: new Date().toISOString(), traceId: 't1', message: 'boom',
-        outcome: { state: 'error', severity: 'error', labelKey: '@integration-status-outcome-doi-error' }
-      }]
-    }));
+    mockRecordService.getRecordIntegrationStatus.and.returnValue(
+      Promise.resolve({
+        integrations: [
+          {
+            integrationName: 'doi',
+            status: 'failed',
+            startedAt: new Date().toISOString(),
+            traceId: 't1',
+            message: 'boom',
+            outcome: { state: 'error', severity: 'error', labelKey: '@integration-status-outcome-doi-error' },
+          },
+        ],
+      })
+    );
 
     const inactiveConfig = {
       name: 'integration_status',
       component: {
         class: 'IntegrationStatusComponent' as const,
-        config: { integrationNames: ['doi'], pollIntervalMs: 100, maxPollAttempts: 60, hideWhenInactive: true }
-      }
+        config: { integrationNames: ['doi'], pollIntervalMs: 100, maxPollAttempts: 60, hideWhenInactive: true },
+      },
     };
 
     const fixture = TestBed.createComponent(IntegrationStatusComponent);
@@ -662,20 +837,41 @@ describe('IntegrationStatusComponent', () => {
 
   it('researcher sees success only after watching it go in-progress', fakeAsync(() => {
     const userService = TestBed.inject(UserService);
-    spyOn(userService, 'getInfo').and.returnValue(Promise.resolve({ user: { roles: [{ name: 'Researcher' }] } } as any));
+    spyOn(userService, 'getInfo').and.returnValue(
+      Promise.resolve({ user: { roles: [{ name: 'Researcher' }] } } as any)
+    );
     let call = 0;
     mockRecordService.getRecordIntegrationStatus.and.callFake(() => {
       call++;
       if (call === 1) {
-        return Promise.resolve({ integrations: [{
-          integrationName: 'doi', status: 'started', startedAt: new Date().toISOString(), traceId: 't1',
-          outcome: { state: 'in-progress', severity: 'in-progress', labelKey: '@integration-status-outcome-doi-in-progress' }
-        }] });
+        return Promise.resolve({
+          integrations: [
+            {
+              integrationName: 'doi',
+              status: 'started',
+              startedAt: new Date().toISOString(),
+              traceId: 't1',
+              outcome: {
+                state: 'in-progress',
+                severity: 'in-progress',
+                labelKey: '@integration-status-outcome-doi-in-progress',
+              },
+            },
+          ],
+        });
       }
-      return Promise.resolve({ integrations: [{
-        integrationName: 'doi', status: 'success', startedAt: new Date().toISOString(), completedAt: new Date().toISOString(), traceId: 't1',
-        outcome: { state: 'published', severity: 'success', labelKey: '@integration-status-outcome-doi-published' }
-      }] });
+      return Promise.resolve({
+        integrations: [
+          {
+            integrationName: 'doi',
+            status: 'success',
+            startedAt: new Date().toISOString(),
+            completedAt: new Date().toISOString(),
+            traceId: 't1',
+            outcome: { state: 'published', severity: 'success', labelKey: '@integration-status-outcome-doi-published' },
+          },
+        ],
+      });
     });
 
     const fixture = TestBed.createComponent(IntegrationStatusComponent);
@@ -697,5 +893,4 @@ describe('IntegrationStatusComponent', () => {
 
     component.stopPolling();
   }));
-
 });

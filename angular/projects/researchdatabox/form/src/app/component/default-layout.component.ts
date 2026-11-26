@@ -1,14 +1,22 @@
 import { isUndefined as _isUndefined, isNull as _isNull, set as _set } from 'lodash-es';
-import { Component, ViewContainerRef, ViewChild, TemplateRef, ComponentRef, inject, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  ViewContainerRef,
+  ViewChild,
+  TemplateRef,
+  ComponentRef,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { FormBaseWrapperComponent } from './base-wrapper.component';
 import {
   FieldLayoutDefinitionFrame,
   FormValidatorComponentErrors,
   FormFieldComponentStatus,
-  DefaultLayoutName
-} from "@researchdatabox/sails-ng-common";
-import { FormFieldBaseComponent, FormFieldCompMapEntry, TranslationService } from "@researchdatabox/portal-ng-common";
-import { FormService } from "../form.service";
+  DefaultLayoutName,
+} from '@researchdatabox/sails-ng-common';
+import { FormFieldBaseComponent, FormFieldCompMapEntry, TranslationService } from '@researchdatabox/portal-ng-common';
+import { FormService } from '../form.service';
 
 /**
  * Default Form Component Layout
@@ -34,42 +42,51 @@ import { FormService } from "../form.service";
 @Component({
   selector: 'redbox-form-default-component-layout',
   template: `
-  @if (componentDefinition) {
-    <div class="rb-form-field-layout">
-      @if ((getStringProperty('label') || hasHelpText) && isVisible) {
-        <label class="form-label rb-form-field-label">
-          @if (getStringProperty('label')) {
-            <span [innerHtml]="getStringProperty('label') | i18next" [title]="tooltip | i18next" [ngClass]="labelCssClasses"></span>
+    @if (componentDefinition) {
+      <div class="rb-form-field-layout">
+        @if ((getStringProperty('label') || hasHelpText) && isVisible) {
+          <label class="form-label rb-form-field-label">
+            @if (getStringProperty('label')) {
+              <span
+                [innerHtml]="getStringProperty('label') | i18next"
+                [title]="tooltip | i18next"
+                [ngClass]="labelCssClasses"
+              ></span>
+            }
+            @if (isRequired) {
+              <span class="form-field-required-indicator" [innerHTML]="getStringProperty('labelRequiredStr')"></span>
+            }
+            @if (hasHelpText) {
+              <button
+                type="button"
+                class="btn btn-default"
+                (click)="toggleHelpTextVisibility()"
+                [attr.aria-label]="'help' | i18next"
+              >
+                <span class="glyphicon glyphicon-question-sign" aria-hidden="true"></span>
+              </button>
+            }
+          </label>
+          @if (helpTextVisible) {
+            <span class="help-block" [innerHtml]="getStringProperty('helpText') | i18next"></span>
           }
-          @if (isRequired) {
-            <span
-              class="form-field-required-indicator"
-            [innerHTML]="getStringProperty('labelRequiredStr')"></span>
-          }
-          @if (hasHelpText) {
-            <button type="button" class="btn btn-default" (click)="toggleHelpTextVisibility()" [attr.aria-label]="'help' | i18next ">
-              <span class="glyphicon glyphicon-question-sign" aria-hidden="true"></span>
-            </button>
-          }
-        </label>
-        @if (helpTextVisible) {
-          <span class="help-block" [innerHtml]="getStringProperty('helpText') | i18next"></span>
         }
-      }
-      <div class="rb-form-field-control">
-        <ng-container #componentContainer  ></ng-container>
+        <div class="rb-form-field-control">
+          <ng-container #componentContainer></ng-container>
+        </div>
       </div>
-    </div>
-    <!-- instead of rendering the 'before' and 'after' templates around the componentContainer, we supply named templates so the component can render these as it sees fit -->
-    <ng-template #beforeComponentTemplate>
-    </ng-template>
-    <ng-template #afterComponentTemplate>
-      @if (isVisible) {
-        @let componentValidationList = getFormValidatorComponentErrors;
-        <redbox-field-error-summary [errors]="componentValidationList" [fieldName]="componentName"></redbox-field-error-summary>
-      }
-    </ng-template>
-  }
+      <!-- instead of rendering the 'before' and 'after' templates around the componentContainer, we supply named templates so the component can render these as it sees fit -->
+      <ng-template #beforeComponentTemplate> </ng-template>
+      <ng-template #afterComponentTemplate>
+        @if (isVisible) {
+          @let componentValidationList = getFormValidatorComponentErrors;
+          <redbox-field-error-summary
+            [errors]="componentValidationList"
+            [fieldName]="componentName"
+          ></redbox-field-error-summary>
+        }
+      </ng-template>
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
@@ -130,22 +147,29 @@ export class DefaultLayoutComponent<ValueType> extends FormFieldBaseComponent<Va
   protected override async setComponentReady(): Promise<void> {
     await this.untilViewIsInitialised();
     if (!this.componentContainer) {
-      throw new Error(`${this.logName}: componentContainer is not defined. Cannot create the wrapper component for name ${JSON.stringify(this.name)} formFieldCompMapEntry ${JSON.stringify(this.formFieldCompMapEntry?.compConfigJson)}`);
+      throw new Error(
+        `${this.logName}: componentContainer is not defined. Cannot create the wrapper component for name ${JSON.stringify(this.name)} formFieldCompMapEntry ${JSON.stringify(this.formFieldCompMapEntry?.compConfigJson)}`
+      );
     }
     if (!this.formFieldCompMapEntry) {
-      throw new Error(`${this.logName}: formFieldCompMapEntry is not defined. Cannot create the wrapper component for name ${JSON.stringify(this.name)}.`);
+      throw new Error(
+        `${this.logName}: formFieldCompMapEntry is not defined. Cannot create the wrapper component for name ${JSON.stringify(this.name)}.`
+      );
     }
     if (this.formFieldCompMapEntry && (this.beforeComponentTemplate || this.afterComponentTemplate)) {
       this.formFieldCompMapEntry.componentTemplateRefMap = {
         before: this.beforeComponentTemplate,
-        after: this.afterComponentTemplate
+        after: this.afterComponentTemplate,
       };
     }
     // Using the wrapper will also set the component instance in the definition map properly
     this.wrapperComponentRef = this.componentContainer.createComponent(FormBaseWrapperComponent<ValueType>);
-    const wrapperComponent = await this.wrapperComponentRef.instance.initWrapperComponent(this.formFieldCompMapEntry, true);
+    const wrapperComponent = await this.wrapperComponentRef.instance.initWrapperComponent(
+      this.formFieldCompMapEntry,
+      true
+    );
     if (wrapperComponent !== null) {
-      this.formFieldCompMapEntry.component = wrapperComponent
+      this.formFieldCompMapEntry.component = wrapperComponent;
     }
     // finally set the status to 'READY'
     await super.setComponentReady();
@@ -182,7 +206,11 @@ export class DefaultLayoutComponent<ValueType> extends FormFieldBaseComponent<Va
 
   protected get labelCssClasses(): string {
     const classMap = this.componentDefinition?.config?.cssClassesMap;
-    if (classMap && typeof classMap === 'object' && typeof (classMap as Record<string, unknown>)['label'] === 'string') {
+    if (
+      classMap &&
+      typeof classMap === 'object' &&
+      typeof (classMap as Record<string, unknown>)['label'] === 'string'
+    ) {
       return (classMap as Record<string, string>)['label'];
     }
     return '';

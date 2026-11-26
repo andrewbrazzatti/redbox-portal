@@ -29,7 +29,10 @@ import {
 
 /* Accordion Component */
 
-export class AccordionFieldComponentConfig extends FieldComponentConfig implements AccordionFieldComponentConfigOutline {
+export class AccordionFieldComponentConfig
+  extends FieldComponentConfig
+  implements AccordionFieldComponentConfigOutline
+{
   panels: AccordionPanelFormComponentDefinitionOutline[];
   startingOpenMode: AccordionStartingOpenModeOptionsType = 'all-open';
   hostCssClasses = 'view-accordion';
@@ -40,7 +43,10 @@ export class AccordionFieldComponentConfig extends FieldComponentConfig implemen
   }
 }
 
-export class AccordionFieldComponentDefinition extends FieldComponentDefinition implements AccordionFieldComponentDefinitionOutline {
+export class AccordionFieldComponentDefinition
+  extends FieldComponentDefinition
+  implements AccordionFieldComponentDefinitionOutline
+{
   class = AccordionComponentName;
   config?: AccordionFieldComponentConfigOutline;
 
@@ -83,7 +89,10 @@ export class AccordionFieldLayoutConfig extends FieldLayoutConfig implements Acc
   }
 }
 
-export class AccordionFieldLayoutDefinition extends FieldLayoutDefinition implements AccordionFieldLayoutDefinitionOutline {
+export class AccordionFieldLayoutDefinition
+  extends FieldLayoutDefinition
+  implements AccordionFieldLayoutDefinitionOutline
+{
   class = AccordionLayoutName;
   config?: AccordionFieldLayoutConfigOutline;
 
@@ -119,7 +128,10 @@ export class AccordionPanelFieldLayoutDefinition
 
 /* Accordion Form Components */
 
-export class AccordionFormComponentDefinition extends FormComponentDefinition implements AccordionFormComponentDefinitionOutline {
+export class AccordionFormComponentDefinition
+  extends FormComponentDefinition
+  implements AccordionFormComponentDefinitionOutline
+{
   public component!: AccordionFieldComponentDefinitionOutline;
   public model?: never;
   public layout?: AccordionFieldLayoutDefinitionOutline;

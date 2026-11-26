@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict';
 import sinon from 'sinon';
 
-
-
 import { repositoryFixtures } from '../../helpers/repositoryFixtures.js';
 import { APP_CONFIG_SECRET_MASK, AppConfigs } from '../../../src/configuration/AppConfigs.js';
 import { ConfigModelRegistry } from '../../../src/configuration/ConfigModelRegistry.js';
@@ -24,14 +22,13 @@ const reservedNames = [
   '__PROTO__',
 ];
 describe('SIEM shared header validation and generic AppConfig boundaries', function () {
-
-let service: AppConfigs;
-let create: sinon.SinonStub;
-let updateOne: sinon.SinonStub;
-let set: sinon.SinonStub;
-const brand = { id: 'brand-1', name: 'default' };
-const stored = normalizeSiemConfiguration({ destinations: [{ ...target, token: 'stored-token' }] });
-beforeEach(async () => {
+  let service: AppConfigs;
+  let create: sinon.SinonStub;
+  let updateOne: sinon.SinonStub;
+  let set: sinon.SinonStub;
+  const brand = { id: 'brand-1', name: 'default' };
+  const stored = normalizeSiemConfiguration({ destinations: [{ ...target, token: 'stored-token' }] });
+  beforeEach(async () => {
     const fixture = createDomainFixture();
     service = new AppConfigs({
       repository: configurationFixtures(),
@@ -49,16 +46,16 @@ beforeEach(async () => {
       create,
       updateOne,
     });
-    sinon.stub(service, 'loadAppConfigurationModel').resolves({} as Awaited<ReturnType<typeof service.loadAppConfigurationModel>>);
-
+    sinon
+      .stub(service, 'loadAppConfigurationModel')
+      .resolves({} as Awaited<ReturnType<typeof service.loadAppConfigurationModel>>);
   });
-afterEach(async () => {
-
+  afterEach(async () => {
     await service.close();
     sinon.restore();
     Reflect.deleteProperty(repositoryFixtures, 'AppConfig');
   });
-for (const name of reservedNames) {
+  for (const name of reservedNames) {
     it(`rejects the own header ${name} through shared normalization and generic persistence`, async () => {
       // Computed properties create an own __proto__ key, unlike object-literal prototype syntax.
       const config = { destinations: [{ ...target, headers: { [name]: 'credential' } }] };
@@ -70,7 +67,7 @@ for (const name of reservedNames) {
       assert.equal(updateOne.called, false);
     });
   }
-it('masks and restores allowed arbitrary headers, including literal dotted property names', async () => {
+  it('masks and restores allowed arbitrary headers, including literal dotted property names', async () => {
     const headers = {
       'X-Api-Key': 'api-credential',
       'x-private': 'private-credential',
@@ -98,5 +95,5 @@ it('masks and restores allowed arbitrary headers, including literal dotted prope
     await service.createOrUpdateConfig(brand as any, 'siem', { ...normalizeSiemConfiguration(masked) });
     assert.deepEqual(set.firstCall.args[0].configData.destinations[0].headers, headers);
   });
-afterEach(() => sinon.restore());
+  afterEach(() => sinon.restore());
 });

@@ -29,8 +29,9 @@ export function persistenceCollectionIndexes(
 }
 /** Wrapper-only maintenance factory; does not acquire clients on import. @internal */
 export function prismaRecordRevisionBatches(client: StoragePrismaClient) {
-  const revisions: typeof import('./PrismaRecordRevisionMaintenance.js') =
-    loadStorageModule('./PrismaRecordRevisionMaintenance');
+  const revisions: typeof import('./PrismaRecordRevisionMaintenance.js') = loadStorageModule(
+    './PrismaRecordRevisionMaintenance'
+  );
   return revisions.prismaRecordRevisionBatches(client);
 }
 

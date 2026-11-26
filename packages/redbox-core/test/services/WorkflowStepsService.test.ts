@@ -1,53 +1,57 @@
 import { referenceFixtures } from '../helpers/serviceRepositories.js';
 import { repositoryFixtures } from '../helpers/repositoryFixtures.js';
 let expect: Chai.ExpectStatic;
-import("chai").then(mod => expect = mod.expect);
+import('chai').then(mod => (expect = mod.expect));
 import * as sinon from 'sinon';
 import { Services } from '../../src/services/WorkflowStepsService.js';
 import { installRepositoryFixtures, restoreRepositoryFixtures, createDomainFixture } from './testHelper.js';
 import { of } from 'rxjs';
 
-describe('WorkflowStepsService', function() {
+describe('WorkflowStepsService', function () {
   let service: Services.WorkflowSteps;
   let fixture: any;
 
-  beforeEach(function() {
+  beforeEach(function () {
     fixture = createDomainFixture();
     fixture.config.workflow = {
-      'dataset': {
-        'draft': {
+      dataset: {
+        draft: {
           config: { form: 'form1' },
           starting: true,
-          hidden: false
-        }
-      }
+          hidden: false,
+        },
+      },
     };
     fixture.config.appmode = { bootstrapAlways: false };
 
     installRepositoryFixtures();
 
     const mockDeferred = (result: unknown) => ({
-      exec: sinon.stub().yields(null, result)
+      exec: sinon.stub().yields(null, result),
     });
 
     repositoryFixtures.WorkflowStep = {
       find: sinon.stub().returns(mockDeferred([])),
       create: sinon.stub().returns(mockDeferred({})),
       destroy: sinon.stub().returns(mockDeferred([])),
-      findOne: sinon.stub().returns(mockDeferred({}))
+      findOne: sinon.stub().returns(mockDeferred({})),
     };
 
-    service = new Services.WorkflowSteps({ references: referenceFixtures(), config: fixture.config, log: fixture.log } as ConstructorParameters<typeof Services.WorkflowSteps>[0]);
+    service = new Services.WorkflowSteps({
+      references: referenceFixtures(),
+      config: fixture.config,
+      log: fixture.log,
+    } as ConstructorParameters<typeof Services.WorkflowSteps>[0]);
   });
 
-  afterEach(function() {
+  afterEach(function () {
     restoreRepositoryFixtures();
     delete repositoryFixtures.WorkflowStep;
     sinon.restore();
   });
 
-  describe('bootstrap', function() {
-    it('should load existing workflow steps', async function() {
+  describe('bootstrap', function () {
+    it('should load existing workflow steps', async function () {
       const recordTypes = [{ name: 'dataset', id: 'rt1' }];
       const existingSteps = [{ name: 'draft' }];
 
@@ -59,14 +63,14 @@ describe('WorkflowStepsService', function() {
       expect(result).to.deep.equal(existingSteps);
     });
 
-    it('should create steps from config if missing', async function() {
+    it('should create steps from config if missing', async function () {
       const recordTypes = [{ name: 'dataset', id: 'rt1' }];
 
       const findStub = sinon.stub().resolves([]);
       repositoryFixtures.WorkflowStep.find = findStub;
 
       const createDeferred = (data: unknown) => ({
-        exec: sinon.stub().yields(null, data)
+        exec: sinon.stub().yields(null, data),
       });
       repositoryFixtures.WorkflowStep.create.callsFake((data: unknown) => createDeferred(data));
 
@@ -76,7 +80,7 @@ describe('WorkflowStepsService', function() {
       expect(repositoryFixtures.WorkflowStep.create.called).to.be.true;
     });
 
-    it('should preserve workflow-stage validation operation restrictions', async function() {
+    it('should preserve workflow-stage validation operation restrictions', async function () {
       const recordTypes = [{ name: 'dataset', id: 'rt1' }];
       const recordValidation = {
         operations: {
@@ -90,18 +94,19 @@ describe('WorkflowStepsService', function() {
       fixture.config.workflow.dataset.draft.config.recordValidation = recordValidation;
       repositoryFixtures.WorkflowStep.find = sinon.stub().resolves([]);
       repositoryFixtures.WorkflowStep.create.callsFake((data: unknown) => ({
-        exec: sinon.stub().yields(null, data)
+        exec: sinon.stub().yields(null, data),
       }));
 
       await service.bootstrap(recordTypes);
 
-      expect(repositoryFixtures.WorkflowStep.create.firstCall.args[0].config.recordValidation)
-        .to.deep.equal(recordValidation);
+      expect(repositoryFixtures.WorkflowStep.create.firstCall.args[0].config.recordValidation).to.deep.equal(
+        recordValidation
+      );
     });
   });
 
-  describe('create', function() {
-    it('should create workflow step', async function() {
+  describe('create', function () {
+    it('should create workflow step', async function () {
       const recordType = { id: 'rt1' };
       const config = { form: 'form1' };
       const expected = { name: 'draft' };
@@ -114,16 +119,20 @@ describe('WorkflowStepsService', function() {
       });
 
       expect(result).to.deep.equal(expected);
-      expect(repositoryFixtures.WorkflowStep.create.calledWith(sinon.match({
-        name: 'draft',
-        recordType: 'rt1',
-        starting: true
-      }))).to.be.true;
+      expect(
+        repositoryFixtures.WorkflowStep.create.calledWith(
+          sinon.match({
+            name: 'draft',
+            recordType: 'rt1',
+            starting: true,
+          })
+        )
+      ).to.be.true;
     });
   });
 
-  describe('get', function() {
-    it('should find one step', async function() {
+  describe('get', function () {
+    it('should find one step', async function () {
       const recordType = { id: 'rt1' };
       const expected = { name: 'draft' };
 
@@ -135,15 +144,19 @@ describe('WorkflowStepsService', function() {
       });
 
       expect(result).to.deep.equal(expected);
-      expect(repositoryFixtures.WorkflowStep.findOne.calledWith(sinon.match({
-        recordType: 'rt1',
-        name: 'draft'
-      }))).to.be.true;
+      expect(
+        repositoryFixtures.WorkflowStep.findOne.calledWith(
+          sinon.match({
+            recordType: 'rt1',
+            name: 'draft',
+          })
+        )
+      ).to.be.true;
     });
   });
 
-  describe('getAllForRecordType', function() {
-    it('should find all steps for record type', async function() {
+  describe('getAllForRecordType', function () {
+    it('should find all steps for record type', async function () {
       const recordType = { id: 'rt1' };
       const expected = [{ name: 'draft' }];
 
@@ -155,13 +168,17 @@ describe('WorkflowStepsService', function() {
       });
 
       expect(result).to.deep.equal(expected);
-      expect(repositoryFixtures.WorkflowStep.find.calledWith(sinon.match({
-        recordType: 'rt1',
-        hidden: { '!=': true }
-      }))).to.be.true;
+      expect(
+        repositoryFixtures.WorkflowStep.find.calledWith(
+          sinon.match({
+            recordType: 'rt1',
+            hidden: { '!=': true },
+          })
+        )
+      ).to.be.true;
     });
 
-    it('should return empty array when record type is missing', async function() {
+    it('should return empty array when record type is missing', async function () {
       const result = await new Promise((resolve, reject) => {
         service.getAllForRecordType(undefined).subscribe(resolve, reject);
       });
@@ -171,8 +188,8 @@ describe('WorkflowStepsService', function() {
     });
   });
 
-  describe('getFirst', function() {
-    it('should find starting step', async function() {
+  describe('getFirst', function () {
+    it('should find starting step', async function () {
       const recordType = { id: 'rt1' };
       const expected = { name: 'draft', starting: true };
 
@@ -184,15 +201,19 @@ describe('WorkflowStepsService', function() {
       });
 
       expect(result).to.deep.equal(expected);
-      expect(repositoryFixtures.WorkflowStep.findOne.calledWith(sinon.match({
-        recordType: 'rt1',
-        starting: true
-      }))).to.be.true;
+      expect(
+        repositoryFixtures.WorkflowStep.findOne.calledWith(
+          sinon.match({
+            recordType: 'rt1',
+            starting: true,
+          })
+        )
+      ).to.be.true;
     });
   });
 
-  describe('exports', function() {
-    it('should export all public methods', function() {
+  describe('exports', function () {
+    it('should export all public methods', function () {
       const exported = service;
       expect(exported).to.have.property('bootstrap');
       expect(exported).to.have.property('create');

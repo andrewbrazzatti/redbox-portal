@@ -1,6 +1,5 @@
-
 import { createRequire } from 'node:module';
-import {createSinonStubLogger} from "../logger.test.js";
+import { createSinonStubLogger } from '../logger.test.js';
 
 const require = createRequire(import.meta.url);
 

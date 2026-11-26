@@ -1,7 +1,6 @@
 import lodash from 'lodash';
-import {FormValidatorCreateConfig, FormValidatorErrorParams, FormValidatorErrors} from "./form.model.js";
-import {guessType, toBoolean} from "../config/helpers.js";
-
+import { FormValidatorCreateConfig, FormValidatorErrorParams, FormValidatorErrors } from './form.model.js';
+import { guessType, toBoolean } from '../config/helpers.js';
 
 /**
  * Extract the length property in case it's an array or a string.
@@ -12,7 +11,7 @@ import {guessType, toBoolean} from "../config/helpers.js";
 export function formValidatorLengthOrSize(value: null | string | unknown[] | Set<unknown> | unknown): number | null {
   if (value === null || value === undefined) {
     return null;
-  } else if (Array.isArray(value) || typeof value === "string") {
+  } else if (Array.isArray(value) || typeof value === 'string') {
     return value.length;
   } else if (value instanceof Set) {
     return value.size;
@@ -24,7 +23,7 @@ export function formValidatorLengthOrSize(value: null | string | unknown[] | Set
 export function formValidatorGetDefinitionItem(
   config: FormValidatorCreateConfig | null | undefined,
   key: string,
-  defaultValue: unknown = undefined,
+  defaultValue: unknown = undefined
 ): unknown {
   const value = lodash.get(config ?? {}, key, defaultValue);
   if (value === undefined) {
@@ -36,19 +35,19 @@ export function formValidatorGetDefinitionItem(
 export function formValidatorGetDefinitionString(
   config: FormValidatorCreateConfig | null | undefined,
   key: string,
-  defaultValue: string | undefined = undefined,
+  defaultValue: string | undefined = undefined
 ): string {
   const value = formValidatorGetDefinitionItem(config, key, defaultValue);
-  return value?.toString() ?? "";
+  return value?.toString() ?? '';
 }
 
 export function formValidatorGetDefinitionNumber(
   config: FormValidatorCreateConfig | null | undefined,
   key: string,
-  defaultValue: string | undefined = undefined,
+  defaultValue: string | undefined = undefined
 ): number {
   const value = formValidatorGetDefinitionItem(config, key, defaultValue);
-  const valueString = value?.toString() ?? "";
+  const valueString = value?.toString() ?? '';
   const valueNumber = parseFloat(valueString);
   if (!Number.isFinite(valueNumber)) {
     throw new Error(`Invalid numeric value '${value}' for key '${key}' in validator config.`);
@@ -59,7 +58,7 @@ export function formValidatorGetDefinitionNumber(
 export function formValidatorGetDefinitionBoolean(
   config: FormValidatorCreateConfig | null | undefined,
   key: string,
-  defaultValue: boolean | undefined = undefined,
+  defaultValue: boolean | undefined = undefined
 ) {
   const value = formValidatorGetDefinitionItem(config, key, defaultValue);
   return toBoolean(value);
@@ -68,19 +67,19 @@ export function formValidatorGetDefinitionBoolean(
 export function formValidatorGetDefinitionRegexp(
   config: FormValidatorCreateConfig | null | undefined,
   key: string,
-  defaultValue: RegExp | undefined = undefined,
+  defaultValue: RegExp | undefined = undefined
 ): RegExp {
   const value = formValidatorGetDefinitionItem(config, key, defaultValue);
   if (value instanceof RegExp) {
     return value;
   }
-  return new RegExp(value?.toString() ?? "");
+  return new RegExp(value?.toString() ?? '');
 }
 
 export function formValidatorGetDefinitionArray(
   config: FormValidatorCreateConfig | null | undefined,
   key: string,
-  defaultValue: unknown[] | undefined = undefined,
+  defaultValue: unknown[] | undefined = undefined
 ): unknown[] {
   const value = formValidatorGetDefinitionItem(config, key, defaultValue);
   if (Array.isArray(value)) {
@@ -92,10 +91,10 @@ export function formValidatorGetDefinitionArray(
 export function formValidatorGetDefinitionObject(
   config: FormValidatorCreateConfig | null | undefined,
   key: string,
-  defaultValue: Record<string, unknown> | undefined = undefined,
+  defaultValue: Record<string, unknown> | undefined = undefined
 ): Record<string, unknown> {
   const value = formValidatorGetDefinitionItem(config, key, defaultValue);
-  if (guessType(value) === "object") {
+  if (guessType(value) === 'object') {
     return value as Record<string, unknown>;
   }
   throw new Error(`Invalid object value '${value}' for key '${key}' in validator config.`);
@@ -105,29 +104,29 @@ export function formValidatorBuildError(
   config: FormValidatorCreateConfig | null | undefined,
   params?: FormValidatorErrorParams
 ): FormValidatorErrors {
-  const optionNameKey = "class";
+  const optionNameKey = 'class';
   const optionNameValue = formValidatorGetDefinitionString(config, optionNameKey);
-  const optionMessageKey = "message";
+  const optionMessageKey = 'message';
   const optionMessageValue = formValidatorGetDefinitionString(config, optionMessageKey);
-  const optionTargetFieldKey = "targetField";
+  const optionTargetFieldKey = 'targetField';
   const optionTargetFieldValue = formValidatorGetDefinitionObject(config, optionTargetFieldKey, {});
   // The error key is the validator class, unless a unique error key was assigned because the
   // same class is used more than once on a control. Keying by a unique value lets Angular's
   // error merging keep every instance instead of overwriting earlier ones.
-  const optionErrorKeyKey = "errorKey";
+  const optionErrorKeyKey = 'errorKey';
   const optionErrorKeyValue = formValidatorGetDefinitionString(config, optionErrorKeyKey, optionNameValue);
   const result: FormValidatorErrors = {
     [optionErrorKeyValue]: {
       [optionMessageKey]: optionMessageValue,
-      params: {...params},
-    }
+      params: { ...params },
+    },
   };
   // Preserve the real class when the key differs, so the class can be recovered for display.
   if (optionErrorKeyValue !== optionNameValue) {
     result[optionErrorKeyValue][optionNameKey] = optionNameValue;
   }
   if (Object.keys(optionTargetFieldValue).length > 0) {
-    result[optionErrorKeyValue][optionTargetFieldKey] = optionTargetFieldValue
+    result[optionErrorKeyValue][optionTargetFieldKey] = optionTargetFieldValue;
   }
   return result;
 }

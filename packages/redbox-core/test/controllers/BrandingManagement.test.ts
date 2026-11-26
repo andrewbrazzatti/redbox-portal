@@ -1,16 +1,16 @@
-
 import sinon from 'sinon';
 
-
-
-import { brandingFaceUploadRoute, brandingRestoreRoute, brandingVersionPreviewRoute } from '../../src/api-routes/groups/branding.js';
+import {
+  brandingFaceUploadRoute,
+  brandingRestoreRoute,
+  brandingVersionPreviewRoute,
+} from '../../src/api-routes/groups/branding.js';
 import { validateApiRouteRequest } from '../../src/api-routes/validation.js';
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 
 describe('Owned branding management HTTP and contracts', function () {
-
-it('preserves branding and portal through slot/version param validation', function () {
+  it('preserves branding and portal through slot/version param validation', function () {
     const request = {
       params: { branding: 'default', portal: 'portal', slot: 'regular' },
       query: {},
@@ -34,5 +34,5 @@ it('preserves branding and portal through slot/version param validation', functi
       expect(result.params).to.include({ branding: 'default', portal: 'portal', versionId: 'h1' });
     }
   });
-afterEach(() => sinon.restore());
+  afterEach(() => sinon.restore());
 });

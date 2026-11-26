@@ -279,10 +279,11 @@ export const cloneFigshareSourceRoute = apiRoute(
     summary: 'Create an editable local clone of a Figshare mirror',
     responses: {
       201: responseField(
-        objectField(
-          { localVocabularyId: stringField(), crosswalkId: stringField(), entries: integerField() },
-          ['localVocabularyId', 'crosswalkId', 'entries']
-        ),
+        objectField({ localVocabularyId: stringField(), crosswalkId: stringField(), entries: integerField() }, [
+          'localVocabularyId',
+          'crosswalkId',
+          'entries',
+        ]),
         'Editable clone created'
       ),
     },

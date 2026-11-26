@@ -9,24 +9,16 @@ import { HarvestRunApiService } from './harvest-run-api.service';
 import { HarvestRunsComponent } from './harvest-runs.component';
 
 @NgModule({
-  declarations: [
-    HarvestRunsComponent
-  ],
-  imports: [
-    BrowserModule,
-    FormsModule,
-    BrowserAnimationsModule,
-    RedboxPortalCoreServicesModule,
-    PaginationModule,
-  ],
+  declarations: [HarvestRunsComponent],
+  imports: [BrowserModule, FormsModule, BrowserAnimationsModule, RedboxPortalCoreServicesModule, PaginationModule],
   providers: [
     HarvestRunApiService,
     {
       provide: APP_BASE_HREF,
       useFactory: (s: PlatformLocation) => trimLastSlashFromUrl(s.getBaseHrefFromDOM()),
-      deps: [PlatformLocation]
-    }
+      deps: [PlatformLocation],
+    },
   ],
-  bootstrap: [HarvestRunsComponent]
+  bootstrap: [HarvestRunsComponent],
 })
-export class HarvestRunsModule { }
+export class HarvestRunsModule {}

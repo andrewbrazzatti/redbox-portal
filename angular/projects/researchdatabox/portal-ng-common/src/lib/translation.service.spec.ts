@@ -18,7 +18,7 @@
 // 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 import { from } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
-import { APP_BASE_HREF } from '@angular/common'; 
+import { APP_BASE_HREF } from '@angular/common';
 import { TranslationService } from './translation.service';
 import { ConfigService } from './config.service';
 import { HttpClient } from '@angular/common/http';
@@ -32,27 +32,25 @@ describe('TranslationService testing', () => {
   let configService: any;
   let httpTestingController: HttpTestingController;
   let httpClient: HttpClient;
-  
+
   beforeEach(function () {
     configService = getStubConfigService();
     TestBed.configureTestingModule({
-      imports: [
-        HttpClientTestingModule
-      ],
+      imports: [HttpClientTestingModule],
       providers: [
         {
           provide: APP_BASE_HREF,
-          useValue: 'base'
+          useValue: 'base',
         },
         {
           provide: ConfigService,
-          useValue: configService
+          useValue: configService,
         },
         LoggerService,
         UtilityService,
-        TranslationService
-      ]
-    })
+        TranslationService,
+      ],
+    });
     httpClient = TestBed.inject(HttpClient);
     httpTestingController = TestBed.inject(HttpTestingController);
     TestBed.inject(LoggerService);
@@ -62,7 +60,7 @@ describe('TranslationService testing', () => {
 
   it('should produce a valid translation using configService with valid config', async function () {
     const mockConfigData = {
-      csrfToken: 'test', 
+      csrfToken: 'test',
       rootContext: 'base',
       branding: 'default',
       portal: 'rdmp',
@@ -73,13 +71,15 @@ describe('TranslationService testing', () => {
         supportedLngs: ['en'],
         ns: ['translation'],
         resources: {
-          en: { translation: { key1: 'value1' } }
-        }
-      }
+          en: { translation: { key1: 'value1' } },
+        },
+      },
     };
-    configService.getConfig = function () { return mockConfigData};
+    configService.getConfig = function () {
+      return mockConfigData;
+    };
     await translationService.waitForInit();
-    expect(translationService.t('key1')).toEqual("value1");
+    expect(translationService.t('key1')).toEqual('value1');
   });
 
   it('should cache translations separately for different interpolation option objects', async function () {
@@ -97,17 +97,23 @@ describe('TranslationService testing', () => {
         resources: {
           en: {
             translation: {
-              'dashboard-heading': 'My {{stage}} {{recordTypeName}}'
-            }
-          }
-        }
-      }
+              'dashboard-heading': 'My {{stage}} {{recordTypeName}}',
+            },
+          },
+        },
+      },
     };
-    configService.getConfig = function () { return mockConfigData };
+    configService.getConfig = function () {
+      return mockConfigData;
+    };
     await translationService.waitForInit();
 
-    expect(translationService.t('dashboard-heading', { stage: 'Draft', recordTypeName: 'Records' })).toEqual('My Draft Records');
-    expect(translationService.t('dashboard-heading', { stage: 'Queued For Review', recordTypeName: 'Records' })).toEqual('My Queued For Review Records');
+    expect(translationService.t('dashboard-heading', { stage: 'Draft', recordTypeName: 'Records' })).toEqual(
+      'My Draft Records'
+    );
+    expect(
+      translationService.t('dashboard-heading', { stage: 'Queued For Review', recordTypeName: 'Records' })
+    ).toEqual('My Queued For Review Records');
   });
 
   it('should create the same cache entry for equivalent option objects with different property order', async function () {
@@ -125,13 +131,15 @@ describe('TranslationService testing', () => {
         resources: {
           en: {
             translation: {
-              'dashboard-heading': 'My {{stage}} {{recordTypeName}}'
-            }
-          }
-        }
-      }
+              'dashboard-heading': 'My {{stage}} {{recordTypeName}}',
+            },
+          },
+        },
+      },
     };
-    configService.getConfig = function () { return mockConfigData };
+    configService.getConfig = function () {
+      return mockConfigData;
+    };
     await translationService.waitForInit();
 
     const firstOptions = { stage: 'Draft', recordTypeName: 'Records' };
@@ -156,18 +164,20 @@ describe('TranslationService testing', () => {
         resources: {
           en: {
             translation: {
-              'dashboard-heading': 'My {{stage}} {{recordTypeName}}'
-            }
+              'dashboard-heading': 'My {{stage}} {{recordTypeName}}',
+            },
           },
           fr: {
             translation: {
-              'dashboard-heading': 'Mes {{stage}} {{recordTypeName}}'
-            }
-          }
-        }
-      }
+              'dashboard-heading': 'Mes {{stage}} {{recordTypeName}}',
+            },
+          },
+        },
+      },
     };
-    configService.getConfig = function () { return mockConfigData };
+    configService.getConfig = function () {
+      return mockConfigData;
+    };
     await translationService.waitForInit();
 
     const options = { stage: 'Draft', recordTypeName: 'Records' };
@@ -182,12 +192,15 @@ describe('TranslationService testing', () => {
     const circularArray: unknown[] = [];
     circularArray.push(circularArray);
 
-    expect((translationService as any).serializeTranslationCacheKeyPart(circularArray)).toEqual('array:[array:[circular]]');
+    expect((translationService as any).serializeTranslationCacheKeyPart(circularArray)).toEqual(
+      'array:[array:[circular]]'
+    );
   });
 
   it('should create distinct cache keys when string values contain pipe characters', function () {
-    expect((translationService as any).buildTranslationCacheKey('a|string:b', undefined, undefined))
-      .not.toEqual((translationService as any).buildTranslationCacheKey('a', 'b|undefined', undefined));
+    expect((translationService as any).buildTranslationCacheKey('a|string:b', undefined, undefined)).not.toEqual(
+      (translationService as any).buildTranslationCacheKey('a', 'b|undefined', undefined)
+    );
   });
 
   it('should resolve translation keys containing colon characters', async function () {
@@ -205,15 +218,17 @@ describe('TranslationService testing', () => {
         resources: {
           en: {
             translation: {
-              '@dmpt-foaf:fundedBy_foaf:Agent': 'Funding source'
-            }
-          }
-        }
-      }
+              '@dmpt-foaf:fundedBy_foaf:Agent': 'Funding source',
+            },
+          },
+        },
+      },
     };
-    configService.getConfig = function () { return mockConfigData };
+    configService.getConfig = function () {
+      return mockConfigData;
+    };
     await translationService.waitForInit();
-    expect(translationService.t('@dmpt-foaf:fundedBy_foaf:Agent')).toEqual("Funding source");
+    expect(translationService.t('@dmpt-foaf:fundedBy_foaf:Agent')).toEqual('Funding source');
   });
 
   it('should preserve explicit empty string translations', async function () {
@@ -231,15 +246,17 @@ describe('TranslationService testing', () => {
         resources: {
           en: {
             translation: {
-              '@dmpt-agls:policy_dc:identifier': ''
-            }
-          }
-        }
-      }
+              '@dmpt-agls:policy_dc:identifier': '',
+            },
+          },
+        },
+      },
     };
-    configService.getConfig = function () { return mockConfigData };
+    configService.getConfig = function () {
+      return mockConfigData;
+    };
     await translationService.waitForInit();
-    expect(translationService.t('@dmpt-agls:policy_dc:identifier')).toEqual("");
+    expect(translationService.t('@dmpt-agls:policy_dc:identifier')).toEqual('');
   });
 
   it('should preserve explicit empty string translations even if config sets returnEmptyString false', async function () {
@@ -258,22 +275,23 @@ describe('TranslationService testing', () => {
         resources: {
           en: {
             translation: {
-              '@dmpt-agls:policy_dc:identifier': ''
-            }
-          }
-        }
-      }
+              '@dmpt-agls:policy_dc:identifier': '',
+            },
+          },
+        },
+      },
     };
-    configService.getConfig = function () { return mockConfigData };
+    configService.getConfig = function () {
+      return mockConfigData;
+    };
     await translationService.waitForInit();
-    expect(translationService.t('@dmpt-agls:policy_dc:identifier')).toEqual("");
+    expect(translationService.t('@dmpt-agls:policy_dc:identifier')).toEqual('');
   });
 
   it('should produce a valid translation using configService with default config', async function () {
     await translationService.waitForInit();
-    expect(translationService.t('key1')).toEqual("value1");
+    expect(translationService.t('key1')).toEqual('value1');
   });
-
 
   afterEach(() => {
     httpTestingController.verify();

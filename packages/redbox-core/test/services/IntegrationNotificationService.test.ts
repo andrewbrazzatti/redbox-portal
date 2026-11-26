@@ -1,11 +1,14 @@
-
 const collaborators: any = {};
 let fixture: any;
 import * as sinon from 'sinon';
 import { of, throwError, firstValueFrom } from 'rxjs';
-import { Services, EmailChannel, IntegrationNotificationPayload } from '../../src/services/IntegrationNotificationService.js';
+import {
+  Services,
+  EmailChannel,
+  IntegrationNotificationPayload,
+} from '../../src/services/IntegrationNotificationService.js';
 import { restoreRepositoryFixtures, createDomainFixture, installRepositoryFixtures } from './testHelper.js';
-import {createSinonStubLogger} from "../logger.test.js";
+import { createSinonStubLogger } from '../logger.test.js';
 
 let expect!: Chai.ExpectStatic;
 
@@ -23,9 +26,7 @@ describe('IntegrationNotificationService', function () {
     recordUrlBase: 'http://example.com/record',
     throttle: { enabled: false, windowSeconds: 300 },
     recoveryAlerts: false,
-    channels: [
-      { type: 'email', enabled: true, recipients: ['admin@example.com'] },
-    ],
+    channels: [{ type: 'email', enabled: true, recipients: ['admin@example.com'] }],
     perIntegration: {},
   };
 
@@ -61,7 +62,23 @@ describe('IntegrationNotificationService', function () {
     collaborators.BrandingService = mockBrandingService;
     collaborators.CacheService = mockCacheService;
     collaborators.EmailService = mockEmailService;
-    service = new Services.IntegrationNotificationService({ get log() { return fixture.log; }, get email() { return collaborators.EmailService; }, configuration: async brandId => collaborators.AppConfigService.getAppConfigByBrandAndKey(brandId ?? collaborators.BrandingService.getDefault().id, 'integrationNotifications'), state: { get: key => firstValueFrom(collaborators.CacheService.get(key)), set: (key, value, expiry) => collaborators.CacheService.set(key, value, expiry) } });
+    service = new Services.IntegrationNotificationService({
+      get log() {
+        return fixture.log;
+      },
+      get email() {
+        return collaborators.EmailService;
+      },
+      configuration: async brandId =>
+        collaborators.AppConfigService.getAppConfigByBrandAndKey(
+          brandId ?? collaborators.BrandingService.getDefault().id,
+          'integrationNotifications'
+        ),
+      state: {
+        get: key => firstValueFrom(collaborators.CacheService.get(key)),
+        set: (key, value, expiry) => collaborators.CacheService.set(key, value, expiry),
+      },
+    });
   }
 
   afterEach(function () {

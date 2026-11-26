@@ -12,27 +12,16 @@ import { VocabDetailComponent } from './vocab-detail.component';
 import { RvaImportComponent } from './rva-import.component';
 
 @NgModule({
-  declarations: [
-    AdminVocabularyComponent,
-    VocabListComponent,
-    VocabDetailComponent,
-    RvaImportComponent
-  ],
-  imports: [
-    BrowserModule,
-    A11yModule,
-    FormsModule,
-    RedboxPortalCoreServicesModule,
-    CommonModule
-  ],
+  declarations: [AdminVocabularyComponent, VocabListComponent, VocabDetailComponent, RvaImportComponent],
+  imports: [BrowserModule, A11yModule, FormsModule, RedboxPortalCoreServicesModule, CommonModule],
   providers: [
     VocabularyApiService,
     {
       provide: APP_BASE_HREF,
       useFactory: (s: PlatformLocation) => trimLastSlashFromUrl(s.getBaseHrefFromDOM()),
-      deps: [PlatformLocation]
-    }
+      deps: [PlatformLocation],
+    },
   ],
-  bootstrap: [AdminVocabularyComponent]
+  bootstrap: [AdminVocabularyComponent],
 })
 export class AdminVocabularyModule {}

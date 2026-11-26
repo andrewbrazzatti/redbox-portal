@@ -6,8 +6,7 @@ const group = definePersistenceGroup<BrandingRepository>('branding', async app =
   const { inspectBrandingPersistence } = await import('./preflight.js');
   const { requirePersistenceIndex } = await import('../indexes.js');
   (await inspectBrandingPersistence(app)).forEach(requirePersistenceIndex);
-  const { prismaBrandingRepository } =
-    await import('./PrismaBrandingRepository.js');
+  const { prismaBrandingRepository } = await import('./PrismaBrandingRepository.js');
   const repository: BrandingRepository = prismaBrandingRepository(
     await prismaDatabase(app, 'mongodb'),
     await prismaDatabase(app, 'redboxStorage'),

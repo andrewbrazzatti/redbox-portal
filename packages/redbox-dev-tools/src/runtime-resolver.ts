@@ -9,8 +9,7 @@ export function getResolutionPaths(project = process.cwd()): string[] {
   try {
     const redboxCorePackageJson = require.resolve('@researchdatabox/redbox-core/package.json');
     paths.push(path.dirname(redboxCorePackageJson));
-  } catch (_error) {
-  }
+  } catch (_error) {}
 
   paths.push(import.meta.dirname);
   paths.push(project);

@@ -1,15 +1,13 @@
 import assert from 'node:assert/strict';
 import sinon from 'sinon';
 
-
 import path from 'node:path';
 import { PathRules } from '../../src/authorization/PathRules.js';
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 
 describe('standalone actor and policy context', function () {
-
-it('owns and atomically refreshes path rules without per-request repository queries', async () => {
+  it('owns and atomically refreshes path rules without per-request repository queries', async () => {
     const brand = { id: 'brand', name: 'default' };
     const read = sinon.stub().resolves([{ path: '/private(/*)', branding: brand, role: 'admin', can_read: true }]);
     const rules = new PathRules(read);
@@ -35,5 +33,5 @@ it('owns and atomically refreshes path rules without per-request repository quer
     await second.loadRules();
     assert.equal(second.getRulesFromPath('/private/a', brand), null);
   });
-afterEach(() => sinon.restore());
+  afterEach(() => sinon.restore());
 });

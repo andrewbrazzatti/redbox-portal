@@ -5,8 +5,8 @@ import {
   TabNavButtonFieldComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';
 import { TabComponent } from './tab.component';
-import {FormService} from "../form.service";
-import {FormComponent} from "../form.component";
+import { FormService } from '../form.service';
+import { FormComponent } from '../form.component';
 
 @Component({
   selector: 'redbox-form-tab-nav-button',

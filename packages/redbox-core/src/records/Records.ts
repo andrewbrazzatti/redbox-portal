@@ -481,8 +481,7 @@ export namespace Services {
       }
     | { readonly allowed: false; readonly problem: RecordSaveProblem };
   type StructuralMetadataValidationResult =
-    | { readonly valid: true }
-    | { readonly valid: false; readonly problem: RecordSaveProblem };
+    { readonly valid: true } | { readonly valid: false; readonly problem: RecordSaveProblem };
   type ResolvedRecordSchemaSaveUsage = {
     readonly request: Omit<PersistRecordSchemaSaveUsageRequest, 'oid' | 'saveIdentity'>;
     readonly outcome: RecordSaveSchemaOutcomeInput;
@@ -638,7 +637,13 @@ export namespace Services {
         },
         supervisor: {
           ...this.hookExecutionSupervisor,
-          track: work => this.retainHookFollowup(work.then(() => {}, () => {})),
+          track: work =>
+            this.retainHookFollowup(
+              work.then(
+                () => {},
+                () => {}
+              )
+            ),
           register: fiber => {
             this.hookExecutionSupervisor?.register?.(fiber);
             // Retain the whole execution, including Observable/Effect results
@@ -2936,10 +2941,16 @@ export namespace Services {
         const detachedFinalization = await auditFinalization.promise;
         try {
           await this.auditRecord(
-            oid, persistedRecord, user, action,
-            operation ? projectRecordHookExecutionAuditSummary(operation, {
-              partial: detachedFinalization === 'grace-expired', detachedFinalization,
-            }) : undefined,
+            oid,
+            persistedRecord,
+            user,
+            action,
+            operation
+              ? projectRecordHookExecutionAuditSummary(operation, {
+                  partial: detachedFinalization === 'grace-expired',
+                  detachedFinalization,
+                })
+              : undefined,
             {
               ...(finalRevision !== undefined ? { revision: finalRevision } : {}),
               resolution: concurrency?.resolution ?? this.effectiveConcurrencyResolution(tracker.context),

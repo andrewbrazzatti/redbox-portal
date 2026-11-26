@@ -14,7 +14,10 @@ const policies = [
 const pairKey = (first: string, second: string) => JSON.stringify([first, second].sort());
 const report = JSON.parse(
   readFileSync(
-    path.resolve(sourceDirectory(import.meta.dirname), '../../../../../support/specs/fastify-migration/evidence/FM-010.overlaps.json'),
+    path.resolve(
+      sourceDirectory(import.meta.dirname),
+      '../../../../../support/specs/fastify-migration/evidence/FM-010.overlaps.json'
+    ),
     'utf8'
   )
 );

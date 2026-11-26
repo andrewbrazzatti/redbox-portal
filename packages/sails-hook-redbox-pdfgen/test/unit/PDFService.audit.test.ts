@@ -123,12 +123,16 @@ describe('PDFService Integration Audit', () => {
     const secret = 'private-configured-pdf-url-credential';
     const options = { appUrlOverride: `https://pdf-user:${secret}@portal.invalid` };
     const effectMessages: unknown[] = [];
-    const capture = Logger.replace(Logger.defaultLogger, Logger.make((entry: any) => {
-      effectMessages.push(entry.message);
-    }));
-    const run = (oid: string) => Effect.runPromise(
-      pdfService.attemptPDFGeneration(oid, {}, options, { name: 'default' }, 1).pipe(Effect.provide(capture))
+    const capture = Logger.replace(
+      Logger.defaultLogger,
+      Logger.make((entry: any) => {
+        effectMessages.push(entry.message);
+      })
     );
+    const run = (oid: string) =>
+      Effect.runPromise(
+        pdfService.attemptPDFGeneration(oid, {}, options, { name: 'default' }, 1).pipe(Effect.provide(capture))
+      );
 
     expect((await run('oid-url-success')).outcome).to.equal('generated');
     pdfService.processMap.add(`${options.appUrlOverride}/default/rdmp/record/view/oid-url-duplicate`);

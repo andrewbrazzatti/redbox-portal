@@ -19,11 +19,7 @@
   },
   "files": ["src/lucene-escape-query.d.ts", "src/untyped-dependencies.d.ts"],
   "include": ["src/**/*.ts", "src/**/*.mts", "src/**/*.d.ts", "src/**/*.json"],
-  "exclude": [
-    "dist/**/*.ts",
-    "dist/**/*.d.ts",
-    "src/persistence/prisma/contract.ts"
-  ],
+  "exclude": ["dist/**/*.ts", "dist/**/*.d.ts", "src/persistence/prisma/contract.ts"],
   "references": [
     { "path": "../agenda-sqs-backend" },
     { "path": "../raido" },

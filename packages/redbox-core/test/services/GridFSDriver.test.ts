@@ -199,7 +199,12 @@ describe('GridFSDriver', function () {
     const shared = { databaseName: 'redbox-gridfs-test' };
     const acquire = stubModule(runtime, 'mongoDatabase').resolves(shared as any);
     const bucketFactory = sinon.stub().returns(new FakeGridFSBucket(files) as any);
-    const driver = new GridFSDriver({ datastore: 'mongodb', bucketName: 'fs' }, bucketFactory as any, undefined, fixture);
+    const driver = new GridFSDriver(
+      { datastore: 'mongodb', bucketName: 'fs' },
+      bucketFactory as any,
+      undefined,
+      fixture
+    );
     await driver.exists('attachments/oid-1/file-1');
     expect(acquire.calledOnceWithExactly(fixture, 'mongodb')).to.equal(true);
     expect(bucketFactory.firstCall.args[0]).to.equal(shared);
@@ -341,7 +346,8 @@ describe('GridFSDriver', function () {
     const driver = new GridFSDriver(
       { datastore: 'mongodb', bucketName: 'fs' },
       () => new FakeGridFSBucket(files) as any,
-      undefined, fixture
+      undefined,
+      fixture
     );
 
     try {

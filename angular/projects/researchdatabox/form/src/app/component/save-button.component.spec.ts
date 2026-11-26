@@ -1,13 +1,13 @@
 import { SaveButtonComponent } from './save-button.component';
 import { SimpleInputComponent } from './simple-input.component';
-import { createFormAndWaitForReady, createTestbedModule } from "../helpers.spec";
-import { TestBed } from "@angular/core/testing";
+import { createFormAndWaitForReady, createTestbedModule } from '../helpers.spec';
+import { TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Store } from '@ngrx/store';
 import * as FormActions from '../form-state/state/form.actions';
 import { FormConfigFrame } from '@researchdatabox/sails-ng-common';
 import { FormComponentEventBus } from '../form-state/events';
-import { TranslationService } from "@researchdatabox/portal-ng-common";
+import { TranslationService } from '@researchdatabox/portal-ng-common';
 
 let formConfig: FormConfigFrame;
 
@@ -15,9 +15,9 @@ describe('SaveButtonComponent', () => {
   beforeEach(async () => {
     await createTestbedModule({
       declarations: {
-        "SimpleInputComponent": SimpleInputComponent,
-        "SaveButtonComponent": SaveButtonComponent,
-      }
+        SimpleInputComponent: SimpleInputComponent,
+        SaveButtonComponent: SaveButtonComponent,
+      },
     });
     formConfig = {
       name: 'testing',
@@ -26,20 +26,20 @@ describe('SaveButtonComponent', () => {
       defaultComponentConfig: {
         defaultComponentCssClasses: 'row',
       },
-      editCssClasses: "redbox-form form",
-      enabledValidationGroups: ["none"],
+      editCssClasses: 'redbox-form form',
+      enabledValidationGroups: ['none'],
       componentDefinitions: [
         {
           name: 'text_1_event',
           model: {
             class: 'SimpleInputModel',
             config: {
-              value: 'hello world default!'
-            }
+              value: 'hello world default!',
+            },
           },
           component: {
-            class: 'SimpleInputComponent'
-          }
+            class: 'SimpleInputComponent',
+          },
         },
         {
           name: 'save_button',
@@ -47,17 +47,16 @@ describe('SaveButtonComponent', () => {
             class: 'SaveButtonComponent',
             config: {
               label: '@save-button-default',
-              labelSaving: "@save-button-saving",
+              labelSaving: '@save-button-saving',
               operation: 'submit-for-review',
               targetStep: 'next_step',
               forceSave: true,
-            }
-          }
-        }
-      ]
+            },
+          },
+        },
+      ],
     };
   });
-
 
   for (const scenario of ['server action', 'local form', 'server field']) {
     it(`permits a different save after an action rejection, but keeps ${scenario} validation scoped`, async () => {
@@ -67,9 +66,9 @@ describe('SaveButtonComponent', () => {
       if (scenario === 'server field') {
         form.get('text_1_event')!.setErrors({ 'server#0': { message: 'Invalid field' } });
       } else {
-        form.setErrors(scenario === 'server action'
-          ? { 'server#0': { message: 'Only the CI can activate' } }
-          : { required: true });
+        form.setErrors(
+          scenario === 'server action' ? { 'server#0': { message: 'Only the CI can activate' } } : { required: true }
+        );
       }
       formComponent.broadcastFormStatus(false);
       fixture.detectChanges();
@@ -120,7 +119,7 @@ describe('SaveButtonComponent', () => {
     const saveButton = fixture.nativeElement.querySelector('button');
     expect(saveButton.disabled).toBeTrue();
 
-    expect(saveButton.textContent).toEqual("Save");
+    expect(saveButton.textContent).toEqual('Save');
   });
 
   it('should disable save button when form status is SAVING', async () => {
@@ -164,7 +163,6 @@ describe('SaveButtonComponent', () => {
 
     // TODO: the effect doesn't seem to trigger - how to test the change from Save to Saving?
     // expect(saveButton.textContent).toEqual("Saving");
-
   });
 
   it('should enable save button when form status is READY and valid/dirty', async () => {
@@ -179,7 +177,7 @@ describe('SaveButtonComponent', () => {
     const saveButton = fixture.nativeElement.querySelector('button');
     expect(saveButton.disabled).toBeFalse();
 
-    expect(saveButton.textContent).toEqual("@save-button-default");
+    expect(saveButton.textContent).toEqual('@save-button-default');
   });
 
   it('should not publish save requested when disabled', async () => {
@@ -236,7 +234,7 @@ describe('SaveButtonComponent', () => {
       expect(events[0].closeOnSave).toBe(true);
       expect(events[0].redirectLocation).toBe('redirect-location/one');
       expect(events[0].redirectDelaySeconds).toBe(2);
-      expect(events[0].enabledValidationGroups).toEqual(["none"]);
+      expect(events[0].enabledValidationGroups).toEqual(['none']);
       // name configured for the component in formConfig
       expect(events[0].sourceId).toBe('save_button');
     } finally {
@@ -289,7 +287,7 @@ describe('SaveButtonComponent', () => {
       expect(events[0].force).toBe(true);
       expect(events[0].operation).toBe('submit-for-review');
       expect(events[0].targetStep).toBe('next_step');
-      expect(events[0].enabledValidationGroups).toEqual(["none"]);
+      expect(events[0].enabledValidationGroups).toEqual(['none']);
     } finally {
       sub.unsubscribe();
     }

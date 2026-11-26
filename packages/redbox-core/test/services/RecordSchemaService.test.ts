@@ -719,9 +719,12 @@ describe('RecordSchemaService lifecycle checks', function () {
   });
 
   it('uses the explicit storage provider with contributor state', function () {
-    expect(() => lifecycleService({ getConfig: () => enabledConfig({ integrationPins: [validPin()] }),
-      getStorageProvider: () => completeStorageProvider(),
-    }).init()).not.to.throw();
+    expect(() =>
+      lifecycleService({
+        getConfig: () => enabledConfig({ integrationPins: [validPin()] }),
+        getStorageProvider: () => completeStorageProvider(),
+      }).init()
+    ).not.to.throw();
   });
 
   it('reports every invalid configuration setting without coercion', function () {
@@ -1001,26 +1004,31 @@ describe('RecordSchemaService create resolution', function () {
       getConfig: () => enabledConfig(),
       getStorageProvider: () => ({ putRecordSchemaArtifact, putRecordSchemaReference }),
       getContributorRegistry: () => coreRegistry(),
-      authorizeCreate: async (context, caller) => hasCreateAccess(caller.brand, caller.user, caller.user.roles, context.publicContext.recordType, context.publicContext.workflowStep),
+      authorizeCreate: async (context, caller) =>
+        hasCreateAccess(
+          caller.brand,
+          caller.user,
+          caller.user.roles,
+          context.publicContext.recordType,
+          context.publicContext.workflowStep
+        ),
       resolveContractContext,
       buildContractFormConfig,
     });
 
+    const result = await service.resolveCreate(request);
 
-      const result = await service.resolveCreate(request);
-
-      expect(result.kind).to.equal('resolved');
-      expect(
-        hasCreateAccess.calledOnceWithExactly(
-          request.caller.brand,
-          request.caller.user,
-          request.caller.user.roles,
-          'dataset',
-          'draft'
-        )
-      ).to.equal(true);
-      expect(hasCreateAccess.calledBefore(buildContractFormConfig)).to.equal(true);
-
+    expect(result.kind).to.equal('resolved');
+    expect(
+      hasCreateAccess.calledOnceWithExactly(
+        request.caller.brand,
+        request.caller.user,
+        request.caller.user.roles,
+        'dataset',
+        'draft'
+      )
+    ).to.equal(true);
+    expect(hasCreateAccess.calledBefore(buildContractFormConfig)).to.equal(true);
   });
 
   it('accepts only an issued internal create capability after the normal save boundary authorizes', async function () {
@@ -1727,20 +1735,18 @@ describe('RecordSchemaService update resolution', function () {
       buildContractFormConfig,
     });
 
+    const result = await service.resolveUpdate(request);
 
-      const result = await service.resolveUpdate(request);
-
-      expect(result.kind).to.equal('resolved');
-      expect(
-        hasEditAccess.calledOnceWithExactly(
-          caller.brand,
-          caller.user,
-          caller.user.roles,
-          context.resolution.existingRecord
-        )
-      ).to.equal(true);
-      expect(hasEditAccess.calledBefore(buildContractFormConfig)).to.equal(true);
-
+    expect(result.kind).to.equal('resolved');
+    expect(
+      hasEditAccess.calledOnceWithExactly(
+        caller.brand,
+        caller.user,
+        caller.user.roles,
+        context.resolution.existingRecord
+      )
+    ).to.equal(true);
+    expect(hasEditAccess.calledBefore(buildContractFormConfig)).to.equal(true);
   });
 
   it('authorizes DOI, Workspace, and RAiD initiating actors through the real update resolver flow', async function () {
@@ -1767,37 +1773,40 @@ describe('RecordSchemaService update resolution', function () {
       authorizeUpdate: async (context, caller) =>
         Boolean(caller.user.username) &&
         context.resolution.actor.authenticated &&
-        hasEditAccess(caller.brand, caller.user, caller.user.roles.map(role => ({ ...role })), context.resolution.existingRecord),
+        hasEditAccess(
+          caller.brand,
+          caller.user,
+          caller.user.roles.map(role => ({ ...role })),
+          context.resolution.existingRecord
+        ),
       resolveContractContext,
       buildContractFormConfig,
     });
 
-
-      for (const username of ['doi-owner', 'workspace-owner', 'raid-owner']) {
-        const result = await service.resolveUpdate({
-          ...request,
-          caller: updateCaller(username),
-        });
-        expect(result.kind, username).to.equal('resolved');
-      }
-
-      const missingActor = await service.resolveUpdate({
+    for (const username of ['doi-owner', 'workspace-owner', 'raid-owner']) {
+      const result = await service.resolveUpdate({
         ...request,
-        caller: updateCaller(''),
+        caller: updateCaller(username),
       });
-      const unauthorizedActor = await service.resolveUpdate({
-        ...request,
-        caller: updateCaller('ordinary-caller'),
-      });
-      expect(missingActor).to.deep.equal({
-        kind: 'denied',
-        code: RECORD_SCHEMA_PROBLEM_CODES.FORBIDDEN,
-      });
-      expect(unauthorizedActor).to.deep.equal(missingActor);
-      expect(hasEditAccess.callCount).to.equal(4);
-      expect(buildContractFormConfig.callCount).to.equal(3);
-      expect(putRecordSchemaArtifact.callCount).to.equal(3);
+      expect(result.kind, username).to.equal('resolved');
+    }
 
+    const missingActor = await service.resolveUpdate({
+      ...request,
+      caller: updateCaller(''),
+    });
+    const unauthorizedActor = await service.resolveUpdate({
+      ...request,
+      caller: updateCaller('ordinary-caller'),
+    });
+    expect(missingActor).to.deep.equal({
+      kind: 'denied',
+      code: RECORD_SCHEMA_PROBLEM_CODES.FORBIDDEN,
+    });
+    expect(unauthorizedActor).to.deep.equal(missingActor);
+    expect(hasEditAccess.callCount).to.equal(4);
+    expect(buildContractFormConfig.callCount).to.equal(3);
+    expect(putRecordSchemaArtifact.callCount).to.equal(3);
   });
 
   it('returns typed denied and missing-OID outcomes without compiling or persisting', async function () {
@@ -3246,69 +3255,78 @@ describe('RecordSchemaService telemetry', function () {
     });
     const throwingLoggerFactory = sinon.stub().throws(new Error(secret));
 
-      const baselineSave = newRecordSchema({
-        telemetryLogger: safeLogger,
-        getConfig: () => enabledConfig(),
-        getStorageProvider: storageFailure,
-      });
-      const throwingSave = newRecordSchema({
-        get telemetryLogger() { return throwingLoggerFactory(); },
-        getConfig: () => enabledConfig(),
-        getStorageProvider: storageFailure,
-      });
-      const baselineLifecycle = lifecycleService({
-        telemetryLogger: safeLogger,
-        getConfig: () => {
+    const baselineSave = newRecordSchema({
+      telemetryLogger: safeLogger,
+      getConfig: () => enabledConfig(),
+      getStorageProvider: storageFailure,
+    });
+    const throwingSave = newRecordSchema({
+      get telemetryLogger() {
+        return throwingLoggerFactory();
+      },
+      getConfig: () => enabledConfig(),
+      getStorageProvider: storageFailure,
+    });
+    const baselineLifecycle = lifecycleService({
+      telemetryLogger: safeLogger,
+      getConfig: () => {
+        throw new Error(secret);
+      },
+    });
+    const throwingLifecycle = lifecycleService({
+      get telemetryLogger() {
+        return throwingLoggerFactory();
+      },
+      getConfig: () => {
+        throw new Error(secret);
+      },
+    });
+    const throwingSuccessfulLifecycle = lifecycleService({
+      get telemetryLogger() {
+        return throwingLoggerFactory();
+      },
+    });
+    const startupEvents: string[] = [];
+    const throwingStartup = lifecycleService({
+      get telemetryLogger() {
+        return throwingLoggerFactory();
+      },
+      getConfig: () => enabledConfig({ integrationPins: [validPin()] }),
+      getStorageProvider: () => ({
+        putRecordSchemaReference: async () => {
+          startupEvents.push('pin-write');
           throw new Error(secret);
         },
-      });
-      const throwingLifecycle = lifecycleService({
-        get telemetryLogger() { return throwingLoggerFactory(); },
-        getConfig: () => {
-          throw new Error(secret);
-        },
-      });
-      const throwingSuccessfulLifecycle = lifecycleService({ get telemetryLogger() { return throwingLoggerFactory(); } });
-      const startupEvents: string[] = [];
-      const throwingStartup = lifecycleService({
-        get telemetryLogger() { return throwingLoggerFactory(); },
-        getConfig: () => enabledConfig({ integrationPins: [validPin()] }),
-        getStorageProvider: () => ({
-          putRecordSchemaReference: async () => {
-            startupEvents.push('pin-write');
-            throw new Error(secret);
-          },
-        }),
-      });
+      }),
+    });
 
-      await new Promise<void>(resolve => setImmediate(resolve));
-      const baselineResult = await baselineSave.persistSaveUsageReference(saveRequest);
-      const throwingResult = await throwingSave.persistSaveUsageReference(saveRequest);
-      expect(throwingResult).to.deep.equal(baselineResult);
+    await new Promise<void>(resolve => setImmediate(resolve));
+    const baselineResult = await baselineSave.persistSaveUsageReference(saveRequest);
+    const throwingResult = await throwingSave.persistSaveUsageReference(saveRequest);
+    expect(throwingResult).to.deep.equal(baselineResult);
 
-      const baselineError = captureLifecycleError(() => baselineLifecycle.init());
-      const throwingError = captureLifecycleError(() => throwingLifecycle.init());
-      expect({
-        code: throwingError.code,
-        message: throwingError.message,
-        findings: throwingError.findings,
-      }).to.deep.equal({
-        code: baselineError.code,
-        message: baselineError.message,
-        findings: baselineError.findings,
-      });
+    const baselineError = captureLifecycleError(() => baselineLifecycle.init());
+    const throwingError = captureLifecycleError(() => throwingLifecycle.init());
+    expect({
+      code: throwingError.code,
+      message: throwingError.message,
+      findings: throwingError.findings,
+    }).to.deep.equal({
+      code: baselineError.code,
+      message: baselineError.message,
+      findings: baselineError.findings,
+    });
 
-      expect(() => throwingSuccessfulLifecycle.init()).not.to.throw();
-      await throwingSuccessfulLifecycle.bootstrap();
+    expect(() => throwingSuccessfulLifecycle.init()).not.to.throw();
+    await throwingSuccessfulLifecycle.bootstrap();
 
-      const startupError = await captureAsyncError(() => throwingStartup.bootstrapIntegrationPins());
-      startupEvents.push('startup-rejected');
-      expect(startupEvents).to.deep.equal(['pin-write', 'startup-rejected']);
-      expect(startupError.message).to.equal(
-        'Configured record schema integration pins were not materialized (record-schema.storage-unavailable).'
-      );
-      expect(throwingLoggerFactory.callCount).to.be.greaterThan(0);
-
+    const startupError = await captureAsyncError(() => throwingStartup.bootstrapIntegrationPins());
+    startupEvents.push('startup-rejected');
+    expect(startupEvents).to.deep.equal(['pin-write', 'startup-rejected']);
+    expect(startupError.message).to.equal(
+      'Configured record schema integration pins were not materialized (record-schema.storage-unavailable).'
+    );
+    expect(throwingLoggerFactory.callCount).to.be.greaterThan(0);
   });
 });
 

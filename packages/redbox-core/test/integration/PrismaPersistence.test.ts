@@ -99,7 +99,12 @@ const url = process.env.PERSISTENCE_TEST_MONGO_URL;
       .insertMany(Array.from({ length: 299 }, (_, index) => ({ files_id: id, n: index + 1, data: Buffer.from('x') })));
     const logo = new LogoServices.BrandingLogo({
       repository: persistence.getBrandingRepository(app),
-      disk: () => ({ getBytes: async () => { throw new Error('ENOENT'); } }) as any,
+      disk: () =>
+        ({
+          getBytes: async () => {
+            throw new Error('ENOENT');
+          },
+        }) as any,
       legacyDatabase: async () => native.db(),
       sanitize: value => ({
         safe: true,

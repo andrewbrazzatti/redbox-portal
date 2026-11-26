@@ -87,7 +87,7 @@ export function pageCsp(input: {
     imgSrc.add('data:');
     imgSrc.add('https://cdn.redoc.ly');
     directives['img-src'] = Array.from(imgSrc);
-      directives['font-src'] = Array.from(new Set([...(directives['font-src'] ?? []), 'data:']));
+    directives['font-src'] = Array.from(new Set([...(directives['font-src'] ?? []), 'data:']));
 
     const workerSrc = new Set([...(directives['worker-src'] ?? [])]);
     workerSrc.add('blob:');

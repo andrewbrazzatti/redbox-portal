@@ -1,10 +1,11 @@
-const { portalFixture: fixture } = require("../../helpers/portalFixture.cjs");
+const { portalFixture: fixture } = require('../../helpers/portalFixture.cjs');
 /* eslint-disable no-unused-expressions */
 const { expect } = require('chai');
 
 describe('DomSanitizerService', () => {
   it('accepts a minimal safe SVG', async () => {
-    const input = '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10" fill="#000"/></svg>';
+    const input =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10" fill="#000"/></svg>';
     const res = await fixture.services.DomSanitizerService.sanitize(input);
     expect(res.safe).to.be.true;
     expect(res.errors).to.be.empty;
@@ -48,5 +49,4 @@ describe('DomSanitizerService', () => {
     expect(res.errors).to.not.include('event-handlers-removed');
     expect(res.sanitized).to.not.include('onclick=');
   });
-
 });

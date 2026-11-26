@@ -29,7 +29,8 @@ function matchesDenylist(path: string, key: string, denylist: string[]): boolean
 
 function redactValue(value: unknown, path: string, config: SiemRedactionConfig): unknown {
   const emailPattern = /^[^\s@<>()[\]{},;:"\\]+@[^\s@<>()[\]{},;:"\\]+\.[^\s@<>()[\]{},;:"\\]+$/;
-  if (Array.isArray(value)) return value.map((item, index) => item === undefined ? null : redactValue(item, `${path}.${index}`, config));
+  if (Array.isArray(value))
+    return value.map((item, index) => (item === undefined ? null : redactValue(item, `${path}.${index}`, config)));
   if (!config.includeActorEmail && typeof value === 'string' && emailPattern.test(value)) return REDACTED;
   if (!isRecord(value)) return value;
   const result: Record<string, unknown> = {};

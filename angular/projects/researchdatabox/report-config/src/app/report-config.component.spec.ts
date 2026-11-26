@@ -27,16 +27,47 @@ describe('ReportConfigComponent', () => {
         {
           provide: ReportConfigService,
           useValue: {
-            list: () => Promise.resolve([
-              { name: 'db', title: 'Database', reportSource: 'database', readOnly: false, columns: [{ label: 'A', property: 'a' }], filter: [{ type: 'text', paramName: 'p', property: 'a', message: '' }], canEdit: true, canDelete: true, canPreview: true },
-              { name: 'db2', title: 'Database 2', reportSource: 'database', readOnly: false, columns: [], filter: [], canEdit: true, canDelete: true, canPreview: true },
-              { name: 'solr', title: 'Solr', reportSource: 'solr', readOnly: true, columns: [], filter: [], canEdit: false, canDelete: false, canPreview: false }
-            ]),
+            list: () =>
+              Promise.resolve([
+                {
+                  name: 'db',
+                  title: 'Database',
+                  reportSource: 'database',
+                  readOnly: false,
+                  columns: [{ label: 'A', property: 'a' }],
+                  filter: [{ type: 'text', paramName: 'p', property: 'a', message: '' }],
+                  canEdit: true,
+                  canDelete: true,
+                  canPreview: true,
+                },
+                {
+                  name: 'db2',
+                  title: 'Database 2',
+                  reportSource: 'database',
+                  readOnly: false,
+                  columns: [],
+                  filter: [],
+                  canEdit: true,
+                  canDelete: true,
+                  canPreview: true,
+                },
+                {
+                  name: 'solr',
+                  title: 'Solr',
+                  reportSource: 'solr',
+                  readOnly: true,
+                  columns: [],
+                  filter: [],
+                  canEdit: false,
+                  canDelete: false,
+                  canPreview: false,
+                },
+              ]),
             listNamedQueries: () => Promise.resolve([{ name: 'listRDMPRecords' }]),
-            preview: () => Promise.resolve({ total: 0 })
-          }
-        }
-      ]
+            preview: () => Promise.resolve({ total: 0 }),
+          },
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ReportConfigComponent);
@@ -81,7 +112,17 @@ describe('ReportConfigComponent', () => {
   });
 
   it('passes filter values when previewing a report', async () => {
-    const report = { name: 'db', title: 'Database', reportSource: 'database', readOnly: false, columns: [], filter: [], canEdit: true, canDelete: true, canPreview: true } as any;
+    const report = {
+      name: 'db',
+      title: 'Database',
+      reportSource: 'database',
+      readOnly: false,
+      columns: [],
+      filter: [],
+      canEdit: true,
+      canDelete: true,
+      canPreview: true,
+    } as any;
     const service = TestBed.inject(ReportConfigService);
     spyOn(service, 'preview').and.resolveTo({ total: 0 } as any);
     component.selectedReport = report;
