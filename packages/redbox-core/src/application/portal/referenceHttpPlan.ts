@@ -1,4 +1,5 @@
 import type { PortalApplicationContext } from './application.js';
+import { recordTypeRoutePlugin } from '../../api-routes/groups/recordtypes.js';
 import { bindControllerFactory } from '../../http/controllers.js';
 import * as controllers from '../../http/controllers/ReferenceControllers.js';
 import type { ConfigurationReadInput } from '../../http/actions/configurationReads.js';
@@ -113,7 +114,7 @@ export function portalReferenceControllers(portal: PortalApplicationContext, sel
     },
   };
   const bindings = [
-    bindControllerFactory(controllers.recordTypeController, inputs.recordTypes),
+    bindControllerFactory(recordTypeRoutePlugin.controller, inputs.recordTypes),
     bindControllerFactory(controllers.appConfigController, appConfig),
     bindControllerFactory(controllers.appConfigFormController, appConfig),
     bindControllerFactory(controllers.translationController, translation),
@@ -152,5 +153,5 @@ export function portalReferenceControllers(portal: PortalApplicationContext, sel
       delivery: inputs.form.delivery,
     }),
   ].filter(binding => selected.has(binding.factory.name));
-  return { controllers: bindings.map(binding => binding.factory), bindings };
+  return { controllers: bindings.map(binding => binding.factory), bindings, recordTypes: inputs.recordTypes };
 }

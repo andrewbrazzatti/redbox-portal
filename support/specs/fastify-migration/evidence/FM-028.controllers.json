@@ -171,7 +171,7 @@
     },
     {
       "factory": "webservice/RecordTypeController",
-      "input": "RecordTypeControllerInput",
+      "input": "RecordTypeReadInput",
       "inputFields": [
         "recordSchema",
         "recordTypes",
@@ -182,17 +182,8 @@
         "listRecordTypes"
       ],
       "moduleRequirements": [],
-      "classes": [
-        {
-          "name": "RecordTypeController",
-          "file": "packages/redbox-core/src/http/controllers/ReferenceControllers.ts",
-          "lines": 9,
-          "methods": [
-            "getRecordType",
-            "listRecordTypes"
-          ]
-        }
-      ]
+      "classes": [],
+      "plugin": "packages/redbox-core/src/api-routes/groups/recordtypes.ts#recordTypeRoutePlugin"
     },
     {
       "factory": "webservice/FormManagementController",
@@ -832,7 +823,7 @@
         {
           "name": "DashboardConfigController",
           "file": "packages/redbox-core/src/http/controllers/ReferenceControllers.ts",
-          "lines": 24,
+          "lines": 29,
           "methods": [
             "listTargets",
             "getWorkflowTarget",
@@ -880,7 +871,7 @@
         {
           "name": "DashboardConfigController",
           "file": "packages/redbox-core/src/http/controllers/ReferenceControllers.ts",
-          "lines": 24,
+          "lines": 29,
           "methods": [
             "listTargets",
             "getWorkflowTarget",

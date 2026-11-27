@@ -1,6 +1,6 @@
 # HTTP controllers and routes
 
-API2 uses Fastify request/reply types and explicit controller classes with named
+API2 uses Fastify request/reply types and explicit controller factories with named
 actions. Import authoring contracts from `@researchdatabox/redbox-core/http` and
 `RedboxExtensionV2` from `@researchdatabox/redbox-core/extensions`.
 
@@ -9,6 +9,32 @@ Constructors wire dependencies; application modules acquire and close resources.
 Keep actor, brand, portal and validated input local to each request. The public
 `requestContext(request)` accessor supplies an immutable snapshot after the route's
 brand resolution stage and throws if that stage has not run.
+
+## Core Fastify route plugins
+
+Use `defineRoutePlugin` for new first-party route families. Keep each method,
+path, Zod request and response contract, typed `preHandler` chain and handler
+together. The RecordTypes list and get routes show how the same API declarations
+feed native routing, request validation and OpenAPI generation.
+[RecordTypes example](../../packages/redbox-core/src/api-routes/groups/recordtypes.ts)
+
+Select guard functions from the typed native policy factory and keep their
+order explicit. Host preparation checks the functions and their order against
+the resolved policy chain. The portal registers each consecutive run of plugin
+routes in a Fastify child scope to preserve native route order. One family can
+span multiple child scopes. Each child inherits the portal's request lifecycle,
+including parsing, session and authentication setup, scoped API2 hooks, the
+policy and CSRF boundary, and validation. Use the resolved Zod contract to
+validate live inputs after `beforeAction` when the action requires them. Keep
+legacy JSON serialization and conditional GET and HEAD handling in the shared
+response adapter when migrating an existing action.
+
+For existing routes, preserve the route IDs and controller/action targets that
+API2 extensions use for hooks and replacements. The plugin supplies a factory
+for those targets from its handler functions. The portal honors explicit
+policy configurations and API2 replacements through the resolved route plan.
+Preserve the full native registration order when moving a route into a child
+scope, and compare raw HTTP responses against a pre-change golden capture.
 
 ## Declaring an action
 
@@ -41,8 +67,10 @@ guards. An empty policy list cannot make a route public.
 A controller replacement uses the owned name and `replaces: true`, preserves the
 action allowlist, and leaves route security and validation unchanged. Changing
 access requires a separate complete route replacement. API2 hooks have explicit
-scope and order. `beforeAction` runs after access and CSRF checks and before
-request validation. Response and error observers receive detached snapshots.
+scope and order. `beforeAction` follows access and CSRF checks. Declarative
+routes run host validation before this hook or defer it until their
+post-hook request preparation, according to their resolved plan. Response
+and error observers receive detached snapshots.
 Named fallbacks dispatch only within their eligible unmatched namespace outside
 reserved core paths.
 

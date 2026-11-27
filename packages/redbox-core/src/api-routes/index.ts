@@ -19,7 +19,7 @@ export * from './groups/harvest-runs.js';
 export * from './groups/vocabulary.js';
 export * from './groups/figshare-vocabulary.js';
 export * from './groups/figshare-crosswalks.js';
-export * from './groups/recordtypes.js';
+export { getRecordTypeRoute, listRecordTypesRoute, recordTypeApiRoutes } from './groups/recordtypes.js';
 export * from './groups/admin.js';
 export * from './groups/appconfig.js';
 export * from './groups/branding.js';

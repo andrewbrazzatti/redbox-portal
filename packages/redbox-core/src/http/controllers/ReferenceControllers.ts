@@ -4,20 +4,23 @@ import { referenceRead } from '../fastify/referenceReads.js';
 import { dashboardReadError } from '../actions/reference.js';
 import * as m from '../actions/metadataReads.js';
 import * as c from '../actions/configurationReads.js';
-import * as t from '../actions/recordTypeReads.js';
 import * as f from '../actions/formDelivery.js';
+import type { RecordTypeReadInput } from '../actions/recordTypeReads.js';
+import { handleGetRecordType, handleListRecordTypes } from '../../api-routes/groups/recordtypes.js';
 
-/** Concrete borrowed domain slices. Constructors perform no acquisition. */
-export interface RecordTypeControllerInput extends t.RecordTypeReadInput {}
+/** @deprecated Compatibility input for the legacy RecordTypes controller. */
+export interface RecordTypeControllerInput extends RecordTypeReadInput {}
+/** @deprecated Compatibility adapter for existing API2 extensions. Core dispatch uses the RecordTypes route plugin. */
 export class RecordTypeController {
   constructor(protected readonly input: RecordTypeControllerInput) {}
   async getRecordType(request: FastifyRequest, reply: FastifyReply): Promise<unknown> {
-    return referenceRead(request, reply, (facts, valid) => t.getRecordType(this.input, facts, valid));
+    return handleGetRecordType(this.input, request, reply);
   }
   async listRecordTypes(request: FastifyRequest, reply: FastifyReply): Promise<unknown> {
-    return referenceRead(request, reply, (facts, _valid) => t.listRecordTypes(this.input, facts));
+    return handleListRecordTypes(this.input, request, reply);
   }
 }
+/** @deprecated Compatibility factory for existing API2 extensions. */
 export const recordTypeController = defineController({
   name: 'webservice/RecordTypeController',
   actions: ['getRecordType', 'listRecordTypes'],

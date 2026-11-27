@@ -103,7 +103,7 @@ export async function createPortalFastifyHost(
   } satisfies ProductionCsrfInput);
   if (resolved.pages) resolved.pages.csrfToken = csrf.generateToken;
   const trustProxy = settings.host.trustProxy;
-  const host = await createControllerHost(application, {
+  const hostOptions = {
     owner,
     hostname: settings.host.hostname,
     port: settings.host.port,
@@ -169,8 +169,13 @@ export async function createPortalFastifyHost(
           } catch {
             return reply.code(400).send();
           }
-          for (const name of ['nocache', 'brandingandportal', 'browseractor', 'checkauth']) {
-            await policies[name]!(request, reply);
+          for (const policy of [
+            policies.nocache,
+            policies.brandingandportal,
+            policies.browseractor,
+            policies.checkauth,
+          ]) {
+            await policy(request, reply);
             if (httpReplySubmitted(reply)) return;
           }
           const { actor, brand } = requestContext(request);
@@ -357,9 +362,9 @@ export async function createPortalFastifyHost(
                     branding: params.branding ?? request.session.branding ?? portal.config.auth.defaultBrand,
                     portal: params.portal ?? request.session.portal ?? portal.config.auth.defaultPortal,
                   };
-                  await policies.brandingandportal!(request, reply);
+                  await policies.brandingandportal(request, reply);
                   if (httpReplySubmitted(reply)) return;
-                  await policies.browseractor!(request, reply);
+                  await policies.browseractor(request, reply);
                   return sendPageError(
                     request,
                     reply,
@@ -402,7 +407,8 @@ export async function createPortalFastifyHost(
           });
       },
     },
-  } satisfies ProductionControllerHostOptions);
+  } satisfies ProductionControllerHostOptions;
+  const host = await createControllerHost(application, hostOptions, resolved.routePlugins(policies));
   return {
     host,
     resolved,

@@ -51,6 +51,15 @@ type CorePlugin = (
   done: (error?: Error) => void
 ) => void | Promise<void>;
 
+const pluginBarriers = new WeakMap<FastifyPreparation, () => Promise<void>>();
+
+/** Await queued child registration without returning Fastify's raw instance. */
+export function awaitRoutePlugin(app: FastifyPreparation): Promise<void> {
+  const barrier = pluginBarriers.get(app);
+  if (!barrier) throw new TypeError('Route plugins require sealed Fastify preparation.');
+  return barrier();
+}
+
 /** Core composition only. Extensions use FM-009 bindings / FM-010 declarations,
  * never this facade or the underlying Fastify instance. @internal */
 export interface FastifyPreparation {
@@ -166,6 +175,9 @@ export function sealPreparation(
       setPrototypeOf: () => denied('__proto__'),
     }) as unknown as FastifyPreparation;
     views.set(instance, facade);
+    pluginBarriers.set(facade, async () => {
+      await instance.after();
+    });
     ownership.preserve(facade);
     const call = (name: string, args: unknown[]) => {
       Reflect.apply(Reflect.get(instance, name), instance, args);

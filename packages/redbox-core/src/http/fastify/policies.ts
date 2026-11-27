@@ -1,4 +1,4 @@
-import type { FastifyReply, FastifyRequest } from 'fastify';
+import type { FastifyReply, FastifyRequest, preHandlerAsyncHookHandler } from 'fastify';
 // Loads the Session field augmentation for programs that do not reach authentication.ts.
 import type {} from './authentication.js';
 import type { BrandingRepository, BrandRow } from '../../persistence/branding/BrandingRepository.js';
@@ -49,7 +49,10 @@ export const nativePolicyNames = Object.freeze([
   'checkauth',
   'checkrecordschemaauth',
 ] as const);
-export function createNativePolicies(input: NativePolicyInput): Readonly<Record<string, NativePolicy>> {
+export type NativePreHandler = OmitThisParameter<preHandlerAsyncHookHandler>;
+export type NativePreHandlers = Readonly<Record<(typeof nativePolicyNames)[number], NativePreHandler>>;
+
+export function createNativePolicies(input: NativePolicyInput): NativePreHandlers {
   const branded = new WeakSet<FastifyRequest>();
   const path = (request: FastifyRequest) =>
     (requestPathname(request.raw.url ?? '/') ?? '/').slice((input.rootContext ?? '').length) || '/';
@@ -71,7 +74,7 @@ export function createNativePolicies(input: NativePolicyInput): Readonly<Record<
     );
   };
   const checkAuth =
-    (schemaResponse: boolean): NativePolicy =>
+    (schemaResponse: boolean): NativePreHandler =>
     async (request, reply) => {
       let context = requestContext(request);
       const actor = context.actor ?? (await input.authenticate(request));
@@ -181,7 +184,8 @@ export function createNativePolicies(input: NativePolicyInput): Readonly<Record<
 export function bindNativeRouteSecurity(
   plan: Pick<RouteComposition, 'routes'>,
   policies: Readonly<Record<string, NativePolicy>>,
-  csrf: Pick<ReturnType<typeof createNativeCsrf>, 'protect' | 'apiProtect' | 'token'>
+  csrf: Pick<ReturnType<typeof createNativeCsrf>, 'protect' | 'apiProtect' | 'token'>,
+  nativeGuards?: (route: RouteComposition['routes'][number]) => readonly NativePreHandler[] | undefined
 ): RouteGuards {
   const bound = new Map(
     plan.routes.map(route => {
@@ -191,15 +195,20 @@ export function bindNativeRouteSecurity(
         (!route.effectivePolicies.length && route.declaration.access.kind !== 'public')
       )
         throw new TypeError('HTTP route requires explicit access: ' + route.declaration.name);
-      const chain = route.effectivePolicies.map(name => {
+      const chain = route.effectivePolicies.map<NativePolicy>(name => {
         if (name === false)
-          return (async (_request, reply) => {
+          return async (_request, reply) => {
             return reply.code(403).send();
-          }) as NativePolicy;
+          };
         if (!Object.hasOwn(policies, name) || typeof policies[name] !== 'function')
           throw new TypeError('HTTP route requires an unbound policy: ' + name);
         return policies[name];
       });
+      // The resolved route owns access. A typed declaration must select the
+      // same bound functions in the same order, including repeated guards.
+      const guards = nativeGuards?.(route);
+      if (guards !== undefined && (guards.length !== chain.length || chain.some((policy, i) => policy !== guards[i])))
+        throw new TypeError('HTTP route plugin guards do not match resolved policies: ' + route.declaration.name);
       const mode =
         route.effectiveCsrf ?? (route.declaration.csrf ? (route.declaration.api ? 'apiProtect' : 'protect') : 'none');
       let guard: NativePolicy | undefined;

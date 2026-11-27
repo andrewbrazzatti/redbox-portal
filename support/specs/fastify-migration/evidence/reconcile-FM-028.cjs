@@ -221,6 +221,13 @@ async function main() {
       const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, path.dirname(configPath));
       const program = ts.createProgram(parsed.fileNames, { ...parsed.options, noEmit: true });
       const checker = program.getTypeChecker();
+      const recordTypeFile = 'api-routes/groups/recordtypes';
+      const { recordTypeRoutePlugin } = source(recordTypeFile);
+      const inputFields = type =>
+        checker
+          .getPropertiesOfType(type)
+          .map(property => property.name)
+          .toSorted();
       const files = [
         'ReferenceControllers',
         'ReadControllers',
@@ -232,6 +239,27 @@ async function main() {
         'webservice/DatastreamController',
       ];
       const controllers = app.portal.installation.controllerPlan.controllers.map(({ declaration: factory }) => {
+        if (factory === recordTypeRoutePlugin.controller) {
+          const file = 'packages/redbox-core/src/' + recordTypeFile + '.ts';
+          const ast = program.getSourceFile(path.join(root, file));
+          const declaration = ast.statements
+            .filter(ts.isVariableStatement)
+            .flatMap(statement => [...statement.declarationList.declarations])
+            .find(node => node.name.getText(ast) === 'recordTypeRoutePlugin');
+          assert(ts.isCallExpression(declaration.initializer));
+          assert.equal(declaration.initializer.expression.getText(ast), 'defineRoutePlugin');
+          const input = declaration.initializer.typeArguments?.[0];
+          assert(input, 'Route plugin requires concrete borrowed inputs');
+          return {
+            factory: factory.name,
+            input: input.getText(ast),
+            inputFields: inputFields(checker.getTypeAtLocation(input)),
+            exposedActions: factory.actions,
+            moduleRequirements: factory.requires ?? [],
+            classes: [],
+            plugin: file + '#recordTypeRoutePlugin',
+          };
+        }
         let match;
         for (const file of files) {
           const filename = 'http/controllers/' + file;
@@ -276,10 +304,7 @@ async function main() {
           });
           type = checker.getBaseTypes(type)?.[0];
         }
-        const dependencies = checker
-          .getPropertiesOfType(inputType)
-          .map(property => property.name)
-          .sort();
+        const dependencies = inputFields(inputType);
         assert(
           !dependencies.some(name => ['services', 'application', 'container', 'sails'].includes(name)),
           'No controller service locator: ' + factory.name

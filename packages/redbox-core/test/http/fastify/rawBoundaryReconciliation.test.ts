@@ -240,7 +240,7 @@ describe('FM-036 type-checked raw boundaries', function () {
       ['http/integrations/progressSockets.ts', 332, 'disconnectSockets'],
       ['http/integrations/progressSockets.ts', 333, 'close'],
       ['http/integrations/progressSockets.ts', 334, 'close'],
-      ['http/fastify/routes.ts', 973, 'cancel'],
+      ['http/fastify/routes.ts', 980, 'cancel'],
       ['http/integrations/progressSockets.ts', 148, 'call'],
       ['http/integrations/progressSockets.ts', 167, 'prependListener'],
       ['http/integrations/progressSockets.ts', 195, 'on'],

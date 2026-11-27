@@ -172,6 +172,43 @@ for (const [index, entry] of [...typed].entries()) {
     `const compatible${index}: typeof Required${index} = Imported${index};`
   );
 }
+
+const http = '@researchdatabox/redbox-core/http';
+const requiredHttp = require(http);
+const importedHttp = await import(http);
+assert.equal(typeof importedHttp.RecordTypeController, 'function');
+assert.equal(importedHttp.RecordTypeController, requiredHttp.RecordTypeController);
+assert.equal(importedHttp.recordTypeController, requiredHttp.recordTypeController);
+const { RecordTypeController, recordTypeController } = importedHttp;
+assert.equal(recordTypeController.name, 'webservice/RecordTypeController');
+assert.deepEqual(recordTypeController.actions, ['getRecordType', 'listRecordTypes']);
+assert(recordTypeController.create({}) instanceof RecordTypeController);
+
+const recordTypeConsumer = `
+type RecordTypeControllerInstance = InstanceType<typeof RecordTypeController>;
+class RecordTypeReplacement extends RecordTypeController {
+  constructor(input: RecordTypeControllerInput) {
+    super(input);
+  }
+  override async getRecordType(...args: Parameters<RecordTypeControllerInstance['getRecordType']>): Promise<unknown> {
+    const input: RecordTypeControllerInput = this.input;
+    return recordTypeController.create(input).getRecordType(...args);
+  }
+  override listRecordTypes(...args: Parameters<RecordTypeControllerInstance['listRecordTypes']>): Promise<unknown> {
+    return super.listRecordTypes(...args);
+  }
+}
+`;
+cjs.push(
+  `import RecordTypeHttp = require('${http}');`,
+  'const { RecordTypeController, recordTypeController } = RecordTypeHttp;',
+  'type RecordTypeControllerInput = RecordTypeHttp.RecordTypeControllerInput;',
+  recordTypeConsumer
+);
+esm.push(
+  `import { RecordTypeController, recordTypeController, type RecordTypeControllerInput } from '${http}';`,
+  recordTypeConsumer
+);
 fs.writeFileSync('public-exports.cts', cjs.join('\n') + '\n');
 fs.writeFileSync('public-exports.mts', esm.join('\n') + '\n');
 fs.writeFileSync('public-exports.json', JSON.stringify({ typed: typed.size, entries: rows }, null, 2));

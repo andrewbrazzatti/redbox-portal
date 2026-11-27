@@ -28,6 +28,7 @@ import type { HttpOwnerDeclaration } from '../ownedRoutes.js';
 import type { PoliciesConfig } from '../../config/policies.config.js';
 import { requestContext } from '../context.js';
 import { sendApiErrors } from './responses.js';
+import type { BoundRoutePlugin } from './routePlugins.js';
 
 /** Internal prototype inputs, not an extension loader or production host selector. */
 export interface ControllerHostOptions extends Omit<FastifyHostOptions, 'prepare'> {
@@ -90,7 +91,8 @@ export interface ControllerHostOptions extends Omit<FastifyHostOptions, 'prepare
  * construct actions in the sealed, owned host stage. */
 export async function createControllerHost(
   application: Application,
-  options: ControllerHostOptions
+  options: ControllerHostOptions,
+  routePlugins: readonly BoundRoutePlugin[] = []
 ): Promise<FastifyHost> {
   const {
     composition,
@@ -155,13 +157,6 @@ export async function createControllerHost(
     )
   )
     throw new TypeError('Protected controller routes require native security bindings.');
-  const securityGuard =
-    security &&
-    bindNativeRouteSecurity(
-      { routes: [...allRoutes, ...(ownershipTable?.routes ?? [])] },
-      security.policies,
-      security.csrf
-    );
   const controllerPlan =
     composition?.controllerPlan ??
     composeControllers(
@@ -169,6 +164,23 @@ export async function createControllerHost(
       bindings,
       allRoutes.map(route => route.declaration),
       moduleNames
+    );
+  const plugins = new Map<ResolvedHttpRoute, BoundRoutePlugin>();
+  for (const plugin of routePlugins) {
+    if (!controllerPlan.controllers.some(registration => registration.declaration === plugin.controller)) continue;
+    for (const route of routePlan.routes) {
+      const { api } = route.declaration;
+      if (api && !route.replaced && route.provider === '@researchdatabox/redbox-core' && plugin.handlers.has(api))
+        plugins.set(route, plugin);
+    }
+  }
+  const securityGuard =
+    security &&
+    bindNativeRouteSecurity(
+      { routes: [...allRoutes, ...(ownershipTable?.routes ?? [])] },
+      security.policies,
+      security.csrf,
+      route => plugins.get(route)?.preHandlers
     );
   return new FastifyHost(application, {
     ...hostOptions,
@@ -316,21 +328,6 @@ export async function createControllerHost(
             beforeAction: (route, binding, request, reply) => beforeAction(route.name, binding, request, reply),
           });
           await security?.prepare?.(app);
-          prepareDatastreamUploads(app, {
-            plan: routePlan,
-            routes: [...rawUploadRoutes, ...brandingUploadRoutes],
-            controllers: {
-              action: route => {
-                const action = instances.action(route);
-                if (uploadBoundary && rawUploadRoutes.some(owner => owner.declaration === route))
-                  return uploadBoundary.wrap(action);
-                if (brandingBoundary && brandingUploadRoutes.some(owner => owner.declaration === route))
-                  return brandingBoundary.wrap(action);
-                return action;
-              },
-            },
-            guards: guard,
-          });
           app.setNotFoundHandler(async (request, reply) => {
             // A route/fallback may callNotFound; never re-enter accepted portal dispatch.
             await prepareUnmatched(request, reply);
@@ -350,6 +347,22 @@ export async function createControllerHost(
               if (httpReplySubmitted(reply)) return reply;
             }
             return reply.code(404).send({ error: 'not-found' });
+          });
+          await prepareDatastreamUploads(app, {
+            plan: routePlan,
+            routes: [...rawUploadRoutes, ...brandingUploadRoutes],
+            controllers: {
+              action: route => {
+                const action = instances.action(route);
+                if (uploadBoundary && rawUploadRoutes.some(owner => owner.declaration === route))
+                  return uploadBoundary.wrap(action);
+                if (brandingBoundary && brandingUploadRoutes.some(owner => owner.declaration === route))
+                  return brandingBoundary.wrap(action);
+                return action;
+              },
+            },
+            guards: guard,
+            routePlugins: plugins,
           });
         },
         { prefix: '/' }

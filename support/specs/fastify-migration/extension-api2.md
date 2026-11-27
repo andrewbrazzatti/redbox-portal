@@ -11,6 +11,13 @@ fields and links here. Regenerate with the FM-037 CLI or convert each contributi
 using the table below. Importing or inspecting declarations must not acquire
 resources; factories wire borrowed operations and application lifecycle owns work.
 
+First-party core families can use `defineRoutePlugin` to register an
+encapsulated Fastify scope with colocated Zod contracts, typed guards and
+direct handlers. For the RecordTypes REST reads, the core plugin also supplies
+the existing `webservice/RecordTypeController` action targets. API2 extensions
+continue to use those targets and the existing route IDs for replacements and
+scoped hooks. See the [core route plugin convention](../../wiki/Controllers-Architecture.md#core-fastify-route-plugins).
+
 | API1 / Express contribution | API2 / Fastify conversion |
 | --- | --- |
 | `RedboxExtension`, `apiVersion: 1` | `RedboxExtensionV2`, `apiVersion: 2`, including data-only packages |

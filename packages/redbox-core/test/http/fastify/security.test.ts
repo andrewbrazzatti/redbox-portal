@@ -7,13 +7,70 @@ import { requestContext, resolveLanguage } from '../../../src/http/index.js';
 import { createNativeCsrf } from '../../../src/http/fastify/csrf.js';
 import { composeRoutes } from '../../../src/http/fastify/routes.js';
 import { safeHttpErrorStatus } from '../../../src/http/fastify/responses.js';
-import { bindNativeRouteSecurity } from '../../../src/http/fastify/policies.js';
-import { createNativePolicies } from '../../../src/http/fastify/policies.js';
+import {
+  bindNativeRouteSecurity,
+  createNativePolicies,
+  type NativePreHandler,
+} from '../../../src/http/fastify/policies.js';
 import type { FastifyRequest, FastifyReply } from 'fastify';
 import { resolveRequestBrand, resolveRequestActor } from '../../../src/http/context.js';
 const target = '/default/rdmp/api/probe';
 const get = (url: string, method = 'POST', headers: Record<string, string> = {}, body?: string | Buffer) =>
   fetch(url, { method, headers, body: Buffer.isBuffer(body) ? new Uint8Array(body).buffer : body, redirect: 'manual' });
+const unexpectedCsrfDispatch = async () => {
+  throw new Error('Guard binding must precede any request dispatch.');
+};
+
+describe('Native route plugin security binding', () => {
+  const policies = { first: async () => {}, second: async () => {}, substitute: async () => {} };
+  const { first, second, substitute } = policies;
+  const csrf = {
+    protect: unexpectedCsrfDispatch,
+    apiProtect: unexpectedCsrfDispatch,
+    token: unexpectedCsrfDispatch,
+  };
+  const sparseGuards: NativePreHandler[] = [];
+  sparseGuards.length = 2;
+
+  const mismatches: { label: string; resolved: (string | false)[]; guards: NativePreHandler[] }[] = [
+    { label: 'an empty chain on a deny route', resolved: [false], guards: [] },
+    { label: 'an omitted deny after a named policy', resolved: ['first', false], guards: [first] },
+    { label: 'a guard in place of a deny', resolved: ['first', false], guards: [first, second] },
+    { label: 'an extra guard on a public route', resolved: [], guards: [first] },
+    { label: 'a missing repeated guard', resolved: ['first', 'first'], guards: [first] },
+    { label: 'reordered guards', resolved: ['first', 'second'], guards: [second, first] },
+    { label: 'a substituted guard', resolved: ['first', 'second'], guards: [first, substitute] },
+    { label: 'a sparse guard list', resolved: ['first', 'second'], guards: sparseGuards },
+  ];
+  for (const { label, resolved, guards } of mismatches) {
+    it('rejects ' + label + ' during host preparation', async () => {
+      const source = route();
+      const [firstName, ...otherNames] = resolved.filter(name => typeof name === 'string');
+      const plan = await composeRoutes(
+        [
+          {
+            ...source,
+            effectivePolicies: resolved,
+            declaration: {
+              ...source.declaration,
+              access: resolved.includes(false)
+                ? { kind: 'deny' }
+                : firstName
+                  ? { kind: 'policies', names: [firstName, ...otherNames] }
+                  : { kind: 'public' },
+            },
+          },
+        ],
+        { policyNames: Object.keys(policies) }
+      );
+      assert.throws(() => bindNativeRouteSecurity(plan, policies, csrf, () => guards), {
+        name: 'TypeError',
+        message: 'HTTP route plugin guards do not match resolved policies: ' + source.declaration.name,
+      });
+    });
+  }
+});
+
 describe('FM-016 native context, policy, CSRF and error boundary', function () {
   this.timeout(10000);
   for (const [token, status] of [
