@@ -248244,102 +248244,102 @@
       ]
     },
     "packages/redbox-core/test/http/fastify/rawSocketMongo.test.ts": {
-      "sha256": "e8d451a6d9b98c92fc9050c30867692b633f6e7c056a7d15488a5b1d93845cc2",
+      "sha256": "105e5ace540ba5d96411e413413ffc4a00c1674181f13a851fe5fe4838f4bf27",
       "cases": [
         {
-          "line": 142,
+          "line": 145,
           "title": "'serializes upload, grant and metadata JSON once inside their guards, matching retained and current Express'"
         },
         {
-          "line": 291,
+          "line": 294,
           "title": "`enforces canonical origin for every existing polling sid and upgrade on ${'Fastify'} production`"
         },
         {
-          "line": 362,
+          "line": 365,
           "title": "'refuses unknown Companion transfers and foreign callback origins before provider upgrade'"
         },
         {
-          "line": 496,
+          "line": 499,
           "title": "'finalizes real datastream bytes and removes staging with fields on both sides'"
         },
         {
-          "line": 509,
+          "line": 512,
           "title": "'preserves JSON/form sibling parsing, limits and invalid JSON errors'"
         },
         {
-          "line": 533,
+          "line": 536,
           "title": "'retains one OPTIONS owner across the upload and socket-grant scopes'"
         },
         {
-          "line": 544,
+          "line": 547,
           "title": "'denies origin/auth before staging and rejects malformed raw bodies'"
         },
         {
-          "line": 559,
+          "line": 562,
           "title": "'requires an allowed origin and single-use grant; enforces record ACL and delivers progress'"
         },
         {
-          "line": 614,
+          "line": 617,
           "title": "'requires grant authentication to resolve the original actor and brand'"
         },
         {
-          "line": 659,
+          "line": 662,
           "title": "'retains authentication after disconnect until the real identity operation settles'"
         },
         {
-          "line": 680,
+          "line": 683,
           "title": "'cancels a partial transfer and keeps provider abort cleanup owned'"
         },
         {
-          "line": 702,
+          "line": 705,
           "title": "'matches retained Express upload/denial observations and socket behavior'"
         },
         {
-          "line": 716,
+          "line": 719,
           "title": "'matches retained JSON/form parser failures before upload authentication'"
         },
         {
-          "line": 745,
+          "line": 748,
           "title": "'propagates real-network backpressure and drains a transfer plus open socket on retry'"
         },
         {
-          "line": 800,
+          "line": 803,
           "title": "'retains Engine.IO accepted subpaths through actual upgraded TCP closure'"
         },
         {
-          "line": 820,
+          "line": 823,
           "title": "'retains an in-progress namespace authentication during stop and rejects new upgrade ingress'"
         },
         {
-          "line": 840,
+          "line": 843,
           "title": "'matches retained upload and grant validation, security, fault and capacity responses in API1/API2'"
         },
         {
-          "line": 1049,
+          "line": 1052,
           "title": "'matches retained session grants, reconnect, CSRF and fresh session/identity revocation'"
         },
         {
-          "line": 1231,
+          "line": 1234,
           "title": "'never calls a replacement body extractor with an absent body and invokes it once after staging'"
         },
         {
-          "line": 1263,
+          "line": 1266,
           "title": "'normalizes complete fields independently of all field/file order permutations'"
         },
         {
-          "line": 1295,
+          "line": 1298,
           "title": "'matches retained/current Express timing and staging outcomes for the current upload declaration'"
         },
         {
-          "line": 1375,
+          "line": 1378,
           "title": "'rejects repeated and reserved multipart field names before a record write'"
         },
         {
-          "line": 1398,
+          "line": 1401,
           "title": "'refuses an undeclared multipart file alongside a valid attachment without dispatch'"
         },
         {
-          "line": 1439,
+          "line": 1442,
           "title": "'matches current Express for one validation pass per stage, complete extraction, rejection cleanup and finalisation'"
         }
       ]

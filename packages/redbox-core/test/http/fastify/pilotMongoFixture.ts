@@ -100,8 +100,8 @@ export function normalize(value: unknown, f: Awaited<ReturnType<typeof fixture>>
     })
   );
 }
-export async function preparePilot() {
-  packed = await installedPilot();
+export async function preparePilot(observeComposition = false) {
+  packed = await installedPilot({ observeComposition });
   console.log('FM019 package SHA256 ' + JSON.stringify(packed.hashes));
 }
 /** Positive control against the destination DB with the preceding host's verifier.

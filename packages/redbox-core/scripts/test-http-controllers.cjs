@@ -1,0 +1,73 @@
+const { spawnSync } = require('node:child_process');
+const { globSync, realpathSync, statSync } = require('node:fs');
+const { constants } = require('node:os');
+const path = require('node:path');
+const collectFiles = require('mocha/lib/cli/collect-files.js');
+const { loadOptions } = require('mocha/lib/cli/options.js');
+
+const mocha = require.resolve('mocha/bin/mocha.js');
+const source = 'test/http/fastify/*.test.ts';
+const expected = globSync(source)
+  .sort((left, right) => left.localeCompare(right, 'en'))
+  .map(file => path.join('dist-test/redbox-core', file.replace(/\.ts$/, '.js')));
+if (!expected.length) throw new Error(`No HTTP controller sources match ${source}`);
+const missing = expected.filter(file => !statSync(file, { throwIfNoEntry: false })?.isFile());
+if (missing.length) throw new Error(`Missing compiled HTTP controller specs:\n${missing.join('\n')}`);
+
+const args = [
+  '--no-config',
+  '--no-package',
+  '--timeout',
+  '10000',
+  '--require',
+  'chai',
+  '--require',
+  'dist-test/redbox-core/test/setup.js',
+  '--exit',
+  ...process.argv.slice(2),
+];
+const { _: spec, file = [], ...options } = loadOptions(args);
+const { files, unmatchedFiles } = collectFiles({
+  spec: [...expected, ...spec],
+  file,
+  extension: options.extension,
+  ignore: options.ignore ?? [],
+  recursive: options.recursive,
+  sort: options.sort,
+});
+if (unmatchedFiles.length) throw new Error(`Mocha preloads missing: ${unmatchedFiles.map(item => item.pattern)}`);
+const unique = [...new Set(files.map(file => realpathSync(require.resolve(file))))];
+const flags = Object.entries(options).flatMap(([name, value]) => {
+  if (typeof value === 'boolean') return [value ? `--${name}` : `--no-${name}`];
+  return [value].flat().map(item => `--${name}=${item}`);
+});
+
+function run(mochaArgs) {
+  const result = spawnSync(process.execPath, [mocha, ...mochaArgs], { stdio: 'inherit' });
+  if (result.error) throw result.error;
+  return result.status ?? 128 + constants.signals[result.signal];
+}
+
+// Mocha evaluates test filters after loading the suites. Keep focused invocations
+// together so --fail-zero tests the entire selection and --file keeps its order.
+if (options.grep || options.fgrep || options['dry-run']) {
+  process.exitCode = run([...flags, '--fail-zero', ...unique]);
+} else {
+  // Packed installs and native ESM modules remain cached for the life of a
+  // process. Release them between groups and keep real-service fixtures serial.
+  const groupSize = 8;
+  const total = Math.ceil(unique.length / groupSize);
+  let failed = 0;
+  for (let start = 0; start < unique.length; start += groupSize) {
+    const batch = unique.slice(start, start + groupSize);
+    const group = start / groupSize + 1;
+    console.log(`HTTP controllers group ${group}/${total}: ${batch.map(item => path.basename(item)).join(', ')}`);
+    const status = run([...flags, '--fail-zero', ...batch]);
+    if (status !== 0) {
+      console.error(`HTTP controllers group ${group} exited ${status}`);
+      process.exitCode ||= status;
+      failed++;
+    }
+  }
+  console.log(`HTTP controllers: ${unique.length} specs in ${total} groups, ${failed} groups failed.`);
+}

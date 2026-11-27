@@ -815,6 +815,17 @@ const readCaseTitle = (route: { controller: string; action: string; path: string
 describe(readSuiteTitle, function () {
   this.timeout(900000);
   before(async () => {
+    // Search goldens assert the exact records seeded by this suite.
+    const port = process.env.HTTP_READ_SOLR_PORT;
+    assert(port, 'disposable Solr required');
+    const reset = await fetch(`http://127.0.0.1:${port}/solr/redbox/update?commit=true`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ delete: { query: '*:*' } }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    assert.equal(reset.status, 200, await reset.text());
+
     try {
       for (const mode of modes) {
         console.log('FM024 host ' + mode);

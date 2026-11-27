@@ -10,6 +10,7 @@ import ts from 'typescript';
 import { createHash } from 'node:crypto';
 import { assertResolvedPilotPins, pilotPins } from './pilotPins.js';
 import { registerAuthorizationPortal } from './authorizationRequests.js';
+import { instrumentPackedComposition } from './packedCompositionObserver.js';
 
 /** Reject consumer-side type erasure independently of tsc, including suppression comments. */
 const require = createRequire(import.meta.url);
@@ -28,9 +29,9 @@ export function checkConsumerSource(source: string) {
   };
   visit(file);
 }
-export async function installedPilot(options: { integrated?: boolean } = {}) {
+export async function installedPilot(options: { integrated?: boolean; observeComposition?: boolean } = {}) {
   const scratch = !options.integrated ? process.env.FM043_MUTATION_SCRATCH_ROOT : undefined;
-  const receipt = scratch && path.join(scratch, 'packed-pilot.json');
+  const receipt = !options.observeComposition && scratch && path.join(scratch, 'packed-pilot.json');
   function load(installation: {
     directory: string;
     application: string;
@@ -38,8 +39,17 @@ export async function installedPilot(options: { integrated?: boolean } = {}) {
     hashes: Record<string, string>;
     resolvedPins: ReturnType<typeof assertResolvedPilotPins>;
   }) {
-    const makeFixture = require(path.join(installation.directory, 'harness/fastify/productionPilotFixture.js'))
-      .productionPilotFixture as typeof import('./productionPilotFixture.js').productionPilotFixture;
+    const hooks = options.observeComposition ? instrumentPackedComposition(installation.directory) : undefined;
+    let makeFixture: typeof import('./productionPilotFixture.js').productionPilotFixture;
+    let extension: import('./productionPilotFixture.js').PilotExtension;
+    try {
+      ({ productionPilotFixture: makeFixture } = require(
+        path.join(installation.directory, 'harness/fastify/productionPilotFixture.js')
+      ));
+      extension = require(installation.installed);
+    } finally {
+      hooks?.deregister();
+    }
     const nativeProductionFixture: typeof makeFixture = async (...args) => {
       const fixture = await makeFixture(...args);
       const url = new URL(fixture.url);
@@ -55,9 +65,9 @@ export async function installedPilot(options: { integrated?: boolean } = {}) {
     return {
       ...installation,
       nativeProductionFixture,
-      module: require(installation.installed) as import('./productionPilotFixture.js').PilotExtension,
+      module: extension,
       close: async () => {
-        if (!scratch) await rm(installation.directory, { recursive: true, force: true });
+        if (!receipt) await rm(installation.directory, { recursive: true, force: true });
       },
     };
   }

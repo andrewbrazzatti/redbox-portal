@@ -1,5 +1,5 @@
 import { assertGoldenNext, goldenControls } from './goldenContracts.js';
-import sinon from 'sinon';
+import { capturePackedComposition } from './packedCompositionObserver.js';
 import { productionConfigurationCases } from './productionConfigurationCases.js';
 import { productionCompositionInputCases } from './productionCompositionInputs.js';
 import assert from 'node:assert/strict';
@@ -26,34 +26,23 @@ import {
 describe('FM-019 production controller/session/domain installed pilot', function () {
   this.timeout(360000);
   before(async () => {
-    await preparePilot();
+    await preparePilot(true);
   });
   after(async () => {
     await packed?.close();
   });
   it('bootstraps API2 once and gives the host the same priority-ordered installation and module graph', async () => {
-    const requireInstalled = createRequire(packed.directory + '/package.json');
-    const resolution = requireInstalled(
-      packed.directory + '/node_modules/@researchdatabox/redbox-core/dist/extensions/v2.js'
-    );
-    const composition = requireInstalled(
-      packed.directory + '/node_modules/@researchdatabox/redbox-core/dist/http/fastify/composition.js'
-    );
-    const controllers = requireInstalled(
-      packed.directory + '/node_modules/@researchdatabox/redbox-core/dist/http/fastify/registration.js'
-    );
-    const resolve = sinon.spy(resolution, 'resolveExtensionsV2');
-    const host = sinon.spy(composition, 'createControllerHost');
-    const compose = sinon.spy(controllers, 'composeControllers');
+    const capture = capturePackedComposition();
     try {
       const f = await fixture(true);
       try {
-        assert.equal(resolve.callCount, 1);
-        assert.equal(compose.callCount, 1);
-        assert.equal(host.callCount, 1);
+        assert.equal(capture.calls('resolveExtensionsV2').length, 1);
+        assert.equal(capture.calls('composeControllers').length, 1);
+        const host = capture.calls('createControllerHost');
+        assert.equal(host.length, 1);
         const installation = f.nativePlan!.resolved;
-        assert.strictEqual(host.firstCall.args[1].composition, installation);
-        assert.strictEqual(host.firstCall.args[1].moduleNames, installation.moduleNames);
+        assert.strictEqual(host[0].args[1].composition, installation);
+        assert.strictEqual(host[0].args[1].moduleNames, installation.moduleNames);
         assert(installation.moduleNames.includes('PilotModule'));
         assert.deepEqual(
           installation.providers.map(p => p.name),
@@ -82,9 +71,7 @@ describe('FM-019 production controller/session/domain installed pilot', function
         await f.close();
       }
     } finally {
-      resolve.restore();
-      host.restore();
-      compose.restore();
+      capture.stop();
     }
   });
   productionConfigurationCases();

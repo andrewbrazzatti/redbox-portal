@@ -47,7 +47,7 @@
     "test:persistence-indexes": "npm run test:persistence",
     "test:record-types:mongo": "npm run test:compile && mocha --no-config --timeout 30000 dist-test/redbox-core/test/recordTypes/RecordTypesMongo.test.js",
     "test:http-host": "npm run test:compile && mocha --no-config --timeout 10000 dist-test/redbox-core/test/http/fastify/FastifyHost.test.js",
-    "test:http-controllers": "npm run test:compile && mocha --no-config --timeout 10000 'dist-test/redbox-core/test/http/fastify/*.test.js'",
+    "test:http-controllers": "npm run test:compile && node scripts/test-http-controllers.cjs",
     "test:lifecycle:mongo": "npm run test:compile && mocha --no-config --timeout 30000 dist-test/redbox-core/test/application/InitializationMongo.test.js dist-test/redbox-core/test/queues/QueueMongo.test.js",
     "test:http-pilot:mongo": "npm run test:http-g2:fastify",
     "test:http-bruno:mongo": "npm run test:http-g3:fastify",

@@ -650,7 +650,9 @@ jobs:
           command: |
             # The core suite creates many disposable databases; WiredTiger aborts
             # with "Too many open files" under a 1024 descriptor limit.
-            docker run -d --name figshare-test-mongo --ulimit nofile=64000:64000 -p 127.0.0.1:27028:27017 mongo:9.0.4@sha256:dc28ed5a9d0fc616903c3f463bb1e53b92b49f441721b91926e87d90bf957ce8
+            docker run -d --name figshare-test-mongo --ulimit nofile=64000:64000 -p 127.0.0.1:27028:27017 \
+              mongo:9.0.4@sha256:dc28ed5a9d0fc616903c3f463bb1e53b92b49f441721b91926e87d90bf957ce8 \
+              --setParameter enableTestCommands=1
             for attempt in $(seq 1 30); do
               if docker exec figshare-test-mongo mongosh --quiet --eval 'quit(db.adminCommand({ ping: 1 }).ok ? 0 : 1)'; then
                 exit 0
@@ -740,6 +742,22 @@ jobs:
           when: always
       - store_test_results:
           path: packages/redbox-core/support/junit
+      - when:
+          condition: << pipeline.parameters.full_http_controller_gate >>
+          steps:
+            - run:
+                name: Run the full HTTP controller gate
+                no_output_timeout: 30m
+                command: |
+                  nvm use
+                  timeout --kill-after=30s 300s npm --prefix test/bruno ci --ignore-scripts --no-audit
+                  curl -fsS --max-time 15 -H 'Content-Type: application/json' \
+                    --data '{"delete":{"query":"*:*"}}' "http://127.0.0.1:$HTTP_READ_SOLR_PORT/solr/redbox/update?commit=true"
+                  env -u SIEM_TEST_MONGO_URL -u FIGSHARE_TEST_MONGO_URI NODE_OPTIONS=--max-old-space-size=2048 \
+                    timeout --kill-after=30s 9000s npm --workspace packages/redbox-core run test:http-controllers -- \
+                      --file dist-test/redbox-core/test/http/fastify/authenticationDifferential.test.js \
+                      --file dist-test/redbox-core/test/http/fastify/G2Mongo.test.js \
+                      --file dist-test/redbox-core/test/http/fastify/rawBoundaryReconciliation.test.js
   test-redbox-core-authorization-witnesses:
     # Real-service authorization witnesses that the core Mocha config always skips.
     # They run in parallel with test-redbox-core; check-authorization-coverage
@@ -1420,6 +1438,9 @@ parameters:
   authorization_guard_mutation:
     type: boolean
     default: false
+  full_http_controller_gate:
+    type: boolean
+    default: true
   npm_publish_mode:
     type: enum
     enum:

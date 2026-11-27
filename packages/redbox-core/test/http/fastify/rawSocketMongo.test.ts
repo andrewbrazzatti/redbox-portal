@@ -1,4 +1,7 @@
 import { createRequire } from 'node:module';
+import { Session } from 'node:inspector/promises';
+import sinon from 'sinon';
+import { validateApiRequest } from '../../../src/api-routes/validation.js';
 import { assertGoldenNext, goldenControls } from './goldenContracts.js';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
@@ -1440,7 +1443,6 @@ describe('FM-020 complete multipart validation stages', function () {
     const observations: unknown[][] = [];
     for (const native of [true]) {
       const events: string[] = [];
-      let f: Fixture;
       const count = <T extends import('zod').ZodType>(name: string, schema: T): T => {
         const parse = schema.safeParse.bind(schema);
         schema.safeParse = ((...args: Parameters<typeof parse>) => {
@@ -1482,41 +1484,60 @@ describe('FM-020 complete multipart validation stages', function () {
           return { permit: (body.permit?.toLowerCase() ?? '') + (body.suffix ?? '') };
         },
       };
-      f = await rawSocketFixture(native, { retainExpress: false, uploadRequest: contract });
-      // Observe the real post-parse validator without substituting its result.
-      // Production resolution snapshots file constraints, so getters on the
-      // source declaration cannot observe validation of the resolved contract.
-      const validation =
-        require('../../../src/api-routes/validation') as typeof import('../../../src/api-routes/validation.js');
-      const validate = validation.validateApiRequest;
-      validation.validateApiRequest = (request, declaration, options) => {
-        if (declaration?.files && options?.files) events.push('files');
-        return validate(request, declaration, options);
-      };
-      const disk = f.disks.stagingDisk(),
-        put = disk.putStream,
-        remove = disk.delete;
-      const save = f.writer.updateMeta,
-        finalize = f.datastream.addDatastreams;
-      disk.putStream = async function (...args) {
-        events.push('stage');
-        await put.apply(this, args);
-        events.push('staged');
-      };
-      disk.delete = async function (...args) {
-        await remove.apply(this, args);
-        events.push('cleanup');
-      };
-      f.writer.updateMeta = async function (...args) {
-        events.push('persist');
-        return save.apply(this, args);
-      };
-      f.datastream.addDatastreams = async function (...args) {
-        events.push('finalize');
-        return finalize.apply(this, args);
-      };
+      const inspector = new Session();
+      const sandbox = sinon.createSandbox();
+      const f = await rawSocketFixture(native, { retainExpress: false, uploadRequest: contract });
       const results: unknown[] = [];
       try {
+        // Observe the real validator after route resolution has frozen the contract.
+        inspector.connect();
+        await inspector.post('Debugger.enable');
+        const key = 'redbox.test.multipartValidator';
+        const handle = Symbol.for(key);
+        Object.defineProperty(globalThis, handle, { value: validateApiRequest, configurable: true });
+        try {
+          const { result } = await inspector.post('Runtime.evaluate', {
+            expression: `globalThis[Symbol.for(${JSON.stringify(key)})]`,
+          });
+          assert(result.objectId, 'V8 must see the live API validator');
+          const breakpoint: unknown = await inspector.post('Debugger.setBreakpointOnFunctionCall', {
+            objectId: result.objectId,
+            condition: 'Boolean(arguments[1]?.files && arguments[2]?.files)',
+          });
+          assert(breakpoint && typeof breakpoint === 'object' && 'breakpointId' in breakpoint);
+          const { breakpointId } = breakpoint;
+          assert(typeof breakpointId === 'string');
+          inspector.on('Debugger.paused', ({ params }) => {
+            if (!params.hitBreakpoints?.includes(breakpointId)) return;
+            events.push('files');
+            void inspector.post('Debugger.resume');
+          });
+        } finally {
+          Reflect.deleteProperty(globalThis, handle);
+        }
+
+        const disk = f.disks.stagingDisk();
+        const putStream = disk.putStream.bind(disk);
+        const remove = disk.delete.bind(disk);
+        const save = f.writer.updateMeta.bind(f.writer);
+        const finalize = f.datastream.addDatastreams.bind(f.datastream);
+        sandbox.replace(disk, 'putStream', async (...args) => {
+          events.push('stage');
+          await putStream(...args);
+          events.push('staged');
+        });
+        sandbox.replace(disk, 'delete', async (...args) => {
+          await remove(...args);
+          events.push('cleanup');
+        });
+        sandbox.replace(f.writer, 'updateMeta', async (...args) => {
+          events.push('persist');
+          return save(...args);
+        });
+        sandbox.replace(f.datastream, 'addDatastreams', async (...args) => {
+          events.push('finalize');
+          return finalize(...args);
+        });
         const valid = { permit: field('permit', 'YES'), suffix: field('suffix', '!'), file: file() };
         const cases = [
           ...permutations.map(order => ({
@@ -1614,12 +1635,12 @@ describe('FM-020 complete multipart validation stages', function () {
         }
         observations.push(results);
       } finally {
-        validation.validateApiRequest = validate;
-        disk.putStream = put;
-        disk.delete = remove;
-        f.writer.updateMeta = save;
-        f.datastream.addDatastreams = finalize;
-        await f.close();
+        try {
+          inspector.disconnect();
+          sandbox.restore();
+        } finally {
+          await f.close();
+        }
       }
     }
     assertGoldenNext('raw-socket-mongo', observations[0]);
