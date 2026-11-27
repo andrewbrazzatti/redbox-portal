@@ -74,6 +74,7 @@ export interface RecordPipelineInput {
 import { RecordCreateAuthorization, resolvedWorkflowTargetDiagnostic } from './RecordCreateAuthorization.js';
 import { DeletedRecordReader } from './DeletedRecordReader.js';
 import { RecordAuditReader } from '../queries/RecordAuditReader.js';
+import { auditPersistenceSucceeded, RecordAuditRecorder } from './RecordAuditRecorder.js';
 import { hasViewAccess, hasEditAccess, hasTransitionRoleAuthorization } from './access.js';
 import type { FigshareSourceIntents } from './FigshareSourceIntents.js';
 import { assertRecordFieldPaths } from '../RecordWriteOptions.js';
@@ -1744,9 +1745,8 @@ export namespace Services {
 
       const currentRecord =
         active ??
-        (tombstone?.deletedRecordMetadata &&
-        this.isUsableRecordSnapshot(tombstone.deletedRecordMetadata as unknown as AnyRecord)
-          ? (tombstone.deletedRecordMetadata as unknown as AnyRecord)
+        (tombstone?.deletedRecordMetadata && this.isUsableRecordSnapshot(tombstone.deletedRecordMetadata)
+          ? tombstone.deletedRecordMetadata
           : null);
       const currentRevision = active
         ? this.recordRevision(active)
@@ -2391,15 +2391,7 @@ export namespace Services {
     }
 
     private auditPersistenceSucceeded(response: StorageServiceResponse | null | undefined): boolean {
-      if (!response) return false;
-      try {
-        if (typeof response.isSuccessful === 'function') {
-          return response.isSuccessful() === true && response.success !== false;
-        }
-        return response.success === true;
-      } catch {
-        return false;
-      }
+      return auditPersistenceSucceeded(response);
     }
 
     private async validateCandidate(options: ValidateCandidateOptions): Promise<ValidationBoundaryResult> {
@@ -2743,7 +2735,7 @@ export namespace Services {
         if (!this.isUsableRecordSnapshot(reloaded)) {
           throw new Error('Committed record reload did not return a usable record.');
         }
-        const persistedRecord = reloaded as unknown as AnyRecord;
+        const persistedRecord = reloaded;
         if (data.searchable) {
           if (!this.searchService || typeof this.searchService.index !== 'function') {
             throw new Error('Record search indexing is unavailable.');
@@ -2865,7 +2857,7 @@ export namespace Services {
         if (!this.isUsableRecordSnapshot(reloaded)) {
           throw new TypeError('Committed record reload did not return a usable record.');
         }
-        persistedRecord = reloaded as unknown as AnyRecord;
+        persistedRecord = reloaded;
       } catch (error) {
         const handedOff = await this.enqueuePostCommitReconciliation(oid, searchable, action, user, tracker);
         // None of the adapter or hook projections can be trusted without the
@@ -4725,7 +4717,7 @@ export namespace Services {
             expectedRevision
           );
         }
-        current = loaded as unknown as AnyRecord;
+        current = loaded;
       } catch {
         return this.internalMutationFailure(
           oid,
@@ -4848,7 +4840,7 @@ export namespace Services {
               causedByRequestId
             );
           }
-          snapshot = _.cloneDeep(loaded) as unknown as AnyRecord;
+          snapshot = _.cloneDeep(loaded);
         } catch {
           return this.internalMutationFailure(oid, 'system', 'internal-record-snapshot-unavailable', causedByRequestId);
         }
@@ -4866,7 +4858,7 @@ export namespace Services {
 
         let candidate: AnyRecord;
         try {
-          const computed = options.mutate(_.cloneDeep(snapshot) as unknown as RecordModel);
+          const computed = options.mutate(_.cloneDeep(snapshot) as RecordModel);
           if (!this.isUsableRecordSnapshot(computed)) {
             throw new TypeError('Internal mutation did not return a complete record candidate.');
           }
@@ -5494,7 +5486,7 @@ export namespace Services {
         if (conflictCode) {
           if (conflictCode === 'record-deleted') currentRevision = undefined;
           try {
-            const latestRecord = (await this.getMeta(oid)) as unknown as AnyRecord;
+            const latestRecord = await this.getMeta(oid);
             const latestBrandId = String(this.recordObject(latestRecord.metaMetadata).brandId ?? '').trim();
             if (
               publicRoute &&
@@ -6043,7 +6035,7 @@ export namespace Services {
           let protectedByRecord = false;
           try {
             for (const [oid, attachmentIds] of referencesByOid) {
-              const record = ((await this.storageService.getMeta(oid)) as unknown as AnyRecord | null) ?? null;
+              const record = (await this.storageService.getMeta(oid)) ?? null;
               if (record !== null && !this.isUsableRecordSnapshot(record)) throw new Error('unusable-record');
               protectedByRecord ||= attachmentIds.some(attachmentId =>
                 this.recordReferencesAttachment(record, attachmentId, stagedFileId)
@@ -6236,7 +6228,7 @@ export namespace Services {
         triggerPreSaveTriggers: false,
         triggerPostSaveTriggers: false,
         mutate: snapshot => {
-          const candidate = snapshot as unknown as AnyRecord;
+          const candidate: AnyRecord = snapshot;
           const authorization = this.recordObject(candidate.authorization);
           const rewrite = (pendingName: 'editPending' | 'viewPending', accessName: 'edit' | 'view'): void => {
             const pending = this.asArray(authorization[pendingName]) ?? [];
@@ -6388,7 +6380,7 @@ export namespace Services {
 
       let authoritative: AnyRecord;
       try {
-        authoritative = (await this.storageService.getMeta(oid)) as unknown as AnyRecord;
+        authoritative = await this.storageService.getMeta(oid);
       } catch {
         authoritative = {};
       }
@@ -6402,18 +6394,10 @@ export namespace Services {
         try {
           const tombstone = await this.storageService.getTombstone?.(suppliedBrand, oid);
           if (tombstone?.deletedRecordMetadata) {
-            const authority = await this.lifecycleAuthority(
-              tombstone.deletedRecordMetadata as unknown as AnyRecord,
-              suppliedBrand
-            );
+            const authority = await this.lifecycleAuthority(tombstone.deletedRecordMetadata, suppliedBrand);
             if (
               authority &&
-              this.lifecycleEditAuthorized(
-                tracker.context,
-                authority,
-                userObj,
-                tombstone.deletedRecordMetadata as unknown as AnyRecord
-              )
+              this.lifecycleEditAuthorized(tracker.context, authority, userObj, tombstone.deletedRecordMetadata)
             ) {
               const mode = this.resolveConcurrencyMode(authority.recordType);
               this.setConcurrencyMetadata(tracker, oid, mode, tombstone.revision);
@@ -6499,7 +6483,7 @@ export namespace Services {
         brandId: String(authority.brand.id),
         lifecycleState: pendingState,
         lifecycleOperation: operation,
-        deletedRecordMetadata: this.lifecycleSnapshot(authoritative) as unknown as RecordModel,
+        deletedRecordMetadata: this.lifecycleSnapshot(authoritative) as RecordModel,
         dateDeleted: new Date().toISOString(),
       };
 
@@ -6714,7 +6698,7 @@ export namespace Services {
         oid,
         triggerPreSaveTriggers: false,
         triggerPostSaveTriggers: false,
-        mutate: snapshot => applyNotification(snapshot as unknown as AnyRecord),
+        mutate: snapshot => applyNotification(snapshot),
         retry: {
           idempotent: true,
           recomputable: true,
@@ -6954,7 +6938,7 @@ export namespace Services {
         oid: targetRecordOid,
         user: this.recordObject(initiatingUser),
         mutate: snapshot => {
-          const targetRecordObj = snapshot as unknown as AnyRecord;
+          const targetRecordObj = snapshot;
           let nextData = _.cloneDeep(linkData);
           const existingData = _.get(targetRecordObj, fieldName);
           if (fieldType === 'array' || _.isArray(existingData)) {
@@ -6996,7 +6980,7 @@ export namespace Services {
         oid: targetRecordOid,
         user: this.recordObject(initiatingUser),
         mutate: snapshot => {
-          const targetRecordObj = snapshot as unknown as AnyRecord;
+          const targetRecordObj = snapshot;
           const existingData = _.get(targetRecordObj, fieldName);
           if (_.isArray(existingData)) {
             _.set(
@@ -7237,7 +7221,7 @@ export namespace Services {
         );
         return tracker.toResponse();
       }
-      const snapshot = tombstone.deletedRecordMetadata as unknown as AnyRecord;
+      const snapshot = tombstone.deletedRecordMetadata;
       const authority = await this.lifecycleAuthority(snapshot, suppliedBrand);
       if (!authority || !this.lifecycleEditAuthorized(tracker.context, authority, userObj, snapshot)) {
         tracker.recordPrimaryNotApplied(
@@ -7432,7 +7416,7 @@ export namespace Services {
         );
         return tracker.toResponse();
       }
-      const snapshot = tombstone.deletedRecordMetadata as unknown as AnyRecord;
+      const snapshot = tombstone.deletedRecordMetadata;
       const authority = await this.lifecycleAuthority(snapshot, suppliedBrand);
       if (!authority || !this.lifecycleEditAuthorized(tracker.context, authority, userObj, snapshot)) {
         tracker.recordPrimaryNotApplied(
@@ -7604,7 +7588,7 @@ export namespace Services {
       const inputOperation = tombstoneInput?.lifecycleOperation;
       if (!inputOperation || !isDeletedRecordLifecycleOperation(inputOperation)) return 'retained';
       const context = this.lifecycleRecoveryContext(inputOperation);
-      const inputSnapshot = tombstoneInput.deletedRecordMetadata as unknown as AnyRecord;
+      const inputSnapshot = tombstoneInput.deletedRecordMetadata;
       const inputAuthority = this.isUsableRecordSnapshot(inputSnapshot)
         ? await this.lifecycleAuthority(inputSnapshot)
         : undefined;
@@ -7622,7 +7606,7 @@ export namespace Services {
       }
       if (!tombstone) return 'cancelled';
       const operation = tombstone?.lifecycleOperation;
-      const snapshot = tombstone.deletedRecordMetadata as unknown as AnyRecord;
+      const snapshot = tombstone.deletedRecordMetadata;
       if (
         !isRecordRevision(tombstone.revision) ||
         !isDeletedRecordLifecycleState(tombstone.lifecycleState) ||
@@ -7891,24 +7875,13 @@ export namespace Services {
       );
     }
 
-    async createRecordAudit(record: AnyRecord | RecordAuditModel): Promise<StorageServiceResponse> {
-      if (!this.storageService?.createRecordAudit) throw new Error('Durable record audit storage is unavailable.');
-      const response = await this.storageService.createRecordAudit(record);
-      const persisted = this.auditPersistenceSucceeded(response);
-      if (!persisted) {
-        this.logger.error(`${this.logHeader} Failed to persist record audit.`);
-        return response;
-      }
-      // Optional emission cannot change an already persisted audit outcome.
-      const followup = (async () => {
-        try {
-          await this.input.emitSecurityEvent?.({ ...record });
-        } catch {
-          this.logger.error('Failed to emit record audit security event');
-        }
-      })();
-      await (this.input.retainFollowup ? this.input.retainFollowup(followup) : followup);
-      return response;
+    createRecordAudit(record: AnyRecord | RecordAuditModel): Promise<StorageServiceResponse> {
+      return new RecordAuditRecorder(
+        () => this.storageService,
+        this.input,
+        message => this.logger.error(message),
+        this.logHeader
+      ).create(record);
     }
 
     public async transitionWorkflowStep(

@@ -6281,7 +6281,7 @@
     "packages/redbox-core/src/http/actions/queryWrites.ts": "c8e332c57a879b43c44bbc3e151a83bc4cd0905dde7d0722c74c02fa24498798",
     "packages/redbox-core/src/http/actions/recordMetadata.ts": "b24a90ddf8196babd8dcc4be0a0af64a4378aa51f6807d1705d8cea1a3e86997",
     "packages/redbox-core/src/http/actions/recordMutations.ts": "1f43367465dc762a67692e32a1414a5b59e1d9ce1a5ec281e820afb4f59a0833",
-    "packages/redbox-core/src/http/actions/recordReads.ts": "49f10034dfd34f17d8ffb2f9567a1adf5ab31247dc714d35123d33b654f63395",
+    "packages/redbox-core/src/http/actions/recordReads.ts": "638e73638f5690784587c4bd65c69acba08d7586bfe47f5526ef16e1e45e47d8",
     "packages/redbox-core/src/http/actions/recordSchemaReads.ts": "179bcae780920afa85f5a814b98b7109592df566e8ea7b868e1a4b45e468943a",
     "packages/redbox-core/src/http/actions/recordTypeReads.ts": "2787a085246ea3333546918b1a6f626115902f78399d49a16b0d625d9072a1dc",
     "packages/redbox-core/src/http/actions/reference.ts": "4ab5f25e7a924f0b87017b134a0d9193557617589a8dc681f92e88de5fbb429c",
@@ -6644,10 +6644,11 @@
     "packages/redbox-core/src/records/DeletedRecordReader.ts": "3e00330587833dbf344d0d1c5e37b7e39654816a0d86e514475a0d1c0eef4fa2",
     "packages/redbox-core/src/records/FigshareSourceIntents.ts": "7076fc3e7ad21175b8ac5ec2890b96902fb6fbaf90def368f532aec704681add",
     "packages/redbox-core/src/records/HarvestRuns.ts": "96cffa936ff946697dddee25b415c6a16e4bc188269b7e4536c4f9640dc932c1",
+    "packages/redbox-core/src/records/RecordAuditRecorder.ts": "4cec52ed8e6fa3c05483bfe63383adfdafa2047fd9366dcbd8da532e38e50159",
     "packages/redbox-core/src/records/RecordCreateAuthorization.ts": "54c6ecbde33957d85bbb2f2593438d8a441f4e8d9bdff509d4f04d22d1a0697f",
-    "packages/redbox-core/src/records/RecordLists.ts": "864a4da7f0bf665f34c437c3cf9ad50db928b3b25d590aadf6d04e641e11092c",
+    "packages/redbox-core/src/records/RecordLists.ts": "890b18fd35d8c8070088cf644d93089233641c58910bedff2838d17761dac481",
     "packages/redbox-core/src/records/RecordTriggers.ts": "9fc6959216c8e36e5cf40aebdb6418284ed8e9d81b30d97d4a6b8d1ab5e39e98",
-    "packages/redbox-core/src/records/Records.ts": "2877147b2e0af26b099d158358a0d13d1b40df4d64ab64a400e0b57bf3ff6154",
+    "packages/redbox-core/src/records/Records.ts": "edf8dab6980efdaae2055486a3dc535fbeb355fcf515e45384c2a38e740e14d2",
     "packages/redbox-core/src/records/WorkflowTriggers.ts": "734f264e38665e2d7eff250066594927d0b88cd9954e938d3f3743e08673bae5",
     "packages/redbox-core/src/records/access.ts": "839ba319fcc639fdd5411d8b9614c1e55d5047a605fd1e632f4e42dcfd13882a",
     "packages/redbox-core/src/records/relationships.ts": "5d6a3e20d6b93805b6bd7da0c7e7b9981b2149fad595e72134b8b33d244c9a51",
@@ -51332,7 +51333,7 @@
     {
       "file": "packages/redbox-core/src/http/actions/recordReads.ts",
       "kind": "typed-handoff",
-      "line": 233,
+      "line": 254,
       "call": "singleHttpResult(input.forms.getFormByStartingWorkflowStep(brand, type, edit))",
       "scopes": [
         "getMetaDefault"
@@ -51363,7 +51364,7 @@
     {
       "file": "packages/redbox-core/src/http/actions/recordReads.ts",
       "kind": "typed-construction",
-      "line": 233,
+      "line": 254,
       "call": "input.forms.getFormByStartingWorkflowStep(brand, type, edit)",
       "scopes": [
         "getMetaDefault"
@@ -51391,7 +51392,7 @@
     {
       "file": "packages/redbox-core/src/http/actions/recordReads.ts",
       "kind": "typed-return",
-      "line": 235,
+      "line": 256,
       "call": "return send( await projection.buildDataModelDefaultForFormConfig( form.configuration, edit ? 'edit' : 'view', input.reusableFormDefinitions ), { formName: form.name, recordType: type, editMode: edit } );",
       "scopes": [
         "getMetaDefault"
@@ -51421,7 +51422,7 @@
     {
       "file": "packages/redbox-core/src/http/actions/recordReads.ts",
       "kind": "typed-handoff",
-      "line": 235,
+      "line": 256,
       "call": "send( await projection.buildDataModelDefaultForFormConfig( form.configuration, edit ? 'edit' : 'view', input.reusableFormDefinitions ), { formName: form.name, recordType: type, editMode: edit } )",
       "scopes": [
         "getMetaDefault"
@@ -51452,7 +51453,7 @@
     {
       "file": "packages/redbox-core/src/http/actions/recordReads.ts",
       "kind": "typed-handoff",
-      "line": 235,
+      "line": 256,
       "call": "send( await projection.buildDataModelDefaultForFormConfig( form.configuration, edit ? 'edit' : 'view', input.reusableFormDefinitions ), { formName: form.name, recordType: type, editMode: edit } )",
       "scopes": [
         "getMetaDefault"
@@ -51483,7 +51484,7 @@
     {
       "file": "packages/redbox-core/src/http/actions/recordReads.ts",
       "kind": "typed-handoff",
-      "line": 236,
+      "line": 257,
       "call": "projection.buildDataModelDefaultForFormConfig( form.configuration, edit ? 'edit' : 'view', input.reusableFormDefinitions )",
       "scopes": [
         "getMetaDefault"
@@ -51514,7 +51515,7 @@
     {
       "file": "packages/redbox-core/src/http/actions/recordReads.ts",
       "kind": "typed-handoff",
-      "line": 254,
+      "line": 275,
       "call": "singleHttpResult(input.recordTypes.get(brand, type))",
       "scopes": [
         "search"
@@ -51545,7 +51546,7 @@
     {
       "file": "packages/redbox-core/src/http/actions/recordReads.ts",
       "kind": "typed-construction",
-      "line": 254,
+      "line": 275,
       "call": "input.recordTypes.get(brand, type)",
       "scopes": [
         "search"
@@ -51573,7 +51574,7 @@
     {
       "file": "packages/redbox-core/src/http/actions/recordReads.ts",
       "kind": "typed-handoff",
-      "line": 269,
+      "line": 290,
       "call": "input.search.searchFuzzy( recordType.searchCore ?? scalar('core', 'default'), type, scalar('workflow'), scalar('searchStr'), entries('exactNames'), entries('facetNames'), brand, user, user.roles, input.returnFields, (page - 1) * rows, rows )",
       "scopes": [
         "search"
@@ -51604,7 +51605,7 @@
     {
       "file": "packages/redbox-core/src/http/actions/recordReads.ts",
       "kind": "typed-return",
-      "line": 283,
+      "line": 304,
       "call": "return send({ ...result, page });",
       "scopes": [
         "search"
@@ -51634,7 +51635,7 @@
     {
       "file": "packages/redbox-core/src/http/actions/recordReads.ts",
       "kind": "typed-handoff",
-      "line": 283,
+      "line": 304,
       "call": "send({ ...result, page })",
       "scopes": [
         "search"
@@ -51665,7 +51666,7 @@
     {
       "file": "packages/redbox-core/src/http/actions/recordReads.ts",
       "kind": "typed-spread",
-      "line": 283,
+      "line": 304,
       "call": "...result",
       "scopes": [
         "search"
@@ -51695,7 +51696,7 @@
     {
       "file": "packages/redbox-core/src/http/actions/recordReads.ts",
       "kind": "typed-return",
-      "line": 425,
+      "line": 446,
       "call": "return { kind: 'stream', status: 200, headers: { 'Content-Disposition': disposition, 'Content-Type': format === 'csv' ? 'text/csv; charset=utf-8' : 'application/json; charset=utf-8', }, body: input.storage.exportAllPlans( user.username, roles, brand, format, scalar('before') || null, scalar('after')",
       "scopes": [
         "downloadRecs"
@@ -51725,7 +51726,7 @@
     {
       "file": "packages/redbox-core/src/http/actions/recordReads.ts",
       "kind": "typed-construction",
-      "line": 432,
+      "line": 453,
       "call": "input.storage.exportAllPlans( user.username, roles, brand, format, scalar('before') || null, scalar('after') || null, scalar('recType') )",
       "scopes": [
         "downloadRecs"
@@ -226960,7 +226961,7 @@
     {
       "file": "packages/redbox-core/src/records/Records.ts",
       "kind": "typed-call",
-      "line": 307,
+      "line": 308,
       "call": "createHash('sha256').update(serializeRedboxCanonicalJsonV1(identity), 'utf8').digest('hex')",
       "scopes": [
         "expectedRecordSchemaSaveReferenceIdentity"
@@ -226989,7 +226990,7 @@
     {
       "file": "packages/redbox-core/src/records/Records.ts",
       "kind": "typed-reference",
-      "line": 307,
+      "line": 308,
       "call": "createHash('sha256').update(serializeRedboxCanonicalJsonV1(identity), 'utf8').digest",
       "scopes": [
         "expectedRecordSchemaSaveReferenceIdentity"
@@ -227018,7 +227019,7 @@
     {
       "file": "packages/redbox-core/src/records/Records.ts",
       "kind": "typed-call",
-      "line": 307,
+      "line": 308,
       "call": "createHash('sha256').update(serializeRedboxCanonicalJsonV1(identity), 'utf8')",
       "scopes": [
         "expectedRecordSchemaSaveReferenceIdentity"
@@ -227047,7 +227048,7 @@
     {
       "file": "packages/redbox-core/src/records/Records.ts",
       "kind": "typed-reference",
-      "line": 307,
+      "line": 308,
       "call": "createHash('sha256').update",
       "scopes": [
         "expectedRecordSchemaSaveReferenceIdentity"
@@ -227076,7 +227077,7 @@
     {
       "file": "packages/redbox-core/src/records/Records.ts",
       "kind": "typed-construction",
-      "line": 307,
+      "line": 308,
       "call": "createHash('sha256')",
       "scopes": [
         "expectedRecordSchemaSaveReferenceIdentity"
@@ -227103,7 +227104,7 @@
     {
       "file": "packages/redbox-core/src/records/Records.ts",
       "kind": "owned-global-call",
-      "line": 613,
+      "line": 614,
       "call": "setTimeout(resolve, ms)",
       "scopes": [
         "Records",
@@ -227131,7 +227132,7 @@
     {
       "file": "packages/redbox-core/src/records/Records.ts",
       "kind": "owned-global-call",
-      "line": 2975,
+      "line": 2967,
       "call": "clearTimeout(auditTimer)",
       "scopes": [
         "Records",
@@ -227159,7 +227160,7 @@
     {
       "file": "packages/redbox-core/src/records/Records.ts",
       "kind": "owned-global-call",
-      "line": 2984,
+      "line": 2976,
       "call": "setTimeout(() => submitAudit('grace-expired'), DETACHED_AUDIT_GRACE_MS)",
       "scopes": [
         "Records",
@@ -227187,7 +227188,7 @@
     {
       "file": "packages/redbox-core/src/records/Records.ts",
       "kind": "owned-global-call",
-      "line": 2986,
+      "line": 2978,
       "call": "clearTimeout(auditTimer)",
       "scopes": [
         "Records",
@@ -227215,7 +227216,7 @@
     {
       "file": "packages/redbox-core/src/records/Records.ts",
       "kind": "typed-call",
-      "line": 3069,
+      "line": 3061,
       "call": "createHash('sha256').update(mutationFileId).digest('hex').slice(0, 32)",
       "scopes": [
         "Records",
@@ -227245,7 +227246,7 @@
     {
       "file": "packages/redbox-core/src/records/Records.ts",
       "kind": "typed-call",
-      "line": 3069,
+      "line": 3061,
       "call": "createHash('sha256').update(mutationFileId).digest('hex')",
       "scopes": [
         "Records",
@@ -227275,7 +227276,7 @@
     {
       "file": "packages/redbox-core/src/records/Records.ts",
       "kind": "typed-reference",
-      "line": 3069,
+      "line": 3061,
       "call": "createHash('sha256').update(mutationFileId).digest",
       "scopes": [
         "Records",
@@ -227305,7 +227306,7 @@
     {
       "file": "packages/redbox-core/src/records/Records.ts",
       "kind": "typed-call",
-      "line": 3069,
+      "line": 3061,
       "call": "createHash('sha256').update(mutationFileId)",
       "scopes": [
         "Records",
@@ -227335,7 +227336,7 @@
     {
       "file": "packages/redbox-core/src/records/Records.ts",
       "kind": "typed-reference",
-      "line": 3069,
+      "line": 3061,
       "call": "createHash('sha256').update",
       "scopes": [
         "Records",
@@ -227365,7 +227366,7 @@
     {
       "file": "packages/redbox-core/src/records/Records.ts",
       "kind": "typed-construction",
-      "line": 3069,
+      "line": 3061,
       "call": "createHash('sha256')",
       "scopes": [
         "Records",
@@ -227393,7 +227394,7 @@
     {
       "file": "packages/redbox-core/src/records/Records.ts",
       "kind": "typed-call",
-      "line": 3075,
+      "line": 3067,
       "call": "createHash('sha256').update(fileId).digest('hex').slice(0, 32)",
       "scopes": [
         "Records",
@@ -227423,7 +227424,7 @@
     {
       "file": "packages/redbox-core/src/records/Records.ts",
       "kind": "typed-call",
-      "line": 3075,
+      "line": 3067,
       "call": "createHash('sha256').update(fileId).digest('hex')",
       "scopes": [
         "Records",
@@ -227453,7 +227454,7 @@
     {
       "file": "packages/redbox-core/src/records/Records.ts",
       "kind": "typed-reference",
-      "line": 3075,
+      "line": 3067,
       "call": "createHash('sha256').update(fileId).digest",
       "scopes": [
         "Records",
@@ -227483,7 +227484,7 @@
     {
       "file": "packages/redbox-core/src/records/Records.ts",
       "kind": "typed-call",
-      "line": 3075,
+      "line": 3067,
       "call": "createHash('sha256').update(fileId)",
       "scopes": [
         "Records",
@@ -227513,7 +227514,7 @@
     {
       "file": "packages/redbox-core/src/records/Records.ts",
       "kind": "typed-reference",
-      "line": 3075,
+      "line": 3067,
       "call": "createHash('sha256').update",
       "scopes": [
         "Records",
@@ -227543,7 +227544,7 @@
     {
       "file": "packages/redbox-core/src/records/Records.ts",
       "kind": "typed-construction",
-      "line": 3075,
+      "line": 3067,
       "call": "createHash('sha256')",
       "scopes": [
         "Records",
@@ -227571,7 +227572,7 @@
     {
       "file": "packages/redbox-core/src/records/Records.ts",
       "kind": "typed-return",
-      "line": 6778,
+      "line": 6762,
       "call": "return this.storageService.exportAllPlans(username, roles, brand, format, modBefore, modAfter, recType);",
       "scopes": [
         "Records",
@@ -227601,7 +227602,7 @@
     {
       "file": "packages/redbox-core/src/records/Records.ts",
       "kind": "typed-construction",
-      "line": 6778,
+      "line": 6762,
       "call": "this.storageService.exportAllPlans(username, roles, brand, format, modBefore, modAfter, recType)",
       "scopes": [
         "Records",
@@ -249740,6 +249741,6 @@
   "counts": {
     "boundaries": 6760,
     "retainedExpress": 0,
-    "sources": 761
+    "sources": 762
   }
 }

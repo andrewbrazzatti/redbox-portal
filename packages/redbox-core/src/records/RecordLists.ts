@@ -1,10 +1,28 @@
 import _ from 'lodash';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import type { RecordsService } from '../RecordsService.js';
+import type { StorageServiceResponse } from '../StorageServiceResponse.js';
 import type { BrandingModel } from '../model/storage/BrandingModel.js';
 import { ListAPIResponse } from '../model/ListAPIResponse.js';
 import { recordRepresentationRevision } from '../RecordHttpConcurrency.js';
 type AnyRecord = Record<string, unknown>;
+
+/** Normalized record-list filters and the actor context selected by the caller. */
+export interface RecordListQuery {
+  readonly workflowState?: string;
+  readonly recordType?: string[];
+  readonly start: number;
+  readonly rows: number;
+  readonly user: AnyRecord;
+  readonly roles: AnyRecord[];
+  readonly brand: BrandingModel;
+  readonly editAccessOnly: boolean;
+  readonly packageType?: string[];
+  readonly sort?: string;
+  readonly fieldNames?: string[];
+  readonly filterString?: string;
+}
+
 export class RecordLists {
   public constructor(
     private readonly input: {
@@ -181,21 +199,24 @@ export class RecordLists {
     }
     return metadata;
   }
+  /** @deprecated Use apiQuery with a normalized RecordListQuery. */
   public async api(
     workflowState: unknown,
     recordType: unknown,
     start: unknown,
     rows: unknown,
-    user: globalThis.Record<string, unknown>,
-    roles: globalThis.Record<string, unknown>[],
+    user: AnyRecord,
+    roles: AnyRecord[],
     brand: unknown,
-    editAccessOnly: unknown = undefined,
-    packageType: unknown = undefined,
-    sort: unknown = undefined,
-    fieldNames: unknown = undefined,
-    filterString: unknown = undefined
-  ) {
-    const username = (user as globalThis.Record<string, unknown>).username;
+    ...[editAccessOnly, packageType, sort, fieldNames, filterString]: [
+      editAccessOnly?: unknown,
+      packageType?: unknown,
+      sort?: unknown,
+      fieldNames?: unknown,
+      filterString?: unknown,
+    ]
+  ): Promise<ListAPIResponse<unknown>> {
+    const username = user.username;
     if (!_.isUndefined(recordType) && !_.isEmpty(recordType)) {
       recordType = (recordType as string).split(',');
     }
@@ -222,6 +243,48 @@ export class RecordLists {
       fieldNames,
       filterString
     );
+    return this.apiResponse(results, start, rows, user, roles, brand);
+  }
+
+  public async apiQuery({
+    workflowState,
+    recordType,
+    start,
+    rows,
+    user,
+    roles,
+    brand,
+    editAccessOnly,
+    packageType,
+    sort,
+    fieldNames,
+    filterString,
+  }: RecordListQuery): Promise<ListAPIResponse<unknown>> {
+    const results = await this.input.records.getRecords(
+      workflowState,
+      recordType,
+      start,
+      rows,
+      user.username,
+      roles,
+      brand,
+      editAccessOnly,
+      packageType,
+      sort,
+      fieldNames,
+      filterString
+    );
+    return this.apiResponse(results, start, rows, user, roles, brand);
+  }
+
+  private apiResponse(
+    results: StorageServiceResponse,
+    start: unknown,
+    rows: unknown,
+    user: AnyRecord,
+    roles: AnyRecord[],
+    brand: unknown
+  ): ListAPIResponse<unknown> {
     const apiReponse: ListAPIResponse<unknown> = new ListAPIResponse();
     const totalItems = results.totalItems;
     const startIndex = start as number;
