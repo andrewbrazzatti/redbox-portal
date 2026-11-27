@@ -50,7 +50,7 @@ function generateSchema(): Record<string, unknown> {
     [
       path.join(repositoryRoot, 'node_modules/ts-json-schema-generator/bin/ts-json-schema-generator.js'),
       '--path',
-      'packages/sails-ng-common/src/**/*.ts',
+      'packages/sails-ng-common/src/**/*.{ts,cts,mts}',
       '--type',
       'FormConfig',
       '--expose',
