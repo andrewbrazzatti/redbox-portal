@@ -72,7 +72,7 @@ describe('FM-027 production beforeAction replacement differential', function () 
                 hookCalls++;
                 const counts = await coverage.post('Profiler.takePreciseCoverage');
                 for (const script of counts.result.filter(script =>
-                  /\/(brandingOperations|vocabularyIntegrations)\.ts$/.test(script.url)
+                  /\/actions\/(brandingOperations|vocabularyIntegrations)\.js$/.test(script.url)
                 ))
                   for (const fn of script.functions.filter(fn => fn.functionName === 'run'))
                     assert.equal(fn.ranges[0].count, 0, 'Preparation must run after hooks');
@@ -101,7 +101,7 @@ describe('FM-027 production beforeAction replacement differential', function () 
               const counts = await coverage.post('Profiler.takePreciseCoverage');
               const runCount = (name: string) =>
                 counts.result
-                  .filter(script => script.url.endsWith('/actions/' + name + '.ts'))
+                  .filter(script => script.url.endsWith('/actions/' + name + '.js'))
                   .flatMap(script => script.functions)
                   .filter(fn => fn.functionName === 'run')
                   .reduce((count, fn) => count + fn.ranges[0].count, 0);
