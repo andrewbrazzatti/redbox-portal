@@ -35,7 +35,7 @@ import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { createHash } from 'node:crypto';
-import { rejects } from 'node:assert/strict';
+import assert, { rejects } from 'node:assert/strict';
 import { Writable } from 'node:stream';
 import { log } from '../../src/config/log.config.js';
 import {
@@ -1183,6 +1183,27 @@ describe('RecordsService', function () {
   });
 
   describe('createRecordAudit', function () {
+    it('settles a soft-failed audit in the original microtask order', async function () {
+      const { Services } = await import('../../src/records/Records.js');
+      assert(RecordsService instanceof Services.Records);
+      const response = new StorageServiceResponse();
+      RecordsService.storageService = {
+        ...RecordsService.storageService,
+        createRecordAudit: () => Promise.resolve(response),
+      };
+      const order: string[] = [];
+      const result = RecordsService.createRecordAudit({ action: 'updated' }).then(value => {
+        order.push('resolved');
+        return value;
+      });
+      queueMicrotask(() => {
+        order.push('first microtask');
+        queueMicrotask(() => order.push('second microtask'));
+      });
+      assert.equal(await result, response);
+      assert.deepEqual(order, ['first microtask', 'resolved', 'second microtask']);
+    });
+
     it('bounds soft-failed audit diagnostics while retaining the storage outcome', async function () {
       const secret = 'private-record-audit-provider-credential';
       const failed = { success: false, message: secret, details: { authorization: secret }, isSuccessful: () => false };

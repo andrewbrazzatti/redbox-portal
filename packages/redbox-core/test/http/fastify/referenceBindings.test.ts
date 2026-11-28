@@ -2,6 +2,7 @@ import { sourceDirectory } from '../../support/source-paths.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { recordTypeRoutePlugin } from '../../../src/api-routes/groups/recordtypes.js';
 import { referenceReadDeclarations } from '../../../src/http/referenceRoutes.js';
 import * as controllers from '../../../src/http/controllers/ReferenceControllers.js';
 import { apiRouteRegistrations, composeRoutes } from '../../../src/http/fastify/routes.js';
@@ -30,7 +31,10 @@ describe('FM-023 declaration-derived reference bindings', () => {
       assert.equal(row.nativeBinding.action, row.action);
     }
 
-    const factories = Object.values(controllers).filter(value => typeof value === 'object' && 'actions' in value);
+    // The deprecated export is available to hooks while core selects the plugin factory.
+    const factories = [...Object.values(controllers), recordTypeRoutePlugin.controller]
+      .filter(value => typeof value === 'object' && 'actions' in value)
+      .filter(factory => factory !== controllers.recordTypeController);
     const registrations = apiRouteRegistrations({
       declarations: referenceReadDeclarations,
       configuration: portalHttpPolicies(),

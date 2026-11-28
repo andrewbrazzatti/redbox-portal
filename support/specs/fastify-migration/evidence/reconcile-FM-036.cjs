@@ -892,6 +892,7 @@ for (const file of [
   'http/actions/recordReads.ts',
   'http/context.ts',
   'http/controllers/ApplicationStatusController.ts',
+  'api-routes/groups/recordtypes.ts',
   'http/controllers/AssetControllers.ts',
   'http/controllers/BrowserControllers.ts',
   'http/controllers/IdentityAdministrationControllers.ts',

@@ -148,6 +148,7 @@ export function productionCompositionInputCases() {
         );
         assert.strictEqual(resolve[0].args[0][1], (await load[0].returnValue).providers[0]);
         inputs<ResolvedPortalInstallation>(resolved, {
+          routePlugins: callable,
           brandingUploadInput: value => {
             assert(value && typeof value === 'object');
             for (const key of ['branding', 'logos', 'staging', 'multipart', 'log', 'audit']) assert(key in value);
@@ -274,13 +275,17 @@ export function productionCompositionInputCases() {
           ...resolved.registry.ownership.routes.filter(route => route.declaration.action !== 'native'),
         ];
         assert.equal(bindSecurity[0].args[0].routes.length, guardedRoutes.length);
-        assert.deepEqual(bindSecurity[0].args, [
+        assert.equal(bindSecurity[0].args.length, 4);
+        assert.deepEqual(bindSecurity[0].args.slice(0, 3), [
           { routes: guardedRoutes },
           policies[0].returnValue,
           csrf[0].returnValue,
         ]);
         assert.strictEqual(bindSecurity[0].args[1], policies[0].returnValue);
         assert.strictEqual(bindSecurity[0].args[2], csrf[0].returnValue);
+        const pluginGuards = bindSecurity[0].args[3];
+        callable(pluginGuards);
+        for (const route of guardedRoutes) assert.equal(pluginGuards(route), undefined);
         const controllerArguments: Required<Parameters<typeof composeControllers>> = [
           resolved.controllerRegistrations,
           resolved.bindings,

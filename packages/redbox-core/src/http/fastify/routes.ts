@@ -496,7 +496,8 @@ export interface RouteComposition {
     app: RouteInstaller,
     controllers: Pick<ControllerInstances, 'action'>,
     guards: RouteGuards,
-    select?: (binding: RouteBinding) => boolean
+    select?: (binding: RouteBinding) => boolean,
+    publish?: (binding: RouteBinding, options: RouteOptions) => void
   ): void;
 }
 export type RouteGuards = (binding: RouteBinding, request: FastifyRequest, reply: FastifyReply) => Promise<unknown>;
@@ -933,7 +934,13 @@ export async function composeRoutes(
     routes,
     bindings,
     overlaps,
-    install(app, controllers, guards, select = () => true) {
+    install(
+      app,
+      controllers,
+      guards,
+      select = () => true,
+      publish = (_binding, routeOptions) => app.route(routeOptions)
+    ) {
       assertPortalRouter(app);
       configureMethods(app);
       // Express decodes a matching layer's captures before checking its method.
@@ -952,7 +959,7 @@ export async function composeRoutes(
       );
       for (const binding of ordered) {
         const { path, method, route } = binding;
-        app.route({
+        publish(binding, {
           method,
           url: path.url,
           constraints: pathConstraints(path),

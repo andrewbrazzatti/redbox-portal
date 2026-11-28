@@ -115,7 +115,7 @@ function prepare(
     const record = isDeleted ? await deleted.getDeletedRecordMeta(oid, brand) : await input.storage.getMeta(oid);
     if (!record || _.isEmpty(record) || record.metaMetadata?.brandId !== brand.id)
       throw new RecordReadError(404, 'Record not found');
-    if (!(await view(record as unknown as Record<string, unknown>))) throw new RecordReadError(403, 'Access Denied');
+    if (!(await view(record))) throw new RecordReadError(403, 'Access Denied');
     return record;
   };
   const send = (data: unknown, meta: Record<string, unknown> = {}, headers: Readonly<Record<string, string>> = {}) => {
@@ -124,7 +124,7 @@ function prepare(
   const clientMetadata = async (record: RecordModel) => {
     const name = String(record.metaMetadata?.form ?? '');
     if (!name) return record.metadata;
-    const edit = hasEditAccess(brand, user, roles, record as unknown as Record<string, unknown>);
+    const edit = hasEditAccess(brand, user, roles, record);
     const mode = edit ? 'edit' : 'view';
     const form = await singleHttpResult(input.forms.getFormByName(name, edit, brand.id));
     if (!form?.configuration) return record.metadata;
@@ -175,34 +175,55 @@ async function list(
       400,
       'You have reached the maximum of request available; Max rows per request ' + maxListRows
     );
-  const csv = (name: string) => (scalar(name) ? scalar(name).split(',') : undefined);
-  const fields = csv('filterFields');
+  const fields = (scalar('filterFields') || undefined)?.split(',');
   if (fields?.some(field => !/^[_A-Za-z]\w*(?:\.[_A-Za-z]\w*)*$/.test(field)))
     throw new RecordReadError(400, 'Invalid filter field.');
   const mode = scalar('filterMode') || undefined;
   if (mode && !['regex', 'equal'].includes(mode)) throw new RecordReadError(400, 'Invalid filter mode.');
+  const workflowState = scalar('state') || undefined;
+  const recordType = scalar('recordType') || undefined;
+  const editAccessOnly = query.editOnly === true || query.editOnly === 'true';
+  const packageType = scalar('packageType') || undefined;
+  const sort = scalar('sort') || undefined;
+  const filterString = scalar('filter') || undefined;
+  if (kind === 'api') {
+    return send(
+      await lists.apiQuery({
+        workflowState,
+        recordType: recordType?.split(','),
+        start,
+        rows,
+        user,
+        roles,
+        brand,
+        editAccessOnly,
+        packageType: packageType?.split(','),
+        sort,
+        fieldNames: fields,
+        filterString,
+      })
+    );
+  }
   const args = [
-    scalar('state') || undefined,
-    scalar('recordType') || undefined,
+    workflowState,
+    recordType,
     start,
     rows,
     user,
     roles,
     brand,
-    query.editOnly === true || query.editOnly === 'true',
-    scalar('packageType') || undefined,
-    scalar('sort') || undefined,
+    editAccessOnly,
+    packageType,
+    sort,
     fields,
-    scalar('filter') || undefined,
+    filterString,
   ] as const;
   const result =
-    kind === 'api'
-      ? await lists.api(...args)
-      : kind === 'apiDeleted'
-        ? await lists.apiDeleted(...args)
-        : kind === 'browser'
-          ? await lists.browser(...args, mode, scalar('secondarySort') || undefined)
-          : await lists.browserDeleted(...args, mode);
+    kind === 'apiDeleted'
+      ? await lists.apiDeleted(...args)
+      : kind === 'browser'
+        ? await lists.browser(...args, mode, scalar('secondarySort') || undefined)
+        : await lists.browserDeleted(...args, mode);
   return send(result);
 }
 export const listRecords = (input: RecordReadInput, request: ReferenceRequest, valid: ValidatedApiRouteRequest) =>

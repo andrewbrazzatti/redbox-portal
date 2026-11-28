@@ -2,6 +2,7 @@ import type { ControllerInstances } from './registration.js';
 import type { FastifyPreparation } from './preparation.js';
 import { rawMultipartParserPlugin, stageMultipart, validatedMultipart, finishMultipart } from './rawMultipart.js';
 import type { ResolvedHttpRoute, RouteComposition, RouteGuards, RouteBinding } from './routes.js';
+import { publishRoutePlugins, type BoundRoutePlugin } from './routePlugins.js';
 
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { requestContext } from '../context.js';
@@ -96,16 +97,33 @@ export function prepareDatastreamUploads(
     readonly routes: readonly ResolvedHttpRoute[];
     readonly controllers: Pick<ControllerInstances, 'action'>;
     readonly guards: RouteGuards;
+    readonly routePlugins?: ReadonlyMap<ResolvedHttpRoute, BoundRoutePlugin>;
   }
-): void {
+): void | Promise<void> {
   const routes = new Set(input.routes);
   if ([...routes].some(route => !input.plan.routes.includes(route) || route.effectivePolicies.includes(false)))
     throw new TypeError('Raw parser scopes require active routes from the final resolved plan.');
   const raw = (binding: RouteBinding) => binding.kind !== 'automatic-options' && routes.has(binding.route);
-  if (routes.size)
+  const registerRaw = () => {
+    if (!routes.size) return;
     app.register(async scope => {
       scope.register(rawMultipartParserPlugin, { bindings: input.plan.bindings.filter(raw) });
       input.plan.install(scope, input.controllers, input.guards, raw);
     });
+  };
+  if (input.routePlugins?.size) {
+    const registrations: Parameters<typeof publishRoutePlugins>[1][number][] = [];
+    input.plan.install(
+      app,
+      input.controllers,
+      input.guards,
+      binding => !raw(binding),
+      (binding, options) => {
+        registrations.push({ binding, options });
+      }
+    );
+    return publishRoutePlugins(app, registrations, input.routePlugins).then(registerRaw);
+  }
+  registerRaw();
   input.plan.install(app, input.controllers, input.guards, binding => !raw(binding));
 }

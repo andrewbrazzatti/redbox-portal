@@ -8,6 +8,8 @@ import { namedQueryPageController, reportsPageController } from '../../http/cont
 import { PortalPages, type PortalPageOptions } from './pageHttpPlan.js';
 import { pageController, pageRootController } from '../../http/controllers/PageController.js';
 import { resolveEffectivePolicies } from '../../http/policyConfiguration.js';
+import { recordTypeRoutePlugin } from '../../api-routes/groups/recordtypes.js';
+import type { NativePreHandlers } from '../../http/fastify/policies.js';
 import { integrationDeclarations } from '../../http/integrationRoutes.js';
 import { portalIntegrationControllers } from './integrationHttpPlan.js';
 import { mutationDeclarations } from '../../http/mutationRoutes.js';
@@ -72,6 +74,7 @@ export async function resolvePortalInstallation(
     throw new TypeError('Native portal assembly requires an explicit nonempty conversion scope.');
   const progress = input.progress || input.declarations.some(route => route.controller === progressController.name);
   const plan = portalHttpPlan(context, input);
+  const useNativePolicies = input.policyConfiguration === undefined;
   const settings = portalHttpSettings(context.config, input);
   const upload = input.declarations.some(
     route => route.controller === addDataStreamsRoute.controller && route.action === addDataStreamsRoute.action
@@ -634,6 +637,9 @@ export async function resolvePortalInstallation(
     ...resolved,
     downloadInput: reads.downloads,
     brandingUploadInput,
+    routePlugins: (guards: NativePreHandlers) => [
+      recordTypeRoutePlugin.bind(reference.recordTypes, useNativePolicies ? guards : undefined),
+    ],
     ownership: {
       declarations: portalHttpOwnerDeclarations(context.config, [
         ...progressSocketHttpOwners(new URL(context.config.server.publicUrl).origin, !!raw?.progress),
