@@ -93,6 +93,9 @@ function packageDeclarations(root) {
   // Retain the queries declaration barrel shipped by the CommonJS build.
   const queries = path.join(dist, 'queries/index.d.ts');
   if (fs.existsSync(queries)) copy(queries);
+  // Preserve the published compatibility declaration after the root switched to the domain module.
+  const legacyDashboard = path.join(dist, 'services/DashboardLegacyConversion.d.ts');
+  if (fs.existsSync(legacyDashboard)) copy(legacyDashboard);
   writeNativeModuleEntries(root, manifest);
   return seen.size;
 }

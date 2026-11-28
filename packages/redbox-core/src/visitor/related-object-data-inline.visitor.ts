@@ -1,7 +1,7 @@
 import lodash from 'lodash';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import type { RecordsService } from '../RecordsService.js';
-import type { FormRecordAccessContext } from '../services/FormsService.js';
+import type { FormRecordAccessContext } from '../forms/Forms.js';
 import {
   type AccordionFieldComponentDefinitionOutline,
   type AccordionFormComponentDefinitionOutline,

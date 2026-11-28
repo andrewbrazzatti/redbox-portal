@@ -67,7 +67,7 @@ function stage<A, E, R>(
   action: string,
   summary: Record<string, unknown>,
   effect: Effect.Effect<A, E, R>,
-  parent: import('../IntegrationAuditService.js').IntegrationAuditContext | null
+  parent: import('../../queries/IntegrationAudits.js').IntegrationAuditContext | null
 ) {
   return Effect.gen(function* () {
     const audit = yield* RaidAuditTag;

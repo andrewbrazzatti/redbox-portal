@@ -14,6 +14,10 @@ export namespace Services.Core {
    * Shared Observable and logging utilities for explicitly constructed services.
    *
    * @extensionPoint Services may extend this utility class with an injected logger; application factories own their dependencies and lifecycle.
+   * @deprecated Use plain module exports with injected dependencies. For lifecycle, use
+   * `import type { ApplicationModule } from '@researchdatabox/redbox-core/application'`.
+   * Inject logging with `import type { ILogger } from '@researchdatabox/redbox-core'`
+   * and return Promises from asynchronous service operations.
    * @remarks Constructors are synchronous. Application modules await initialization before activation.
    * @see https://github.com/redbox-mint/redbox-portal/wiki/Services-Architecture
    */

@@ -19,7 +19,7 @@ export { Datastream } from '../Datastream.js';
 export { Attachment } from '../Attachment.js';
 export type { StorageService } from '../StorageService.js';
 export type { DatastreamService, DatastreamRequestContext } from '../DatastreamService.js';
-export type * as StorageManagerService from '../services/StorageManagerService.js';
+export type * as StorageManagerService from '../storage/StorageManager.js';
 export type * from '../model/index.js';
 export { RBValidationError } from '../model/RBValidationError.js';
 export type { RecordRelationshipExpandOptions, RecordRelationshipGraph } from '../RecordsService.js';
@@ -49,7 +49,7 @@ export { decodeVocabulary, prepareVocabulary } from '../persistence/vocabulary/p
 export { prismaVocabularyRepositories } from '../persistence/vocabulary/PrismaVocabularyRepositories.js';
 
 export type { RecordTypes } from '../recordTypes/index.js';
-import type { Services as StorageManagerServices } from '../services/StorageManagerService.js';
+import type { Services as StorageManagerServices } from '../storage/StorageManager.js';
 import type { Forms } from '../forms/Forms.js';
 export type StorageDisks = Pick<StorageManagerServices.StorageManager, 'disk' | 'stagingDisk'>;
 export type StorageFormReader = Pick<Forms, 'getFormByName'>;

@@ -15,7 +15,7 @@
   "scripts": {
     "debug": "node --inspect app.mjs",
     "start": "node app.mjs",
-    "lint": "node scripts/verify-core-imports.cjs && oxlint --type-aware .",
+    "lint": "node scripts/verify-core-imports.cjs && node scripts/verify-core-service-style.cjs && oxlint --type-aware .",
     "lint:fix": "oxlint --type-aware . --fix",
     "format": "npm run format:files -- --write",
     "format:check": "npm run format:files -- --check",

@@ -74,6 +74,7 @@ export interface SurfaceContract {
 }
 
 export type DiagnosticCode =
+  | 'deprecated-package-export'
   | 'unclassified'
   | 'missing-summary'
   | 'missing-extension-semantics'

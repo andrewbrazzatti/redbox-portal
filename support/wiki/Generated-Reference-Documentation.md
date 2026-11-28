@@ -37,6 +37,9 @@ Use `npm run docs:audit` when only the advisory health artifacts are required. I
 - `.tmp/documentation-health/documentation-health.json`
 - `.tmp/documentation-health/documentation-health.md`
 
+The audit verifies that every deprecated core package entrypoint has a documented public replacement.
+[Core import migration](Core-Import-Migration.md)
+
 After generating the REST and composed references, use `npm run docs:test` for lifecycle parsing, reference regression controls and example synchronization tests. `docs:generate` and `docs:audit` also run `npm run docs:examples` and compile the
 standalone fixtures through public package imports. Build the core packages before
 these checks.

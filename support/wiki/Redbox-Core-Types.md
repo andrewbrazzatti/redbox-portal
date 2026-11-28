@@ -21,7 +21,7 @@ The root entry re-exports shared contracts and pure domain types. Import
 transport types through `/http`, authentication contracts through
 `/authentication`, and the production bootstrap through `/portal`. Migrate code
 using old deep imports or compatibility entrypoints to current public API2
-exports. [API2 migration guide](../specs/fastify-migration/extension-api2.md)
+exports. [Core import migration](Core-Import-Migration.md) · [API2 migration guide](../specs/fastify-migration/extension-api2.md)
 Use [generated references](Generated-Reference-Documentation.md) for classified
 extension contracts and [Services Architecture](Services-Architecture.md) for
 ownership and replacements.

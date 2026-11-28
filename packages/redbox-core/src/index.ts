@@ -152,7 +152,7 @@ export type {
   IntegrationStatusSummary,
   IntegrationStatusRecordContext,
   IntegrationOutcomeMapper,
-} from './services/IntegrationAuditService.js';
+} from './queries/IntegrationAudits.js';
 export * from './model/storage/HarvestRunModel.js';
 export * from './model/index.js';
 export * from './record-contract/index.js';
@@ -164,7 +164,7 @@ export * from './transformers/ExportJSONTransformer.js';
 
 export * from './configuration/ConfigModelRegistry.js';
 export * from './configmodels/DashboardSettings.js';
-export * from './services/DashboardLegacyConversion.js';
+export * from './dashboards/DashboardLegacyConversion.js';
 export * from './configmodels/MenuConfig.js';
 export * from './configmodels/HomePanelConfig.js';
 export * from './configmodels/AdminSidebarConfig.js';

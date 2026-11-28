@@ -2,7 +2,7 @@ import { PassThrough, Readable, Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { ReadableStream, WritableStream } from 'node:stream/web';
 import { posix as pathPosix, relative } from 'node:path';
-import type { Services as StorageManagerServices } from '../StorageManagerService.js';
+import type { Services as StorageManagerServices } from '../../storage/StorageManager.js';
 
 type OcflStoreConstructor = new (options: Record<string, unknown>) => object;
 
