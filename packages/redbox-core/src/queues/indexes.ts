@@ -2,16 +2,26 @@ import type { PersistenceIndexInspection } from '../persistence/indexes.js';
 import type { Db } from '@agendajs/mongo-backend';
 import { mongoDatabase, mongoResourceDatabase } from '../persistence/runtime.js';
 import type { PersistenceOwner } from '../persistence/owner.js';
-import type { AgendaQueueConfig, AgendaQueueOptions } from '../config/agendaQueue.config.js';
+import type { AgendaQueueBackend, AgendaQueueConfig, AgendaQueueOptions } from '../config/agendaQueue.config.js';
 
 /** Maintenance inspects only backends selected by the effective job configuration. */
 export function selectedAgendaMongoOptions(config: AgendaQueueConfig): AgendaQueueOptions | undefined {
+  return selectedAgendaBackendOptions(config, 'mongodb');
+}
+
+export function selectedAgendaPostgresqlOptions(config: AgendaQueueConfig): AgendaQueueOptions | undefined {
+  return selectedAgendaBackendOptions(config, 'postgresql');
+}
+
+function selectedAgendaBackendOptions(
+  config: AgendaQueueConfig,
+  backend: AgendaQueueBackend
+): AgendaQueueOptions | undefined {
   const options = config.options ?? {};
   const jobs = Object.values(config.jobs);
-  const usesMongo = jobs.length
-    ? jobs.some(job => (job.backend ?? options.backend ?? 'mongodb') === 'mongodb')
-    : (options.backend ?? 'mongodb') === 'mongodb';
-  return usesMongo ? options : undefined;
+  const selected = options.backend ?? 'mongodb';
+  const usesBackend = jobs.length ? jobs.some(job => (job.backend ?? selected) === backend) : selected === backend;
+  return usesBackend ? options : undefined;
 }
 
 const definitions = [

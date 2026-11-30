@@ -6,7 +6,7 @@ import { ConfigurationError } from '../../configuration/resolution.js';
 import { ExtensionError } from '../../extensions/loading.js';
 import { prepareSelectedPersistenceIndexes } from '../../persistence/maintenance.js';
 import { cleanupPersistence, persistenceStatus } from '../../persistence/runtime.js';
-import { selectedAgendaMongoOptions } from '../../queues/indexes.js';
+import { selectedAgendaMongoOptions, selectedAgendaPostgresqlOptions } from '../../queues/indexes.js';
 import { rememberPinoLoggerDestination } from '../../utilities/PinoLoggerUtils.js';
 import type { PortalApplicationOptions } from './application.js';
 import { createDefaultPortalApplication, createDefaultPortalHost } from './defaults.js';
@@ -99,6 +99,7 @@ async function startPortal(options: PortalApplicationOptions, logger: Logger, mo
           {
             storage: portal.preflight,
             agenda: selectedAgendaMongoOptions(portal.config.agendaQueue),
+            agendaPostgresql: selectedAgendaPostgresqlOptions(portal.config.agendaQueue),
             session: portal.config.redboxSession,
           }
         );

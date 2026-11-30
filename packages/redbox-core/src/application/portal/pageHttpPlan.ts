@@ -3,7 +3,7 @@ import { BrandingDelivery } from '../../pages/brandingDelivery.js';
 import { Services as Logos } from '../../branding/BrandingLogo.js';
 import { Services as Templates } from '../../pages/Templates.js';
 import { getBrandingRepository } from '../../persistence/branding/runtime.js';
-import { mongoDatabase } from '../../persistence/runtime.js';
+import { mongoGridFSDatabase } from '../../persistence/runtime.js';
 import type { DynamicPageAssetsInput } from '../../pages/dynamicAssets.js';
 import path from 'node:path';
 import type { ApplicationModule } from '../Application.js';
@@ -104,7 +104,7 @@ export class PortalPages implements ApplicationModule {
     this.logos = new Logos.BrandingLogo({
       repository: getBrandingRepository(owner),
       disk: () => data.disks.get().primaryDisk(),
-      legacyDatabase: () => mongoDatabase(owner, 'mongodb'),
+      legacyDatabase: () => mongoGridFSDatabase(owner, 'mongodb'),
       sanitize: (...args) => ref.sanitizer.get().sanitize(...args),
       config: config.branding,
       log,

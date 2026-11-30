@@ -1,9 +1,8 @@
-import { MongoAndExpr, MongoOrExpr, MongoExistsExpr, MongoFieldFilter } from '@prisma/orm-mongo/query-ast';
 import type { MongoFilterExpr } from '@prisma/orm-mongo/query-ast';
-import { MongoParamRef } from '@prisma/orm-mongo/value';
-import { MONGO_OBJECTID_CODEC_ID } from '@prisma/orm-mongo/target/codec-ids';
 import bcrypt = require('bcryptjs');
 import type { CorePrismaClient } from '../prisma/client.js';
+import { prismaModelFilter } from '../prisma/modelFilter.js';
+import type { PostgresqlDocumentPage } from '../prisma/postgresqlDocuments.js';
 import { normalizePersistenceField, coercePersistenceQueryScalar } from '../scalars.js';
 import { persistenceStringTimestamps } from '../timestamps.js';
 import { PersistenceError } from '../errors.js';
@@ -17,64 +16,71 @@ import type {
   Values,
 } from './IdentityRepositories.js';
 
-type MongoValue = Parameters<typeof MongoFieldFilter.eq>[1];
+export type IdentityTable = IdentityCollection | 'role_users__user_roles';
+export interface IdentityDocuments {
+  list(table: IdentityTable, where: Values, page?: PostgresqlDocumentPage): Promise<Values[]>;
+  create(table: IdentityTable, values: Values): Promise<Values>;
+  update(table: IdentityTable, where: Values, patch: Values): Promise<Values | null>;
+  delete(table: IdentityTable, where: Values, many: boolean): Promise<unknown>;
+}
 const id = (value: unknown): string => {
   if (typeof value !== 'string' || !/^[a-f\d]{24}$/i.test(value))
     throw new PersistenceError('identity-value', 'Identity writes require a valid ObjectId.');
   return value.toLowerCase();
 };
-function filter(entity: IdentityCollection, input: Values, typed = false): MongoFilterExpr {
+function filter(entity: IdentityCollection, input: Values): Values {
   const criteria = (input.where ?? input) as Values;
-  const clauses = Object.entries(criteria)
-    .filter(([, v]) => v !== undefined)
-    .map(([key, value]): MongoFilterExpr => {
-      if (key === 'or' || key === 'and') {
-        if (!Array.isArray(value)) throw new PersistenceError('identity-query', 'Invalid identity predicate.');
-        return (key === 'or' ? MongoOrExpr : MongoAndExpr).of(value.map(branch => filter(entity, branch, typed)));
-      }
-      const field = key === 'id' ? '_id' : key;
-      const spec =
-        identityFields[entity][key.split('.')[0]] ??
-        (['createdAt', 'updatedAt'].includes(key) ? { type: 'string' as const } : undefined);
-      if (field !== '_id' && !spec) throw new PersistenceError('identity-query', 'Undeclared identity query field.');
-      const scalar = (item: unknown): MongoValue => {
-        if (field === '_id' || spec?.type === 'id') {
-          const value = item === null || item === '' ? null : typeof item === 'string' ? item.toLowerCase() : item;
-          // Unlike model where(), the typed builder needs explicit parameter codecs.
-          return typed ? new MongoParamRef(value, { codecId: MONGO_OBJECTID_CODEC_ID }) : (value as MongoValue);
+  const clauses: Values[] = [];
+  for (const [key, value] of Object.entries(criteria)) {
+    if (value === undefined) continue;
+    if (key === 'or' || key === 'and') {
+      if (!Array.isArray(value)) throw new PersistenceError('identity-query', 'Invalid identity predicate.');
+      if (value.length) clauses.push({ ['$' + key]: value.map(branch => filter(entity, branch)) });
+      continue;
+    }
+    const field = key === 'id' ? '_id' : key;
+    const root = key.split('.')[0];
+    const spec = Object.hasOwn(identityFields[entity], root)
+      ? identityFields[entity][root]
+      : ['createdAt', 'updatedAt'].includes(key)
+        ? { type: 'string' as const }
+        : undefined;
+    if (field !== '_id' && !spec) throw new PersistenceError('identity-query', 'Undeclared identity query field.');
+    const scalar = (item: unknown): unknown => {
+      if (field === '_id' || spec?.type === 'id')
+        return item === null || item === '' ? null : typeof item === 'string' ? item.toLowerCase() : item;
+      if (key.includes('.') || spec?.type === 'json') return item;
+      return coercePersistenceQueryScalar(item, spec!.type);
+    };
+    if (Array.isArray(value)) {
+      clauses.push({ [field]: { $in: value.map(scalar) } });
+    } else if (value && typeof value === 'object' && !(value instanceof Date)) {
+      for (const [op, item] of Object.entries(value)) {
+        if (['contains', 'startsWith', 'endsWith'].includes(op)) {
+          const escaped = String(item).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          clauses.push({
+            [field]: { $regex: `${op === 'startsWith' ? '^' : ''}${escaped}${op === 'endsWith' ? '$' : ''}` },
+          });
+          continue;
         }
-        if (key.includes('.') || spec.type === 'json') return item as MongoValue;
-        return coercePersistenceQueryScalar(item, spec.type) as MongoValue;
-      };
-      if (Array.isArray(value)) return MongoFieldFilter.in(field, value.map(scalar));
-      if (value && typeof value === 'object' && !(value instanceof Date)) {
-        return MongoAndExpr.of(
-          Object.entries(value).map(([op, item]) => {
-            if (['contains', 'startsWith', 'endsWith'].includes(op)) {
-              const escaped = String(item).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-              return MongoFieldFilter.of(
-                field,
-                '$regex',
-                `${op === 'startsWith' ? '^' : ''}${escaped}${op === 'endsWith' ? '$' : ''}`
-              );
-            }
-            const operators: Record<string, string> = {
-              '!=': '$ne',
-              in: '$in',
-              nin: '$nin',
-              '>': '$gt',
-              '>=': '$gte',
-              '<': '$lt',
-              '<=': '$lte',
-            };
-            if (!operators[op]) throw new PersistenceError('identity-query', 'Unsupported identity predicate.');
-            return MongoFieldFilter.of(field, operators[op], Array.isArray(item) ? item.map(scalar) : scalar(item));
-          })
-        );
+        const operators: Record<string, string> = {
+          '!=': '$ne',
+          in: '$in',
+          nin: '$nin',
+          '>': '$gt',
+          '>=': '$gte',
+          '<': '$lt',
+          '<=': '$lte',
+        };
+        if (!Object.hasOwn(operators, op))
+          throw new PersistenceError('identity-query', 'Unsupported identity predicate.');
+        clauses.push({ [field]: { [operators[op]]: Array.isArray(item) ? item.map(scalar) : scalar(item) } });
       }
-      return MongoFieldFilter.eq(field, scalar(value));
-    });
-  return clauses.length ? MongoAndExpr.of(clauses) : MongoExistsExpr.exists('_id');
+    } else {
+      clauses.push({ [field]: scalar(value) });
+    }
+  }
+  return clauses.length ? { $and: clauses } : {};
 }
 function prepare(entity: IdentityCollection, values: Values, patch = false): Values {
   for (const key of Object.keys(values)) {
@@ -115,6 +121,61 @@ export function prismaIdentityRepositories(
   pendingAccess: (user: Values) => Promise<unknown>,
   branding: (identity: string) => Promise<unknown>
 ): IdentityRepositories {
+  const updates = {
+    user: (where: MongoFilterExpr, values: Record<string, unknown>) => client.orm.user.where(where).update(values),
+    role: (where: MongoFilterExpr, values: Record<string, unknown>) => client.orm.role.where(where).update(values),
+    userlink: (where: MongoFilterExpr, values: Record<string, unknown>) =>
+      client.orm.userlink.where(where).update(values),
+    useraudit: (where: MongoFilterExpr, values: Record<string, unknown>) =>
+      client.orm.useraudit.where(where).update(values),
+    pathrule: (where: MongoFilterExpr, values: Record<string, unknown>) =>
+      client.orm.pathrule.where(where).update(values),
+    workspaceapp: (where: MongoFilterExpr, values: Record<string, unknown>) =>
+      client.orm.workspaceapp.where(where).update(values),
+    role_users__user_roles: (where: MongoFilterExpr, values: Record<string, unknown>) =>
+      client.orm.role_users__user_roles.where(where).update(values),
+  };
+  const model = (table: IdentityTable) => client.orm[table];
+  const documents: IdentityDocuments = {
+    async list(table, where, page = {}) {
+      if (table === 'user' && page.select?.[0] === 'password')
+        return client.orm.user.where(prismaModelFilter(where)).select('password').limit(1).all().toArray();
+      const sort = page.sort ?? {};
+      if (Object.keys(sort).some(field => field.includes('.'))) {
+        // Model ordering is root-only. Use the typed query for deep-path ordering.
+        const objectIds = [
+          '_id',
+          ...Object.entries(
+            table === 'role_users__user_roles'
+              ? { user_roles: { type: 'id' }, role_users: { type: 'id' } }
+              : identityFields[table]
+          )
+            .filter(([, field]) => field.type === 'id')
+            .map(([field]) => field),
+        ];
+        const sorted = client.query.from(table).match(prismaModelFilter(where, objectIds)).sort(sort);
+        const skipped = page.start ? sorted.skip(page.start) : sorted;
+        const bounded = page.rows ? skipped.limit(page.rows) : skipped;
+        return (await client.runtime()).query(bounded.build()).toArray();
+      }
+      let query = model(table).where(prismaModelFilter(where));
+      if (Object.keys(sort).length) query = query.orderBy(sort);
+      if (page.start) query = query.offset(page.start);
+      if (page.rows) query = query.limit(page.rows);
+      return query.all().toArray();
+    },
+    create: (table, values) => model(table).create(values),
+    update: (table, where, patch) => updates[table](prismaModelFilter(where), patch),
+    delete: (table, where) => model(table).where(prismaModelFilter(where)).deleteAndCount(),
+  };
+  return identityRepositories(documents, pendingAccess, branding);
+}
+
+export function identityRepositories(
+  documents: IdentityDocuments,
+  pendingAccess: (user: Values) => Promise<unknown>,
+  branding: (identity: string) => Promise<unknown>
+): IdentityRepositories {
   const list = async <K extends IdentityCollection>(
     entity: K,
     criteria: Values = {},
@@ -135,34 +196,18 @@ export function prismaIdentityRepositories(
           throw new PersistenceError('identity-query', 'Undeclared identity sort field.');
         sort[field === 'id' ? '_id' : field] = direction.toLowerCase() === 'desc' ? -1 : 1;
       }
-    let documents: Values[];
-    if (Object.keys(sort).some(field => field.includes('.'))) {
-      // RC19 model orderBy is root-only. Typed sorting keeps Mongo's deep-path,
-      // missing/null and array ordering before paging, without raw access.
-      const sorted = client.query
-        .from(entity as IdentityCollection)
-        .match(filter(entity, criteria, true))
-        .sort(sort);
-      const skipped = options.skip ? sorted.skip(options.skip) : sorted;
-      const bounded = options.limit ? skipped.limit(options.limit) : skipped;
-      documents = await (await client.runtime()).query(bounded.build()).toArray();
-    } else {
-      let query = client.orm[entity as IdentityCollection].where(filter(entity, criteria));
-      if (Object.keys(sort).length) query = query.orderBy(sort);
-      if (options.skip) query = query.offset(options.skip);
-      if (options.limit) query = query.limit(options.limit);
-      documents = await query.all().toArray();
-    }
-    const rows = documents.map(row => decode(row, entity));
+    const stored = await documents.list(entity, filter(entity, criteria), {
+      sort,
+      start: options.skip || undefined,
+      rows: options.limit || undefined,
+    });
+    const rows = stored.map(row => decode(row, entity));
     for (const row of rows) {
       for (const relation of options.populate ?? []) {
         if ((entity === 'user' && relation === 'roles') || (entity === 'role' && relation === 'users')) {
           const from = entity === 'user' ? 'user_roles' : 'role_users';
           const to = entity === 'user' ? 'role_users' : 'user_roles';
-          const edges = await client.orm.role_users__user_roles
-            .where(MongoFieldFilter.eq(from, String(row.id)))
-            .all()
-            .toArray();
+          const edges = await documents.list('role_users__user_roles', { [from]: String(row.id) });
           // Waterline population returns the target set, even when physical edges repeat.
           row[relation] = edges.length
             ? await list(entity === 'user' ? 'role' : 'user', { id: edges.map(edge => edge[to]) })
@@ -193,45 +238,22 @@ export function prismaIdentityRepositories(
     const to = side === 'user' ? 'role_users' : 'user_roles';
     const source = id(String(identity));
     const targets = [...new Set(members)].map(member => id(String(member)));
-    for (const member of targets) await client.orm.role_users__user_roles.create({ [from]: source, [to]: member });
+    for (const member of targets) await documents.create('role_users__user_roles', { [from]: source, [to]: member });
   };
   const remove = async (side: 'user' | 'role', identity: string | number, members?: readonly (string | number)[]) => {
     const from = side === 'user' ? 'user_roles' : 'role_users';
     const to = side === 'user' ? 'role_users' : 'user_roles';
-    const where = MongoAndExpr.of([
-      MongoFieldFilter.eq(from, id(String(identity))),
-      ...(members
-        ? [
-            MongoFieldFilter.in(
-              to,
-              members.map(member => id(String(member)))
-            ),
-          ]
-        : []),
-    ]);
-    await client.orm.role_users__user_roles.where(where).deleteAndCount();
+    const where = {
+      [from]: id(String(identity)),
+      ...(members ? { [to]: { $in: members.map(member => id(String(member))) } } : {}),
+    };
+    await documents.delete('role_users__user_roles', where, true);
   };
   const replace = async (side: 'user' | 'role', identity: string | number, members: readonly (string | number)[]) => {
     // Validate before delete, then keep Waterline's delete-before-insert partial failure.
     members.forEach(member => id(String(member)));
     await remove(side, identity);
     await add(side, identity, members);
-  };
-  const creates = {
-    user: (values: Values) => client.orm.user.create(values),
-    role: (values: Values) => client.orm.role.create(values),
-    userlink: (values: Values) => client.orm.userlink.create(values),
-    useraudit: (values: Values) => client.orm.useraudit.create(values),
-    pathrule: (values: Values) => client.orm.pathrule.create(values),
-    workspaceapp: (values: Values) => client.orm.workspaceapp.create(values),
-  };
-  const updates = {
-    user: (where: MongoFilterExpr, values: Values) => client.orm.user.where(where).update(values),
-    role: (where: MongoFilterExpr, values: Values) => client.orm.role.where(where).update(values),
-    userlink: (where: MongoFilterExpr, values: Values) => client.orm.userlink.where(where).update(values),
-    useraudit: (where: MongoFilterExpr, values: Values) => client.orm.useraudit.where(where).update(values),
-    pathrule: (where: MongoFilterExpr, values: Values) => client.orm.pathrule.where(where).update(values),
-    workspaceapp: (where: MongoFilterExpr, values: Values) => client.orm.workspaceapp.where(where).update(values),
   };
   const repository: IdentityRepositories = {
     list: (entity, criteria, options) => identityOperation(() => list(entity, criteria, options)),
@@ -241,7 +263,7 @@ export function prismaIdentityRepositories(
         const data = prepare(entity, entity === 'useraudit' ? (safeIdentityValue(values) as Values) : values);
         if (entity === 'user' && data.password)
           data.password = await bcrypt.hash(String(data.password), await bcrypt.genSalt(10));
-        const row = decode(await creates[entity](data), entity);
+        const row = decode(await documents.create(entity, data), entity);
         if (entity === 'user' && Array.isArray(values.roles)) await replace('user', String(row.id), values.roles);
         if (entity === 'role' && Array.isArray(values.users)) await replace('role', String(row.id), values.users);
         await callback(entity, row);
@@ -253,8 +275,9 @@ export function prismaIdentityRepositories(
         const selected = await list(entity, criteria);
         const result: IdentityRows[typeof entity][] = [];
         for (const row of selected) {
-          const updated = await updates[entity](
-            MongoAndExpr.of([filter(entity, criteria), MongoFieldFilter.eq('_id', String(row.id))]),
+          const updated = await documents.update(
+            entity,
+            { $and: [filter(entity, criteria), { _id: String(row.id) }] },
             patch
           );
           if (!updated) continue;
@@ -267,7 +290,7 @@ export function prismaIdentityRepositories(
       }),
     remove: (entity, criteria) =>
       identityOperation(async () => {
-        await client.orm[entity as IdentityCollection].where(filter(entity, criteria)).deleteAndCount();
+        await documents.delete(entity, filter(entity, criteria), true);
       }),
     findOrCreateWorkspace: (criteria, values) =>
       identityOperation(async () => {
@@ -280,18 +303,15 @@ export function prismaIdentityRepositories(
     assignBrandRoles: (brand, roles) =>
       identityOperation(async () => {
         for (const role of roles)
-          await client.orm.role
-            .where(MongoFieldFilter.eq('_id', id(String(role))))
-            .update({ branding: id(brand), updatedAt: new Date().toISOString() });
+          await documents.update(
+            'role',
+            { _id: id(String(role)) },
+            { branding: id(brand), updatedAt: new Date().toISOString() }
+          );
       }),
     verifyPassword: (userId, password) =>
       identityOperation(async () => {
-        const rows = await client.orm.user
-          .where(MongoFieldFilter.eq('_id', id(userId)))
-          .select('password')
-          .limit(1)
-          .all()
-          .toArray();
+        const rows = await documents.list('user', { _id: id(userId) }, { select: ['password'], rows: 1 });
         return typeof rows[0]?.password === 'string' && bcrypt.compare(password, rows[0].password);
       }),
     findByApiTokenHash: (token, options) => identityOperation(() => one('user', { token }, options)),

@@ -166,7 +166,7 @@ type RelatedRecordsContext = {
 
 import {
   prismaDatabase,
-  mongoDatabase,
+  mongoGridFSDatabase,
   prismaModelFilter,
   assertJsonValue,
   storageAuditFields,
@@ -174,6 +174,8 @@ import {
   persistenceStringTimestamps,
   requirePersistenceIndex,
   prismaRecordSnapshot,
+  postgresqlRecords,
+  postgresqlRecordMetadata,
 } from '@researchdatabox/redbox-core/extensions/storage';
 import type { StoragePrismaClient } from '@researchdatabox/redbox-core/extensions/storage';
 import { prismaSchemaDocuments } from './PrismaSchemaDocuments.js';
@@ -397,10 +399,16 @@ export class PrismaStorage implements StorageService, DatastreamService {
   }
 
   private isDuplicateKeyError(error: unknown): boolean {
-    return Boolean(error && typeof error === 'object' && Number((error as JsonMap).code) === 11000);
+    return Boolean(
+      error &&
+      typeof error === 'object' &&
+      (Number((error as JsonMap).code) === 11000 ||
+        (error instanceof PersistenceError && ['duplicate-record', 'E_UNIQUE'].includes(error.code)))
+    );
   }
 
   private isCertifiedCreateNonApplication(error: unknown): boolean {
+    if (error instanceof PersistenceError && ['duplicate-record', 'storage-contract'].includes(error.code)) return true;
     if (error instanceof mongodb.MongoInvalidArgumentError) return true;
     if (!(error instanceof mongodb.MongoServerError) || error instanceof mongodb.MongoWriteConcernError) {
       return false;
@@ -2945,13 +2953,38 @@ export class PrismaStorage implements StorageService, DatastreamService {
   }
 
   private client?: StoragePrismaClient;
+  private sqlRecords?: NonNullable<Awaited<ReturnType<typeof postgresqlRecords>>>;
+  private sqlMetadata?: NonNullable<Awaited<ReturnType<typeof postgresqlRecordMetadata>>>;
+
+  private schemaDocuments(name: 'recordschemaartifact' | 'recordschemareference'): SchemaDocumentRepository {
+    const metadata = this.sqlMetadata;
+    if (!metadata) return prismaSchemaDocuments(this.requireClient(), name);
+    const list: SchemaDocumentRepository['list'] = async (criteria, options = {}) => {
+      const select = Object.entries(options.projection ?? {})
+        .filter(([field, include]) => include === 1 && ['_id', 'digest', 'createdAt'].includes(field))
+        .map(([field]) => field);
+      const rows = await metadata.listPage(name, criteria, { sort: options.sort, rows: options.limit, select });
+      return rows.map(row => Object.fromEntries(Object.entries(row).filter(([, value]) => value !== null)));
+    };
+    return {
+      list,
+      async findOne(criteria, options) {
+        return (await list(criteria, { ...options, limit: 1 }))[0] ?? null;
+      },
+      insertOne: values => metadata.documents.create(name, values),
+      async updateOne(criteria, update) {
+        return { matchedCount: (await metadata.documents.update(name, criteria, update.$set)) ? 1 : 0 };
+      },
+      deleteOne: criteria => metadata.documents.delete(name, criteria, false),
+    };
+  }
 
   protected schemaArtifactRepository(): SchemaDocumentRepository {
-    return prismaSchemaDocuments(this.requireClient(), 'recordschemaartifact');
+    return this.schemaDocuments('recordschemaartifact');
   }
 
   protected schemaReferenceRepository(): SchemaDocumentRepository {
-    return prismaSchemaDocuments(this.requireClient(), 'recordschemareference');
+    return this.schemaDocuments('recordschemareference');
   }
 
   protected requireClient(): StoragePrismaClient {
@@ -2961,11 +2994,13 @@ export class PrismaStorage implements StorageService, DatastreamService {
 
   public async init(): Promise<void> {
     (await inspectPrismaStagedStorage(this.binaryApp)).forEach(requirePersistenceIndex);
-    this.client = await prismaDatabase(this.binaryApp, 'redboxStorage');
-    const client = this.requireClient();
-    this.recordCol = prismaRecordDocuments(client, 'record');
-    this.deletedRecordCol = prismaRecordDocuments(client, 'deletedrecord');
-    this.recordIdentityCol = prismaRecordDocuments(client, 'recordidentity');
+    this.sqlRecords = await postgresqlRecords(this.binaryApp);
+    this.sqlMetadata = await postgresqlRecordMetadata(this.binaryApp);
+    this.client =
+      this.sqlRecords && this.sqlMetadata ? undefined : await prismaDatabase(this.binaryApp, 'redboxStorage');
+    this.recordCol = this.sqlRecords?.active ?? prismaRecordDocuments(this.requireClient(), 'record');
+    this.deletedRecordCol = this.sqlRecords?.deleted ?? prismaRecordDocuments(this.requireClient(), 'deletedrecord');
+    this.recordIdentityCol = this.sqlRecords?.identity ?? prismaRecordDocuments(this.requireClient(), 'recordidentity');
     await this.prepareGridFs();
     this._requiredIndicesReady = true;
   }
@@ -2980,7 +3015,9 @@ export class PrismaStorage implements StorageService, DatastreamService {
   ): Promise<StorageServiceResponse> {
     const response = new StorageServiceResponse();
     try {
-      await this.auditModel(collection).create(auditDocument(collection, payload));
+      const values = auditDocument(collection, payload);
+      if (this.sqlMetadata) await this.sqlMetadata.documents.create(collection, values);
+      else await this.auditModel(collection).create(values);
       // Waterline returns id, whereas this legacy service reads _id; preserve its empty oid.
       response.success = true;
     } catch (error) {
@@ -3008,6 +3045,8 @@ export class PrismaStorage implements StorageService, DatastreamService {
     if (_.isDate(params.dateFrom)) range.$gte = params.dateFrom.toISOString();
     if (_.isDate(params.dateTo)) range.$lte = params.dateTo.toISOString();
     if (Object.keys(range).length) criteria.createdAt = range;
+    if (this.sqlMetadata)
+      return (await this.sqlMetadata.documents.list('recordaudit', criteria)).map(row => prismaModelRow(row)!);
     return (await this.auditModel('recordaudit').where(prismaModelFilter(criteria)).all().toArray()).map(row =>
       prismaModelRow(row)!
     );
@@ -3029,6 +3068,14 @@ export class PrismaStorage implements StorageService, DatastreamService {
     const criteria = this.integrationCriteria(params);
     const page = _.toInteger(params.page) > 0 ? _.toInteger(params.page) : 1;
     const size = _.toInteger(params.pageSize) > 0 ? _.toInteger(params.pageSize) : 20;
+    if (this.sqlMetadata)
+      return (
+        await this.sqlMetadata.listPage('integrationaudit', criteria, {
+          sort: { startedAt: -1, dateCreated: -1 },
+          start: (page - 1) * size,
+          rows: size,
+        })
+      ).map(row => prismaModelRow(row)!);
     return (
       await this.auditModel('integrationaudit')
         .where(prismaModelFilter(criteria))
@@ -3041,6 +3088,7 @@ export class PrismaStorage implements StorageService, DatastreamService {
   }
 
   public async countIntegrationAudit(params: IntegrationAuditParams): Promise<number> {
+    if (this.sqlMetadata) return this.sqlMetadata.count('integrationaudit', this.integrationCriteria(params));
     const client = this.requireClient();
     const plan = client.query
       .from('integrationaudit')
@@ -3051,7 +3099,7 @@ export class PrismaStorage implements StorageService, DatastreamService {
   }
 
   protected async gridFsDatabase() {
-    return mongoDatabase(this.binaryApp, 'redboxStorage');
+    return mongoGridFSDatabase(this.binaryApp, 'redboxStorage');
   }
 
   protected async commitRecordSave(
@@ -3179,7 +3227,9 @@ export class PrismaStorage implements StorageService, DatastreamService {
 
   public async getMeta(oid: string): Promise<RecordModel> {
     if (!oid) throw new Error('Refusing an empty record OID.');
-    const row = await prismaRecordSnapshot(this.requireClient(), { redboxOid: oid });
+    const row = this.sqlRecords
+      ? await this.sqlRecords.active.findOne({ redboxOid: oid }, true)
+      : await prismaRecordSnapshot(this.requireClient(), { redboxOid: oid });
     if (!row) return undefined;
     const { _id, ...values } = row;
     return { ...values, id: _id } as RecordModel;

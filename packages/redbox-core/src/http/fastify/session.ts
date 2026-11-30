@@ -7,7 +7,7 @@ import cookiePlugin from '@fastify/cookie';
 import sessionPlugin from '@fastify/session';
 import type { FastifySessionOptions, SessionStore } from '@fastify/session';
 import type { FastifyRequest, FastifyReply, Session } from 'fastify';
-import type { Collection, Db } from 'mongodb';
+import type { Db } from 'mongodb';
 import type { PersistenceOwner } from '../../persistence/owner.js';
 import {
   mongoSessionDatabase,
@@ -26,8 +26,9 @@ const version = 1;
 const metadata = '__fastifySessionMetadata'; // @fastify/session 11.1.6 generation contract
 
 export interface NativeSessionConfiguration {
-  readonly adapter: 'mongo';
-  readonly mongoUrl: string;
+  readonly adapter: 'mongo' | 'postgresql';
+  readonly mongoUrl?: string;
+  readonly postgresUrl?: string;
   readonly mongoOptions?: Record<string, unknown>;
   readonly dbName?: string;
   readonly collection?: string;
@@ -93,13 +94,24 @@ interface SessionContext {
   bind: (session: Session, cookie?: Record<string, unknown>) => void;
 }
 
-interface SessionDocument {
+export interface SessionDocument {
   _id: string;
   version: number;
   generation: string;
   expires: Date;
   session: string;
   lastModified?: Date;
+}
+export interface SessionRecords {
+  read(id: string, version: number, now: Date): Promise<SessionDocument | null>;
+  insert(document: SessionDocument): Promise<void>;
+  patch(
+    id: string,
+    version: number,
+    generation: string,
+    values: Partial<Omit<SessionDocument, '_id' | 'version'>>
+  ): Promise<boolean>;
+  destroy(id: string, version: number): Promise<void>;
 }
 type Completion<T = void> = (error: Error | null, value?: T) => unknown;
 const absent = () => Object.assign(new Error('The session does not exist or has changed.'), { code: 'ENOENT' });
@@ -109,9 +121,8 @@ function generation(session: Session): string {
   return value;
 }
 
-/** Borrows only an application-owned collection. No MongoClient, index DDL or close. @internal */
-export class NativeMongoSessionStore implements SessionStore {
-  private readonly collection: Collection<SessionDocument>;
+/** Application-owned admission and generation fencing for the native HTTP session store. @internal */
+export class NativeSessionStore implements SessionStore {
   private readonly pending = new Set<Promise<unknown>>();
   private readonly revoked = new WeakSet<Session>();
   private closed = false;
@@ -127,12 +138,10 @@ export class NativeMongoSessionStore implements SessionStore {
 
   public constructor(
     private readonly owner: PersistenceOwner,
-    database: Db,
-    collection: string,
+    private readonly records: SessionRecords,
     private readonly ttl: number,
     private readonly touchAfter = 0
   ) {
-    this.collection = database.collection<SessionDocument>(collection);
     registerPersistenceResource(owner, 'sessions', {
       drain: async () => {
         while (this.pending.size) await Promise.allSettled(this.pending);
@@ -199,11 +208,7 @@ export class NativeMongoSessionStore implements SessionStore {
   }
 
   private async read(id: string): Promise<Session | null> {
-    const document = await this.collection.findOne({
-      _id: nativeSessionNamespace + id,
-      version,
-      expires: { $gt: new Date() },
-    });
+    const document = await this.records.read(nativeSessionNamespace + id, version, new Date());
     if (!document) return null;
     const session = JSON.parse(document.session) as Session;
     const loading = this.loading.getStore();
@@ -216,7 +221,7 @@ export class NativeMongoSessionStore implements SessionStore {
   private async insert(id: string, session: Session): Promise<void> {
     if (this.revoked.has(session)) throw absent();
     const serialized = this.serialize(session);
-    await this.collection.insertOne({
+    await this.records.insert({
       _id: nativeSessionNamespace + id,
       version,
       generation: generation(session),
@@ -238,18 +243,13 @@ export class NativeMongoSessionStore implements SessionStore {
       this.loading.getStore()?.bind(session);
       if (this.revoked.has(session)) throw absent();
       const serialized = this.serialize(session);
-      const result = await this.collection.updateOne(
-        { _id: nativeSessionNamespace + id, version, generation: expectedGeneration },
-        {
-          $set: {
-            generation: generation(session),
-            expires: this.expiry(session),
-            session: serialized,
-            ...(this.touchAfter > 0 ? { lastModified: new Date() } : {}),
-          },
-        }
-      );
-      if (!result.matchedCount) {
+      const matched = await this.records.patch(nativeSessionNamespace + id, version, expectedGeneration, {
+        generation: generation(session),
+        expires: this.expiry(session),
+        session: serialized,
+        ...(this.touchAfter > 0 ? { lastModified: new Date() } : {}),
+      });
+      if (!matched) {
         this.revoked.add(session);
         throw absent();
       }
@@ -262,11 +262,11 @@ export class NativeMongoSessionStore implements SessionStore {
       const lastModified: unknown = Reflect.get(session, 'lastModified');
       const throttled = this.touchAfter > 0 && lastModified instanceof Date && lastModified.getTime() > 0;
       if (throttled && Date.now() - lastModified.getTime() < this.touchAfter * 1000) return;
-      const result = await this.collection.updateOne(
-        { _id: nativeSessionNamespace + id, version, generation: generation(session) },
-        { $set: { expires: this.expiry(session), ...(throttled ? { lastModified: new Date() } : {}) } }
-      );
-      if (!result.matchedCount) {
+      const matched = await this.records.patch(nativeSessionNamespace + id, version, generation(session), {
+        expires: this.expiry(session),
+        ...(throttled ? { lastModified: new Date() } : {}),
+      });
+      if (!matched) {
         this.revoked.add(session);
         throw absent();
       }
@@ -275,13 +275,37 @@ export class NativeMongoSessionStore implements SessionStore {
 
   public destroy(id: string, callback: Completion): void {
     this.dispatch(async () => {
-      await this.collection.deleteOne({ _id: nativeSessionNamespace + id, version });
+      await this.records.destroy(nativeSessionNamespace + id, version);
     }, callback);
   }
 }
 
+/** Borrows an application-owned MongoDB collection. @internal */
+export class NativeMongoSessionStore extends NativeSessionStore {
+  public constructor(owner: PersistenceOwner, database: Db, name: string, ttl: number, touchAfter = 0) {
+    const collection = database.collection<SessionDocument>(name);
+    super(
+      owner,
+      {
+        read: (id, version, now) => collection.findOne({ _id: id, version, expires: { $gt: now } }),
+        async insert(document) {
+          await collection.insertOne(document);
+        },
+        async patch(id, version, generation, values) {
+          return (await collection.updateOne({ _id: id, version, generation }, { $set: values })).matchedCount !== 0;
+        },
+        async destroy(id, version) {
+          await collection.deleteOne({ _id: id, version });
+        },
+      },
+      ttl,
+      touchAfter
+    );
+  }
+}
+
 export interface NativeSessionOptions extends FastifySessionOptions {
-  readonly store: NativeMongoSessionStore;
+  readonly store: NativeSessionStore;
   readonly resave: boolean;
   readonly proxy?: boolean;
 }
@@ -541,8 +565,9 @@ export async function prepareNativeSessions(
   app: FastifyPreparation,
   owner: PersistenceOwner,
   config: NativeSessionConfiguration
-): Promise<Pick<NativeMongoSessionStore, 'readAccepted'>> {
-  if (config.adapter !== 'mongo') throw new TypeError('Native sessions require the application-owned Mongo datastore.');
+): Promise<Pick<NativeSessionStore, 'readAccepted'>> {
+  if (config.adapter !== 'mongo' && config.adapter !== 'postgresql')
+    throw new TypeError('Unsupported native session adapter.');
   const secrets = typeof config.secret === 'string' ? [config.secret] : [...config.secret];
   if (!secrets.length || secrets.some(secret => typeof secret !== 'string' || secret.length < 32))
     throw new TypeError('Session signing secrets must each contain at least 32 characters.');
@@ -555,8 +580,14 @@ export async function prepareNativeSessions(
   const indexes = await prepareSessionIndexes(owner, { ...config }, 'inspect');
   if (indexes.some(index => index.index !== 'ready'))
     throw new Error('Session indexes are not ready. Run explicit persistence:indexes maintenance.');
-  const database = await mongoSessionDatabase(owner, { ...config });
-  const store = new NativeMongoSessionStore(owner, database, config.collection ?? 'sessions', ttl, touchAfter);
+  let store: NativeSessionStore;
+  if (config.adapter === 'postgresql') {
+    const { postgresqlSessionRecords } = await import('../../persistence/sessions/postgresql.js');
+    store = new NativeSessionStore(owner, await postgresqlSessionRecords(owner, config.postgresUrl), ttl, touchAfter);
+  } else {
+    const database = await mongoSessionDatabase(owner, { ...config });
+    store = new NativeMongoSessionStore(owner, database, config.collection ?? 'sessions', ttl, touchAfter);
+  }
   const cookie = {
     ...config.cookie,
     httpOnly: config.cookie?.httpOnly ?? true,

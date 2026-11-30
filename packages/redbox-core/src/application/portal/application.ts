@@ -15,7 +15,7 @@ import type { ExtensionFactory, ExtensionWork, ResolvedRegistration } from '../.
 import type { ResolvedExtensionData } from '../../extensions/resolution.js';
 import type { AgendaJobHandler } from '../../queues/AgendaQueue.js';
 import { ScheduledWork } from '../../queues/ScheduledWork.js';
-import { selectedAgendaMongoOptions } from '../../queues/indexes.js';
+import { selectedAgendaMongoOptions, selectedAgendaPostgresqlOptions } from '../../queues/indexes.js';
 import {
   convertQueuedRecordHookData,
   migrateQueuedRecordHooks,
@@ -409,6 +409,7 @@ async function buildPortalApplication<R extends LifecycleResolution>(
       const report = await prepareSelectedPersistenceIndexes(owner, 'inspect', {
         storage: preflight,
         agenda: selectedAgendaMongoOptions(config.agendaQueue),
+        agendaPostgresql: selectedAgendaPostgresqlOptions(config.agendaQueue),
         session: config.redboxSession,
       });
       if (!report.ready)

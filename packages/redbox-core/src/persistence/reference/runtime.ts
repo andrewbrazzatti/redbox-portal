@@ -1,12 +1,19 @@
 import type { ReferenceRepositories } from './ReferenceRepositories.js';
 import { definePersistenceGroup } from '../groupRuntime.js';
 import { prismaDatabase } from '../runtime.js';
+import { postgresqlRepositoryUrl } from '../prisma/postgresqlSelection.js';
 
 const group = definePersistenceGroup<ReferenceRepositories>('reference', async app => {
   const { inspectReferencePersistence } = await import('./preflight.js');
   const { requirePersistenceIndex } = await import('../indexes.js');
   (await inspectReferencePersistence(app)).forEach(requirePersistenceIndex);
-  const { prismaReferenceRepositories } = await import('./PrismaReferenceRepositories.js');
+  const { prismaReferenceRepositories, referenceRepositories } = await import('./PrismaReferenceRepositories.js');
+  const url = postgresqlRepositoryUrl(app, 'reference');
+  if (url) {
+    const { postgresqlPrismaDatabase } = await import('../postgresqlRuntime.js');
+    const { postgresqlReferenceDocuments } = await import('./PostgresqlReferenceDocuments.js');
+    return referenceRepositories(postgresqlReferenceDocuments(await postgresqlPrismaDatabase(app, url)).documents);
+  }
   const repositories: ReferenceRepositories = prismaReferenceRepositories(await prismaDatabase(app, 'mongodb'));
   return repositories;
 });

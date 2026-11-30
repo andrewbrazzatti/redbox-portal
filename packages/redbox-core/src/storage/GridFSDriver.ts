@@ -121,7 +121,10 @@ export class GridFSDriver {
     dbFactory: MongoDbFactory = resolvedOptions => GridFSDriver.connectDb(resolvedOptions, this.state, this.app),
     private readonly app: PersistenceOwner | undefined = undefined
   ) {
-    this.options = GridFSDriver.resolveOptions(options);
+    this.options = GridFSDriver.resolveOptions({
+      ...options,
+      datastore: options.datastore ?? (app?.config.datastores?.gridfs ? 'gridfs' : undefined),
+    });
     this.bucketFactory = bucketFactory;
     this.dbFactory = dbFactory;
     this.state = GridFSDriver.stateFor(app);

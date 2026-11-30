@@ -2,6 +2,8 @@ import type { PersistenceOwner } from '@researchdatabox/redbox-core/extensions/s
 import {
   prismaDatabase,
   prismaRecordRevisionBatches,
+  postgresqlRecordRevisionBatches,
+  postgresqlRepositoryUrl,
   persistenceOperation,
 } from '@researchdatabox/redbox-core/extensions/storage';
 import { runRecordRevisionBackfill } from './recordRevisionBackfill.js';
@@ -16,12 +18,13 @@ export function recordRevisionMaintenance(
 ): RecordRevisionMaintenance {
   return {
     backend: 'prisma',
-    backfill: options => {
-      const client = prismaDatabase(app, 'redboxStorage');
-      void client.catch(() => {});
-      return persistenceOperation(app, async () =>
-        runRecordRevisionBackfill(prismaRecordRevisionBatches(await client), app.log, options)
-      );
-    },
+    backfill: options =>
+      persistenceOperation(app, async () => {
+        const url = postgresqlRepositoryUrl(app, 'record');
+        const batches = url
+          ? await postgresqlRecordRevisionBatches(app, url)
+          : prismaRecordRevisionBatches(await prismaDatabase(app, 'redboxStorage'));
+        return runRecordRevisionBackfill(batches, app.log, options);
+      }),
   };
 }

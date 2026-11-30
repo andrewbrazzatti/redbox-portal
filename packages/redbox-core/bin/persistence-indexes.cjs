@@ -53,7 +53,7 @@ main().catch(error => {
     process.exitCode = 2;
   } else {
     console.error(
-      'Persistence index preparation failed. Check typed operational configuration, selected v6 extensions, MongoDB connectivity and permissions. Legacy Sails files are not loaded; see support/specs/sails-retirement/maintenance-v6.md.'
+      'Persistence index preparation failed. Check typed operational configuration, selected v6 extensions, datastore connectivity and permissions. Legacy Sails files are not loaded; see support/specs/sails-retirement/maintenance-v6.md.'
     );
     process.exitCode = 1;
   }

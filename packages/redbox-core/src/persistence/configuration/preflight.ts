@@ -1,6 +1,8 @@
 import { persistenceIndexPreflight } from '../indexPreflight.js';
-import type { PersistenceIndex } from '../indexes.js';
+import { requirePersistenceIndex, type PersistenceIndex } from '../indexes.js';
 import { configurationFields } from './physical.js';
+import type { PersistenceOwner } from '../owner.js';
+import { postgresqlRepositoryUrl } from '../prisma/postgresqlSelection.js';
 
 export const configurationIndexes: readonly PersistenceIndex[] = [
   {
@@ -23,5 +25,22 @@ const preflight = persistenceIndexPreflight({
   collections: { mongodb: Object.keys(configurationFields) },
   indexes: configurationIndexes,
 });
-export const inspectConfigurationPersistence = preflight.inspect;
-export const ensureConfigurationPersistenceIndexes = preflight.ensure;
+export async function inspectConfigurationPersistence(app: PersistenceOwner) {
+  const url = postgresqlRepositoryUrl(app, 'configuration');
+  if (!url) return preflight.inspect(app);
+  const { inspectPostgresqlModelIndexes } = await import('../prisma/postgresqlIndexes.js');
+  return inspectPostgresqlModelIndexes(app, url, [
+    { collection: 'appconfig' },
+    { collection: 'appconfigsecretlocks' },
+    { collection: 'dashboardconfiguration', key: 'branding' },
+    { collection: 'i18nbundle', key: 'uid' },
+    { collection: 'i18ntranslation', key: 'uid' },
+  ]);
+}
+
+export async function ensureConfigurationPersistenceIndexes(app: PersistenceOwner) {
+  if (!postgresqlRepositoryUrl(app, 'configuration')) return preflight.ensure(app);
+  const reports = await inspectConfigurationPersistence(app);
+  reports.forEach(requirePersistenceIndex);
+  return reports;
+}

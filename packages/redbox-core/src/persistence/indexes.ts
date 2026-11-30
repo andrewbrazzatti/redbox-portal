@@ -18,7 +18,7 @@ export interface PersistenceIndex {
   collation?: CollationOptions;
 }
 export interface PersistenceIndexInspection {
-  datastore: LogicalDatastore;
+  datastore: LogicalDatastore | 'postgresql';
   collection: string;
   name: string;
   index: 'ready' | 'missing' | 'conflicting';

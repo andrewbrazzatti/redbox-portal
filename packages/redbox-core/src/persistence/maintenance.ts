@@ -24,7 +24,12 @@ const loadMaintenanceModule = createRequire(new URL('persistence/maintenance.js'
 export async function prepareSelectedPersistenceIndexes(
   app: PersistenceOwner,
   mode: 'inspect' | 'ensure',
-  selected: { storage?: StorageIndexPreparation; agenda?: AgendaQueueOptions; session?: Record<string, unknown> } = {}
+  selected: {
+    storage?: StorageIndexPreparation;
+    agenda?: AgendaQueueOptions;
+    agendaPostgresql?: AgendaQueueOptions;
+    session?: Record<string, unknown>;
+  } = {}
 ): Promise<{ mode: string; ready: boolean; groups: IndexReport[] }> {
   await initializePersistence(app);
   const cache = await import('./cache/preflight.js');
@@ -53,8 +58,8 @@ export async function prepareSelectedPersistenceIndexes(
         const report = await cache.inspectCachePersistence(app);
         return [
           {
-            collection: 'cacheentry',
-            name: 'cacheentry_name_unique',
+            collection: report.collection ?? 'cacheentry',
+            name: report.name ?? 'cacheentry_name_unique',
             index: report.index,
             duplicateKeyGroups: report.duplicateNameGroups,
           },
@@ -122,6 +127,15 @@ export async function prepareSelectedPersistenceIndexes(
       inspect: app => prepareAgendaIndexes(app, selected.agenda!, 'inspect'),
       ensure: app => prepareAgendaIndexes(app, selected.agenda!, 'ensure'),
     });
+  if (selected.agendaPostgresql) {
+    const options = selected.agendaPostgresql;
+    const { prepareAgendaPostgresqlIndexes } = await import('../queues/postgresql.js');
+    scopes.push({
+      group: 'agenda',
+      inspect: () => prepareAgendaPostgresqlIndexes(options, 'inspect'),
+      ensure: () => prepareAgendaPostgresqlIndexes(options, 'ensure'),
+    });
+  }
   if (selected.session)
     scopes.push({
       group: 'sessions',

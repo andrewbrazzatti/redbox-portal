@@ -19,9 +19,9 @@ export interface AgendaJobSchedule {
   };
 }
 
-export type AgendaQueueBackend = 'mongodb' | 'sqs';
+export type AgendaQueueBackend = 'mongodb' | 'postgresql' | 'sqs';
 
-const AGENDA_QUEUE_BACKENDS: AgendaQueueBackend[] = ['mongodb', 'sqs'];
+const AGENDA_QUEUE_BACKENDS: AgendaQueueBackend[] = ['mongodb', 'postgresql', 'sqs'];
 
 export function parseAgendaQueueBackend(
   value: string | undefined,
@@ -98,6 +98,8 @@ export interface AgendaQueueOptions {
   backend?: AgendaQueueBackend;
   /** MongoDB connection string */
   db?: string;
+  /** PostgreSQL connection string for the PostgreSQL Agenda backend. */
+  postgresUrl?: string;
   /** MongoDB collection name */
   collection?: string;
   /** Backend connection deadline in milliseconds (default 30000). */

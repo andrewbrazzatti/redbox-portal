@@ -60,6 +60,7 @@ COPY --parents --from=builder \
     /opt/redbox-portal/./packages/agenda-sqs-backend/dist \
     /opt/redbox-portal/./packages/raido/dist \
     /opt/redbox-portal/./packages/redbox-core/dist \
+    /opt/redbox-portal/./packages/redbox-prisma-postgres/dist \
     /opt/redbox-portal/./packages/redbox-core/types \
     /opt/redbox-portal/./packages/redbox-core/bin \
     /opt/redbox-portal/./packages/redbox-core/logfmt-transport.cjs \

@@ -1,10 +1,12 @@
+import type { VocabularyCollection } from './PrismaVocabularyRepositories.js';
+
 export interface VocabularyField {
   type: 'string' | 'number' | 'boolean' | 'json' | 'id';
   required?: boolean;
   nullable?: boolean;
   default?: unknown;
 }
-export const vocabularyFields: Record<string, Record<string, VocabularyField>> = {
+export const vocabularyFields: Record<VocabularyCollection, Record<string, VocabularyField>> = {
   vocabulary: {
     name: {
       type: 'string',

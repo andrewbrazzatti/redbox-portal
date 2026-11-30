@@ -1,3 +1,5 @@
+import type { IdentityCollection } from './IdentityRepositories.js';
+
 export interface IdentityField {
   type: 'string' | 'boolean' | 'json' | 'id';
   required?: boolean;
@@ -9,7 +11,7 @@ const string = { type: 'string' } as const;
 const required = { type: 'string', required: true } as const;
 const id = { type: 'id' } as const;
 /** Stored fields from models, auth claim writers and loaded physical captures. Inverses are not fields. */
-export const identityFields: Record<string, Record<string, IdentityField>> = {
+export const identityFields: Record<IdentityCollection, Record<string, IdentityField>> = {
   user: {
     username: required,
     password: string,

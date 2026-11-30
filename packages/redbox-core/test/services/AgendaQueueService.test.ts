@@ -1738,7 +1738,7 @@ describe('AgendaQueueService', function () {
 
     it('rejects unsupported backend values', function () {
       expect(() => parseAgendaQueueBackend('redis', 'test-env')).to.throw(
-        "Invalid test-env value 'redis'. Expected one of: mongodb, sqs."
+        "Invalid test-env value 'redis'. Expected one of: mongodb, postgresql, sqs."
       );
     });
 
@@ -1893,9 +1893,7 @@ describe('AgendaQueueService', function () {
         throw new Error('Expected jobs() to throw');
       } catch (error) {
         expect(error).to.be.instanceOf(AgendaQueueUnsupportedFeatureError);
-        expect((error as Error).message).to.equal(
-          'AgendaQueue:: jobs() is only supported when a MongoDB-backed agenda is configured.'
-        );
+        expect((error as Error).message).to.equal('AgendaQueue:: jobs() requires a database-backed Agenda instance.');
       }
     });
 

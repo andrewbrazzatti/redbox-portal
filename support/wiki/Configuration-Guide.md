@@ -183,11 +183,113 @@ call `AppConfigs.registerConfigModel()` also supply the static schema there.
 
 ## Persistence configuration
 
-All groups use Prisma. Keep `datastores.mongodb`, `datastores.redboxStorage` and
-`redboxSession.mongoUrl`/`mongoOptions`/`dbName`. Remove all backend selectors,
+The application and record repositories use Prisma with
+`datastores.mongodb` and `datastores.redboxStorage`. Remove legacy Waterline model selectors,
 model configuration and datastore adapter/migrate settings; stale values fail
 with actionable guidance. See
 [the institution migration guide](Persistence-Migration.md) for exact keys,
 fixed model ownership, session pooling, index preparation and upgrade errors.
 
 `custom.cacheControl.noCache` is retired; configure `page.noCache` in v6.
+
+### PostgreSQL repository selection
+
+Select repository groups through the application configuration module. The
+following configuration enables every group on native Prisma PostgreSQL. The
+repository, session, and Agenda URLs may point to the same PostgreSQL database.
+
+```ts
+datastores: {
+  postgresql: {
+    url: process.env.PG_APPLICATION_URL,
+    groups: [
+      'cache', 'migration', 'record', 'reference', 'configuration', 'counter',
+      'progress', 'recordMetadata', 'branding', 'identity', 'attachment',
+      'vocabulary', 'harvest', 'siem', 'figshare',
+    ],
+  },
+}
+```
+
+Apply the Prisma schema migrations in order to a fresh PostgreSQL 15 or later
+database.
+
+```sh
+for migration in packages/redbox-prisma-postgres/migrations/*.sql; do
+  psql "$PG_APPLICATION_URL" -v ON_ERROR_STOP=1 -f "$migration" || exit
+done
+```
+
+For an existing deployment, copy its migration history before selecting the
+`migration` group. The selected ledger controls which migrations the portal
+runs. The `record` group selects active records, deleted records and their
+persistent identities together. Record creation generates the public
+`redboxOid` and reserves it in `recordidentity` before writing the active row.
+Both `record.redboxOid` and `deletedrecord.redboxOid` reference that permanent
+identity with restrictive foreign keys. Apply migration 014 to an existing
+PostgreSQL schema during maintenance. It backfills missing identity rows before
+validating the two constraints. The `reference` group covers forms, record
+types, workflows, dashboard types, reports, named queries, themes and workspace
+types. The `configuration` group covers application settings, dashboard
+configuration, translation bundles and entries, and secret coordination leases.
+`record` stores authorization lists and attachment field names as PostgreSQL
+text arrays. Workflow stages and standard `metaMetadata` fields use text
+columns. The record API still returns the nested objects. Migration 015
+backfills the typed columns and keeps extension fields and explicit nulls.
+Migration 016 folds the six legacy authorization columns into the existing
+text arrays before dropping the columns. A populated nested authorization
+list, including an empty one, takes precedence over its legacy counterpart.
+An applicable legacy string becomes a singleton array. The migration rolls
+back if an applicable legacy value cannot be represented as a list of strings.
+The `counter` group covers atomic global counter allocation. The `recordMetadata`
+group includes record and integration audits, schema artifacts, and schema
+references. The `attachment` group includes attachment metadata, journals, and
+access audits. Configure the dedicated GridFS datastore below when GridFS
+stores the attachment bytes.
+
+Apply the migrations before running `npm run persistence:indexes -- --ensure`.
+For an existing deployment, transfer the selected groups' data before switching.
+Preserve record and relationship IDs, the migration ledger, and any explicit
+field-presence information required by the record and Figshare schemas. The SQL
+migrations create the destination schema. The deployment does not copy MongoDB
+data automatically.
+
+### PostgreSQL sessions
+
+Set `REDBOX_SESSION_ADAPTER=postgresql` and `REDBOX_SESSION_POSTGRESQL_URL` for
+the Fastify session store. The configuration file keys are
+`redboxSession.adapter` and `redboxSession.postgresUrl`. Run
+`npm run persistence:indexes -- --ensure` to prepare the session table
+and expiry index before first startup.
+
+The store uses `redbox.session`. Switchovers start with an empty session store
+and users sign in again. Reads enforce expiry and new sessions trigger bounded
+cleanup of expired rows. Idle deployments can periodically delete rows with
+`expires <= now()` to enforce a retention schedule. MongoDB is the default
+session adapter and continues to use `redboxSession.mongoUrl`,
+`mongoOptions` and `dbName`.
+
+### PostgreSQL Agenda
+
+Set `REDBOX_AGENDA_BACKEND=postgresql` and `REDBOX_AGENDA_POSTGRESQL_URL`.
+The configuration file keys are `agendaQueue.options.backend` and
+`agendaQueue.options.postgresUrl`. To run all bundled jobs on PostgreSQL,
+set `agendaQueue.jobs.Figshare-Dispatch.backend` and
+`agendaQueue.jobs.BrandingTypefaceService-ReconcileAssets.backend` to
+`postgresql`. These jobs have explicit MongoDB defaults for deployments
+that use SQS as their default queue. Review any institution-specific job
+overrides as well.
+
+Run `npm run persistence:indexes -- --ensure` before starting workers.
+Agenda uses `public.agenda_jobs` and `public.agenda_jobs_history`.
+Finish or reconcile pending jobs on the existing backend before switching.
+PostgreSQL starts with its own queue and history.
+
+### Dedicated GridFS connection
+
+Set `REDBOX_GRIDFS_MONGODB_URL` or `datastores.gridfs.url` to direct GridFS
+traffic to a dedicated MongoDB database. The setting applies to default GridFS
+disks, legacy record datastreams and legacy branding logos. Explicit GridFS
+disk URLs and datastore selections take precedence for those disks. Before
+switching an existing installation, copy the relevant GridFS `files` and
+`chunks` collections together to preserve file identities.

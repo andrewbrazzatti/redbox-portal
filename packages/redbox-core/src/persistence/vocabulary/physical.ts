@@ -1,4 +1,5 @@
 import { ObjectId } from 'mongodb';
+import type { VocabularyCollection } from './PrismaVocabularyRepositories.js';
 import { vocabularyFields } from './fields.js';
 import { coercePersistenceQueryScalar } from '../scalars.js';
 import { normalizeVocabularyFields } from './validation.js';
@@ -37,7 +38,7 @@ function invalidWrite(patch: boolean, message: string): never {
   throw (patch ? buildInvalidUpdateRecordError : buildInvalidNewRecordError)(message);
 }
 export function prepareVocabulary(
-  collection: string,
+  collection: VocabularyCollection,
   values: VocabularyValues,
   patch: boolean,
   now?: string
@@ -60,7 +61,7 @@ export function prepareVocabulary(
   return result;
 }
 export async function encodeVocabulary(
-  collection: string,
+  collection: VocabularyCollection,
   values: VocabularyValues,
   patch: boolean,
   findEntry: (lookup: EntryLookup) => Promise<EntryRow | null>,
@@ -70,7 +71,7 @@ export async function encodeVocabulary(
   return encodePreparedVocabulary(collection, prepared, patch, findEntry, findBrand);
 }
 export async function encodePreparedVocabulary(
-  collection: string,
+  collection: VocabularyCollection,
   result: VocabularyValues,
   patch: boolean,
   findEntry: (lookup: EntryLookup) => Promise<EntryRow | null>,
@@ -114,7 +115,11 @@ export async function encodePreparedVocabulary(
   }
   return result;
 }
-export function decodeVocabulary<T>(collection: string, row: VocabularyValues | null, model = false): T | null {
+export function decodeVocabulary<T>(
+  collection: VocabularyCollection,
+  row: VocabularyValues | null,
+  model = false
+): T | null {
   if (!row) return null;
   if (!(row._id instanceof ObjectId) && !(model && typeof row._id === 'string'))
     throw new PersistenceError(
@@ -139,7 +144,7 @@ export function decodeVocabulary<T>(collection: string, row: VocabularyValues | 
   return result as T;
 }
 /** Private translation only for the closed V selections constructed by its operations. */
-export function vocabularyCriteria(collection: string, criteria: object): VocabularyValues {
+export function vocabularyCriteria(collection: VocabularyCollection, criteria: object): VocabularyValues {
   const fields = vocabularyFields[collection];
   return Object.fromEntries(
     Object.entries(criteria)
@@ -167,7 +172,10 @@ export function vocabularyCriteria(collection: string, criteria: object): Vocabu
       })
   );
 }
-export function vocabularySort(collection: string, sort: NonNullable<VocabularyPage['sort']>): Record<string, 1 | -1> {
+export function vocabularySort(
+  collection: VocabularyCollection,
+  sort: NonNullable<VocabularyPage['sort']>
+): Record<string, 1 | -1> {
   const terms =
     typeof sort === 'string'
       ? sort.split(',').map(term => {

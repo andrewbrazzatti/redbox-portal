@@ -1,3 +1,6 @@
+import type { PersistenceOwner } from '../owner.js';
+import { requirePersistenceIndex } from '../indexes.js';
+import { postgresqlRepositoryUrl } from '../prisma/postgresqlSelection.js';
 import { PersistenceError } from '../errors.js';
 import { prismaCommand } from '../prisma/documents.js';
 import { prismaModelFilter } from '../prisma/modelFilter.js';
@@ -100,5 +103,18 @@ const preflight = persistenceIndexPreflight({
     reports.find(report => report.name === 'namespace_1_articleId_1')!.duplicateKeyGroups = partial?.groups ?? 0;
   },
 });
-export const inspectFigsharePersistence = preflight.inspect;
-export const ensureFigsharePersistenceIndexes = preflight.ensure;
+async function inspect(app: PersistenceOwner, mode: 'inspect' | 'ensure') {
+  const url = postgresqlRepositoryUrl(app, 'figshare');
+  if (!url) return preflight[mode](app);
+  const { inspectPostgresqlModelIndexes } = await import('../prisma/postgresqlIndexes.js');
+  const reports = await inspectPostgresqlModelIndexes(
+    app,
+    url,
+    ['figsharesync'].map(collection => ({ collection })),
+    figshareIndexes.filter(index => index.unique)
+  );
+  if (mode === 'ensure') reports.forEach(requirePersistenceIndex);
+  return reports;
+}
+export const inspectFigsharePersistence = (app: PersistenceOwner) => inspect(app, 'inspect');
+export const ensureFigsharePersistenceIndexes = (app: PersistenceOwner) => inspect(app, 'ensure');

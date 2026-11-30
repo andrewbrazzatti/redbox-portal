@@ -149,6 +149,11 @@ export async function mongoDatabase(app: PersistenceOwner, name: string): Promis
   });
 }
 
+/** Native binary storage can be hosted on a separate MongoDB server. */
+export function mongoGridFSDatabase(app: PersistenceOwner, legacyDatastore: string): Promise<Db> {
+  return mongoDatabase(app, app.config.datastores?.gridfs ? 'gridfs' : legacyDatastore);
+}
+
 /** Internal native session owner. The session URL keeps its existing configuration key. */
 export async function mongoSessionDatabase(app: PersistenceOwner, config: Record<string, unknown>): Promise<Db> {
   return mongoResourceDatabase(app, 'sessions', config);

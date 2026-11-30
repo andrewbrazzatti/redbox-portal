@@ -35,10 +35,8 @@ const auditFields = {
     createdAt: { type: 'string' },
     updatedAt: { type: 'string' },
   },
-};
+} as const;
 /** Declared scalar types used by audit write normalization. */
-export function storageAuditFields(
-  collection: 'recordaudit' | 'integrationaudit'
-): Readonly<Record<string, { readonly type: string }>> {
+export function storageAuditFields<T extends keyof typeof auditFields>(collection: T): (typeof auditFields)[T] {
   return auditFields[collection];
 }

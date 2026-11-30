@@ -44,6 +44,7 @@ import { agendaQueueDefaultJobs } from '../config/agendaQueueJobs.js';
 import {
   deploymentDefaults,
   deploymentSchema,
+  deploymentSessionInput,
   deploymentEnvironmentInputs,
   deploymentCommandLineInputs,
 } from './deployment.js';
@@ -197,7 +198,7 @@ const sessionSchema = deploymentSchema.shape.redboxSession.unwrap();
 /** Per-layer structural checks. Stored DSLs also pass their domain's awaited readiness validation. */
 export const portalSchema = deploymentSchema
   .extend({
-    redboxSession: z.object(sessionSchema.shape).partial().strict(),
+    redboxSession: deploymentSessionInput,
     auth: authBootstrap,
     logging: z.object({ level: z.enum(['trace', 'debug', 'info', 'warn', 'error', 'fatal', 'silent']) }).strict(),
     page: z.object({ landingPath: z.string().regex(/^\/(?!\/)/), noCache: strings }).strict(),

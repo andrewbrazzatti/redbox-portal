@@ -16,12 +16,40 @@ import {
   MongoAggOperator as Op,
 } from '@prisma/orm-mongo/query-ast';
 import { recordFields } from '../prisma/storage-contract.js';
+import { postgresqlRepositoryUrl } from '../prisma/postgresqlSelection.js';
 
 const counterFields = {
   name: { type: 'string' },
   branding: { type: 'id' },
   value: { type: 'number' },
 };
+
+function projectPostgresqlRecord(record: DefinitionValues, select: readonly string[]): DefinitionValues {
+  const project = (value: unknown, paths: string[][]): unknown => {
+    if (paths.some(path => path.length === 0)) return value;
+    if (Array.isArray(value))
+      return value.filter(item => item && typeof item === 'object').map(item => project(item, paths));
+    if (!value || typeof value !== 'object') return undefined;
+    const groups = Object.groupBy(paths, path => path[0]);
+    return Object.fromEntries(
+      Object.entries(groups).flatMap(([field, group]) => {
+        if (!Object.hasOwn(value, field)) return [];
+        const nested = project(
+          Reflect.get(value, field),
+          group!.map(path => path.slice(1))
+        );
+        return nested === undefined ? [] : [[field, nested]];
+      })
+    );
+  };
+  return {
+    ...(project(
+      record,
+      select.map(field => field.split('.'))
+    ) as DefinitionValues),
+    _id: record._id,
+  };
+}
 
 /** Counter retains the Waterline model dialect; Record retains its native Mongo dialect. */
 function counterCriteria(criteria: DefinitionValues): DefinitionValues {
@@ -97,6 +125,22 @@ export async function executeStorageQuery(
           'named-query-compatibility',
           'Declare record extension fields before querying them.'
         );
+    if (postgresqlRepositoryUrl(app, 'record')) {
+      const sql = await (await import('./postgresqlRecords.js')).postgresqlRecords(app);
+      return persistenceOperation(app, async () => {
+        const total = count ? await sql!.active.count(where) : 0;
+        const rows =
+          count && !total
+            ? []
+            : await sql!.active.list<DefinitionValues>(where, {
+                sort,
+                skip: request.start,
+                limit: request.rows,
+                snapshot: true,
+              });
+        return { total, records: rows.map(row => projectPostgresqlRecord(row, request.select ?? fields)) };
+      });
+    }
     const client = await prismaDatabase(app, 'redboxStorage');
     return persistenceOperation(app, async () => {
       const runtime = await client.runtime();
@@ -134,6 +178,22 @@ export async function executeStorageQuery(
   const counterSort = Object.fromEntries(
     Object.entries(sort).map(([field, order]) => [field === 'id' ? '_id' : field, order])
   );
+  const counterUrl = postgresqlRepositoryUrl(app, 'counter');
+  if (counterUrl) {
+    return persistenceOperation(app, async () => {
+      const { postgresqlCounterDocuments } = await import('./PostgresqlCounterRepository.js');
+      const { postgresqlPrismaDatabase } = await import('../postgresqlRuntime.js');
+      const counter = postgresqlCounterDocuments(await postgresqlPrismaDatabase(app, counterUrl));
+      const total = count ? await counter.count('counter', counterWhere) : 0;
+      const rows = await counter.listPage('counter', counterWhere, {
+        sort: counterSort,
+        ...(count && request.start ? { start: request.start } : {}),
+        ...(count && request.rows ? { rows: request.rows } : {}),
+      });
+      const records = rows.map(({ _id, ...row }) => ({ ...row, id: _id }));
+      return { total, records: projectNamedQueryRecords(records, request.select) };
+    });
+  }
   const client = await prismaDatabase(app, 'mongodb');
   return persistenceOperation(app, async () => {
     let query = client.orm.counter.where(prismaModelFilter(counterWhere));

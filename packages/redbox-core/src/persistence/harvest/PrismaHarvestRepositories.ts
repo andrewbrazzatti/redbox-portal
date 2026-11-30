@@ -3,8 +3,9 @@ import { coercePersistenceScalar, persistenceQueryFields, persistenceStringBound
 import { legacyModelPage } from '../pagination.js';
 import type { CorePrismaClient } from '../prisma/client.js';
 import { prismaModelValues } from '../prisma/modelValues.js';
-import { prismaModelFilter } from '../prisma/modelFilter.js';
-import { prismaCommand } from '../prisma/documents.js';
+import { mongoRepositoryDocuments } from '../prisma/mongoRepositoryDocuments.js';
+import type { PostgresqlDocumentPage } from '../prisma/postgresqlDocuments.js';
+import type { HarvestCollection } from './physical.js';
 import { prismaHarvestCounters } from './PrismaHarvestCounters.js';
 import type {
   HarvestRepositories,
@@ -15,108 +16,107 @@ import type {
 } from './HarvestRepositories.js';
 import { encodeHarvest, harvestId as id, harvestOperation } from './physical.js';
 
+type Values = Record<string, unknown>;
+type Counters = Pick<HarvestRepositories['runs'], 'completeChunkCounters' | 'incrementDuplicateChunks'>;
+interface HarvestDocuments {
+  create(collection: HarvestCollection, values: Values): Promise<Values>;
+  find(collection: HarvestCollection, where: Values): Promise<Values | null>;
+  list(collection: HarvestCollection, where: Values, page?: PostgresqlDocumentPage): Promise<Values[]>;
+  update(collection: HarvestCollection, where: Values, values: Values): Promise<Values | null>;
+  count(collection: HarvestCollection, where: Values): Promise<number>;
+  delete(collection: HarvestCollection, where: Values, many: boolean): Promise<unknown>;
+  appendEvents(values: Values[]): Promise<void>;
+}
+
 export function prismaHarvestRepositories(client: CorePrismaClient): HarvestRepositories {
-  const runs = client.orm.harvestrun,
-    chunks = client.orm.harvestrunchunk,
-    events = client.orm.harvestrecordevent;
-  const runFilter = (filter: HarvestRunFilter): Record<string, unknown> => {
+  return harvestRepositories(
+    {
+      ...mongoRepositoryDocuments(client),
+      async appendEvents(values) {
+        await client.orm.harvestrecordevent.createAll(values.map(prismaModelValues)).toArray();
+      },
+    },
+    prismaHarvestCounters(client)
+  );
+}
+
+export function harvestRepositories(documents: HarvestDocuments, counters: Counters): HarvestRepositories {
+  const runs = 'harvestrun';
+  const chunks = 'harvestrunchunk';
+  const events = 'harvestrecordevent';
+  const runFilter = (filter: HarvestRunFilter): Values => {
     const { startedAt, ...dimensions } = filter;
     return {
       ...persistenceQueryFields(dimensions),
       ...(startedAt === undefined ? {} : { startedAt: persistenceStringBounds(startedAt) }),
     };
   };
-  const counters = prismaHarvestCounters(client);
   return {
     runs: {
       findRun: lookup =>
         harvestOperation(async () => {
           const { id: identity, ...dimensions } = lookup;
           return prismaModelRow<HarvestRunRow>(
-            await runs
-              .where(
-                prismaModelFilter({
-                  ...persistenceQueryFields(dimensions),
-                  ...(identity === undefined ? {} : { _id: id(identity) }),
-                })
-              )
-              .first()
+            await documents.find(runs, {
+              ...persistenceQueryFields(dimensions),
+              ...(identity === undefined ? {} : { _id: id(identity) }),
+            })
           );
         }),
       createRun: values =>
-        harvestOperation(async () => {
-          return prismaModelRow<HarvestRunRow>(
-            await runs.create(prismaModelValues(encodeHarvest('harvestrun', values)))
-          )!;
-        }),
+        harvestOperation(async () =>
+          prismaModelRow<HarvestRunRow>(await documents.create(runs, encodeHarvest(runs, values)))!
+        ),
       listRuns: (filter, skip, limit) =>
         harvestOperation(async () => {
           const page = legacyModelPage(skip, limit);
-          const where = runFilter(filter);
           if (page.limit === 0) return [];
-          let cursor = runs.where(prismaModelFilter(where)).orderBy({ startedAt: -1 }).offset(page.skip);
-          if (page.limit !== undefined) cursor = cursor.limit(page.limit);
-          return (await cursor.all().toArray()).map(row => prismaModelRow<HarvestRunRow>(row)!);
+          const rows = await documents.list(runs, runFilter(filter), {
+            sort: { startedAt: -1 },
+            start: page.skip,
+            rows: page.limit,
+          });
+          return rows.map(row => prismaModelRow<HarvestRunRow>(row)!);
         }),
-      countRuns: filter =>
-        harvestOperation(
-          async () =>
-            (
-              await prismaCommand<{ total: number } | undefined>(
-                client,
-                client.query
-                  .from('harvestrun')
-                  .match(prismaModelFilter(runFilter(filter)))
-                  .count('total')
-                  .build()
-              )
-            )?.total ?? 0
-        ),
+      countRuns: filter => harvestOperation(() => documents.count(runs, runFilter(filter))),
       completeChunkCounters: (...args) => harvestOperation(() => counters.completeChunkCounters(...args)),
       incrementDuplicateChunks: (...args) => harvestOperation(() => counters.incrementDuplicateChunks(...args)),
       removeRun: identity =>
         harvestOperation(async () => {
-          await runs.where({ _id: id(identity).toHexString() }).delete();
+          await documents.delete(runs, { _id: id(identity) }, false);
         }),
     },
     chunks: {
       findAttempts: (runId, contentHash) =>
-        harvestOperation(async () =>
-          (
-            await chunks
-              .where(prismaModelFilter(persistenceQueryFields({ runId, contentHash })))
-              .orderBy({ attempt: -1 })
-              .all()
-              .toArray()
-          ).map(row => prismaModelRow<HarvestChunkRow>(row)!)
-        ),
+        harvestOperation(async () => {
+          const rows = await documents.list(chunks, persistenceQueryFields({ runId, contentHash }), {
+            sort: { attempt: -1 },
+          });
+          return rows.map(row => prismaModelRow<HarvestChunkRow>(row)!);
+        }),
       listForRun: (runId, brandId, limit) =>
         harvestOperation(async () => {
           const page = legacyModelPage(0, limit);
           if (page.limit === 0) return [];
-          let cursor = chunks
-            .where(prismaModelFilter(persistenceQueryFields({ runId, brandId })))
-            .orderBy({ submittedAt: 1 });
-          if (page.limit !== undefined) cursor = cursor.limit(page.limit);
-          return (await cursor.all().toArray()).map(row => prismaModelRow<HarvestChunkRow>(row)!);
+          const rows = await documents.list(chunks, persistenceQueryFields({ runId, brandId }), {
+            sort: { submittedAt: 1 },
+            rows: page.limit,
+          });
+          return rows.map(row => prismaModelRow<HarvestChunkRow>(row)!);
         }),
       createAttempt: values =>
-        harvestOperation(async () => {
-          return prismaModelRow<HarvestChunkRow>(
-            await chunks.create(prismaModelValues(encodeHarvest('harvestrunchunk', values)))
-          )!;
-        }),
+        harvestOperation(async () =>
+          prismaModelRow<HarvestChunkRow>(await documents.create(chunks, encodeHarvest(chunks, values)))!
+        ),
       reviseAttempt: (identity, values) =>
         harvestOperation(async () =>
           prismaModelRow<HarvestChunkRow>(
-            await chunks
-              .where({ _id: id(identity).toHexString() })
-              .update(prismaModelValues(encodeHarvest('harvestrunchunk', values, true)))
+            await documents.update(chunks, { _id: id(identity) }, encodeHarvest(chunks, values, true))
           )
         ),
       removeForRun: runId =>
         harvestOperation(async () => {
-          await chunks.where(prismaModelFilter(persistenceQueryFields({ runId }))).deleteAndCount();
+          await documents.delete(chunks, persistenceQueryFields({ runId }), true);
         }),
     },
     events: {
@@ -124,58 +124,40 @@ export function prismaHarvestRepositories(client: CorePrismaClient): HarvestRepo
         harvestOperation(async () => {
           if (values.length) {
             const now = new Date().toISOString();
-            await events
-              .createAll(values.map(value => prismaModelValues(encodeHarvest('harvestrecordevent', value, false, now))))
-              .toArray();
+            await documents.appendEvents(values.map(value => encodeHarvest(events, value, false, now)));
           }
         }),
       listCheckpointed: (runId, brandId, chunkIds) =>
-        harvestOperation(async () =>
-          (
-            await events
-              .where(
-                prismaModelFilter({
-                  ...persistenceQueryFields({ runId, brandId }),
-                  chunkId: {
-                    $in: chunkIds
-                      .filter(value => value !== undefined)
-                      .map(value => coercePersistenceScalar(value, 'string')),
-                  },
-                })
-              )
-              .orderBy({ createdAt: 1 })
-              .all()
-              .toArray()
-          ).map(row => prismaModelRow<HarvestEventRow>(row)!)
-        ),
+        harvestOperation(async () => {
+          const rows = await documents.list(
+            events,
+            {
+              ...persistenceQueryFields({ runId, brandId }),
+              chunkId: {
+                $in: chunkIds
+                  .filter(value => value !== undefined)
+                  .map(value => coercePersistenceScalar(value, 'string')),
+              },
+            },
+            { sort: { createdAt: 1 } }
+          );
+          return rows.map(row => prismaModelRow<HarvestEventRow>(row)!);
+        }),
       listEvents: (filter, skip, limit, ascending = false) =>
         harvestOperation(async () => {
           const page = legacyModelPage(skip, limit);
           if (page.limit === 0) return [];
-          let cursor = events
-            .where(prismaModelFilter(persistenceQueryFields(filter)))
-            .orderBy({ createdAt: ascending ? 1 : -1 })
-            .offset(page.skip);
-          if (page.limit !== undefined) cursor = cursor.limit(page.limit);
-          return (await cursor.all().toArray()).map(row => prismaModelRow<HarvestEventRow>(row)!);
+          const rows = await documents.list(events, persistenceQueryFields(filter), {
+            sort: { createdAt: ascending ? 1 : -1 },
+            start: page.skip,
+            rows: page.limit,
+          });
+          return rows.map(row => prismaModelRow<HarvestEventRow>(row)!);
         }),
-      countEvents: filter =>
-        harvestOperation(
-          async () =>
-            (
-              await prismaCommand<{ total: number } | undefined>(
-                client,
-                client.query
-                  .from('harvestrecordevent')
-                  .match(prismaModelFilter(persistenceQueryFields(filter)))
-                  .count('total')
-                  .build()
-              )
-            )?.total ?? 0
-        ),
+      countEvents: filter => harvestOperation(() => documents.count(events, persistenceQueryFields(filter))),
       removeForRun: runId =>
         harvestOperation(async () => {
-          await events.where(prismaModelFilter(persistenceQueryFields({ runId }))).deleteAndCount();
+          await documents.delete(events, persistenceQueryFields({ runId }), true);
         }),
     },
   };

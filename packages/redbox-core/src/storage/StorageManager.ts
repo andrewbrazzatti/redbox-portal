@@ -277,8 +277,9 @@ export namespace Services {
           return new this._S3Driver(opts);
         }
         case 'gridfs': {
+          const datastore = this.normalizeGridFSString(diskConf.config.datastore, '');
           return new this._GridFSDriver({
-            datastore: this.normalizeGridFSString(diskConf.config.datastore, 'mongodb'),
+            ...(datastore ? { datastore } : {}),
             url: this.normalizeGridFSString(diskConf.config.url, ''),
             databaseName: this.normalizeGridFSString(diskConf.config.databaseName, ''),
             bucketName: this.normalizeGridFSString(diskConf.config.bucketName, 'fs'),

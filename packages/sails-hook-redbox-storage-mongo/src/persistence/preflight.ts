@@ -5,6 +5,9 @@ import {
   ensurePersistenceIndex,
   requirePersistenceIndex,
   PersistenceError,
+  inspectPostgresqlRecords,
+  inspectPostgresqlRecordMetadata,
+  postgresqlRepositoryUrl,
 } from '@researchdatabox/redbox-core/extensions/storage';
 import type { PersistenceIndex, PersistenceIndexInspection } from '@researchdatabox/redbox-core/extensions/storage';
 import {
@@ -46,18 +49,17 @@ export const prismaStagedStorageIndexes: readonly PersistenceIndex[] = [
 ];
 export async function inspectPrismaStagedStorage(app: PersistenceOwner): Promise<PersistenceIndexInspection[]> {
   try {
+    const postgresRecords = postgresqlRepositoryUrl(app, 'record');
+    const postgresMetadata = postgresqlRepositoryUrl(app, 'recordMetadata');
+    const postgres = [...(await inspectPostgresqlRecords(app)), ...(await inspectPostgresqlRecordMetadata(app))];
+    if (postgresRecords && postgresMetadata) return postgres;
     const db = await mongoDatabase(app, 'redboxStorage');
     const build = await db.command({ buildInfo: 1 });
     if (Number.parseInt(build.version, 10) < 8)
       throw new PersistenceError('server-version', 'Storage requires the qualified MongoDB 8+ runtime.');
     for (const name of [
-      'record',
-      'deletedrecord',
-      'recordidentity',
-      'recordschemaartifact',
-      'recordschemareference',
-      'recordaudit',
-      'integrationaudit',
+      ...(postgresRecords ? [] : ['record', 'deletedrecord', 'recordidentity']),
+      ...(postgresMetadata ? [] : ['recordschemaartifact', 'recordschemareference', 'recordaudit', 'integrationaudit']),
     ]) {
       const info = (await persistenceCollections(app, 'redboxStorage')).find(row => row.name === name);
       if ((info?.options?.collation?.locale ?? 'simple') !== 'simple')
@@ -66,13 +68,17 @@ export async function inspectPrismaStagedStorage(app: PersistenceOwner): Promise
           'Storage collections require simple collation. Review the stored data and migrate institution extensions before startup; qualify the institution mapping before selection.'
         );
     }
-    const reports = await Promise.all(storageIndexes(app).map(index => inspectPersistenceIndex(app, index)));
+    const reports = [
+      ...(await Promise.all(storageIndexes(app).map(index => inspectPersistenceIndex(app, index)))),
+      ...postgres,
+    ];
     // Keep the existing native schema readiness contract, including
     // persistent options outside the foundation's common descriptor subset.
     for (const [collection, required] of [
       ['recordschemaartifact', RECORD_SCHEMA_ARTIFACT_INDEXES],
       ['recordschemareference', RECORD_SCHEMA_REFERENCE_INDEXES],
     ] as const) {
+      if (postgresMetadata) break;
       if (!(await persistenceCollections(app, 'redboxStorage')).some(row => row.name === collection)) continue;
       const existing = await persistenceCollectionIndexes(app, 'redboxStorage', collection);
       for (const index of required) {
@@ -104,6 +110,8 @@ export async function ensurePrismaStagedStorageIndexes(app: PersistenceOwner): P
 
 /** Effective configured native indexes for explicit maintenance and readiness. @internal */
 export function storageIndexes(app: PersistenceOwner): readonly PersistenceIndex[] {
+  const metadataIndexes = postgresqlRepositoryUrl(app, 'recordMetadata') ? [] : prismaStagedStorageIndexes;
+  if (postgresqlRepositoryUrl(app, 'record')) return metadataIndexes;
   const config = (app.config.storage as { mongodb?: typeof storage.mongodb })?.mongodb ?? storage.mongodb;
   const groups: [string, import('mongodb').IndexDescription[]][] = [
     ['record', config.indices ?? []],
@@ -123,7 +131,7 @@ export function storageIndexes(app: PersistenceOwner): readonly PersistenceIndex
     ],
   ];
   return [
-    ...prismaStagedStorageIndexes,
+    ...metadataIndexes,
     ...groups.flatMap(([collection, indexes]) =>
       indexes.map(index => ({
         datastore: 'redboxStorage' as const,

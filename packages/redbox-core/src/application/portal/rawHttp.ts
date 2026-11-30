@@ -50,7 +50,7 @@ export class PortalRawHttp implements ApplicationModule {
       this.logos = new Logos.BrandingLogo({
         repository: getBrandingRepository(owner),
         disk: () => data.disks.get().primaryDisk(),
-        legacyDatabase: () => persistence.mongoDatabase(owner, 'mongodb'),
+        legacyDatabase: () => persistence.mongoGridFSDatabase(owner, 'mongodb'),
         sanitize: (...args) => data.reference.sanitizer.get().sanitize(...args),
         config: config.branding,
         log: this.portal.log,

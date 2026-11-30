@@ -3,6 +3,7 @@ import { normalizeMetadataRow, optionalIdentifier, normalizeAccessEvent, optiona
 import { createHash, randomUUID } from 'node:crypto';
 import type { Document } from 'mongodb';
 import type { CorePrismaClient } from '../prisma/client.js';
+import type { PostgresqlDocumentPage } from '../prisma/postgresqlDocuments.js';
 import { prismaModelValues } from '../prisma/modelValues.js';
 import { prismaModelFilter } from '../prisma/modelFilter.js';
 import { attachmentObjectId, encodeAttachment, encodeAttachmentAudit } from './attachmentPhysical.js';
@@ -22,23 +23,53 @@ export interface AttachmentAuditInput {
   emitAccessEvent?(event: AttachmentAccessAuditInput & { brandId?: string }): Promise<unknown>;
   retainFollowup?(work: Promise<void>): Promise<void>;
 }
+export interface AttachmentDocuments {
+  list(collection: 'attachmentmetadata', criteria: Document, page?: PostgresqlDocumentPage): Promise<Document[]>;
+  find(collection: 'attachmentmetadata', criteria: Document): Promise<Document | null>;
+  create(collection: 'attachmentmetadata' | 'attachmentaccessaudit', data: Document): Promise<Document>;
+  update(collection: 'attachmentmetadata', criteria: Document, data: Document): Promise<Document | null>;
+  updateAll(collection: 'attachmentmetadata', criteria: Document, data: Document): Promise<unknown>;
+  delete(collection: 'attachmentmetadata', criteria: Document, many: false): Promise<unknown>;
+}
+function mongoAttachmentDocuments(client: CorePrismaClient): AttachmentDocuments {
+  const model = client.orm.attachmentmetadata;
+  return {
+    async list(_collection, criteria, page = {}) {
+      let query = model.where(prismaModelFilter(criteria));
+      if (page.sort && Object.keys(page.sort).length) query = query.orderBy(page.sort);
+      if (page.rows !== undefined) query = query.limit(page.rows);
+      return query.all().toArray();
+    },
+    find: (_collection, criteria) => model.where(prismaModelFilter(criteria)).first(),
+    create: (collection, data) =>
+      collection === 'attachmentmetadata'
+        ? model.create(prismaModelValues(data))
+        : client.orm.attachmentaccessaudit.create(prismaModelValues(data)),
+    update: (_collection, criteria, data) => model.where(prismaModelFilter(criteria)).update(prismaModelValues(data)),
+    updateAll: (_collection, criteria, data) => model.where(criteria).updateAndCount(data),
+    delete: (_collection, criteria) => model.where(criteria).delete(),
+  };
+}
 export namespace Services {
   const STAGING_COORDINATOR_OID = '__global_attachment_staging__';
   const STAGING_COORDINATOR_LEASE_MS = 5 * 60 * 1000;
   export class PrismaAttachmentRepository {
+    private readonly documents: AttachmentDocuments;
     constructor(
-      private readonly client: CorePrismaClient,
+      client: CorePrismaClient | AttachmentDocuments,
       private readonly audit: AttachmentAuditInput
-    ) {}
+    ) {
+      this.documents = 'orm' in client ? mongoAttachmentDocuments(client) : client;
+    }
     public async rebindOid(fromOid: string, toOid: string): Promise<void> {
       const from = String(fromOid ?? '').trim(),
         to = String(toOid ?? '').trim();
       if (!from || !to || from === to) return;
-      // updateAndCount dispatches one conditional multi-update; duplicate keys may
-      // retain earlier row writes exactly as the Waterline operation does.
-      await this.client.orm.attachmentmetadata
-        .where({ oid: from })
-        .updateAndCount({ oid: to, updatedAt: new Date().toISOString() });
+      await this.documents.updateAll(
+        'attachmentmetadata',
+        { oid: from },
+        { oid: to, updatedAt: new Date().toISOString() }
+      );
     }
     private decode(row: Document | null): AttachmentMetadataAttributes | null {
       return prismaModelRow<AttachmentMetadataAttributes>(row);
@@ -48,28 +79,21 @@ export namespace Services {
       order: Record<string, 1 | -1> = {},
       limit?: number
     ): Promise<AttachmentMetadataAttributes[]> {
-      let query = this.client.orm.attachmentmetadata.where(prismaModelFilter(criteria));
-      if (Object.keys(order).length) query = query.orderBy(order);
-      if (limit !== undefined) query = query.limit(limit);
-      return (await query.all().toArray()).map(row => this.decode(row)!);
-    }
-    private async readMetadata(criteria: Document): Promise<AttachmentMetadataAttributes | null> {
-      return this.decode(await this.client.orm.attachmentmetadata.where(prismaModelFilter(criteria)).first());
-    }
-    private async insertMetadata(values: object): Promise<AttachmentMetadataAttributes> {
-      return this.decode(
-        await this.client.orm.attachmentmetadata.create(prismaModelValues(encodeAttachment(values, false)))
-      )!;
-    }
-    private async patchMetadata(criteria: Document, values: object): Promise<AttachmentMetadataAttributes | null> {
-      return this.decode(
-        await this.client.orm.attachmentmetadata
-          .where(prismaModelFilter(criteria))
-          .update(prismaModelValues(encodeAttachment(values, true)))
+      return (await this.documents.list('attachmentmetadata', criteria, { sort: order, rows: limit })).map(row =>
+        this.decode(row)!
       );
     }
+    private async readMetadata(criteria: Document): Promise<AttachmentMetadataAttributes | null> {
+      return this.decode(await this.documents.find('attachmentmetadata', criteria));
+    }
+    private async insertMetadata(values: object): Promise<AttachmentMetadataAttributes> {
+      return this.decode(await this.documents.create('attachmentmetadata', encodeAttachment(values, false)))!;
+    }
+    private async patchMetadata(criteria: Document, values: object): Promise<AttachmentMetadataAttributes | null> {
+      return this.decode(await this.documents.update('attachmentmetadata', criteria, encodeAttachment(values, true)));
+    }
     private async appendAccessAudit(values: object): Promise<void> {
-      await this.client.orm.attachmentaccessaudit.create(prismaModelValues(encodeAttachmentAudit(values)));
+      await this.documents.create('attachmentaccessaudit', encodeAttachmentAudit(values));
     }
     private readonly logHeader = 'AttachmentMetadataService::';
 
@@ -633,7 +657,7 @@ export namespace Services {
       if (!normalizedStorageKey) {
         return;
       }
-      await this.client.orm.attachmentmetadata.where({ storageKey: normalizedStorageKey }).delete();
+      await this.documents.delete('attachmentmetadata', { storageKey: normalizedStorageKey }, false);
     }
 
     public async recordAccess(event: AttachmentAccessEvent): Promise<void> {

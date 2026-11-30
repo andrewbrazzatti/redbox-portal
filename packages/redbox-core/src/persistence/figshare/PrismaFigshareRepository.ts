@@ -1,6 +1,7 @@
 import type { CorePrismaClient } from '../prisma/client.js';
 import { prismaCommand } from '../prisma/documents.js';
 import { prismaModelValues } from '../prisma/modelValues.js';
+import type { PostgresqlDocumentPage } from '../prisma/postgresqlDocuments.js';
 import { prismaModelFilter } from '../prisma/modelFilter.js';
 import { MongoAggFieldRef as Ref, MongoAggLiteral as Lit, MongoAggOperator as Op } from '@prisma/orm-mongo/query-ast';
 
@@ -22,8 +23,84 @@ const emptyWork = (): FigshareWork => ({
   policies: [],
   requestedBy: '',
 });
-/** All compound mutations use revision CAS; workers additionally match an unexpired owner. */
+type Values = Record<string, unknown>;
+interface FigshareDocuments {
+  initialise(oid: string, initial: FigshareSyncModel): Promise<unknown>;
+  get(oid: string): Promise<FigshareSyncModel | null>;
+  replace(where: Values, state: FigshareSyncModel): Promise<unknown>;
+  update(where: Values, values: Partial<FigshareSyncModel>): Promise<Values | null>;
+  list(
+    where: Values,
+    page?: Omit<PostgresqlDocumentPage, 'select'> & { select?: readonly ('oid' | 'brandId')[] }
+  ): Promise<Values[]>;
+}
 export function prismaFigshareRepository(client: CorePrismaClient): FigshareSyncRepository {
+  const model = client.orm.figsharesync;
+  return figshareRepository({
+    initialise: (oid, initial) =>
+      model.where({ oid }).upsert({
+        create: { ...prismaModelValues({ ...initial }), revision: initial.revision },
+        update: {},
+      }),
+    async get(oid) {
+      const row = await prismaCommand<{ state: unknown } | undefined>(
+        client,
+        client.query
+          .from('figsharesync')
+          .match(f => f.oid.eq(oid))
+          .limit(1)
+          .project(() => ({
+            state: {
+              node: Op.of('$unsetField', { field: Lit.of('_id'), input: Ref.of('$ROOT') }),
+              _field: { codecId: 'mongo/json@1', nullable: false },
+            },
+          }))
+          .build()
+      );
+      return row ? (row.state as FigshareSyncModel) : null;
+    },
+    replace: (where, state) =>
+      prismaCommand<Record<string, unknown> | null>(
+        client,
+        client.query
+          .from('figsharesync')
+          .match(prismaModelFilter(where))
+          .findOneAndUpdate(f => [
+            f.stage.replaceRoot(
+              Op.of('$setField', { field: Lit.of('_id'), input: Lit.of(state), value: Ref.of('_id') })
+            ),
+          ])
+      ),
+    update: (where, values) =>
+      model.where(prismaModelFilter(where)).update(f => [
+        ...Object.entries(values).map(([field, value]) => {
+          switch (field) {
+            case 'leaseOwner':
+              return f.leaseOwner.set(value as string | null);
+            case 'leaseUntil':
+              return f.leaseUntil.set(value as number);
+            case 'status':
+              return f.status.set(value as string);
+            case 'dispatchUntil':
+              return f.dispatchUntil.set(value as number);
+            default:
+              throw new PersistenceError('invalid-figshare', 'Unsupported Figshare lease update.');
+          }
+        }),
+        f.revision.inc(1),
+      ]),
+    async list(where, page = {}) {
+      let query = model.where(prismaModelFilter(where));
+      if (page.sort) query = query.orderBy(page.sort);
+      if (page.rows) query = query.limit(page.rows);
+      if (page.select?.length) query = query.select(...page.select);
+      return query.all().toArray();
+    },
+  });
+}
+
+/** All compound mutations use revision CAS; workers additionally match an unexpired owner. */
+export function figshareRepository(documents: FigshareDocuments): FigshareSyncRepository {
   const operation = async <T>(operation: () => Promise<T>): Promise<T> => {
     try {
       return await operation();
@@ -120,11 +197,7 @@ export function prismaFigshareRepository(client: CorePrismaClient): FigshareSync
       };
       validateState(initial);
       try {
-        await operation(() =>
-          client.orm.figsharesync
-            .where({ oid })
-            .upsert({ create: { ...prismaModelValues({ ...initial }), revision: initial.revision }, update: {} })
-        );
+        await operation(() => documents.initialise(oid, initial));
       } catch (e) {
         if (!(e instanceof Error && 'code' in e && (e.code === 11000 || e.code === 'E_UNIQUE'))) throw e;
       }
@@ -134,27 +207,9 @@ export function prismaFigshareRepository(client: CorePrismaClient): FigshareSync
     },
     async get(oid: string): Promise<FigshareSyncModel | null> {
       identity(oid);
-      // Whole-state CAS needs the physical field presence; an ORM read would turn
-      // absent optional fields into null and a replacement would store those nulls.
-      const row = await operation(() =>
-        prismaCommand<{ state: unknown } | undefined>(
-          client,
-          client.query
-            .from('figsharesync')
-            .match(f => f.oid.eq(oid))
-            .limit(1)
-            .project(() => ({
-              state: {
-                node: Op.of('$unsetField', { field: Lit.of('_id'), input: Ref.of('$ROOT') }),
-                _field: { codecId: 'mongo/json@1', nullable: false },
-              },
-            }))
-            .build()
-        )
-      );
-      if (!row) return null;
-      validateState(row.state as FigshareSyncModel);
-      return row.state as FigshareSyncModel;
+      const state = await operation(() => documents.get(oid));
+      if (state) validateState(state);
+      return state;
     },
     async change(oid: string, fn: (state: FigshareSyncModel) => void, owner?: string): Promise<FigshareSyncModel> {
       if (owner !== undefined) identity(owner);
@@ -177,22 +232,8 @@ export function prismaFigshareRepository(client: CorePrismaClient): FigshareSync
           filter.leaseOwner = owner;
           filter.leaseUntil = { $gt: Date.now() };
         }
-        // A typed replacement stage preserves _id and exact field absence. Model patches
-        // alone cannot represent whole-state replacement (including deleted optional keys).
         validateState(state);
-        const result = await operation(() =>
-          prismaCommand<Record<string, unknown> | null>(
-            client,
-            client.query
-              .from('figsharesync')
-              .match(prismaModelFilter(filter))
-              .findOneAndUpdate(f => [
-                f.stage.replaceRoot(
-                  Op.of('$setField', { field: Lit.of('_id'), input: Lit.of(state), value: Ref.of('_id') })
-                ),
-              ])
-          )
-        );
+        const result = await operation(() => documents.replace(filter, state));
         if (result) return state;
       }
       throw new Error('Figshare state contention; retry the operation');
@@ -237,14 +278,14 @@ export function prismaFigshareRepository(client: CorePrismaClient): FigshareSync
       duration(leaseMs);
       const now = Date.now();
       const row = await operation(() =>
-        client.orm.figsharesync
-          .where(prismaModelFilter({ oid, brandId, leaseUntil: { $lte: now }, nextActionAt: { $ne: null, $lte: now } }))
-          .update(f => [
-            f.leaseOwner.set(owner),
-            f.leaseUntil.set(now + leaseMs),
-            f.status.set('running'),
-            f.revision.inc(1),
-          ])
+        documents.update(
+          { oid, brandId, leaseUntil: { $lte: now }, nextActionAt: { $ne: null, $lte: now } },
+          {
+            leaseOwner: owner,
+            leaseUntil: now + leaseMs,
+            status: 'running',
+          }
+        )
       );
       if (!row) return null;
       const { _id, ...state } = row;
@@ -256,61 +297,51 @@ export function prismaFigshareRepository(client: CorePrismaClient): FigshareSync
       identity(owner);
       duration(leaseMs);
       const result = await operation(() =>
-        client.orm.figsharesync
-          .where(prismaModelFilter({ oid, leaseOwner: owner, leaseUntil: { $gt: Date.now() } }))
-          .update(f => [f.leaseUntil.set(Date.now() + leaseMs), f.revision.inc(1)])
+        documents.update(
+          { oid, leaseOwner: owner, leaseUntil: { $gt: Date.now() } },
+          { leaseUntil: Date.now() + leaseMs }
+        )
       );
       if (!result) throw new FigshareLeaseLost();
     },
     async assertOwner(oid: string, owner: string): Promise<void> {
       identity(oid);
       identity(owner);
-      if (
-        !(await operation(() =>
-          client.orm.figsharesync
-            .where(prismaModelFilter({ oid, leaseOwner: owner, leaseUntil: { $gt: Date.now() } }))
-            .first()
-        ))
-      )
-        throw new FigshareLeaseLost();
+      const rows = await operation(() =>
+        documents.list({ oid, leaseOwner: owner, leaseUntil: { $gt: Date.now() } }, { rows: 1 })
+      );
+      if (!rows.length) throw new FigshareLeaseLost();
     },
     async release(oid: string, owner: string): Promise<void> {
       identity(oid);
       identity(owner);
-      await operation(() =>
-        client.orm.figsharesync
-          .where({ oid, leaseOwner: owner })
-          .update(f => [f.leaseOwner.set(null), f.leaseUntil.set(0), f.revision.inc(1)])
-      );
+      await operation(() => documents.update({ oid, leaseOwner: owner }, { leaseOwner: null, leaseUntil: 0 }));
     },
     async due(limit = 100, excludeOids: Iterable<string> = []): Promise<Array<{ oid: string; brandId: string }>> {
       const now = Date.now();
-      const rows = await operation(async () => {
-        let query = client.orm.figsharesync
-          .where(
-            prismaModelFilter({
-              oid: { $nin: [...excludeOids] },
-              nextActionAt: { $ne: null, $lte: now },
-              dispatchUntil: { $lte: now },
-            })
-          )
-          .orderBy({ nextActionAt: 1 });
-        if (limit) query = query.limit(Math.abs(limit));
-        return query.select('oid', 'brandId').all().toArray();
-      });
+      const rows = await operation(() =>
+        documents.list(
+          {
+            oid: { $nin: [...excludeOids] },
+            nextActionAt: { $ne: null, $lte: now },
+            dispatchUntil: { $lte: now },
+          },
+          { sort: { nextActionAt: 1 }, rows: limit ? Math.abs(limit) : undefined, select: ['oid', 'brandId'] }
+        )
+      );
       for (const row of rows) {
         identity(row.oid);
         identity(row.brandId);
       }
-      return rows.map(row => ({ oid: row.oid!, brandId: row.brandId! }));
+      return rows.map(row => ({ oid: String(row.oid), brandId: String(row.brandId) }));
     },
     async dispatchClaim(oid: string, cooldownMs = 10000, extend = false): Promise<boolean> {
       identity(oid);
       duration(cooldownMs);
       const result = await operation(() =>
-        client.orm.figsharesync
-          .where(prismaModelFilter(extend ? { oid } : { oid, dispatchUntil: { $lte: Date.now() } }))
-          .update(f => [f.dispatchUntil.set(Date.now() + cooldownMs), f.revision.inc(1)])
+        documents.update(extend ? { oid } : { oid, dispatchUntil: { $lte: Date.now() } }, {
+          dispatchUntil: Date.now() + cooldownMs,
+        })
       );
       return !!result;
     },
@@ -319,21 +350,19 @@ export function prismaFigshareRepository(client: CorePrismaClient): FigshareSync
       identity(owner);
       duration(leaseMs);
       const row = await operation(() =>
-        client.orm.figsharesync
-          .where(prismaModelFilter({ oid, leaseUntil: { $lte: Date.now() } }))
-          .update(f => [f.leaseOwner.set(owner), f.leaseUntil.set(Date.now() + leaseMs), f.revision.inc(1)])
+        documents.update(
+          { oid, leaseUntil: { $lte: Date.now() } },
+          { leaseOwner: owner, leaseUntil: Date.now() + leaseMs }
+        )
       );
-      return !!row && row.leaseOwner === owner && row.leaseUntil !== null && row.leaseUntil > Date.now();
+      return !!row && row.leaseOwner === owner && typeof row.leaseUntil === 'number' && row.leaseUntil > Date.now();
     },
     async findOtherBinding(namespace: string, articleId: string, exceptOid: string): Promise<{ oid: string } | null> {
-      const row = await operation(() =>
-        client.orm.figsharesync
-          .where(prismaModelFilter({ namespace, articleId, oid: { $ne: exceptOid } }))
-          .select('oid')
-          .first()
+      const [row] = await operation(() =>
+        documents.list({ namespace, articleId, oid: { $ne: exceptOid } }, { select: ['oid'], rows: 1 })
       );
       if (row) identity(row.oid);
-      return row ? { oid: row.oid! } : null;
+      return row ? { oid: String(row.oid) } : null;
     },
   };
   return repository;

@@ -1,6 +1,7 @@
 import type { IdentityRepositories } from './IdentityRepositories.js';
 import { definePersistenceGroup } from '../groupRuntime.js';
 import { prismaDatabase } from '../runtime.js';
+import { postgresqlRepositoryUrl } from '../prisma/postgresqlSelection.js';
 import type { PersistenceOwner } from '../owner.js';
 
 export interface IdentityPersistenceInput {
@@ -13,16 +14,24 @@ const group = definePersistenceGroup<IdentityRepositories>('identity', async app
   const { inspectIdentityPersistence } = await import('./preflight.js');
   const { requirePersistenceIndex } = await import('../indexes.js');
   (await inspectIdentityPersistence(app)).forEach(requirePersistenceIndex);
-  const { prismaIdentityRepositories } = await import('./PrismaIdentityRepositories.js');
-  const repository: IdentityRepositories = prismaIdentityRepositories(
-    await prismaDatabase(app, 'mongodb'),
-    async user => (app as IdentityOwner)[inputKey]?.assignPendingAccess(user),
-    async id => {
-      const { getBrandingRepository } = await import('../branding/runtime.js');
-      return getBrandingRepository(app).getBrand({ id });
-    }
-  );
-  return repository;
+  const { prismaIdentityRepositories, identityRepositories } = await import('./PrismaIdentityRepositories.js');
+  const pendingAccess = async (user: Record<string, unknown>) =>
+    (app as IdentityOwner)[inputKey]?.assignPendingAccess(user);
+  const branding = async (id: string) => {
+    const { getBrandingRepository } = await import('../branding/runtime.js');
+    return getBrandingRepository(app).getBrand({ id });
+  };
+  const url = postgresqlRepositoryUrl(app, 'identity');
+  if (url) {
+    const { postgresqlPrismaDatabase } = await import('../postgresqlRuntime.js');
+    const { postgresqlIdentityDocuments } = await import('./PostgresqlIdentityDocuments.js');
+    return identityRepositories(
+      postgresqlIdentityDocuments(await postgresqlPrismaDatabase(app, url)).documents,
+      pendingAccess,
+      branding
+    );
+  }
+  return prismaIdentityRepositories(await prismaDatabase(app, 'mongodb'), pendingAccess, branding);
 });
 
 /** Bind application effects before acquisition; maintenance/read-only owners need no record writer. */

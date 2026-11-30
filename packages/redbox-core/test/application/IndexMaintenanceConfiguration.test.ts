@@ -11,7 +11,7 @@ import { deploymentSchema, portalDefaults } from '../../src/configuration/index.
 import { selectedAgendaMongoOptions } from '../../src/queues/indexes.js';
 
 describe('standalone maintenance configuration selection', () => {
-  for (const backend of ['mongodb', 'sqs']) {
+  for (const backend of ['mongodb', 'postgresql', 'sqs']) {
     it(`keeps workflows offline and retains portal jobs with default backend ${backend}`, async () => {
       const directory = await mkdtemp(join(tmpdir(), 'sr-maintenance-config-'));
       const boundary = new Error('Observed index preparation boundary');
@@ -45,8 +45,20 @@ describe('standalone maintenance configuration selection', () => {
         exports.inspectPrismaStagedStorage = exports.ensurePrismaStagedStorageIndexes = async () => [];
       `
         );
+        const postgresUrl = 'postgresql://localhost/redbox';
+        const env = {
+          REDBOX_AGENDA_BACKEND: backend,
+          ...(backend === 'postgresql'
+            ? {
+                REDBOX_AGENDA_POSTGRESQL_URL: postgresUrl,
+                REDBOX_SESSION_ADAPTER: 'postgresql',
+                REDBOX_SESSION_POSTGRESQL_URL: postgresUrl,
+                REDBOX_SESSION_SECRET: 'local-maintenance-configuration-test-secret',
+              }
+            : {}),
+        };
         await assert.rejects(
-          runIndexMaintenance({ appPath: directory, mode: 'inspect', env: { REDBOX_AGENDA_BACKEND: backend } }),
+          runIndexMaintenance({ appPath: directory, mode: 'inspect', env }),
           error => error === boundary
         );
         assert.equal(inspect.callCount, 1);
@@ -60,6 +72,10 @@ describe('standalone maintenance configuration selection', () => {
           maintenanceProbe: { fnName: 'unbound', schedule: { method: 'now' } },
         });
         assert.equal(config.agendaQueue.options.backend, backend);
+        if (backend === 'postgresql') {
+          assert.equal(inspect.firstCall.args[2]?.agendaPostgresql?.postgresUrl, postgresUrl);
+          assert.equal(inspect.firstCall.args[2]?.session?.postgresUrl, postgresUrl);
+        }
         assert.ok(
           selectedAgendaMongoOptions(config.agendaQueue),
           'Built-in Mongo jobs require Agenda indexes even with default SQS'

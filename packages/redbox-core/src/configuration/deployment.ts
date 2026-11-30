@@ -4,6 +4,8 @@ import { agendaQueueDefaultOptions } from '../config/agendaQueueDefaults.js';
 import { datastores } from '../config/datastores.config.js';
 import { storage } from '../config/storage.config.js';
 import { resolveDatastore, resolveSessionDatastore } from '../persistence/mongodb/configuration.js';
+import { isPostgresqlUrl } from '../persistence/postgresqlConfiguration.js';
+import { postgresqlRepositoryGroups } from '../persistence/prisma/postgresqlSelection.js';
 import {
   ConfigurationError,
   isConfigurationObject,
@@ -68,8 +70,9 @@ const session = z
   .object({
     name: z.string().min(1),
     secret: z.string().min(32),
-    adapter: z.literal('mongo'),
-    mongoUrl: z.string().min(1),
+    adapter: z.enum(['mongo', 'postgresql']),
+    mongoUrl: z.string().min(1).optional(),
+    postgresUrl: z.string().optional(),
     mongoOptions: jsonMap.optional(),
     dbName: z.string().optional(),
     collection: z.string().optional(),
@@ -90,6 +93,11 @@ const session = z
   })
   .strict()
   .superRefine((value, context) => {
+    if (value.adapter === 'postgresql') {
+      if (!isPostgresqlUrl(value.postgresUrl))
+        context.addIssue({ code: 'custom', path: ['postgresUrl'], message: 'Invalid PostgreSQL session URL' });
+      return;
+    }
     try {
       resolveSessionDatastore(value);
     } catch {
@@ -97,13 +105,16 @@ const session = z
     }
   });
 
-const backend = z.enum(['mongodb', 'sqs']);
+export const deploymentSessionInput = z.object(session.shape).partial().strict();
+
+const backend = z.enum(['mongodb', 'postgresql', 'sqs']);
 const agendaQueue = z
   .object({
     options: z
       .object({
         backend: backend.optional(),
         db: z.string().optional(),
+        postgresUrl: z.string().refine(isPostgresqlUrl, 'Invalid PostgreSQL Agenda URL').optional(),
         collection: z.string().min(1).optional(),
         defaultLockLifetime: positive.optional(),
         processEvery: z.string().min(1).optional(),
@@ -178,7 +189,20 @@ export const deploymentSchema = z
         stopDeadlineMs: positive.max(2_147_483_647),
       })
       .strict(),
-    datastores: z.object({ mongodb: connection, redboxStorage: connection }).strict(),
+    datastores: z
+      .object({
+        mongodb: connection,
+        redboxStorage: connection,
+        gridfs: connection.optional(),
+        postgresql: z
+          .object({
+            url: z.string().refine(isPostgresqlUrl, 'Invalid PostgreSQL repository URL'),
+            groups: z.array(z.enum(postgresqlRepositoryGroups)).nonempty(),
+          })
+          .strict()
+          .optional(),
+      })
+      .strict(),
     redboxSession: session.optional(),
     auth: z
       .object({ defaultBrand: z.string().min(1), defaultPortal: z.string().min(1) })
@@ -240,6 +264,7 @@ const json = (path: string[]): ConfigurationInput => ({ path, parse: value => JS
 export const deploymentEnvironmentInputs: Readonly<Record<string, ConfigurationInput>> = {
   REDBOX_AGENDA_BACKEND: text(['agendaQueue', 'options', 'backend']),
   REDBOX_AGENDA_MONGODB_URL: text(['agendaQueue', 'options', 'db']),
+  REDBOX_AGENDA_POSTGRESQL_URL: text(['agendaQueue', 'options', 'postgresUrl']),
   REDBOX_AGENDA_COLLECTION: text(['agendaQueue', 'options', 'collection']),
   REDBOX_AGENDA_PROCESS_EVERY: text(['agendaQueue', 'options', 'processEvery']),
   REDBOX_AGENDA_HISTORY_RETENTION_HOURS: {
@@ -257,8 +282,11 @@ export const deploymentEnvironmentInputs: Readonly<Record<string, ConfigurationI
   REDBOX_STOP_DEADLINE_MS: number(['server', 'stopDeadlineMs']),
   REDBOX_MONGODB_URL: text(['datastores', 'mongodb', 'url']),
   REDBOX_STORAGE_MONGODB_URL: text(['datastores', 'redboxStorage', 'url']),
+  REDBOX_GRIDFS_MONGODB_URL: text(['datastores', 'gridfs', 'url']),
   REDBOX_SESSION_SECRET: text(['redboxSession', 'secret']),
+  REDBOX_SESSION_ADAPTER: text(['redboxSession', 'adapter']),
   REDBOX_SESSION_MONGODB_URL: text(['redboxSession', 'mongoUrl']),
+  REDBOX_SESSION_POSTGRESQL_URL: text(['redboxSession', 'postgresUrl']),
 };
 export const deploymentCommandLineInputs: Readonly<Record<string, ConfigurationInput>> = {
   port: deploymentEnvironmentInputs.REDBOX_PORT,

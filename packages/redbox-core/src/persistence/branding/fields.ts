@@ -4,7 +4,8 @@ export interface BrandingField {
   nullable?: boolean;
   default?: unknown;
 }
-export const brandingFields: Record<string, Record<string, BrandingField>> = {
+export type BrandingCollection = 'brandingconfig' | 'brandingconfighistory';
+export const brandingFields: Record<BrandingCollection, Record<string, BrandingField>> = {
   brandingconfig: {
     name: { type: 'string' },
     css: { type: 'string' },

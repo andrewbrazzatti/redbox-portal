@@ -1,5 +1,6 @@
 import { agendaQueueDefaultJobs } from '../config/agendaQueueJobs.js';
 import { agendaQueueDefaultOptions } from '../config/agendaQueueDefaults.js';
+import { redboxSession } from '../config/redboxSession.config.js';
 import type { StorageIndexPreparation } from '../persistence/maintenance.js';
 import { resolveExtensionData } from '../extensions/resolution.js';
 import { loadInstalledExtensionProvidersV2 } from '../extensions/v2.js';
@@ -8,13 +9,15 @@ import {
   deploymentSchema,
   deploymentDefaults,
   deploymentEnvironmentInputs,
+  deploymentSessionInput,
   convertLegacyEnvironment,
+  resolveStartupConfiguration,
 } from '../configuration/index.js';
 import { assertPersistenceConfiguration } from '../persistence/selection.js';
 import { prepareSelectedPersistenceIndexes } from '../persistence/maintenance.js';
 import { cleanupPersistence, persistenceStatus } from '../persistence/runtime.js';
 import type { PersistenceOwner } from '../persistence/owner.js';
-import { selectedAgendaMongoOptions } from '../queues/indexes.js';
+import { selectedAgendaMongoOptions, selectedAgendaPostgresqlOptions } from '../queues/indexes.js';
 
 export interface IndexMaintenanceOptions {
   readonly appPath: string;
@@ -55,8 +58,8 @@ export async function runIndexMaintenance(options: IndexMaintenanceOptions) {
     throw new Error(
       'Index maintenance requires the selected bundled Mongo storage provider; custom replacements need their own explicit preflight.'
     );
-  const config = await loadStartupConfiguration({
-    schema: deploymentSchema,
+  const snapshot = await loadStartupConfiguration({
+    schema: deploymentSchema.extend({ redboxSession: deploymentSessionInput.optional() }),
     core: {
       source: 'core',
       values: {
@@ -71,6 +74,16 @@ export async function runIndexMaintenance(options: IndexMaintenanceOptions) {
     env: convertLegacyEnvironment(options.env ?? process.env),
     environmentInputs: deploymentEnvironmentInputs,
   });
+  const config = resolveStartupConfiguration({
+    schema: deploymentSchema,
+    core: {
+      source: 'final index maintenance configuration',
+      values: {
+        ...snapshot,
+        redboxSession: snapshot.redboxSession ? { ...redboxSession, ...snapshot.redboxSession } : undefined,
+      },
+    },
+  });
   if (config.storage.serviceName !== 'mongostorageservice')
     throw new Error('Index maintenance requires the selected Mongo storage configuration.');
   const hook = installed.entrypoints.get(storage.provider)!;
@@ -82,6 +95,7 @@ export async function runIndexMaintenance(options: IndexMaintenanceOptions) {
       storage: hook,
       session: config.redboxSession,
       agenda: selectedAgendaMongoOptions(config.agendaQueue),
+      agendaPostgresql: selectedAgendaPostgresqlOptions(config.agendaQueue),
     });
   } finally {
     await cleanupPersistence(owner);

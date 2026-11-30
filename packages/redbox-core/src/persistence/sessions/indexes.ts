@@ -8,6 +8,10 @@ export async function prepareSessionIndexes(
   configuration: Record<string, unknown>,
   mode: 'inspect' | 'ensure'
 ): Promise<Omit<PersistenceIndexInspection, 'datastore'>[]> {
+  if (configuration.adapter === 'postgresql') {
+    const { preparePostgresqlSessionIndexes } = await import('./postgresql.js');
+    return preparePostgresqlSessionIndexes(owner, configuration.postgresUrl, mode);
+  }
   const database = await mongoSessionDatabase(owner, configuration);
   const collection = typeof configuration.collection === 'string' ? configuration.collection : 'sessions';
   const info = await database.listCollections({ name: collection }).next();

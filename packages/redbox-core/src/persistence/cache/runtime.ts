@@ -4,9 +4,16 @@ import { definePersistenceGroup } from '../groupRuntime.js';
 import type { CacheEntryRepository } from './CacheEntryRepository.js';
 import { safePersistenceFailure } from './errors.js';
 import { inspectCachePersistence, requireCacheIndex } from './preflight.js';
+import { postgresqlRepositoryUrl } from '../prisma/postgresqlSelection.js';
 
 const group = definePersistenceGroup<CacheEntryRepository>('cache', async app => {
   requireCacheIndex(await inspectCachePersistence(app));
+  const url = postgresqlRepositoryUrl(app, 'cache');
+  if (url) {
+    const { postgresqlPrismaDatabase } = await import('../postgresqlRuntime.js');
+    const { PostgresqlCacheEntryRepository } = await import('./PostgresqlCacheEntryRepository.js');
+    return new PostgresqlCacheEntryRepository(await postgresqlPrismaDatabase(app, url));
+  }
   const client = await prismaDatabase(app, 'mongodb');
   const { PrismaCacheEntryRepository } = await import('./PrismaCacheEntryRepository.js');
   return new PrismaCacheEntryRepository(client);

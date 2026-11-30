@@ -14,7 +14,7 @@ import cookiePlugin from '@fastify/cookie';
 import type { FastifyCookieOptions } from '@fastify/cookie';
 import sessionPlugin from '@fastify/session';
 import {
-  NativeMongoSessionStore,
+  NativeSessionStore,
   nativeSessionSend,
   nativeSessionRequest,
   sessionPeerTrust,
@@ -230,7 +230,7 @@ export function sealPreparation(
           ),
           'register options'
         );
-        if (plugin === sessionPlugin && !(options.store instanceof NativeMongoSessionStore)) denied('session store');
+        if (plugin === sessionPlugin && !(options.store instanceof NativeSessionStore)) denied('session store');
         const wrapped = new Proxy(plugin, {
           apply(fn, _this, args) {
             if (plugin === nativeBodyParserPlugin || plugin === rawMultipartParserPlugin) {

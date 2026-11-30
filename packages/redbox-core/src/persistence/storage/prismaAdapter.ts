@@ -3,8 +3,32 @@ import { coreModuleUrl } from '../../utilities/modulePaths.mjs';
 import type { MongoFilterExpr } from '@prisma/orm-mongo/query-ast';
 import type { FieldOperation } from '@prisma/orm-mongo/orm';
 import type { StoragePrismaClient } from '../prisma/client.js';
+import type { PersistenceOwner } from '../owner.js';
 
 const loadStorageModule = createRequire(new URL('persistence/storage/prismaAdapter.js', coreModuleUrl));
+
+export { postgresqlRepositoryUrl } from '../prisma/postgresqlSelection.js';
+
+/** First-party storage hook shares the application-owned PostgreSQL client. @internal */
+export async function postgresqlRecords(app: PersistenceOwner) {
+  return (await import('./postgresqlRecords.js')).postgresqlRecords(app);
+}
+
+export async function inspectPostgresqlRecords(app: PersistenceOwner) {
+  return (await import('./postgresqlRecords.js')).inspectPostgresqlRecords(app);
+}
+
+export async function postgresqlRecordMetadata(app: PersistenceOwner) {
+  return (await import('./postgresqlRecordMetadata.js')).postgresqlRecordMetadata(app);
+}
+
+export async function inspectPostgresqlRecordMetadata(app: PersistenceOwner) {
+  return (await import('./postgresqlRecordMetadata.js')).inspectPostgresqlRecordMetadata(app);
+}
+
+export async function postgresqlRecordRevisionBatches(app: PersistenceOwner, url: string) {
+  return (await import('./postgresqlRecords.js')).postgresqlRecordRevisionBatches(app, url);
+}
 
 /** Lazy first-party adapter seam; importing core never loads the Prisma engine. @internal */
 export function prismaModelFilter(

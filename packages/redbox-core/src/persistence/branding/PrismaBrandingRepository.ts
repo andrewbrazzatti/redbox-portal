@@ -4,7 +4,6 @@ import { ObjectId } from 'mongodb';
 import type { CorePrismaClient, StoragePrismaClient } from '../prisma/client.js';
 import { prismaModelValues } from '../prisma/modelValues.js';
 import { prismaModelFilter } from '../prisma/modelFilter.js';
-import { MongoExistsExpr, MongoFieldFilter } from '@prisma/orm-mongo/query-ast';
 import { migrateBrandingSidebar } from './sidebarMigration.js';
 import type { BrandingRepository, BrandRow, BrandingHistoryRow, BrandingValues } from './BrandingRepository.js';
 import { normalizeBrandingFields } from './validation.js';
@@ -13,6 +12,19 @@ import { persistenceStringTimestamps } from '../timestamps.js';
 import { assertJsonValue } from '../cache/validation.js';
 import { PersistenceError } from '../errors.js';
 import type { RoleModel } from '../../model/storage/RoleModel.js';
+import type { BrandingCollection } from './fields.js';
+
+export interface BrandingDocuments {
+  find(collection: BrandingCollection, where: BrandingValues): Promise<BrandingValues | null>;
+  list(
+    collection: BrandingCollection,
+    where: BrandingValues,
+    page?: { sort?: Record<string, 1 | -1> }
+  ): Promise<BrandingValues[]>;
+  create(collection: BrandingCollection, values: BrandingValues): Promise<BrandingValues>;
+  update(collection: BrandingCollection, where: BrandingValues, values: BrandingValues): Promise<BrandingValues | null>;
+  delete(collection: BrandingCollection, where: BrandingValues, many: boolean): Promise<unknown>;
+}
 
 function id(value: unknown): ObjectId | unknown {
   return typeof value === 'string' && /^[a-fA-F0-9]{24}$/.test(value) ? new ObjectId(value) : value;
@@ -48,9 +60,6 @@ function criteria(lookup: object): BrandingValues {
       .map(([k, v]) => [k === 'id' ? '_id' : k, k === 'id' || k === 'branding' ? id(v) : v])
   );
 }
-function modelCriteria(lookup: object) {
-  return prismaModelFilter(criteria(lookup));
-}
 async function operation<T>(work: () => Promise<T>): Promise<T> {
   try {
     return await work();
@@ -74,8 +83,37 @@ export function prismaBrandingRepository(
   storage: StoragePrismaClient,
   app: PersistenceOwner
 ): BrandingRepository {
-  const collection = (history: boolean) =>
-    history ? storage.orm.brandingconfighistory : application.orm.brandingconfig;
+  const model = (collection: BrandingCollection) =>
+    collection === 'brandingconfig' ? application.orm.brandingconfig : storage.orm.brandingconfighistory;
+  return brandingRepository(
+    {
+      find: (name, where) => model(name).where(prismaModelFilter(where)).first(),
+      async list(name, where, page) {
+        let query = model(name).where(prismaModelFilter(where));
+        if (page?.sort) query = query.orderBy(page.sort);
+        return query.all().toArray();
+      },
+      create: (name, values) =>
+        name === 'brandingconfig'
+          ? application.orm.brandingconfig.create(prismaModelValues(values))
+          : storage.orm.brandingconfighistory.create(prismaModelValues(values)),
+      update: (name, where, values) =>
+        name === 'brandingconfig'
+          ? application.orm.brandingconfig.where(prismaModelFilter(where)).update(prismaModelValues(values))
+          : storage.orm.brandingconfighistory.where(prismaModelFilter(where)).update(prismaModelValues(values)),
+      delete: (name, where) => model(name).where(prismaModelFilter(where)).deleteAndCount(),
+    },
+    app,
+    () => migrateBrandingSidebar(application, storage)
+  );
+}
+
+export function brandingRepository(
+  documents: BrandingDocuments,
+  app: PersistenceOwner,
+  migrateSidebar: () => Promise<number>
+): BrandingRepository {
+  const collection = (history: boolean): BrandingCollection => (history ? 'brandingconfighistory' : 'brandingconfig');
   const prepare = (values: BrandingValues, patch: boolean, history: boolean): BrandingValues => {
     const result = normalizeBrandingFields(history ? 'brandingconfighistory' : 'brandingconfig', values, patch);
     Object.assign(result, persistenceStringTimestamps(values, patch));
@@ -112,28 +150,21 @@ export function prismaBrandingRepository(
         });
       result._id = value;
     }
-    return prismaModelValues(result);
+    return result;
   };
   const get = async <T>(lookup: object, history: boolean): Promise<T | null> => {
-    return decodeBranding<T>(await collection(history).where(modelCriteria(lookup)).first(), history);
+    return decodeBranding<T>(await documents.find(collection(history), criteria(lookup)), history);
   };
   const create = async <T>(values: BrandingValues, history: boolean): Promise<T> => {
     const doc = prepare(values, false, history);
-    const result = history
-      ? await storage.orm.brandingconfighistory.create(doc)
-      : await application.orm.brandingconfig.create(doc);
+    const result = await documents.create(collection(history), doc);
     return decodeBranding<T>(result, history)!;
   };
   const revise = async <T>(lookup: object, values: BrandingValues, history = false): Promise<T | null> => {
     // Every caller selects a unique ID. TX-PARITY-01a permits the natural atomic
     // conditional write instead of reproducing Waterline's select-then-write race.
     const patch = prepare(values, true, history);
-    return decodeBranding<T>(
-      history
-        ? await storage.orm.brandingconfighistory.where(modelCriteria(lookup)).update(patch)
-        : await application.orm.brandingconfig.where(modelCriteria(lookup)).update(patch),
-      history
-    );
+    return decodeBranding<T>(await documents.update(collection(history), criteria(lookup), patch), history);
   };
   // Explicit U-owned projection through the identity repository.
   const withRoles = async (brand: BrandRow | null): Promise<BrandRow | null> => {
@@ -143,7 +174,7 @@ export function prismaBrandingRepository(
     return brand;
   };
   return {
-    migrateAdminSidebarTextColor: () => operation(() => migrateBrandingSidebar(application, storage)),
+    migrateAdminSidebarTextColor: () => operation(migrateSidebar),
     getBrand: (lookup, roles) =>
       operation(async () => {
         const row = await get<BrandRow>(lookup, false);
@@ -151,15 +182,13 @@ export function prismaBrandingRepository(
       }),
     listBrands: roles =>
       operation(async () => {
-        const rows = (await application.orm.brandingconfig.all().toArray()).map(row =>
-          decodeBranding<BrandRow>(row, false)!
-        );
+        const rows = (await documents.list('brandingconfig', {})).map(row => decodeBranding<BrandRow>(row, false)!);
         return roles ? Promise.all(rows.map(async row => (await withRoles(row))!)) : rows;
       }),
     createBrand: values => operation(() => create<BrandRow>(values, false)),
     setBrandAssets: (id, values) =>
       operation(async () => {
-        await application.orm.brandingconfig.where(modelCriteria({ id })).update(prepare(values, true, false));
+        await documents.update('brandingconfig', criteria({ id }), prepare(values, true, false));
       }),
     reviseBrand: (id, values) => operation(() => revise<BrandRow>({ id }, values)),
     reviseDraft: (id, draftRevision, values) => operation(() => revise<BrandRow>({ id, draftRevision }, values)),
@@ -168,36 +197,40 @@ export function prismaBrandingRepository(
     getHistory: lookup => operation(() => get<BrandingHistoryRow>(lookup, true)),
     listHistories: (branding, order) =>
       operation(async () => {
-        let cursor = storage.orm.brandingconfighistory.where(modelCriteria(branding === undefined ? {} : { branding }));
-        if (order) cursor = cursor.orderBy({ version: order === 'DESC' ? -1 : 1 });
-        return (await cursor.all().toArray()).map(row => decodeBranding<BrandingHistoryRow>(row, true)!);
+        return (
+          await documents.list(
+            'brandingconfighistory',
+            criteria(branding === undefined ? {} : { branding }),
+            order ? { sort: { version: order === 'DESC' ? -1 : 1 } } : undefined
+          )
+        ).map(row => decodeBranding<BrandingHistoryRow>(row, true)!);
       }),
     insertHistory: values => operation(() => create<BrandingHistoryRow>(values, true)),
     removeHistory: id =>
       operation(async () => {
-        await storage.orm.brandingconfighistory.where(modelCriteria({ id })).deleteAndCount();
+        await documents.delete('brandingconfighistory', criteria({ id }), true);
       }),
     backfillBrandTypeface: id =>
       operation(async () => {
-        const brand = application.orm.brandingconfig.where(modelCriteria({ id }));
+        const brand = criteria({ id });
         const values: BrandingValues = {};
         // Normal model reads collapse missing and explicit null. Inspect physical
         // presence via model predicates so this frozen backfill remains idempotent.
         for (const field of ['typeface', 'draftTypeface'])
-          if ((await brand.where(MongoExistsExpr.notExists(field)).select('_id').limit(1).all().toArray()).length)
-            values[field] = null;
-        if (
-          (await brand.where(MongoFieldFilter.eq('draftRevision', null)).select('_id').limit(1).all().toArray()).length
-        )
-          values.draftRevision = 0;
+          if (await documents.find('brandingconfig', { ...brand, [field]: { $exists: false } })) values[field] = null;
+        if (await documents.find('brandingconfig', { ...brand, draftRevision: null })) values.draftRevision = 0;
         if (Object.keys(values).length) await revise({ id }, values);
       }),
     backfillHistoryTypeface: id =>
       operation(async () => {
-        await storage.orm.brandingconfighistory
-          .where(modelCriteria({ id }))
-          .where(MongoExistsExpr.notExists('typeface'))
-          .update(prepare({ typeface: null }, true, true));
+        await documents.update(
+          'brandingconfighistory',
+          {
+            ...criteria({ id }),
+            typeface: { $exists: false },
+          },
+          prepare({ typeface: null }, true, true)
+        );
       }),
   };
 }

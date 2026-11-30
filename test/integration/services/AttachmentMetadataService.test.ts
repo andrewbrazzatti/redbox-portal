@@ -136,13 +136,8 @@ describe('AttachmentMetadataService integration', function () {
     });
     const originalRow = await service.findOneByStorageKey('attachments/oid-1/file-1');
 
-    const model = Reflect.get(getStorageRepositories(fixture.owner).attachments, 'client').orm.attachmentmetadata;
-    const where = model.where.bind(model);
-    const updateOneStub = sinon.stub(model, 'where').callsFake((criteria: any) => {
-      const query = where(criteria);
-      sinon.stub(query, 'update').rejects(new Error('metadata update failed'));
-      return query;
-    });
+    const documents = Reflect.get(getStorageRepositories(fixture.owner).attachments, 'documents');
+    const updateOneStub = sinon.stub(documents, 'update').rejects(new Error('metadata update failed'));
 
     try {
       await baselineService.recordAccess({
@@ -179,12 +174,8 @@ describe('AttachmentMetadataService integration', function () {
       errInfo: { document: 'private audit document' },
       cause: new Error('private audit credentials'),
     });
-    const createStub = sinon
-      .stub(
-        Reflect.get(getStorageRepositories(fixture.owner).attachments, 'client').orm.attachmentaccessaudit,
-        'create'
-      )
-      .throws(failure);
+    const documents = Reflect.get(getStorageRepositories(fixture.owner).attachments, 'documents');
+    const createStub = sinon.stub(documents, 'create').throws(failure);
 
     try {
       await baselineService.recordAccess({ oid: 'oid-1', action: 'list' });

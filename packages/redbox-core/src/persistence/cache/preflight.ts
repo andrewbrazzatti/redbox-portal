@@ -4,11 +4,14 @@ import { inspectPersistenceCollections } from '../indexPreflight.js';
 import { inspectPersistenceIndex, ensurePersistenceIndex } from '../indexes.js';
 import type { PersistenceIndex, PersistenceIndexInspection } from '../indexes.js';
 import { CachePersistenceError, safePersistenceFailure } from './errors.js';
+import { postgresqlRepositoryUrl } from '../prisma/postgresqlSelection.js';
 
 export interface CacheIndexInspection {
-  mongoMajor: number;
+  mongoMajor?: number;
   duplicateNameGroups: number;
   index: PersistenceIndexInspection['index'];
+  collection?: string;
+  name?: string;
 }
 export const cacheEntryIndex: PersistenceIndex = {
   datastore: 'mongodb',
@@ -38,6 +41,17 @@ export function requireCacheIndex(report: CacheIndexInspection): void {
 
 async function cacheIndex(app: PersistenceOwner, ensure: boolean): Promise<CacheIndexInspection> {
   try {
+    const url = postgresqlRepositoryUrl(app, 'cache');
+    if (url) {
+      const { inspectPostgresqlNameIndex } = await import('../prisma/postgresqlIndexes.js');
+      const report = await inspectPostgresqlNameIndex(app, url, 'cache', ensure);
+      return {
+        duplicateNameGroups: report.duplicateKeyGroups ?? 0,
+        index: report.index,
+        collection: report.collection,
+        name: report.name,
+      };
+    }
     await initializePersistence(app);
     return await persistenceOperation(app, async () => {
       const mongoMajor = await inspectPersistenceCollections(app, 'mongodb', ['cacheentry']);

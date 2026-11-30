@@ -6,8 +6,9 @@
 export interface RedboxSessionConfig {
   name: string;
   secret: string;
-  adapter: string;
-  mongoUrl: string;
+  adapter: 'mongo' | 'postgresql';
+  mongoUrl?: string;
+  postgresUrl?: string;
   [key: string]: unknown;
   // Optional fields from comments
   cookie?: {

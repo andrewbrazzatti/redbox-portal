@@ -17,13 +17,17 @@ import {
   getBrandingRepository,
 } from '../runtime.js';
 import { referenceFields, referenceId, decodeReference, referenceOperation } from './physical.js';
+import type { ReferenceCollection } from './physical.js';
+import { postgresqlRepositoryUrl } from '../prisma/postgresqlSelection.js';
 import {
   configurationFields,
   configurationId,
   decodeConfiguration,
   configurationOperation,
 } from '../configuration/physical.js';
+import type { ConfigurationCollection } from '../configuration/physical.js';
 import { progressFields, progressId, decodeProgress, progressOperation } from '../progress/physical.js';
+import type { VocabularyCollection } from '../vocabulary/PrismaVocabularyRepositories.js';
 import { vocabularyFields } from '../vocabulary/fields.js';
 import { vocabularyId, decodeVocabulary, vocabularyOperation } from '../vocabulary/physical.js';
 import { brandingFields } from '../branding/fields.js';
@@ -146,6 +150,95 @@ export async function executePrismaNamedQuery(
     for (const field of Object.keys(entry)) namedQueryFieldType(field, target.fields);
   for (const field of request.select ?? []) namedQueryFieldType(field, target.fields);
   const active = target.ready(app);
+  const where = translate(namedQueryCriteria(request.expression, true), target);
+  const sort: Record<string, 1 | -1> = Object.assign(
+    {},
+    ...(request.sort ?? []).map(entry =>
+      Object.fromEntries(
+        Object.entries(entry).map(([field, order]) => [field === 'id' ? '_id' : field, order === 'DESC' ? -1 : 1])
+      )
+    )
+  );
+  const isReference = Object.hasOwn(referenceFields, request.target);
+  const isConfiguration = Object.hasOwn(configurationFields, request.target);
+  const isProgress = request.target === 'asynchprogress';
+  const isBranding = request.target === 'brandingconfighistory';
+  const isVocabulary = Object.hasOwn(vocabularyFields, request.target);
+  const group = isReference
+    ? 'reference'
+    : isConfiguration
+      ? 'configuration'
+      : isProgress
+        ? 'progress'
+        : isBranding
+          ? 'branding'
+          : isVocabulary
+            ? 'vocabulary'
+            : undefined;
+  const url = group && postgresqlRepositoryUrl(app, group);
+  if (url) {
+    return persistenceOperation(app, () =>
+      target.operation(async () => {
+        const { postgresqlPrismaDatabase } = await import('../postgresqlRuntime.js');
+        const prisma = await postgresqlPrismaDatabase(app, url);
+        const page = { sort, start: request.start, rows: request.rows };
+        const read = async (total: number, fetch: () => Promise<DefinitionValues[]>) => {
+          const rows = request.rows === 0 || (count && !total) ? [] : await fetch();
+          const records = rows.map(row =>
+            isReference
+              ? decodeReference<Definition>(request.target as ReferenceCollection, row, true)!
+              : isConfiguration
+                ? decodeConfiguration<DefinitionValues>(request.target as ConfigurationCollection, row, true)!
+                : isProgress
+                  ? decodeProgress<DefinitionValues>('asynchprogress', row, true)!
+                  : isBranding
+                    ? decodeBranding<DefinitionValues>(row, true, true)!
+                    : decodeVocabulary<DefinitionValues>(request.target as VocabularyCollection, row, true)!
+          );
+          return { total, records: projectNamedQueryRecords(records, request.select) };
+        };
+        if (target.ready(app) !== active)
+          throw new PersistenceError('lifecycle', 'Resolve the active named-query repository after initialization.');
+        if (isReference) {
+          const { postgresqlReferenceDocuments } = await import('./PostgresqlReferenceDocuments.js');
+          const documents = postgresqlReferenceDocuments(prisma);
+          const collection = request.target as ReferenceCollection;
+          return read(count ? await documents.count(collection, where) : 0, () =>
+            documents.listPage(collection, where, page)
+          );
+        }
+        if (isProgress) {
+          const { postgresqlProgressDocuments } = await import('../progress/PostgresqlProgressDocuments.js');
+          const documents = postgresqlProgressDocuments(prisma);
+          return read(count ? await documents.count('asynchprogress', where) : 0, () =>
+            documents.listPage('asynchprogress', where, page)
+          );
+        }
+        if (isBranding) {
+          const { postgresqlBrandingDocuments } = await import('../branding/PostgresqlBrandingDocuments.js');
+          const documents = postgresqlBrandingDocuments(prisma);
+          return read(count ? await documents.count('brandingconfighistory', where) : 0, () =>
+            documents.listPage('brandingconfighistory', where, page)
+          );
+        }
+        if (isVocabulary) {
+          const { postgresqlVocabularyDocuments } = await import('../vocabulary/PostgresqlVocabularyDocuments.js');
+          const documents = postgresqlVocabularyDocuments(prisma);
+          const collection = request.target as VocabularyCollection;
+          return read(count ? await documents.count(collection, where) : 0, () =>
+            documents.listPage(collection, where, page)
+          );
+        }
+        const { postgresqlConfigurationDocuments } =
+          await import('../configuration/PostgresqlConfigurationDocuments.js');
+        const documents = postgresqlConfigurationDocuments(prisma);
+        const collection = request.target as ConfigurationCollection;
+        return read(count ? await documents.count(collection, where) : 0, () =>
+          documents.listPage(collection, where, page)
+        );
+      })
+    );
+  }
   let query: (pipeline: DefinitionValues[]) => Promise<DefinitionValues[]>;
   if (target.datastore === 'redboxStorage') {
     const client = await prismaDatabase(app, 'redboxStorage');
@@ -169,17 +262,8 @@ export async function executePrismaNamedQuery(
     throw new PersistenceError('lifecycle', 'Resolve the active named-query repository after initialization.');
   return persistenceOperation(app, () =>
     target.operation(async () => {
-      const where = translate(namedQueryCriteria(request.expression, true), target);
       const total = count ? Number((await query([{ $match: where }, { $count: 'total' }]))[0]?.total ?? 0) : 0;
       const pipeline: DefinitionValues[] = [{ $match: where }];
-      const sort = Object.assign(
-        {},
-        ...(request.sort ?? []).map(entry =>
-          Object.fromEntries(
-            Object.entries(entry).map(([field, order]) => [field === 'id' ? '_id' : field, order === 'DESC' ? -1 : 1])
-          )
-        )
-      );
       if (Object.keys(sort).length) pipeline.push({ $sort: sort });
       if (request.start) pipeline.push({ $skip: request.start });
       if (request.rows) pipeline.push({ $limit: request.rows });

@@ -1,3 +1,6 @@
+import type { PersistenceOwner } from '../owner.js';
+import { requirePersistenceIndex } from '../indexes.js';
+import { postgresqlRepositoryUrl } from '../prisma/postgresqlSelection.js';
 import { persistenceIndexPreflight } from '../indexPreflight.js';
 import type { PersistenceIndex } from '../indexes.js';
 import { siemFields } from './physical.js';
@@ -85,5 +88,18 @@ const preflight = persistenceIndexPreflight({
   collections: { mongodb: Object.keys(siemFields) },
   indexes: siemIndexes,
 });
-export const inspectSiemPersistence = preflight.inspect;
-export const ensureSiemPersistenceIndexes = preflight.ensure;
+async function inspect(app: PersistenceOwner, mode: 'inspect' | 'ensure') {
+  const url = postgresqlRepositoryUrl(app, 'siem');
+  if (!url) return preflight[mode](app);
+  const { inspectPostgresqlModelIndexes } = await import('../prisma/postgresqlIndexes.js');
+  const reports = await inspectPostgresqlModelIndexes(
+    app,
+    url,
+    Object.keys(siemFields).map(collection => ({ collection })),
+    siemIndexes.filter(index => index.unique)
+  );
+  if (mode === 'ensure') reports.forEach(requirePersistenceIndex);
+  return reports;
+}
+export const inspectSiemPersistence = (app: PersistenceOwner) => inspect(app, 'inspect');
+export const ensureSiemPersistenceIndexes = (app: PersistenceOwner) => inspect(app, 'ensure');

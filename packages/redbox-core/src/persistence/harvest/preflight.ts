@@ -1,3 +1,6 @@
+import type { PersistenceOwner } from '../owner.js';
+import { requirePersistenceIndex } from '../indexes.js';
+import { postgresqlRepositoryUrl } from '../prisma/postgresqlSelection.js';
 import { persistenceIndexPreflight } from '../indexPreflight.js';
 import type { PersistenceIndex } from '../indexes.js';
 import { harvestFields } from './physical.js';
@@ -145,5 +148,18 @@ const preflight = persistenceIndexPreflight({
   collections: { mongodb: Object.keys(harvestFields) },
   indexes: harvestIndexes,
 });
-export const inspectHarvestPersistence = preflight.inspect;
-export const ensureHarvestPersistenceIndexes = preflight.ensure;
+async function inspect(app: PersistenceOwner, mode: 'inspect' | 'ensure') {
+  const url = postgresqlRepositoryUrl(app, 'harvest');
+  if (!url) return preflight[mode](app);
+  const { inspectPostgresqlModelIndexes } = await import('../prisma/postgresqlIndexes.js');
+  const reports = await inspectPostgresqlModelIndexes(
+    app,
+    url,
+    Object.keys(harvestFields).map(collection => ({ collection })),
+    harvestIndexes.filter(index => index.unique)
+  );
+  if (mode === 'ensure') reports.forEach(requirePersistenceIndex);
+  return reports;
+}
+export const inspectHarvestPersistence = (app: PersistenceOwner) => inspect(app, 'inspect');
+export const ensureHarvestPersistenceIndexes = (app: PersistenceOwner) => inspect(app, 'ensure');

@@ -16,6 +16,7 @@ const packages = [
   ['agenda-sqs-backend', 'build'],
   ['raido', 'build'],
   ['rva-registry', 'build'],
+  ['redbox-prisma-postgres', 'build'],
   ['redbox-core', 'build'],
   ['redbox-dev-tools', 'build'],
   ['sails-hook-redbox-storage-mongo', 'build'],

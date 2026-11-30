@@ -70,6 +70,7 @@ export class AgendaQueue implements QueueService {
   protected startupFailed = false;
   private pending = new Set<Promise<unknown>>();
   private backendResources = new Set<AgendaBackend>();
+  private postgresArchive?: (historyCutoff: Date) => Promise<void>;
   private workerContext = new AsyncLocalStorage<{ active: boolean }>();
   private workers = new Set<Promise<void>>();
   private jobCompletions = new Map<Job, { promise: Promise<void>; resolve: () => void }>();
@@ -290,7 +291,7 @@ export class AgendaQueue implements QueueService {
               });
             }
             if (acquiring) {
-              // Mongo uses lastModifiedBy as the persisted delivery identity.
+              // Database backends use lastModifiedBy as the persisted delivery identity.
               // A later claim by this same Agenda instance gets a new owner,
               // even if both lock timestamps are identical.
               const owner = `redbox-claim-${randomUUID()}`;
@@ -378,6 +379,7 @@ export class AgendaQueue implements QueueService {
     }
     this.queueInitialized = false;
     this.agendas = {};
+    this.postgresArchive = undefined;
     this.agenda = undefined;
     this.jobBackendByName.clear();
     this.readyInitPromise = undefined;
@@ -430,15 +432,14 @@ export class AgendaQueue implements QueueService {
     const dbManager = requiredBackends.has('mongodb') ? await this.mongoJobDatabase(queueOptions) : undefined;
     this.agendas = {};
 
-    if (requiredBackends.has('mongodb')) {
-      this.agendas.mongodb = await this.createAgendaForBackend('mongodb', queueOptions, dbManager);
-    }
-    if (requiredBackends.has('sqs')) {
-      this.agendas.sqs = await this.createAgendaForBackend('sqs', queueOptions, dbManager);
+    for (const backend of ['mongodb', 'postgresql', 'sqs'] as const) {
+      if (requiredBackends.has(backend)) {
+        this.agendas[backend] = await this.createAgendaForBackend(backend, queueOptions, dbManager);
+      }
     }
     if (this.closing) return;
 
-    this.agenda = this.agendas.mongodb ?? this.agendas[this.defaultBackend] ?? this.agendas.sqs;
+    this.agenda = this.agendas.mongodb ?? this.agendas.postgresql ?? this.agendas.sqs;
     this.queueInitialized = true;
     this.defineJobs(jobs, this);
     this.input.log.verbose('AgendaQueue:: All jobs defined.');
@@ -528,6 +529,11 @@ export class AgendaQueue implements QueueService {
   private async moveHistory(): Promise<void> {
     const historyRetentionHours = this.input.config.options?.historyRetentionHours ?? 25;
     const historyRetentionMs = historyRetentionHours * 60 * 60 * 1000;
+    const historyCutoff = new Date(Date.now() - historyRetentionMs);
+    if (this.postgresArchive) {
+      await this.postgresArchive(historyCutoff);
+      if (!this.agendas.mongodb) return;
+    }
     const dbManager = (await this.mongoJobDatabase(
       this.input.config.options ?? {}
     )) as unknown as AgendaQueueMongoManager;
@@ -546,7 +552,6 @@ export class AgendaQueue implements QueueService {
       });
     }
 
-    const historyCutoff = new Date(Date.now() - historyRetentionMs);
     await historyCollection.deleteMany({ lastFinishedAt: { $lt: historyCutoff } });
 
     this.input.log.verbose(
@@ -559,7 +564,7 @@ export class AgendaQueue implements QueueService {
   }
 
   private getBackendForJob(job: Pick<AgendaJobDefinition, 'backend'>): AgendaQueueBackend {
-    if (job.backend === 'mongodb' || job.backend === 'sqs') {
+    if (job.backend === 'mongodb' || job.backend === 'postgresql' || job.backend === 'sqs') {
       return job.backend;
     }
     return this.defaultBackend;
@@ -753,6 +758,21 @@ export class AgendaQueue implements QueueService {
         undefined,
         error => error instanceof Error && error.name === 'AgendaClaimLostError'
       );
+    }
+
+    if (backendName === 'postgresql') {
+      const { createPostgresqlAgenda } = await import('./postgresql.js');
+      const { backend, release, archive } = createPostgresqlAgenda(options, message =>
+        this.input.owner.log.warn(message)
+      );
+      const agenda = await own(
+        backend,
+        release,
+        undefined,
+        error => error instanceof Error && error.name === 'AgendaClaimLostError'
+      );
+      this.postgresArchive = archive;
+      return agenda;
     }
 
     const sqsOptions = options.sqs;
@@ -1037,14 +1057,26 @@ export class AgendaQueue implements QueueService {
 
   public async jobs(query?: LegacyAgendaJobsQuery): Promise<JobsResult> {
     this.accepting();
-    if (_.isNil(this.agendas.mongodb)) {
-      throw new AgendaQueueUnsupportedFeatureError(
-        'AgendaQueue:: jobs() is only supported when a MongoDB-backed agenda is configured.'
-      );
+    if (!this.agendas.mongodb && !this.agendas.postgresql) {
+      throw new AgendaQueueUnsupportedFeatureError('AgendaQueue:: jobs() requires a database-backed Agenda instance.');
     }
     if (this.queryTargetsSqsJobs(query)) {
       throw new AgendaQueueUnsupportedFeatureError('AgendaQueue:: jobs() is not supported for SQS-backed jobs.');
     }
-    return await this.track(this.agendas.mongodb.queryJobs(this.toJobsQueryOptions(query)));
+    const options = this.toJobsQueryOptions(query);
+    const names = options?.name ? [options.name] : (options?.names ?? []);
+    const databases = new Set(
+      names.map(name => this.jobBackendByName.get(name)).filter(backend => backend !== undefined)
+    );
+    if (databases.size > 1)
+      throw new AgendaQueueUnsupportedFeatureError(
+        'AgendaQueue:: jobs() requires names from a single database backend.'
+      );
+    const preferred = databases.values().next().value ?? this.defaultBackend;
+    const agenda =
+      this.agendas[preferred] && preferred !== 'sqs'
+        ? this.agendas[preferred]
+        : (this.agendas.mongodb ?? this.agendas.postgresql);
+    return await this.track(agenda!.queryJobs(options));
   }
 }

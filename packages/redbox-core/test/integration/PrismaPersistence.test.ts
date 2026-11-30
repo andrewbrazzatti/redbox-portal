@@ -14,6 +14,7 @@ import { createSinonStubLogger } from '../logger.test.js';
 import { createServer } from 'node:http';
 import * as sinon from 'sinon';
 import { GridFSDriver } from '../../src/storage/GridFSDriver.js';
+import { Services as StorageServices } from '../../src/storage/StorageManager.js';
 import { Services as LogoServices } from '../../src/services/BrandingLogoService.js';
 import { executeNamedQuery } from '../../src/persistence/reference/NamedQueryExecution.js';
 import { executeStorageQuery } from '../../src/persistence/storage/NamedQueryTargets.js';
@@ -61,6 +62,32 @@ const url = process.env.PERSISTENCE_TEST_MONGO_URL;
     storage.pathname += '_storage';
     await native.db(storage.pathname.slice(1)).dropDatabase();
     await native.close();
+  });
+  it('stores GridFS bytes in the dedicated datastore independently of repository connections', async () => {
+    const address = new URL(url!);
+    address.pathname += '_gridfs';
+    const owner: PersistenceOwner = {
+      config: { datastores: { gridfs: { url: address.href } } },
+      log: { warn() {} },
+    };
+    await persistence.initializePersistence(owner);
+    const manager = new StorageServices.StorageManager({
+      config: { stagingDisk: 'primary', disks: { primary: { driver: 'gridfs', config: { bucketName: 'separate' } } } },
+      log: createSinonStubLogger(sinon),
+      owner,
+    });
+    try {
+      await manager.initialize();
+      await manager.primaryDisk().put('sample', 'separate bytes');
+      assert.equal(await manager.primaryDisk().get('sample'), 'separate bytes');
+      const db = await persistence.mongoGridFSDatabase(owner, 'redboxStorage');
+      assert.equal(db.databaseName, address.pathname.slice(1));
+      assert.equal(await db.collection('separate.files').countDocuments({ filename: 'sample' }), 1);
+      assert.equal(persistence.persistenceStatus(owner).pools, 1);
+    } finally {
+      await native.db(address.pathname.slice(1)).dropDatabase();
+      await persistence.cleanupPersistence(owner);
+    }
   });
   it('recovers GridFS bytes after the first separately configured connection fails', async () => {
     const owner = { config: {}, log: { warn() {} } } as unknown as PersistenceOwner;

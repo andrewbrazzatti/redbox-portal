@@ -1,9 +1,8 @@
 import type { MongoCollection } from '@prisma/orm-mongo/orm';
 import type { Contract } from '../prisma/generated/contract.js';
 import type { CorePrismaClient } from '../prisma/client.js';
-import { MongoExistsExpr, MongoFieldFilter } from '@prisma/orm-mongo/query-ast';
-import type { MongoFilterExpr } from '@prisma/orm-mongo/query-ast';
 import { prismaModelValues } from '../prisma/modelValues.js';
+import { prismaModelFilter } from '../prisma/modelFilter.js';
 import { projectReferenceFields } from './selection.js';
 import { coercePersistenceQueryScalar, persistenceQueryFields } from '../scalars.js';
 import type { ReferenceCollection } from './physical.js';
@@ -20,6 +19,18 @@ import type {
 } from './ReferenceRepositories.js';
 import { referenceId as id, encodeReference, decodeReference, referenceOperation } from './physical.js';
 
+export interface ReferenceDocuments {
+  list(collection: ReferenceCollection, where: DefinitionValues): Promise<DefinitionValues[]>;
+  find(collection: ReferenceCollection, where: DefinitionValues): Promise<DefinitionValues | null>;
+  create(collection: ReferenceCollection, values: DefinitionValues): Promise<DefinitionValues>;
+  update(
+    collection: ReferenceCollection,
+    where: DefinitionValues,
+    values: DefinitionValues
+  ): Promise<DefinitionValues | null>;
+  delete(collection: ReferenceCollection, where: DefinitionValues, many: boolean): Promise<DefinitionValues | null>;
+}
+
 export function prismaReferenceRepositories(client: CorePrismaClient): ReferenceRepositories {
   // A union of model handles shares one Prisma collection API; its decoded row type is the model union.
   const model = (name: ReferenceCollection) =>
@@ -34,32 +45,40 @@ export function prismaReferenceRepositories(client: CorePrismaClient): Reference
       | 'NamedQuery'
       | 'WorkspaceType'
     >;
+  return referenceRepositories({
+    list: (collection, where) => model(collection).where(prismaModelFilter(where)).all().toArray(),
+    find: (collection, where) => model(collection).where(prismaModelFilter(where)).first(),
+    create: (collection, values) => model(collection).create(prismaModelValues(values)),
+    update: (collection, where, values) =>
+      model(collection).where(prismaModelFilter(where)).update(prismaModelValues(values)),
+    async delete(collection, where, many) {
+      const query = model(collection).where(prismaModelFilter(where));
+      if (!many) return query.delete();
+      await query.deleteAndCount();
+      return null;
+    },
+  });
+}
+
+export function referenceRepositories(documents: ReferenceDocuments): ReferenceRepositories {
   const list = async <T extends Definition>(
     collection: ReferenceCollection,
     where: DefinitionValues,
-    fields?: readonly string[] | null,
-    filter?: MongoFilterExpr
-  ): Promise<T[]> => {
-    let query = model(collection).where(prismaModelValues(where));
-    if (filter) query = query.where(filter);
-    return (await query.all().toArray()).map(row =>
+    fields?: readonly string[] | null
+  ): Promise<T[]> =>
+    (await documents.list(collection, where)).map(row =>
       projectReferenceFields(decodeReference<T>(collection, row, true)!, fields)
     );
-  };
   const one = async <T extends Definition>(
     collection: ReferenceCollection,
     where: DefinitionValues,
     fields?: readonly string[] | null
   ): Promise<T | null> => {
-    const row = decodeReference<T>(collection, await model(collection).where(prismaModelValues(where)).first(), true);
+    const row = decodeReference<T>(collection, await documents.find(collection, where), true);
     return row ? projectReferenceFields(row, fields) : null;
   };
   const create = async <T extends Definition>(collection: ReferenceCollection, values: DefinitionValues): Promise<T> =>
-    decodeReference<T>(
-      collection,
-      await model(collection).create(prismaModelValues(encodeReference(collection, values))),
-      true
-    )!;
+    decodeReference<T>(collection, await documents.create(collection, encodeReference(collection, values)), true)!;
   const patch = async <T extends Definition>(
     collection: ReferenceCollection,
     where: DefinitionValues,
@@ -67,15 +86,11 @@ export function prismaReferenceRepositories(client: CorePrismaClient): Reference
   ): Promise<T | null> =>
     decodeReference<T>(
       collection,
-      await model(collection)
-        .where(prismaModelValues(where))
-        .update(prismaModelValues(encodeReference(collection, values, true))),
+      await documents.update(collection, where, encodeReference(collection, values, true)),
       true
     );
   const remove = async (collection: ReferenceCollection, where: DefinitionValues, many = true): Promise<void> => {
-    const query = model(collection).where(prismaModelValues(where));
-    if (many) await query.deleteAndCount();
-    else await query.delete();
+    await documents.delete(collection, where, many);
   };
   const byBrand = (branding: string) => ({ branding: id(branding) });
   const byKey = (key: string) => ({ key: coercePersistenceQueryScalar(key, 'string') });
@@ -104,18 +119,7 @@ export function prismaReferenceRepositories(client: CorePrismaClient): Reference
             ...(branding === undefined ? {} : byBrand(branding)),
           })
         ),
-      findByIds: ids =>
-        referenceOperation(() =>
-          list<FormDefinition>(
-            'form',
-            {},
-            undefined,
-            MongoFieldFilter.in(
-              '_id',
-              ids.map(value => id(value).toHexString())
-            )
-          )
-        ),
+      findByIds: ids => referenceOperation(() => list<FormDefinition>('form', { _id: { $in: ids.map(id) } })),
       removeByName: (name, branding) =>
         referenceOperation(async () => {
           const row = await one<FormDefinition>('form', { ...persistenceQueryFields({ name }), ...byBrand(branding) });
@@ -140,12 +144,10 @@ export function prismaReferenceRepositories(client: CorePrismaClient): Reference
       listAll: () => referenceOperation(() => list<WorkflowDefinition>('workflowstep', {})),
       listForRecordType: (recordType, includeHidden = true) =>
         referenceOperation(() =>
-          list<WorkflowDefinition>(
-            'workflowstep',
-            { recordType: id(recordType) },
-            undefined,
-            includeHidden ? undefined : MongoFieldFilter.neq('hidden', true)
-          )
+          list<WorkflowDefinition>('workflowstep', {
+            recordType: id(recordType),
+            ...(includeHidden ? {} : { hidden: { $ne: true } }),
+          })
         ),
       findByName: (recordType, name) =>
         referenceOperation(() =>
@@ -162,8 +164,7 @@ export function prismaReferenceRepositories(client: CorePrismaClient): Reference
         }),
       removeAllForBootstrap: () =>
         referenceOperation(async () => {
-          // Prisma requires an explicit filter for this intentional all-workflow reset.
-          await client.orm.workflowstep.where(MongoExistsExpr.exists('_id')).deleteAndCount();
+          await remove('workflowstep', { _id: { $exists: true } });
         }),
       createDefinition: values => referenceOperation(() => create<WorkflowDefinition>('workflowstep', values)),
     },
@@ -177,10 +178,10 @@ export function prismaReferenceRepositories(client: CorePrismaClient): Reference
         referenceOperation(async () => {
           const where = { ...byBrand(branding), ...persistenceQueryFields({ name }) };
           // Validate submitted fields even if no definition matches, without merging a read into the patch.
-          const submitted = prismaModelValues(encodeReference('dashboardtype', values, true));
+          const submitted = encodeReference('dashboardtype', values, true);
           return decodeReference<DashboardDefinition>(
             'dashboardtype',
-            await model('dashboardtype').where(prismaModelValues(where)).update(submitted),
+            await documents.update('dashboardtype', where, submitted),
             true
           );
         }),
@@ -211,7 +212,7 @@ export function prismaReferenceRepositories(client: CorePrismaClient): Reference
         referenceOperation(async () =>
           decodeReference<NamedQueryDefinitionRow>(
             'namedquery',
-            await client.orm.namedquery.where(prismaModelValues(byKey(key))).delete(),
+            await documents.delete('namedquery', byKey(key), false),
             true
           )
         ),
