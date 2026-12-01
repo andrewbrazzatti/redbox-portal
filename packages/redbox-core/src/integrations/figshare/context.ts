@@ -1,10 +1,5 @@
 import type { FigsharePublishingConfigData } from '../../configmodels/FigsharePublishing.js';
-import {
-  type AnyRecord,
-  type FigshareRunContext,
-  type RecordModel,
-  getRecordField,
-} from '../../services/figshare-v2/types.js';
+import { type AnyRecord, type FigshareRunContext, type RecordModel, getRecordField } from './publishing/types.js';
 import type { BrandingModel } from '../../model/storage/BrandingModel.js';
 
 /**

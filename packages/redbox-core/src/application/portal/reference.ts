@@ -14,9 +14,9 @@ import {
   getVocabularyRepositories,
   getMigrationLedgerRepository,
 } from '../../persistence/runtime.js';
-import type { StorageService } from '../../StorageService.js';
+import type { StorageService } from '../../storage/StorageService.js';
 import { getCacheEntryRepository } from '../../persistence/cache/runtime.js';
-import type { RecordsService } from '../../RecordsService.js';
+import type { RecordsService } from '../../records/RecordsService.js';
 import type { Services as Disks } from '../../storage/StorageManager.js';
 import type { Services as Solr } from '../../queries/Solr.js';
 import {
@@ -33,11 +33,13 @@ import { Services as Roles } from '../../identity/Roles.js';
 import { Services as Workflows } from '../../workflows/WorkflowSteps.js';
 import { Services as Workspaces } from '../../workspaces/WorkspaceTypes.js';
 import { Services as Dashboards } from '../../dashboards/DashboardTypes.js';
-import { Services as DashboardConfig } from '../../dashboards/DashboardConfig.js';
+import {
+  Services as DashboardConfig,
+  DASHBOARD_CONFIGURATION_MIGRATION_NAME,
+} from '../../dashboards/DashboardConfig.js';
 import { Services as Translation } from '../../translations/Translation.js';
 import { I18nEntries } from '../../translations/I18nEntries.js';
-import { Services as Vocabulary } from '../../vocabulary/Vocabulary.js';
-import type { VocabularyDependencies } from '../../vocabulary/Vocabulary.js';
+import { Services as Vocabulary, type VocabularyDependencies } from '../../vocabulary/Vocabulary.js';
 import { Services as Queries } from '../../queries/NamedQueries.js';
 import { Services as Reports } from '../../queries/Reports.js';
 import { namedQueryTarget, executeNamedQuery } from '../../persistence/reference/NamedQueryExecution.js';
@@ -58,7 +60,6 @@ import { portalDomain, noDomainResources, type PortalDomainPlan } from './domain
 import type { ApplicationWork } from '../Application.js';
 import type { ApplicationMigration } from '../migrations.js';
 import { BRANDING_TYPEFACE_MIGRATION_NAME, migrateBrandingTypefaces } from '../../branding/typefaceMigration.js';
-import { DASHBOARD_CONFIGURATION_MIGRATION_NAME } from '../../dashboards/DashboardConfig.js';
 
 /** Internal composition ports; individual factories below receive only their concrete input. */
 export interface PortalReferencePorts {

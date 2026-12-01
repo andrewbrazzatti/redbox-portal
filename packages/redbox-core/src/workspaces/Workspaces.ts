@@ -1,5 +1,5 @@
-import type { IdentityRepositories } from '../persistence/identity/IdentityRepositories.js';
-import type { RecordsService } from '../RecordsService.js';
+import type { IdentityRepositories } from '../identity/IdentityRepositories.js';
+import type { RecordsService } from '../records/RecordsService.js';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import _ from 'lodash';
 import { type Observable, from, defer } from 'rxjs';

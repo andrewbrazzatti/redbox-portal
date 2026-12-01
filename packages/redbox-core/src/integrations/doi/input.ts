@@ -1,7 +1,7 @@
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { RecordsService } from '../../RecordsService.js';
+import type { RecordsService } from '../../records/RecordsService.js';
 import type { BrandingModel } from '../../model/storage/BrandingModel.js';
-import type { DoiRecordModel, DoiPublishing, DoiRunContext, DoiOperationResult } from '../../services/doi-v2/types.js';
+import type { DoiRecordModel, DoiPublishing, DoiRunContext, DoiOperationResult } from './types.js';
 import type { IntegrationAuditContext } from '../../queries/IntegrationAudits.js';
 import type { IntegrationAuditAction } from '../../model/storage/IntegrationAuditModel.js';
 

@@ -1,11 +1,11 @@
-import { createBrandingUploadBoundary } from './brandingUploads.js';
-import type { BrandingUploadInput } from '../actions/brandingUploads.js';
+import { createBrandingUploadBoundary } from '../../branding/http/uploadBoundary.js';
+import type { BrandingUploadInput } from '../../branding/http/brandingUploads.js';
 import type { FastifyRequest, FastifyReply } from 'fastify';
 import {
   prepareDatastreamUploads,
   createDatastreamUploadBoundary,
   type DatastreamUploadBoundaryInput,
-} from './datastreamUploads.js';
+} from '../../records/http/datastreamUploadBoundary.js';
 import type { Application } from '../../application/index.js';
 import type { ResolvedRegistration } from '../../extensions/resolution.js';
 import type { HttpHookContribution, HttpFallbackContribution, ControllerRegistration } from '../contracts.js';
@@ -15,7 +15,7 @@ import { composeControllers } from './registration.js';
 import { composeRoutes, type ResolvedHttpRoute, type RouteGuards, type RouteRegistration } from './routes.js';
 import { bindNativeRouteSecurity, type NativePolicy } from './policies.js';
 import type { createNativeCsrf } from './csrf.js';
-import { installSafeHttpErrors, type SafeHttpObservers } from './responses.js';
+import { installSafeHttpErrors, type SafeHttpObservers, sendApiErrors } from './responses.js';
 import { prepareNativeParsers, type NativeParserOptions } from './parsers.js';
 import type { FastifyPreparation } from './preparation.js';
 import { httpReplySubmitted } from './errorBoundary.js';
@@ -27,7 +27,6 @@ import { StaticOwnershipTable } from './staticOwnership.js';
 import type { HttpOwnerDeclaration } from '../ownedRoutes.js';
 import type { PoliciesConfig } from '../../config/policies.config.js';
 import { requestContext } from '../context.js';
-import { sendApiErrors } from './responses.js';
 import type { BoundRoutePlugin } from './routePlugins.js';
 
 /** Internal prototype inputs, not an extension loader or production host selector. */

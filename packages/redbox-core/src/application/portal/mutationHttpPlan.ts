@@ -1,20 +1,18 @@
-import {
-  recordUploadController,
-  mutationUploadController,
-  recordUploadBrowserController,
-  type ResumableControllerInput,
-} from '../../http/controllers/UploadControllers.js';
-import { combineBrowserInput } from './pageHttpPlan.js';
-import * as browserControllers from '../../http/controllers/BrowserControllers.js';
-import type { BrowserPageBinding } from '../../http/controllers/BrowserControllers.js';
+import type { ResumableControllerInput } from '../../records/http/uploadControllers.js';
+import type { BrowserPageBinding } from '../../pages/http/browserBinding.js';
 import type { PortalApplicationContext } from './application.js';
 import { bindControllerFactory } from '../../http/controllers.js';
-import * as c from '../../http/controllers/MutationControllers.js';
-import { portalReadHttpInputs, combineHttpInputs } from './readHttpPlan.js';
+import { bindRecordMutationControllers } from '../../records/http/bindings.js';
+import { bindAppConfigMutationControllers } from '../../configuration/http/bindings.js';
+import { bindTranslationMutationControllers } from '../../translations/http/bindings.js';
+import { bindDashboardMutationControllers } from '../../dashboards/http/bindings.js';
+import { bindReportAndQueryMutationControllers } from '../../queries/http/bindings.js';
+import { actionController } from '../../action-execution/http/controller.js';
+import { portalReadHttpInputs } from './readHttpPlan.js';
 import { portalReferenceHttpInputs } from './referenceHttpPlan.js';
 import { portalHttpPlan } from './httpPlan.js';
-import type { ConfiguredAction } from '../../http/actions/configuredActions.js';
-import type { DatastreamControllerInput } from '../../http/controllers/webservice/DatastreamController.js';
+import type { ConfiguredAction } from '../../action-execution/http/actions.js';
+import type { DatastreamControllerInput } from '../../records/http/datastreamController.js';
 
 /** Offline selections borrow initialized production owners at request time. */
 export function portalMutationHttpInputs(
@@ -94,72 +92,25 @@ export function portalMutationControllers(
     reads = portalReadHttpInputs(portal),
     refs = portalReferenceHttpInputs(portal),
     metadata = portalHttpPlan(portal, {}).metadata;
-  const combine = combineHttpInputs;
-  const browserRecords = combine(
-    combine(input.records, { downloads: reads.downloads }),
-    combine(
-      reads.records,
-      combine(refs.form, {
-        get recordTypes() {
-          return refs.metadata.recordTypes;
-        },
-        get workflowSteps() {
-          return refs.metadata.workflowSteps;
-        },
-        get dashboardTypes() {
-          return refs.metadata.dashboardTypes;
-        },
-        get dashboardConfig() {
-          return refs.metadata.dashboardConfig;
-        },
-      })
-    )
-  );
-  const apiRecords = combine(combine(combine(combine(metadata, reads.records), input.records), input.harvest), {
-    downloads: reads.downloads,
-  });
+
   const bindings = [
-    uploads
-      ? bindControllerFactory(mutationUploadController, combine(apiRecords, uploads))
-      : bindControllerFactory(c.apiRecordMutationController, apiRecords),
-    resumable
-      ? browser
-        ? bindControllerFactory(
-            recordUploadBrowserController,
-            combine(combineBrowserInput(browserRecords, browser), resumable)
-          )
-        : bindControllerFactory(recordUploadController, combine(browserRecords, resumable))
-      : browser
-        ? bindControllerFactory(
-            browserControllers.recordMutationBrowserController,
-            combineBrowserInput(browserRecords, browser)
-          )
-        : bindControllerFactory(c.recordMutationController, browserRecords),
-    bindControllerFactory(c.apiAppConfigMutationController, combine(refs.configuration, input.configuration)),
-    browser
-      ? bindControllerFactory(
-          browserControllers.appConfigMutationBrowserController,
-          combineBrowserInput(combine(refs.configuration, input.configuration), browser)
-        )
-      : bindControllerFactory(c.appConfigMutationController, combine(refs.configuration, input.configuration)),
-    bindControllerFactory(c.apiTranslationMutationController, combine(refs.configuration, input.configuration)),
-    bindControllerFactory(c.translationMutationController, combine(refs.metadata, input.configuration)),
-    bindControllerFactory(c.apiDashboardMutationController, combine(refs.metadata, input.configuration)),
-    browser
-      ? bindControllerFactory(
-          browserControllers.dashboardMutationBrowserController,
-          combineBrowserInput(combine(refs.metadata, input.configuration), browser)
-        )
-      : bindControllerFactory(c.dashboardMutationController, combine(refs.metadata, input.configuration)),
-    bindControllerFactory(c.apiNamedQueryMutationController, combine(reads.queries, input.queries)),
-    bindControllerFactory(c.apiReportMutationController, combine(reads.queries, input.queries)),
-    browser
-      ? bindControllerFactory(
-          browserControllers.reportMutationBrowserController,
-          combineBrowserInput(combine(reads.queries, input.queries), browser)
-        )
-      : bindControllerFactory(c.reportMutationController, combine(reads.queries, input.queries)),
-    bindControllerFactory(c.actionController, input.actions),
+    ...bindRecordMutationControllers({
+      metadata,
+      reads: reads.records,
+      records: input.records,
+      harvest: input.harvest,
+      downloads: reads.downloads,
+      reference: refs.metadata,
+      form: refs.form,
+      uploads,
+      browser,
+      resumable,
+    }),
+    ...bindAppConfigMutationControllers(refs.configuration, input.configuration, browser),
+    ...bindTranslationMutationControllers(refs.configuration, refs.metadata, input.configuration),
+    ...bindDashboardMutationControllers(refs.metadata, input.configuration, browser),
+    ...bindReportAndQueryMutationControllers(reads.queries, input.queries, browser),
+    bindControllerFactory(actionController, input.actions),
   ].filter(binding => selected.has(binding.factory.name));
   return { controllers: bindings.map(binding => binding.factory), bindings };
 }

@@ -16,7 +16,7 @@ Use `defineRoutePlugin` for new first-party route families. Keep each method,
 path, Zod request and response contract, typed `preHandler` chain and handler
 together. The RecordTypes list and get routes show how the same API declarations
 feed native routing, request validation and OpenAPI generation.
-[RecordTypes example](../../packages/redbox-core/src/api-routes/groups/recordtypes.ts)
+[RecordTypes route plugin](../../packages/redbox-core/src/recordTypes/http/routePlugin.ts)
 
 Select guard functions from the typed native policy factory and keep their
 order explicit. Host preparation checks the functions and their order against
@@ -51,10 +51,16 @@ the action's error guard so a serialization fault reaches its safe error boundar
 Preserve typed authorization, validation and not-found responses. Domains retain
 object authorization.
 
-API declarations in `src/api-routes/groups/` supply executable validation, response
-metadata and method/path/target information. Native bindings derive from those
-sources. Response schemas document the contract; they do not strip fields. Browser
-controllers and assets join the explicit registration inventory.
+Start at `src/http/routes.ts` to find a built-in endpoint. It contains API
+declarations, browser aliases, uploads, and asset routes. Follow the controller
+and action names into the owning domain's `http/` directory for handlers and
+domain-specific request and response schemas. Look in the domain's
+`http/bindings.ts` for controller variants and input combinations, such as
+branding with uploads or records with browser rendering. The portal plans in
+`src/application/portal/` supply initialized services through lazy getters and
+select bindings for the active routes. Native routing and OpenAPI use the same
+executable declarations. Response schemas document the contract and leave
+response fields intact.
 
 ## Extension routes and replacements
 

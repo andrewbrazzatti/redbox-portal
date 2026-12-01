@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { withoutSideEffects } from './noSideEffects.js';
 import { Collection } from 'mongodb';
 import sinon from 'sinon';
-import { getMetaRoute } from '../../../src/api-routes/groups/records.js';
+import { getMetaRoute } from '../../../src/http/routes.js';
 import { referenceProductionFixture } from './referenceProductionFixture.js';
 import { wire, session, type Wire } from './mutationDifferentialSupport.js';
 import { assertGolden, goldenControls } from './goldenContracts.js';

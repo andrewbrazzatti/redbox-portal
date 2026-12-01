@@ -1,4 +1,4 @@
-import type { SiemRepository } from './SiemRepository.js';
+import type { SiemRepository } from '../../integrations/siem/SiemRepository.js';
 import { definePersistenceGroup } from '../groupRuntime.js';
 import { prismaDatabase } from '../runtime.js';
 import { postgresqlRepositoryUrl } from '../prisma/postgresqlSelection.js';

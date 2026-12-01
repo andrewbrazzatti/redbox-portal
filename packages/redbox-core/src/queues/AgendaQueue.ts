@@ -10,7 +10,7 @@ import { PersistenceError } from '../persistence/errors.js';
 import type { PersistenceOwner } from '../persistence/owner.js';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { randomUUID } from 'node:crypto';
-import type { QueueService } from '../QueueService.js';
+import type { QueueService } from './QueueService.js';
 import type {
   AgendaQueueConfig,
   AgendaJobConfig,

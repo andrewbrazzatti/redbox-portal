@@ -1,4 +1,4 @@
-import type { RecordsService } from '../RecordsService.js';
+import type { RecordsService } from '../records/RecordsService.js';
 import type { Services as Progress } from './Asynchs.js';
 import type { RecordModel } from '../model/storage/RecordModel.js';
 import type { AuthenticatedActor } from '../authentication/HttpIdentity.js';

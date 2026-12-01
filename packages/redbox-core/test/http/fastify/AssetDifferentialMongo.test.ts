@@ -12,7 +12,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { referenceProductionFixture } from './referenceProductionFixture.js';
 
-import { brandingDeliveryRoutes, dynamicAssetRoutes, fontDeliveryRoute } from '../../../src/http/assetRoutes.js';
+import { dynamicAssetRoutes, brandingDeliveryRoutes, fontDeliveryRoute } from '../../../src/http/routes.js';
 import { getBrandingRepository } from '../../../src/persistence/branding/runtime.js';
 import { declareAssetRouteCollisions } from './assetRouteCollisions.js';
 import { declareTranslationWildcardTargets } from './translationWildcardTargets.js';

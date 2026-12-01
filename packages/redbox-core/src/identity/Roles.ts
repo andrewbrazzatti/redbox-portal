@@ -1,4 +1,4 @@
-import type { IdentityRepositories } from '../persistence/identity/IdentityRepositories.js';
+import type { IdentityRepositories } from './IdentityRepositories.js';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import _ from 'lodash';
 import { defer } from 'rxjs';

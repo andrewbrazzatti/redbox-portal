@@ -14,7 +14,7 @@ import type {
   IdentityRead,
   IdentityRepositories,
   Values,
-} from './IdentityRepositories.js';
+} from '../../identity/IdentityRepositories.js';
 
 export type IdentityTable = IdentityCollection | 'role_users__user_roles';
 export interface IdentityDocuments {

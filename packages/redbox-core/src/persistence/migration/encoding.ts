@@ -1,7 +1,7 @@
 import { normalizePersistenceField } from '../scalars.js';
 import { persistenceStringTimestamps } from '../timestamps.js';
 import { PersistenceError } from '../errors.js';
-import type { MigrationExecution } from './MigrationLedgerRepository.js';
+import type { MigrationExecution } from '../../application/MigrationLedgerRepository.js';
 
 export function migrationName(value: unknown, stored = false): string {
   if (stored && typeof value !== 'string')

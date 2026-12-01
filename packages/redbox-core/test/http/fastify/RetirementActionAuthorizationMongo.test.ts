@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import sinon from 'sinon';
-import { formVocabularyRoutes } from '../../../src/http/integrationRoutes.js';
 import {
+  formVocabularyRoutes,
   addDataStreamsRoute,
   getMetaRoute,
   getPermissionsRoute,
   updateMetaRoute,
-} from '../../../src/api-routes/groups/records.js';
-import { resumableUploadRoutes } from '../../../src/http/uploadRoutes.js';
+  resumableUploadRoutes,
+} from '../../../src/http/routes.js';
 import { referenceOrigin, referenceProductionFixture } from './referenceProductionFixture.js';
 import { wire, type Wire } from './mutationDifferentialSupport.js';
 import { assertGolden, goldenControls } from './goldenContracts.js';

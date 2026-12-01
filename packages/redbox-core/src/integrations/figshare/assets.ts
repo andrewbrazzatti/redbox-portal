@@ -5,8 +5,8 @@ import { Readable } from 'node:stream';
 import type { FigsharePublishingConfigData } from '../../configmodels/FigsharePublishing.js';
 import { RBValidationError } from '../../model/RBValidationError.js';
 import type { Services as StorageManagerServices } from '../../storage/StorageManager.js';
-import type { FigshareClient } from '../../services/figshare-v2/http.js';
-import type { ResolvedFigsharePublishingConfigData } from './config.js';
+import type { FigshareClient } from './publishing/http.js';
+import { type ResolvedFigsharePublishingConfigData, setSyncState } from './config.js';
 import type {
   RecordModel,
   FigshareArticle,
@@ -15,11 +15,10 @@ import type {
   FigshareSyncState,
   DataLocationEntry,
   AssetSyncResult,
-} from '../../services/figshare-v2/types.js';
-import { setSyncState } from './config.js';
-import { getSelectedDataLocations } from '../../services/figshare-v2/plan.js';
+} from './publishing/types.js';
+import { getSelectedDataLocations } from './publishing/plan.js';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { DatastreamService } from '../../DatastreamService.js';
+import type { DatastreamService } from '../../records/DatastreamService.js';
 
 type IDisk = StorageManagerServices.IDisk;
 

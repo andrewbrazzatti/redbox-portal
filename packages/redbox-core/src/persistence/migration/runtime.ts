@@ -1,4 +1,4 @@
-import type { MigrationLedgerRepository } from './MigrationLedgerRepository.js';
+import type { MigrationLedgerRepository } from '../../application/MigrationLedgerRepository.js';
 import { definePersistenceGroup } from '../groupRuntime.js';
 import { prismaDatabase } from '../runtime.js';
 import { postgresqlRepositoryUrl } from '../prisma/postgresqlSelection.js';

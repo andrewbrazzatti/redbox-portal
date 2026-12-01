@@ -1,8 +1,8 @@
 import { authorizationWitness } from './authorizationRequests.js';
 import { goldenControls } from './goldenContracts.js';
 import { assertProductionContract } from './productionContracts.js';
-import type { ConfiguredAction } from '../../../src/http/actions/configuredActions.js';
-import { HarvestRunServiceError } from '../../../src/HarvestRunService.js';
+import type { ConfiguredAction } from '../../../src/action-execution/http/actions.js';
+import { HarvestRunServiceError } from '../../../src/records/HarvestRunService.js';
 import { Services as Reports } from '../../../src/queries/Reports.js';
 import { Services as Dashboard } from '../../../src/dashboards/DashboardConfig.js';
 
@@ -24,11 +24,15 @@ import { assertNoObservedEffects, observeNoSideEffects } from './noSideEffects.j
 import { writeFile } from 'node:fs/promises';
 import { ObjectId, type Document } from 'mongodb';
 import sinon from 'sinon';
-import { mutationDeclarations, configurationWriteRoutes, queryWriteRoutes } from '../../../src/http/mutationRoutes.js';
-import { referenceReadDeclarations } from '../../../src/http/referenceRoutes.js';
-import { recordQueryReadDeclarations } from '../../../src/http/readRoutes.js';
+import {
+  mutationDeclarations,
+  configurationWriteRoutes,
+  queryWriteRoutes,
+  referenceReadDeclarations,
+  recordQueryReadDeclarations,
+} from '../../../src/http/routes.js';
 import { portalHttpPolicies } from '../../../src/application/portal/httpPolicies.js';
-import { formatRecordEntityTag } from '../../../src/RecordEntityTag.js';
+import { formatRecordEntityTag } from '../../../src/records/RecordEntityTag.js';
 import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture.js';
 
 type Route = (typeof mutationDeclarations)[number];

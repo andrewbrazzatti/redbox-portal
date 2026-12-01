@@ -1,11 +1,11 @@
-import { assertSiemCredentialTarget } from '../services/siem/SiemConfigSecrets.js';
+import { assertSiemCredentialTarget } from './siem/SiemConfigSecrets.js';
 import { APP_CONFIG_SECRET_MASK } from '../configuration/AppConfigs.js';
 import {
   SiemConfigurationError,
   type SiemDestinationConfig,
   type SiemConfigDto,
 } from '../configmodels/SiemConfiguration.js';
-import type { SiemTestInput } from '../services/siem/SiemTypes.js';
+import type { SiemTestInput } from './siem/SiemTypes.js';
 export function assertTestDestinationAllowed(destination: SiemDestinationConfig, config: SiemConfigDto): void {
   if (typeof destination?.id !== 'string' || destination.id.trim() === '') {
     throw new Error('A configured destination id is required.');

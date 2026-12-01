@@ -1,6 +1,6 @@
 import _ from 'lodash';
 import type { BrandingModel } from '../model/storage/BrandingModel.js';
-import type { RecordRelationshipGraph, RecordRelationshipExpandOptions } from '../RecordsService.js';
+import type { RecordRelationshipGraph, RecordRelationshipExpandOptions } from './RecordsService.js';
 type AnyRecord = Record<string, unknown>;
 export async function filterRelationshipGraph(
   brand: BrandingModel,

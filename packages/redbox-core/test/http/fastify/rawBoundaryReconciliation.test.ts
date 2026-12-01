@@ -47,6 +47,7 @@ describe('FM-036 type-checked raw boundaries', function () {
     for (const type of result.canonicalTypes) assert(type.declarations.length, type.type);
     assert.deepEqual(result.discoveryContract.structuralScope, [
       'packages/redbox-core/src/http/**',
+      'packages/redbox-core/src/**/http/**',
       'packages/redbox-core/src/storage/**',
     ]);
     assert(
@@ -139,18 +140,25 @@ describe('FM-036 type-checked raw boundaries', function () {
         'typed-return',
         'return',
         'this.operation(() => this.openStream(key))',
-        'GridFSDriver',
+        'storage/GridFSDriver',
       ],
-      ['storage/GridFSDriver.ts', 144, 'typed-return', 'arrow-return', 'this.openStream(key)', 'GridFSDriver'],
+      ['storage/GridFSDriver.ts', 144, 'typed-return', 'arrow-return', 'this.openStream(key)', 'storage/GridFSDriver'],
       [
-        'services/oni-v2/flydriveOcflStore.ts',
+        'integrations/oni/flydriveOcflStore.ts',
         220,
         'typed-return',
         'return',
         'this.ioDisk.getStream(this.keyFor(filePath))',
-        'oni-v2/flydriveOcflStore',
+        'integrations/oni/flydriveOcflStore',
       ],
-      ['services/oni-v2/flydriveOcflStore.ts', 300, 'typed-handoff', 'fromWeb', 'data', 'oni-v2/flydriveOcflStore'],
+      [
+        'integrations/oni/flydriveOcflStore.ts',
+        300,
+        'typed-handoff',
+        'fromWeb',
+        'data',
+        'integrations/oni/flydriveOcflStore',
+      ],
     ] as const) {
       const row = result.boundaries.find(
         (site: any) =>
@@ -162,7 +170,7 @@ describe('FM-036 type-checked raw boundaries', function () {
       );
       assert(row, `${file}:${line} ${kind}/${operation}/${receiver}`);
       assert.equal(row.profile, 'service');
-      assert(row.owner && row.tests.includes(`packages/redbox-core/test/services/${proof}.test.ts`));
+      assert(row.owner && row.tests.includes(`packages/redbox-core/test/${proof}.test.ts`));
       for (const test of row.tests) assert(result.proofs[test]?.cases.length, test);
     }
   });
@@ -213,9 +221,9 @@ describe('FM-036 type-checked raw boundaries', function () {
         'companion',
         'test/http/CompanionLifecycleProbe.test.ts',
       ],
-      ['storage/GridFSDriver.ts', 502, 'on', 'service', 'test/services/GridFSDriver.test.ts'],
-      ['storage/GridFSDriver.ts', 509, 'once', 'service', 'test/services/GridFSDriver.test.ts'],
-      ['storage/GridFSDriver.ts', 510, 'once', 'service', 'test/services/GridFSDriver.test.ts'],
+      ['storage/GridFSDriver.ts', 502, 'on', 'service', 'test/storage/GridFSDriver.test.ts'],
+      ['storage/GridFSDriver.ts', 509, 'once', 'service', 'test/storage/GridFSDriver.test.ts'],
+      ['storage/GridFSDriver.ts', 510, 'once', 'service', 'test/storage/GridFSDriver.test.ts'],
     ] as const) {
       const row = rows.find(
         (site: any) =>
@@ -233,17 +241,17 @@ describe('FM-036 type-checked raw boundaries', function () {
   it('includes all review-identified operations as actual calls, not nearby references', () => {
     const rows = currentInventory().boundaries;
     for (const [file, line, operation] of [
-      ['http/fastify/resumableUploads.ts', 86, 'setHeader'],
+      ['records/http/resumableUploadBoundary.ts', 86, 'setHeader'],
       ['http/integrations/companion/fastify.ts', 114, 'setHeader'],
       ['http/integrations/companion/fastify.ts', 135, 'setHeader'],
-      ['http/integrations/progressSockets.ts', 199, 'disconnect'],
-      ['http/integrations/progressSockets.ts', 332, 'disconnectSockets'],
-      ['http/integrations/progressSockets.ts', 333, 'close'],
-      ['http/integrations/progressSockets.ts', 334, 'close'],
+      ['progress/http/sockets.ts', 199, 'disconnect'],
+      ['progress/http/sockets.ts', 332, 'disconnectSockets'],
+      ['progress/http/sockets.ts', 333, 'close'],
+      ['progress/http/sockets.ts', 334, 'close'],
       ['http/fastify/routes.ts', 980, 'cancel'],
-      ['http/integrations/progressSockets.ts', 148, 'call'],
-      ['http/integrations/progressSockets.ts', 167, 'prependListener'],
-      ['http/integrations/progressSockets.ts', 195, 'on'],
+      ['progress/http/sockets.ts', 148, 'call'],
+      ['progress/http/sockets.ts', 167, 'prependListener'],
+      ['progress/http/sockets.ts', 195, 'on'],
       ['http/integrations/companion/uploads.ts', 174, 'set'],
       ['http/integrations/companion/uploads.ts', 213, 'setTimeout'],
       ['http/integrations/companion/uploads.ts', 245, 'setTimeout'],

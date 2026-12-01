@@ -18,11 +18,11 @@ function temporaryReport(extension, contents) {
 }
 
 test('prefixes package-relative LCOV source paths', () => {
-  const report = temporaryReport('info', 'TN:\nSF:src/services/figshare-v2/http.ts\nDA:1,1\nend_of_record\n');
+  const report = temporaryReport('info', 'TN:\nSF:src/integrations/raid/http.ts\nDA:1,1\nend_of_record\n');
   execFileSync(process.execPath, [script, report, 'packages/redbox-core'], {
     cwd: path.join(repositoryRoot, 'packages/redbox-core'),
   });
-  assert.match(fs.readFileSync(report, 'utf8'), /^SF:packages\/redbox-core\/src\/services\/figshare-v2\/http\.ts$/m);
+  assert.match(fs.readFileSync(report, 'utf8'), /^SF:packages\/redbox-core\/src\/integrations\/raid\/http\.ts$/m);
 });
 
 test('converts absolute Istanbul paths to repository-relative paths', () => {
@@ -38,7 +38,7 @@ test('converts absolute Istanbul paths to repository-relative paths', () => {
 test('excludes generated sources while retaining tracked LCOV records', () => {
   const report = temporaryReport(
     'info',
-    'SF:src/does-not-exist.ts\nend_of_record\nSF:src/services/figshare-v2/http.ts\nend_of_record\n'
+    'SF:src/does-not-exist.ts\nend_of_record\nSF:src/integrations/raid/http.ts\nend_of_record\n'
   );
   const result = spawnSync(process.execPath, [script, report, 'packages/redbox-core'], {
     encoding: 'utf8',
@@ -49,10 +49,10 @@ test('excludes generated sources while retaining tracked LCOV records', () => {
 });
 
 test('replaces a read-only report produced by a container', () => {
-  const report = temporaryReport('info', 'SF:src/services/figshare-v2/http.ts\nDA:1,1\nend_of_record\n');
+  const report = temporaryReport('info', 'SF:src/integrations/raid/http.ts\nDA:1,1\nend_of_record\n');
   fs.chmodSync(report, 0o444);
 
   execFileSync(process.execPath, [script, report, 'packages/redbox-core']);
 
-  assert.match(fs.readFileSync(report, 'utf8'), /^SF:packages\/redbox-core\/src\/services\/figshare-v2\/http\.ts$/m);
+  assert.match(fs.readFileSync(report, 'utf8'), /^SF:packages\/redbox-core\/src\/integrations\/raid\/http\.ts$/m);
 });

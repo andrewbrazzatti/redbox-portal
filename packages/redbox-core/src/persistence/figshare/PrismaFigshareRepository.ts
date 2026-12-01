@@ -11,8 +11,8 @@ import type {
   FigshareSourceIntent,
   FigshareWork,
 } from '../../model/storage/FigshareSyncModel.js';
-import type { FigshareSyncRepository } from './FigshareSyncRepository.js';
-import { FigshareLeaseLost, nextAction } from '../../services/figshare-v2/sync-store.js';
+import type { FigshareSyncRepository } from '../../integrations/figshare/FigshareSyncRepository.js';
+import { FigshareLeaseLost, nextAction } from '../../integrations/figshare/publishing/sync-store.js';
 import { assertJsonValue } from '../cache/validation.js';
 import { PersistenceError } from '../errors.js';
 const emptyWork = (): FigshareWork => ({

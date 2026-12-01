@@ -1,6 +1,6 @@
 import { createRequire } from 'node:module';
-import { ApiNamedQueryReadController } from '../../../src/http/controllers/ReadControllers.js';
-import { PageController } from '../../../src/http/controllers/PageController.js';
+import { ApiNamedQueryReadController } from '../../../src/queries/http/namedQueryReadController.js';
+import { PageController } from '../../../src/pages/http/pageController.js';
 import { loadPortalConfiguration } from '../../../src/configuration/portal.js';
 import { nothingLogger } from '@researchdatabox/sails-ng-common';
 import { assertGoldenNext, goldenControls } from './goldenContracts.js';

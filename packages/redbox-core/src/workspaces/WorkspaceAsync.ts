@@ -1,13 +1,13 @@
 import { type Observable, firstValueFrom, defer } from 'rxjs';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { ProgressRepositories } from '../persistence/progress/ProgressRepositories.js';
+import type { ProgressRepositories } from '../progress/ProgressRepositories.js';
 export interface WorkspaceAsyncInput {
   readonly repository: ProgressRepositories['workspaces'];
   readonly log: ILogger;
   resolveOperation(name: string): (args: unknown) => Observable<unknown>;
   runWork<T>(operation: () => Promise<T>): Promise<T>;
 }
-import type { WorkspaceStatus } from '../persistence/progress/ProgressRepositories.js';
+import type { WorkspaceStatus } from '../progress/ProgressRepositories.js';
 
 import luxon = require('luxon');
 import DateTime = luxon.DateTime;

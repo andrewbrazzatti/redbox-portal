@@ -7,7 +7,7 @@ import { mkdtemp, mkdir, writeFile, rm, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import type { StreamingMultipart } from '../../../src/http/integrations/multipart.js';
-import type { ProgressSockets } from '../../../src/http/integrations/progressSockets.js';
+import type { ProgressSockets } from '../../../src/progress/http/sockets.js';
 
 import { persistenceStatus } from '../../../src/persistence/runtime.js';
 import { productionRawPortal } from './productionRawPortal.js';
@@ -58,7 +58,7 @@ const storage = require(${JSON.stringify(storagePath)});
 exports.inspectPrismaStagedStorage = storage.inspectPrismaStagedStorage;
 exports.ensurePrismaStagedStorageIndexes = storage.ensurePrismaStagedStorageIndexes;
 const echo = { name: 'RawSiblingController', actions: ['echo'], create: () => ({ echo: async request => ({ body: request.body }) }) };
-const { addDataStreamsRoute: source } = require(${JSON.stringify(path.resolve(import.meta.dirname, '../../../src/api-routes/groups/records'))});
+const { addDataStreamsRoute: source } = require(${JSON.stringify(path.resolve(import.meta.dirname, '../../../src/http/routes'))});
 const { coreRouteName } = require(${JSON.stringify(path.resolve(import.meta.dirname, '../../../src/http/fastify/routes'))});
 exports.bindings = () => [require(${JSON.stringify(controllersPath)}).bindControllerFactory(echo, undefined)];
 exports.registerRedboxExtension = () => ({ ...storage.registerRedboxExtension(), apiVersion: ${2},

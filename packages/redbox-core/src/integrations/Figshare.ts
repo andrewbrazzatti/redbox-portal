@@ -1,15 +1,15 @@
-import { workerClient } from '../services/figshare-v2/execution.js';
+import { workerClient } from './figshare/publishing/execution.js';
 import type { FigshareInput } from './figshare/input.js';
 import { metTriggerCondition } from '../utilities/metTriggerCondition.js';
 import { getSyncState, setSyncState } from './figshare/config.js';
-import { preparePublication as preparePublicationPlan } from '../services/figshare-v2/plan.js';
-import { publishIfNeededPhase } from '../services/figshare-v2/publish.js';
-import { writeBackPhase } from '../services/figshare-v2/writeback.js';
+import { preparePublication as preparePublicationPlan } from './figshare/publishing/plan.js';
+import { publishIfNeededPhase } from './figshare/publishing/publish.js';
+import { writeBackPhase } from './figshare/publishing/writeback.js';
 import {
   isCurationLocked as isArticleCurationLocked,
   ensureNoFileUploadInProgress as ensureNoUploadsInProgress,
 } from './figshare/runtime.js';
-import { makeFixtureClient, makeLiveClient } from '../services/figshare-v2/http.js';
+import { makeFixtureClient, makeLiveClient } from './figshare/publishing/http.js';
 import type {
   RecordModel,
   UserModel,
@@ -19,7 +19,7 @@ import type {
   FigshareSyncState,
   FigshareJob,
   AssetSyncResult,
-} from '../services/figshare-v2/types.js';
+} from './figshare/publishing/types.js';
 
 export namespace Services {
   export class FigshareService {

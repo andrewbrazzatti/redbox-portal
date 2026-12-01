@@ -2,8 +2,14 @@ import { sourceDirectory } from '../../support/source-paths.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { identityAdministrationDeclarations } from '../../../src/http/identityRoutes.js';
-import * as controllers from '../../../src/http/controllers/IdentityAdministrationControllers.js';
+import { identityAdministrationDeclarations } from '../../../src/http/routes.js';
+import {
+  apiUserManagementController,
+  adminIdentityController,
+  userIdentityController,
+} from '../../../src/identity/http/administrationControllers.js';
+import { apiAdminOperationsController } from '../../../src/configuration/http/adminController.js';
+import { apiSiemAdministrationController } from '../../../src/integrations/siem/http/adminController.js';
 import { apiRouteRegistrations, composeRoutes, coreRouteName } from '../../../src/http/fastify/routes.js';
 import { coreRoutePrecedence } from '../../../src/http/fastify/precedence.js';
 import { portalHttpPolicies } from '../../../src/application/portal/httpPolicies.js';
@@ -37,7 +43,13 @@ describe('FM-025 production identity/administration scope and bindings', () => {
       legacyOrder: true,
       precedence: coreRoutePrecedence.filter(item => selected.has(item.winner) && selected.has(item.over)),
     });
-    const factories = Object.values(controllers).filter(value => typeof value === 'object' && 'actions' in value);
+    const factories = [
+      apiUserManagementController,
+      adminIdentityController,
+      userIdentityController,
+      apiAdminOperationsController,
+      apiSiemAdministrationController,
+    ];
     assert.deepEqual([...selected].sort(), rows.map((row: { name: string }) => row.name).sort());
     for (const row of rows) {
       assert.equal(row.nativeBinding.count, 1);

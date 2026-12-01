@@ -45440,7 +45440,7 @@
           "scope": "per-route input inventory assertions"
         },
         {
-          "file": "packages/redbox-core/test/http/ProgressSockets.test.ts",
+          "file": "packages/redbox-core/test/progress/http/ProgressSockets.test.ts",
           "scope": "family coverage; not a claim every route has an individual end-to-end case"
         }
       ],
@@ -45531,7 +45531,7 @@
           "scope": "per-route input inventory assertions"
         },
         {
-          "file": "packages/redbox-core/test/http/PageArtifacts.test.ts",
+          "file": "packages/redbox-core/test/pages/http/PageArtifacts.test.ts",
           "scope": "family coverage; not a claim every route has an individual end-to-end case"
         }
       ],
@@ -45626,7 +45626,7 @@
           "scope": "per-route input inventory assertions"
         },
         {
-          "file": "packages/redbox-core/test/http/PageArtifacts.test.ts",
+          "file": "packages/redbox-core/test/pages/http/PageArtifacts.test.ts",
           "scope": "family coverage; not a claim every route has an individual end-to-end case"
         }
       ],
@@ -45721,7 +45721,7 @@
           "scope": "per-route input inventory assertions"
         },
         {
-          "file": "packages/redbox-core/test/http/PageArtifacts.test.ts",
+          "file": "packages/redbox-core/test/pages/http/PageArtifacts.test.ts",
           "scope": "family coverage; not a claim every route has an individual end-to-end case"
         }
       ],
@@ -45836,7 +45836,7 @@
           "scope": "per-route input inventory assertions"
         },
         {
-          "file": "packages/redbox-core/test/http/PageArtifacts.test.ts",
+          "file": "packages/redbox-core/test/pages/http/PageArtifacts.test.ts",
           "scope": "family coverage; not a claim every route has an individual end-to-end case"
         }
       ],
@@ -45951,7 +45951,7 @@
           "scope": "per-route input inventory assertions"
         },
         {
-          "file": "packages/redbox-core/test/http/PageArtifacts.test.ts",
+          "file": "packages/redbox-core/test/pages/http/PageArtifacts.test.ts",
           "scope": "family coverage; not a claim every route has an individual end-to-end case"
         }
       ],
@@ -46046,7 +46046,7 @@
           "scope": "per-route input inventory assertions"
         },
         {
-          "file": "packages/redbox-core/test/http/PageArtifacts.test.ts",
+          "file": "packages/redbox-core/test/pages/http/PageArtifacts.test.ts",
           "scope": "family coverage; not a claim every route has an individual end-to-end case"
         }
       ],
@@ -46141,7 +46141,7 @@
           "scope": "per-route input inventory assertions"
         },
         {
-          "file": "packages/redbox-core/test/http/PageArtifacts.test.ts",
+          "file": "packages/redbox-core/test/pages/http/PageArtifacts.test.ts",
           "scope": "family coverage; not a claim every route has an individual end-to-end case"
         }
       ],
@@ -46236,7 +46236,7 @@
           "scope": "per-route input inventory assertions"
         },
         {
-          "file": "packages/redbox-core/test/http/PageArtifacts.test.ts",
+          "file": "packages/redbox-core/test/pages/http/PageArtifacts.test.ts",
           "scope": "family coverage; not a claim every route has an individual end-to-end case"
         }
       ],
@@ -46332,11 +46332,11 @@
           "scope": "per-route input inventory assertions"
         },
         {
-          "file": "packages/redbox-core/test/http/PageArtifacts.test.ts",
+          "file": "packages/redbox-core/test/pages/http/PageArtifacts.test.ts",
           "scope": "family coverage; not a claim every route has an individual end-to-end case"
         },
         {
-          "file": "packages/redbox-core/test/controllers/BrandingFontDelivery.test.ts",
+          "file": "packages/redbox-core/test/branding/http/BrandingFontDelivery.test.ts",
           "scope": "explicit font HEAD headers/no body, conditional ETag and invalid/missing/corrupt object checks"
         }
       ],
@@ -47022,7 +47022,7 @@
       "ownerTask": "FM-031",
       "testReferences": [
         {
-          "file": "packages/redbox-core/test/http/PageArtifacts.test.ts",
+          "file": "packages/redbox-core/test/pages/http/PageArtifacts.test.ts",
           "scope": "existing integration/contract coverage"
         }
       ],
@@ -47111,7 +47111,7 @@
       "ownerTask": "FM-035",
       "testReferences": [
         {
-          "file": "packages/redbox-core/test/http/ProgressSockets.test.ts",
+          "file": "packages/redbox-core/test/progress/http/ProgressSockets.test.ts",
           "scope": "authenticated namespace and room authorization"
         },
         {
@@ -47379,7 +47379,7 @@
       "ownerTask": "FM-017",
       "testReferences": [
         {
-          "file": "packages/redbox-core/test/unit/api-routes.test.ts",
+          "file": "packages/redbox-core/test/api-routes/api-routes.test.ts",
           "scope": "existing integration/contract coverage"
         }
       ],

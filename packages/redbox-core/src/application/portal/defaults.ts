@@ -1,16 +1,19 @@
 import type { FastifyRequest } from 'fastify';
-import { addDataStreamsRoute, getMetaRoute } from '../../api-routes/groups/records.js';
+import {
+  addDataStreamsRoute,
+  getMetaRoute,
+  datastreamReadRoutes,
+  identityAdministrationDeclarations,
+  integrationDeclarations,
+  mutationDeclarations,
+  progressOperationRoutes,
+  recordQueryReadDeclarations,
+  referenceReadDeclarations,
+  uploadDeclarations,
+} from '../../http/routes.js';
 import { HttpIdentity } from '../../authentication/HttpIdentity.js';
 import { requestContext } from '../../http/context.js';
-import { datastreamReadRoutes } from '../../http/datastreamRoutes.js';
 import { requestPathname } from '../../http/fastify/router.js';
-import { identityAdministrationDeclarations } from '../../http/identityRoutes.js';
-import { integrationDeclarations } from '../../http/integrationRoutes.js';
-import { mutationDeclarations } from '../../http/mutationRoutes.js';
-import { progressOperationRoutes } from '../../http/progressRoutes.js';
-import { recordQueryReadDeclarations } from '../../http/readRoutes.js';
-import { referenceReadDeclarations } from '../../http/referenceRoutes.js';
-import { uploadDeclarations } from '../../http/uploadRoutes.js';
 import { BrandingModel } from '../../model/storage/BrandingModel.js';
 import { getBrandingRepository } from '../../persistence/branding/runtime.js';
 import { getIdentityRepositories } from '../../persistence/identity/runtime.js';

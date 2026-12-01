@@ -5,7 +5,7 @@ import { prismaModelValues } from '../prisma/modelValues.js';
 import { prismaModelFilter } from '../prisma/modelFilter.js';
 import { prismaCommand } from '../prisma/documents.js';
 import { vocabularyFields } from './fields.js';
-import type { VocabularyPage } from './VocabularyRepositories.js';
+import type { VocabularyPage } from '../../vocabulary/VocabularyRepositories.js';
 import type {
   VocabularyRepositories,
   VocabularyRow,
@@ -15,7 +15,7 @@ import type {
   CrosswalkRow,
   MappingRow,
   SyncRunRow,
-} from './VocabularyRepositories.js';
+} from '../../vocabulary/VocabularyRepositories.js';
 import { vocabularySelection, entrySelection, entryLookup, sourceSelection, crosswalkSelection } from './selections.js';
 import {
   encodeVocabulary,

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { integrationDeclarations } from '../../../src/http/integrationRoutes.js';
+import { integrationDeclarations } from '../../../src/http/routes.js';
 import { referenceOrigin, referenceProductionFixture } from './referenceProductionFixture.js';
 import { integrationProviderFixture } from './integrationProviderFixture.js';
 import { normalizeIntegrations } from './integrationDifferentialSupport.js';

@@ -11,7 +11,7 @@ const targets = {
   'application/portal/defaults.js': ['createDefaultPortalApplication', 'createDefaultPortalHost'],
   'application/portal/host.js': ['createPortalFastifyHost'],
   'configuration/portal.js': ['loadPortalConfiguration'],
-  'http/fastify/authentication.js': ['createNativeAuthenticationActions', 'prepareNativeAuthentication'],
+  'authentication/http/authentication.js': ['createNativeAuthenticationActions', 'prepareNativeAuthentication'],
   'http/fastify/composition.js': ['createControllerHost'],
   'http/fastify/session.js': ['prepareNativeSessions'],
   'pages/rendering.js': ['preparePageRendering'],

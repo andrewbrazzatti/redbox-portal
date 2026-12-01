@@ -11,13 +11,13 @@ const inventory = require('./FM-002.inventory.json');
 const { registerCoreApiRoutes, buildCoreApiOpenApiDocument, buildCoreApiBlueprint } =
   source('api-routes/route-registry');
 const { coreRouteName, expressRuntimePath } = source('http/fastify/routes');
-const { referenceReadDeclarations } = source('http/referenceRoutes');
-const { recordQueryReadDeclarations } = source('http/readRoutes');
-const { identityAdministrationDeclarations } = source('http/identityRoutes');
-const { mutationDeclarations } = source('http/mutationRoutes');
-const { integrationDeclarations } = source('http/integrationRoutes');
-const { uploadDeclarations } = source('http/uploadRoutes');
-const { getMetaRoute, listDatastreamsRoute, getDataStreamRoute } = source('api-routes/groups/records');
+const { referenceReadDeclarations } = source('http/routes');
+const { recordQueryReadDeclarations } = source('http/routes');
+const { identityAdministrationDeclarations } = source('http/routes');
+const { mutationDeclarations } = source('http/routes');
+const { integrationDeclarations } = source('http/routes');
+const { uploadDeclarations } = source('http/routes');
+const { getMetaRoute, listDatastreamsRoute, getDataStreamRoute } = source('http/routes');
 const apiDeclarations = registerCoreApiRoutes();
 // Collections retain their executable definitions; metadata GET predates FM-024.
 const migratedDeclarations = Object.freeze([
@@ -221,23 +221,16 @@ async function main() {
       const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, path.dirname(configPath));
       const program = ts.createProgram(parsed.fileNames, { ...parsed.options, noEmit: true });
       const checker = program.getTypeChecker();
-      const recordTypeFile = 'api-routes/groups/recordtypes';
+      const recordTypeFile = 'recordTypes/http/routePlugin';
       const { recordTypeRoutePlugin } = source(recordTypeFile);
       const inputFields = type =>
         checker
           .getPropertiesOfType(type)
           .map(property => property.name)
           .toSorted();
-      const files = [
-        'ReferenceControllers',
-        'ReadControllers',
-        'IdentityAdministrationControllers',
-        'MutationControllers',
-        'IntegrationControllers',
-        'UploadControllers',
-        'webservice/RecordController',
-        'webservice/DatastreamController',
-      ];
+      const httpSource = program.getSourceFile(path.join(root, 'packages/redbox-core/src/http/index.ts'));
+      const httpExports = checker.getExportsOfModule(checker.getSymbolAtLocation(httpSource));
+      const runtimeFactories = new Map(Object.entries(source('http/index')).map(([name, value]) => [value, name]));
       const controllers = app.portal.installation.controllerPlan.controllers.map(({ declaration: factory }) => {
         if (factory === recordTypeRoutePlugin.controller) {
           const file = 'packages/redbox-core/src/' + recordTypeFile + '.ts';
@@ -260,19 +253,10 @@ async function main() {
             plugin: file + '#recordTypeRoutePlugin',
           };
         }
-        let match;
-        for (const file of files) {
-          const filename = 'http/controllers/' + file;
-          const exported = Object.entries(source(filename)).find(([, value]) => value === factory);
-          if (!exported) continue;
-          const ast = program.getSourceFile(path.join(root, 'packages/redbox-core/src', filename + '.ts'));
-          const visit = node => {
-            if (ts.isVariableDeclaration(node) && node.name.getText(ast) === exported[0]) match = node;
-            ts.forEachChild(node, visit);
-          };
-          visit(ast);
-        }
-        assert(match, 'Audit selected factory source: ' + factory.name);
+        const exported = httpExports.find(symbol => symbol.name === runtimeFactories.get(factory));
+        const symbol = exported && exported.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported;
+        const match = symbol?.valueDeclaration;
+        assert(match && ts.isVariableDeclaration(match), 'Audit selected factory source: ' + factory.name);
         const create = match.initializer.arguments[0].properties.find(node => node.name?.getText() === 'create');
         const parameter = create.initializer.parameters[0];
         assert(parameter?.type, 'Export a concrete named constructor input: ' + factory.name);

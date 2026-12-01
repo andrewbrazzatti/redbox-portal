@@ -36,6 +36,13 @@ request/reply objects.
 | Vocabulary, translations and workspaces | `src/vocabulary/`, `src/translations/`, `src/workspaces/` |
 | Agenda and scheduled producers | `src/queues/` |
 
+Each domain owns its services and HTTP implementation. Look for MongoDB model
+declarations in `src/persistence/<domain>/mongoModels.ts` and PostgreSQL
+declarations in `packages/redbox-prisma-postgres/models/`. The provider entry
+points assemble these models in contract order. The application owns provider
+selection and repository lifecycle. Branding's service-facing repository
+interface lives at `src/branding/BrandingRepository.ts`.
+
 The retained `src/services/*Service.ts` public paths re-export owned domains.
 They do not provide default construction, globals or lifecycle discovery.
 

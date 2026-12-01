@@ -2,7 +2,7 @@ import { Effect } from 'effect';
 import { expect } from 'chai';
 import { Observable, of } from 'rxjs';
 import { createActionExecutionOperation } from '../../src/action-execution/index.js';
-import { RecordHookCoordinator, validateRecordHookConfiguration } from '../../src/services/record-hooks/coordinator.js';
+import { RecordHookCoordinator, validateRecordHookConfiguration } from '../../src/records/hooks/coordinator.js';
 
 type AnyRecord = Record<string, unknown>;
 

@@ -2,8 +2,29 @@ import { sourceDirectory } from '../../support/source-paths.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { mutationDeclarations } from '../../../src/http/mutationRoutes.js';
-import * as controllers from '../../../src/http/controllers/MutationControllers.js';
+import { mutationDeclarations } from '../../../src/http/routes.js';
+import {
+  apiRecordMutationController,
+  recordMutationController,
+} from '../../../src/records/http/mutationControllers.js';
+import {
+  apiAppConfigMutationController,
+  appConfigMutationController,
+} from '../../../src/configuration/http/mutationControllers.js';
+import {
+  apiTranslationMutationController,
+  translationMutationController,
+} from '../../../src/translations/http/mutationControllers.js';
+import {
+  apiDashboardMutationController,
+  dashboardMutationController,
+} from '../../../src/dashboards/http/mutationControllers.js';
+import { apiNamedQueryMutationController } from '../../../src/queries/http/namedQueryWriteController.js';
+import {
+  apiReportMutationController,
+  reportMutationController,
+} from '../../../src/queries/http/reportWriteControllers.js';
+import { actionController } from '../../../src/action-execution/http/controller.js';
 import { apiRouteRegistrations, composeRoutes, coreRouteName } from '../../../src/http/fastify/routes.js';
 import { coreRoutePrecedence } from '../../../src/http/fastify/precedence.js';
 import { portalHttpPolicies } from '../../../src/application/portal/httpPolicies.js';
@@ -37,7 +58,20 @@ describe('FM-026 production mutation scope and bindings', () => {
       legacyOrder: true,
       precedence: coreRoutePrecedence.filter(item => selected.has(item.winner) && selected.has(item.over)),
     });
-    const factories = Object.values(controllers).filter(value => typeof value === 'object' && 'actions' in value);
+    const factories = [
+      apiRecordMutationController,
+      recordMutationController,
+      apiAppConfigMutationController,
+      appConfigMutationController,
+      apiTranslationMutationController,
+      translationMutationController,
+      apiDashboardMutationController,
+      dashboardMutationController,
+      apiNamedQueryMutationController,
+      apiReportMutationController,
+      reportMutationController,
+      actionController,
+    ];
     assert.deepEqual([...selected].sort(), rows.map((row: { name: string }) => row.name).sort());
     for (const row of rows) {
       assert.equal(row.nativeBinding.count, 1);

@@ -5,11 +5,13 @@ import assert from 'node:assert/strict';
 import { mutationWitnessCases } from './mutationWitnessSelection.js';
 import { open } from 'node:fs/promises';
 import { ObjectId, type Document } from 'mongodb';
-import { integrationDeclarations } from '../../../src/http/integrationRoutes.js';
-import { referenceReadDeclarations } from '../../../src/http/referenceRoutes.js';
-import { recordQueryReadDeclarations } from '../../../src/http/readRoutes.js';
-import { identityAdministrationDeclarations } from '../../../src/http/identityRoutes.js';
-import { mutationDeclarations } from '../../../src/http/mutationRoutes.js';
+import {
+  integrationDeclarations,
+  referenceReadDeclarations,
+  recordQueryReadDeclarations,
+  identityAdministrationDeclarations,
+  mutationDeclarations,
+} from '../../../src/http/routes.js';
 import { portalHttpPolicies } from '../../../src/application/portal/httpPolicies.js';
 import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture.js';
 

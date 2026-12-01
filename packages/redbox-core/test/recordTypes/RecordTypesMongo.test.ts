@@ -15,7 +15,7 @@ import {
 import type { PersistenceOwner } from '../../src/persistence/owner.js';
 import { initializeReferencePersistence, getReferenceRepositories } from '../../src/persistence/reference/runtime.js';
 import { referenceIndexes } from '../../src/persistence/reference/preflight.js';
-import { RECORD_STORAGE_CONCURRENCY_CAPABILITY_VERSION } from '../../src/RecordStorageConcurrency.js';
+import { RECORD_STORAGE_CONCURRENCY_CAPABILITY_VERSION } from '../../src/records/RecordStorageConcurrency.js';
 
 const require = createRequire(import.meta.url);
 

@@ -6,7 +6,7 @@ import { nothingLogger } from '@researchdatabox/sails-ng-common';
 import { createPortalFastifyApplication } from '../../src/application/portal/application.js';
 import { persistenceStatus } from '../../src/persistence/runtime.js';
 
-import { getMetaRoute } from '../../src/api-routes/groups/records.js';
+import { getMetaRoute } from '../../src/http/routes.js';
 
 describe('production storage extension entrypoint', () => {
   it('reuses the discovered root-only ESM export without assuming /extension or constructing resources', async () => {

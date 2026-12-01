@@ -88,12 +88,19 @@ Runs standard Angular unit tests (Jasmine/Karma).
 
 Some packages have their own independent test suites.
 
-- **Redbox Core Types**:
+- **ReDBox Core**:
   ```bash
   cd packages/redbox-core
   npm test
   ```
   Runs core domain and HTTP tests, including the user-management controller and service coverage for linking, disable/enable logic, and user audit retrieval.
+
+  Start in `packages/redbox-core/test/<domain>/` for tests owned by a single domain.
+  For example, branding service tests live in `test/branding/`, controller tests
+  in `test/branding/http/`, and the live font-delivery suite in
+  `test/branding/http/fastify/`. Shared transport and cross-domain HTTP
+  suites live in `test/http/`. Repository-wide deployment suites live in
+  the root `test/` directory.
 
 - **Sails-NG-Common**:
   ```bash

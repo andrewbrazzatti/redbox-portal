@@ -1,0 +1,46 @@
+import { field, model } from '@prisma/orm-mongo/contract-builder';
+
+export const auditMongoModels = {
+  RecordAudit: model('RecordAudit', {
+    collection: 'recordaudit',
+    fields: {
+      _id: field.objectId(),
+      redboxOid: field.string().optional(),
+      occurredAt: field.string().optional(),
+      user: field.json().optional(),
+      record: field.json().optional(),
+      dateCreated: field.string().optional(),
+      action: field.string().optional(),
+      executionSummary: field.json().optional(),
+      concurrency: field.json().optional(),
+      createdAt: field.string().optional(),
+      updatedAt: field.string().optional(),
+    },
+  }),
+  IntegrationAudit: model('IntegrationAudit', {
+    collection: 'integrationaudit',
+    fields: {
+      _id: field.objectId(),
+      redboxOid: field.string().optional(),
+      brandId: field.string().optional(),
+      integrationName: field.string().optional(),
+      integrationAction: field.string().optional(),
+      triggeredBy: field.string().optional(),
+      status: field.string().optional(),
+      message: field.string().optional(),
+      errorDetail: field.string().optional(),
+      httpStatusCode: field.double().optional(),
+      traceId: field.string().optional(),
+      spanId: field.string().optional(),
+      parentSpanId: field.string().optional(),
+      startedAt: field.string().optional(),
+      completedAt: field.string().optional(),
+      durationMs: field.double().optional(),
+      requestSummary: field.json().optional(),
+      responseSummary: field.json().optional(),
+      dateCreated: field.string().optional(),
+      createdAt: field.string().optional(),
+      updatedAt: field.string().optional(),
+    },
+  }),
+};

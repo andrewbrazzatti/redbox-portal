@@ -18,7 +18,7 @@ import { prepareNativeSessions } from '../../../src/http/fastify/session.js';
 import {
   prepareNativeAuthentication,
   installNativeAuthenticationRoutes,
-} from '../../../src/http/fastify/authentication.js';
+} from '../../../src/authentication/http/authentication.js';
 import { prepareSessionIndexes } from '../../../src/persistence/sessions/indexes.js';
 import type { FastifyPreparation } from '../../../src/http/fastify/preparation.js';
 import qs from 'qs';

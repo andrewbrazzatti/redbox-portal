@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util';
-import type { BrandingRepository } from '../persistence/branding/BrandingRepository.js';
+import type { BrandingRepository } from '../branding/BrandingRepository.js';
 import type { RecordTypeRepository } from '../persistence/reference/ReferenceRepositories.js';
 import { convertBuiltinRecordHooks } from './RecordHookNames.js';
 

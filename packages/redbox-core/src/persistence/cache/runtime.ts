@@ -1,7 +1,7 @@
 import type { PersistenceOwner } from '../owner.js';
 import { cleanupPersistence, prismaDatabase } from '../runtime.js';
 import { definePersistenceGroup } from '../groupRuntime.js';
-import type { CacheEntryRepository } from './CacheEntryRepository.js';
+import type { CacheEntryRepository } from '../../cache/CacheEntryRepository.js';
 import { safePersistenceFailure } from './errors.js';
 import { inspectCachePersistence, requireCacheIndex } from './preflight.js';
 import { postgresqlRepositoryUrl } from '../prisma/postgresqlSelection.js';

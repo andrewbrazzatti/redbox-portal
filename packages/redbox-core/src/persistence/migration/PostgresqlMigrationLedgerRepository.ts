@@ -3,7 +3,7 @@ import type { PostgresqlPrismaClient } from '@researchdatabox/redbox-prisma-post
 import { PersistenceError } from '../errors.js';
 import { coercePersistenceQueryScalar } from '../scalars.js';
 import { isPostgresqlUniqueViolation } from '../prisma/postgresqlErrors.js';
-import type { MigrationExecution, MigrationLedgerRepository } from './MigrationLedgerRepository.js';
+import type { MigrationExecution, MigrationLedgerRepository } from '../../application/MigrationLedgerRepository.js';
 import { migrationName, migrationValues } from './encoding.js';
 
 function lookup(name: string): { name: string } | undefined {

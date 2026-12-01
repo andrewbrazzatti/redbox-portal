@@ -1,5 +1,12 @@
 import { assertGoldenNext, goldenControls } from './goldenContracts.js';
-import { recordApiRoutes } from '../../../src/api-routes/groups/records.js';
+import {
+  recordApiRoutes,
+  mutationDeclarations,
+  recordMutationRoutes,
+  configurationWriteRoutes,
+  referenceReadDeclarations,
+  recordQueryReadDeclarations,
+} from '../../../src/http/routes.js';
 import { firstValueFrom } from 'rxjs';
 import type { Document } from 'mongodb';
 import assert from 'node:assert/strict';
@@ -8,16 +15,9 @@ import { once } from 'node:events';
 import { writeFile } from 'node:fs/promises';
 import { setTimeout as pause } from 'node:timers/promises';
 
-import {
-  mutationDeclarations,
-  recordMutationRoutes,
-  configurationWriteRoutes,
-} from '../../../src/http/mutationRoutes.js';
-import { referenceReadDeclarations } from '../../../src/http/referenceRoutes.js';
-import { recordQueryReadDeclarations } from '../../../src/http/readRoutes.js';
 import { getReferenceRepositories } from '../../../src/persistence/reference/runtime.js';
 import { BrandingModel } from '../../../src/model/storage/BrandingModel.js';
-import { formatRecordEntityTag } from '../../../src/RecordEntityTag.js';
+import { formatRecordEntityTag } from '../../../src/records/RecordEntityTag.js';
 import { persistenceStatus } from '../../../src/persistence/runtime.js';
 import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture.js';
 

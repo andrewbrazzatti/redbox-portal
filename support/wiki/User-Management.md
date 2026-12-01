@@ -210,7 +210,7 @@ Relevant model additions:
 
 This feature is covered by:
 
-- `packages/redbox-core/test/services/UsersService.test.ts`
+- `packages/redbox-core/test/identity/UsersService.test.ts`
 - `packages/redbox-core/test/controllers/webservice/UserManagementController.test.ts`
 - `packages/redbox-core/test/controllers/AdminController.test.ts`
 - `angular/projects/researchdatabox/manage-users/src/app/manage-users.component.spec.ts`

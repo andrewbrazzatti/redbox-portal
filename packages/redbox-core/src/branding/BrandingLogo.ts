@@ -1,11 +1,10 @@
 import type { Services as Sanitizer } from '../forms/DomSanitizer.js';
-import type { BrandingRepository } from '../persistence/branding/BrandingRepository.js';
+import type { BrandingRepository } from './BrandingRepository.js';
 import type { Services as Disks } from '../storage/StorageManager.js';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { Db } from 'mongodb';
+import { type Db, GridFSBucket, ObjectId } from 'mongodb';
 import _ from 'lodash';
 import crypto from 'crypto';
-import { GridFSBucket, ObjectId } from 'mongodb';
 import { ownGridFSDownload } from '../storage/ownGridFSDownload.js';
 
 /**

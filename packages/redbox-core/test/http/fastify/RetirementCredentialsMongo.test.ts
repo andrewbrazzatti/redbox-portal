@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import sinon from 'sinon';
-import { getMetaRoute } from '../../../src/api-routes/groups/records.js';
+import { getMetaRoute } from '../../../src/http/routes.js';
 import { HttpIdentity } from '../../../src/authentication/HttpIdentity.js';
 import { referenceOrigin, referenceProductionFixture } from './referenceProductionFixture.js';
 import { session, wire, type Fixture, type Wire, settleMutationWork } from './mutationDifferentialSupport.js';

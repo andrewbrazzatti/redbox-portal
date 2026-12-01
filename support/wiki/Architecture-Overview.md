@@ -31,7 +31,9 @@ retry. The optional Companion adapter shares the same listener and has
 | Path | Responsibility |
 |---|---|
 | `packages/redbox-core/src/application/` | Owned application lifecycle and production composition |
-| `packages/redbox-core/src/http/fastify/` and `http/controllers/` | Transport, identity, policy, CSRF, uploads, rendering and sockets |
+| `packages/redbox-core/src/http/routes.ts` | Built-in HTTP declarations, organized by endpoint family |
+| `packages/redbox-core/src/http/fastify/` | Shared Fastify router, request policies, session handling and response infrastructure |
+| `packages/redbox-core/src/<domain>/http/` | Controllers, actions, and domain-specific HTTP schemas |
 | `packages/redbox-core/src/extensions/` | Offline declarations, async loading and deterministic resolution |
 | `packages/redbox-core/src/configuration/` | Explicit, validated deployment configuration |
 | `packages/redbox-core/src/persistence/` | Repository contracts, clients, native resources and draining |

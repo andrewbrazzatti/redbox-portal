@@ -7,7 +7,7 @@ import {
   hasFullRecordStorageConcurrencyCapability,
   nextRecordRevision,
   normalizeRecordStorageMutationOptions,
-} from '../../src/RecordStorageConcurrency.js';
+} from '../../src/records/RecordStorageConcurrency.js';
 
 let expect: Chai.ExpectStatic;
 

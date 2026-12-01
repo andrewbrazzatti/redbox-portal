@@ -1,5 +1,5 @@
 import type { FastifyRequest } from 'fastify';
-import type { BrandRow } from '../persistence/branding/BrandingRepository.js';
+import type { BrandRow } from '../branding/BrandingRepository.js';
 import type { AuthenticatedActor } from '../authentication/HttpIdentity.js';
 
 export type { BrandRow, AuthenticatedActor };

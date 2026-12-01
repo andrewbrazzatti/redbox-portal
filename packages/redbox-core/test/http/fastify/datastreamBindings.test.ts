@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module';
 import { sourcePath } from '../../support/source-paths.js';
 import assert from 'node:assert/strict';
-import { datastreamReadRoutes } from '../../../src/http/datastreamRoutes.js';
+import { datastreamReadRoutes } from '../../../src/http/routes.js';
 import { coreRouteName } from '../../../src/http/fastify/routes.js';
 import { StaticOwnershipTable } from '../../../src/http/fastify/staticOwnership.js';
 import type { ResolvedPortalInstallation } from '../../../src/application/portal/installation.js';

@@ -12,10 +12,10 @@ import type {
   OniPublishResult,
   OniRunContext,
   ResolvedOniPublishingConfigData,
-} from '../../services/oni-v2/types.js';
-import { buildOniRoCrate } from '../../services/oni-v2/crate.js';
+} from './types.js';
+import { buildOniRoCrate } from './crate.js';
 import { makeOniAuditLayer, type OniAuditService, OniAuditServiceTag } from './audit.js';
-import { runEffectProgram } from '../../services/integration-v2/runtime.js';
+import { runEffectProgram } from '../operations/runtime.js';
 
 export const OniConfigTag = Context.Service<ResolvedOniPublishingConfigData>('redbox/OniConfig');
 export const OniRunContextTag = Context.Service<OniRunContext>('redbox/OniRunContext');

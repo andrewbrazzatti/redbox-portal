@@ -49,9 +49,9 @@ The final focused run includes two status/publication cases added after the full
 
 Useful test sources:
 
-- `packages/redbox-core/test/services/figshare-queued.test.ts`
-- `packages/redbox-core/test/services/figshare-managed-assets.test.ts`
-- `packages/redbox-core/test/services/RecordsService.test.ts`
+- `packages/redbox-core/test/integrations/figshare/figshare-queued.test.ts`
+- `packages/redbox-core/test/integrations/figshare/figshare-managed-assets.test.ts`
+- `packages/redbox-core/test/records/RecordsService.test.ts`
 - `packages/sails-hook-redbox-storage-mongo/test/integration/FigshareIntent.test.ts`
 - `test/integration/services/FigshareQueued.test.ts`
 - `angular/projects/researchdatabox/form/src/app/component/integration-status.component.spec.ts`

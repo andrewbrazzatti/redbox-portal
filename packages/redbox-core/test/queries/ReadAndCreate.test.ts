@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import * as sinon from 'sinon';
 import { firstValueFrom } from 'rxjs';
 import { RecordAuditReader } from '../../src/queries/RecordAuditReader.js';
-import { RecordAuditParams } from '../../src/RecordAuditParams.js';
+import { RecordAuditParams } from '../../src/records/RecordAuditParams.js';
 import { Services as Reports } from '../../src/queries/Reports.js';
 import { Services as Workflows } from '../../src/workflows/WorkflowSteps.js';
 import { Services as Workspaces } from '../../src/workspaces/WorkspaceTypes.js';

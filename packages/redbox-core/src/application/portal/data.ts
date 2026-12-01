@@ -6,7 +6,7 @@ import type { PersistenceOwner } from '../../persistence/owner.js';
 import type { ApplicationModule } from '../Application.js';
 import type { ExtensionFactory } from '../../extensions/contract.js';
 import type { ResolvedRegistration } from '../../extensions/resolution.js';
-import type { StorageService } from '../../StorageService.js';
+import type { StorageService } from '../../storage/StorageService.js';
 import type { RecordTypes } from '../../recordTypes/index.js';
 import type { Forms } from '../../forms/Forms.js';
 import type { ConfigModelRegistry } from '../../configuration/ConfigModelRegistry.js';
@@ -33,8 +33,8 @@ import {
   getVocabularyRepositories,
   getProgressRepositories,
   getHarvestRepositories,
+  runAcceptedPersistenceWork,
 } from '../../persistence/runtime.js';
-import { runAcceptedPersistenceWork } from '../../persistence/runtime.js';
 import {
   drainHttpRequests,
   hasActiveHttpRequest,

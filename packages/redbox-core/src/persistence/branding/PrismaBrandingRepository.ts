@@ -1,11 +1,16 @@
 import type { PersistenceOwner } from '../owner.js';
-import { brandingThemeAllowedVariableNames } from '../../services/BrandingThemeTokens.js';
+import { brandingThemeAllowedVariableNames } from '../../branding/BrandingThemeTokens.js';
 import { ObjectId } from 'mongodb';
 import type { CorePrismaClient, StoragePrismaClient } from '../prisma/client.js';
 import { prismaModelValues } from '../prisma/modelValues.js';
 import { prismaModelFilter } from '../prisma/modelFilter.js';
 import { migrateBrandingSidebar } from './sidebarMigration.js';
-import type { BrandingRepository, BrandRow, BrandingHistoryRow, BrandingValues } from './BrandingRepository.js';
+import type {
+  BrandingRepository,
+  BrandRow,
+  BrandingHistoryRow,
+  BrandingValues,
+} from '../../branding/BrandingRepository.js';
 import { normalizeBrandingFields } from './validation.js';
 import { normalizeBrandingVariables } from './normalization.js';
 import { persistenceStringTimestamps } from '../timestamps.js';

@@ -1,4 +1,4 @@
-import type { CacheEntryRepository } from '../persistence/cache/CacheEntryRepository.js';
+import type { CacheEntryRepository } from '../cache/CacheEntryRepository.js';
 import type { IntegrationNotificationInput } from './IntegrationNotifications.js';
 
 /** The existing durable cache representation, without a timer or detached persistence writes. */

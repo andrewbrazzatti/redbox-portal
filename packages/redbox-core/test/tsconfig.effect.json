@@ -3,12 +3,12 @@
   "include": [
     "./setup.ts",
     "./action-execution/**/*.ts",
-    "./services/integration-v2/**/*.ts",
-    "./services/doi-v2/**/*.ts",
-    "./services/figshare-v2/**/*.ts",
-    "./services/oni-v2/**/*.ts",
-    "./services/OniService.test.ts",
-    "./services/raid-v2/**/*.ts",
-    "./services/RaidService.test.ts"
+    "./integrations/operations/**/*.ts",
+    "./integrations/doi/config.test.ts",
+    "./integrations/doi/payload.test.ts",
+    "./integrations/doi/runtime.test.ts",
+    "./integrations/figshare/runtime.test.ts",
+    "./integrations/oni/**/*.ts",
+    "./integrations/raid/**/*.ts"
   ]
 }

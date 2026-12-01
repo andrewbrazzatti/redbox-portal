@@ -1,0 +1,51 @@
+import { field, model } from '@prisma/orm-postgres/contract-builder';
+import { text, number, referenceFields } from '../referenceFields.ts';
+
+export const siemPostgresModels = {
+  SecurityEvent: model('SecurityEvent', {
+    namespace: 'redbox',
+    fields: {
+      ...referenceFields(),
+      eventId: text().optional(),
+      brandId: text().optional(),
+      portalId: text().optional(),
+      eventType: text().optional(),
+      category: text().optional(),
+      severity: text().optional(),
+      occurredAt: text().optional(),
+      source: text().optional(),
+      actor: field.json().optional(),
+      subject: field.json().optional(),
+      resource: field.json().optional(),
+      requestContext: field.json().optional(),
+      payload: field.json().optional(),
+      correlationId: text().optional(),
+      traceId: text().optional(),
+      deliveryState: text().optional(),
+      leaseToken: text().optional(),
+      leaseExpiresAt: text().optional(),
+      nextEligibleAt: text().optional(),
+      terminalAt: text().optional(),
+      destinationStates: field.json().optional(),
+    },
+  }).sql({ table: 'securityevent' }),
+  SiemDeliveryAttempt: model('SiemDeliveryAttempt', {
+    namespace: 'redbox',
+    fields: {
+      ...referenceFields(),
+      eventId: text().optional(),
+      brandId: text().optional(),
+      destinationId: text().optional(),
+      adapterType: text().optional(),
+      attemptNumber: number().optional(),
+      leaseToken: text().optional(),
+      status: text().optional(),
+      startedAt: text().optional(),
+      completedAt: text().optional(),
+      durationMs: number().optional(),
+      httpStatusCode: number().optional(),
+      responseSummary: field.json().optional(),
+      errorSummary: field.json().optional(),
+    },
+  }).sql({ table: 'siemdeliveryattempt' }),
+};

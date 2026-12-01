@@ -17,19 +17,19 @@
 // with this program; if not, write to the Free Software Foundation, Inc.,
 // 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
-import type { SearchService } from '../SearchService.js';
+import type { SearchService } from '../queries/SearchService.js';
 import type {
   VocabExternalEndpoint,
   VocabServiceLookupConfig,
   VocabServiceLookupOption,
   VocabServiceLookupRequest,
   VocabServiceLookupResponse,
+  VocabConfig,
 } from '../config/vocab.config.js';
 import type { VocabQueryConfig } from '../model/config/VocabQueryConfig.js';
 import type { BrandingModel } from '../model/storage/BrandingModel.js';
 import _ from 'lodash';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { VocabConfig } from '../config/vocab.config.js';
 import type { Services as Queries } from '../queries/NamedQueries.js';
 import axios = require('axios');
 

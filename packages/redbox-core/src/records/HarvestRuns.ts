@@ -5,10 +5,15 @@ import { createHash } from 'node:crypto';
 import { firstValueFrom, type Observable } from 'rxjs';
 
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { RecordSchemaConfig } from '../config/recordSchema.config.js';
+import { type RecordSchemaConfig, isRecordSchemaEnabled } from '../config/recordSchema.config.js';
 import type { Services as Workflow } from '../workflows/WorkflowSteps.js';
-import type { HarvestRepositories } from '../persistence/harvest/HarvestRepositories.js';
-import type { RecordsService as RecordsServiceContract } from '../RecordsService.js';
+import type {
+  HarvestRepositories,
+  HarvestRunRow,
+  HarvestChunkRow as HarvestRunChunkRow,
+  HarvestEventRow as HarvestRecordEventRow,
+} from './HarvestRepositories.js';
+import type { RecordsService as RecordsServiceContract } from './RecordsService.js';
 import {
   type HarvestRunService as HarvestRunServiceContract,
   HarvestRunServiceError,
@@ -16,7 +21,7 @@ import {
   type HarvestTrackedChunkResponse,
   type HarvestTrackedRecordRequest,
   type HarvestTrackedRecordResponse,
-} from '../HarvestRunService.js';
+} from './HarvestRunService.js';
 import { APIHarvestResponse } from '../model/APIHarvestResponse.js';
 import type { BrandingModel } from '../model/storage/BrandingModel.js';
 import type { RecordModel } from '../model/storage/RecordModel.js';
@@ -30,19 +35,13 @@ import {
   HarvestRunStatus,
 } from '../model/storage/HarvestRunModel.js';
 import type { HarvestRunsConfig } from '../config/harvestRuns.config.js';
-import { isRecordSchemaEnabled } from '../config/recordSchema.config.js';
 import {
   createRecordSaveContext,
   isRecordSaveContext,
   type RecordSaveContext,
   type RecordSaveOperation,
-} from '../RecordSaveResponse.js';
-import type {
-  HarvestRunRow,
-  HarvestChunkRow as HarvestRunChunkRow,
-  HarvestEventRow as HarvestRecordEventRow,
-} from '../persistence/harvest/HarvestRepositories.js';
-import type { StorageService } from '../StorageService.js';
+} from './RecordSaveResponse.js';
+import type { StorageService } from '../storage/StorageService.js';
 
 type AnyRecord = Record<string, unknown>;
 type RecordTypeWithName = RecordTypeModel & { name?: string };

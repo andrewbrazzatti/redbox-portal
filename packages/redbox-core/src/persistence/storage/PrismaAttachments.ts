@@ -8,7 +8,7 @@ import { prismaModelValues } from '../prisma/modelValues.js';
 import { prismaModelFilter } from '../prisma/modelFilter.js';
 import { attachmentObjectId, encodeAttachment, encodeAttachmentAudit } from './attachmentPhysical.js';
 import type { AttachmentAccessAuditAttributes, AttachmentMetadataAttributes } from '../rows/index.js';
-import { normalizeAttachmentStagingFileId } from '../../AttachmentStagingIdentity.js';
+import { normalizeAttachmentStagingFileId } from '../../records/AttachmentStagingIdentity.js';
 
 import type {
   AttachmentMetadataInput,

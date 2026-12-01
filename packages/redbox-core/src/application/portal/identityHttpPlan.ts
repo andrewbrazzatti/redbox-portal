@@ -1,12 +1,12 @@
-import { combineBrowserInput } from './pageHttpPlan.js';
-import * as browserControllers from '../../http/controllers/BrowserControllers.js';
-import type { BrowserPageBinding } from '../../http/controllers/BrowserControllers.js';
+import type { BrowserPageBinding } from '../../pages/http/browserBinding.js';
 import type { PortalApplicationContext } from './application.js';
 import { bindControllerFactory } from '../../http/controllers.js';
-import * as c from '../../http/controllers/IdentityAdministrationControllers.js';
+import { apiAdminOperationsController } from '../../configuration/http/adminController.js';
+import { bindIdentityAdministrationControllers } from '../../identity/http/bindings.js';
+import { bindSiemAdministrationController } from '../../integrations/siem/http/bindings.js';
 import { portalReadHttpInputs } from './readHttpPlan.js';
-import type { BrandingDeliveryCache } from '../../http/brandingDeliveryCache.js';
-/** Offline, concrete domain inputs shared with the preceding Express bindings. */
+import type { BrandingDeliveryCache } from '../../branding/http/brandingDeliveryCache.js';
+
 export function portalIdentityHttpInputs(portal: PortalApplicationContext, invalidateAssets: () => void) {
   const { data, config, log, providers } = portal;
   const users = {
@@ -46,31 +46,11 @@ export function portalIdentityControllers(
 ) {
   const inputs = portalIdentityHttpInputs(portal, () => cache.invalidate());
   const reads = portalReadHttpInputs(portal).queries;
-  const siem: c.ApiSiemAdministrationControllerInput = {
-    log: inputs.administration.log,
-    audit: inputs.administration.audit,
-    get settings() {
-      return inputs.administration.settings;
-    },
-    get forwarding() {
-      return inputs.administration.forwarding;
-    },
-    get siem() {
-      return reads.siem;
-    },
-    siemConfig: reads.siemConfig,
-  };
+
   const bindings = [
-    bindControllerFactory(c.apiUserManagementController, inputs.users),
-    browser
-      ? bindControllerFactory(
-          browserControllers.adminIdentityBrowserController,
-          combineBrowserInput(inputs.users, browser)
-        )
-      : bindControllerFactory(c.adminIdentityController, inputs.users),
-    bindControllerFactory(c.userIdentityController, inputs.users),
-    bindControllerFactory(c.apiAdminOperationsController, inputs.administration),
-    bindControllerFactory(c.apiSiemAdministrationController, siem),
+    ...bindIdentityAdministrationControllers(inputs.users, browser),
+    bindControllerFactory(apiAdminOperationsController, inputs.administration),
+    bindSiemAdministrationController(inputs.administration, reads),
   ].filter(binding => selected.has(binding.factory.name));
   return { controllers: bindings.map(binding => binding.factory), bindings };
 }

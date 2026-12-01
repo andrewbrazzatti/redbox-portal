@@ -8,25 +8,28 @@ import { tmpdir } from 'node:os';
 import { gzipSync } from 'node:zlib';
 import path from 'node:path';
 import sinon from 'sinon';
-import { getFormRoute } from '../../../src/api-routes/groups/forms.js';
-import { brandingDraftRoute } from '../../../src/api-routes/groups/branding.js';
-import { listFigshareSourcesRoute } from '../../../src/api-routes/groups/figshare-vocabulary.js';
-import { importVocabularyRoute, listVocabularyRoute } from '../../../src/api-routes/groups/vocabulary.js';
 import {
+  getFormRoute,
+  brandingDraftRoute,
+  listFigshareSourcesRoute,
+  importVocabularyRoute,
+  listVocabularyRoute,
   createUserRoute,
   findUserRoute,
   updateUserRoute,
   disableUserRoute,
-} from '../../../src/api-routes/groups/users.js';
-import { updateMetaRoute, deleteRecordRoute, addUserEditRoute } from '../../../src/api-routes/groups/records.js';
-import { indexRecordRoute } from '../../../src/api-routes/groups/search.js';
-import { identityAdministrationRoutes } from '../../../src/http/identityRoutes.js';
-import { datastreamReadRoutes } from '../../../src/http/datastreamRoutes.js';
-import { formVocabularyRoutes } from '../../../src/http/integrationRoutes.js';
-import { recordMutationRoutes } from '../../../src/http/mutationRoutes.js';
-import { recordReadRoutes } from '../../../src/http/readRoutes.js';
-import { uploadDeclarations } from '../../../src/http/uploadRoutes.js';
-import { metadataReadRoutes } from '../../../src/http/referenceRoutes.js';
+  updateMetaRoute,
+  deleteRecordRoute,
+  addUserEditRoute,
+  indexRecordRoute,
+  identityAdministrationRoutes,
+  datastreamReadRoutes,
+  formVocabularyRoutes,
+  recordMutationRoutes,
+  recordReadRoutes,
+  uploadDeclarations,
+  metadataReadRoutes,
+} from '../../../src/http/routes.js';
 import { bindControllerFactory } from '../../../src/http/controllers.js';
 import { getIdentityRepositories } from '../../../src/persistence/identity/runtime.js';
 import { coreRouteName } from '../../../src/http/fastify/routes.js';

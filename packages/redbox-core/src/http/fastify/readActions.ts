@@ -1,12 +1,11 @@
 import type { FastifyRequest, FastifyReply } from 'fastify';
 import type { Readable } from 'node:stream';
 import { executeReferenceRead, type ReferenceRequest, type ReferenceResult } from '../actions/reference.js';
-import type { ValidatedApiRouteRequest } from '../../api-routes/validation.js';
-import { validateApiRouteRequest } from '../../api-routes/validation.js';
+import { type ValidatedApiRouteRequest, validateApiRouteRequest } from '../../api-routes/validation.js';
 import { requestContext } from '../context.js';
 import { resolvedRequestContract } from './validation.js';
 import { sendSerializedJson, sendLoginRedirect } from './responses.js';
-import { invalidSchemaRead } from '../actions/recordSchemaReads.js';
+import { invalidSchemaRead } from '../../recordSchema/http/readActions.js';
 import { sendReadStream } from './readStreams.js';
 import { inheritRequestPreparation } from '../actions/requestPreparation.js';
 import { RequestChronicleHelper } from '../../utilities/RequestChronicle.js';

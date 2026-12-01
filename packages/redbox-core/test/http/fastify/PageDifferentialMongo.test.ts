@@ -10,7 +10,7 @@ import { Services as Navigation } from '../../../src/navigation/Navigation.js';
 import { referenceProductionFixture } from './referenceProductionFixture.js';
 import { coreRouteName } from '../../../src/http/fastify/routes.js';
 
-import { referenceReadDeclarations } from '../../../src/http/referenceRoutes.js';
+import { referenceReadDeclarations } from '../../../src/http/routes.js';
 
 type Wire = {
   status: number;

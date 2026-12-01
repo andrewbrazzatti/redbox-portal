@@ -10,7 +10,7 @@ import { httpReplySubmitted } from '../../../src/http/fastify/errorBoundary.js';
 import { validateRouteRequest } from '../../../src/http/fastify/validation.js';
 import { sendApiData, sendApiErrors } from '../../../src/http/fastify/responses.js';
 
-import { normalizeSearchQuery } from '../../../src/api-routes/groups/search-query.js';
+import { normalizeSearchQuery } from '../../../src/queries/http/searchQuery.js';
 import { hasViewAccess } from '../../../src/records/access.js';
 
 import { BrandingModel } from '../../../src/model/storage/BrandingModel.js';

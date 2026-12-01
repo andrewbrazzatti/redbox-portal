@@ -4,17 +4,16 @@ import * as Layer from 'effect/Layer';
 import type { FigsharePublishingConfigData } from '../../configmodels/FigsharePublishing.js';
 import { RBValidationError } from '../../model/RBValidationError.js';
 import type { ResolvedFigsharePublishingConfigData } from './config.js';
-import { type FigshareClient, FigshareClientTag } from '../../services/figshare-v2/http.js';
+import { type FigshareClient, FigshareClientTag, type makeClientLayer } from './publishing/http.js';
 import type { createFigshareMetadata } from './metadata.js';
-import type { makeClientLayer } from '../../services/figshare-v2/http.js';
 import type {
   FigshareArticle,
   FigshareFile,
   FigsharePublicationPlan,
   FigshareRunContext,
   RecordModel,
-} from '../../services/figshare-v2/types.js';
-import { runEffectProgram } from '../../services/integration-v2/runtime.js';
+} from './publishing/types.js';
+import { runEffectProgram } from '../operations/runtime.js';
 
 export const FigshareConfigTag = Context.Service<ResolvedFigsharePublishingConfigData>('redbox/FigshareConfig');
 export const FigshareRunContextTag = Context.Service<FigshareRunContext>('redbox/FigshareRunContext');

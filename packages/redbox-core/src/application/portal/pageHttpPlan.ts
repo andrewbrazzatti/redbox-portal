@@ -1,5 +1,5 @@
 import { sendAssetFile } from '../../http/fastify/assets.js';
-import { BrandingDelivery } from '../../pages/brandingDelivery.js';
+import { BrandingDelivery } from '../../branding/http/brandingDelivery.js';
 import { Services as Logos } from '../../branding/BrandingLogo.js';
 import { Services as Templates } from '../../pages/Templates.js';
 import { getBrandingRepository } from '../../persistence/branding/runtime.js';
@@ -77,13 +77,13 @@ export class PortalPages implements ApplicationModule {
   dynamic!: DynamicPageAssetsInput;
   private logos?: Logos.BrandingLogo;
   rendering!: BrowserPageInput;
-  authentication!: import('../../http/fastify/authentication.js').NativeAuthenticationActions;
+  authentication!: import('../../authentication/http/authentication.js').NativeAuthenticationActions;
   constructor(
     private readonly portal: PortalApplicationContext,
     private readonly appPath: string,
     private readonly roots: { readonly views: readonly string[]; readonly assets: readonly string[] },
     private readonly options: PortalPageOptions,
-    private readonly assetCache: import('../../http/brandingDeliveryCache.js').BrandingDeliveryCache
+    private readonly assetCache: import('../../branding/http/brandingDeliveryCache.js').BrandingDeliveryCache
   ) {}
   get noCache() {
     return this.portal.config.page.noCache;
@@ -145,14 +145,4 @@ export class PortalPages implements ApplicationModule {
     await this.logos?.close();
     await this.artifacts?.close();
   }
-}
-
-/** Preserve lazy domain getters while binding an optional browser surface. */
-export function combineBrowserInput<T extends object>(
-  input: T,
-  browser: import('../../http/controllers/BrowserControllers.js').BrowserPageBinding
-): T & { readonly browser: import('../../http/controllers/BrowserControllers.js').BrowserPageBinding } {
-  return Object.defineProperties({ browser }, Object.getOwnPropertyDescriptors(input)) as T & {
-    readonly browser: import('../../http/controllers/BrowserControllers.js').BrowserPageBinding;
-  };
 }

@@ -16,7 +16,7 @@ import { portalHttpPolicies } from '../../application/portal/httpPolicies.js';
 import { resolveEffectivePolicies } from '../policyConfiguration.js';
 import { sendApiErrors } from './responses.js';
 import { httpReplySubmitted } from './errorBoundary.js';
-import { adminApiRoutes } from '../../api-routes/groups/admin.js';
+import { adminApiRoutes } from '../routes.js';
 import { assertPortalRouter, createNativeRouter, requestPathname, routerConstraints, routerUrl } from './router.js';
 import {
   HttpTargetNamespace,

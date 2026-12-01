@@ -1,4 +1,4 @@
-import { brandingThemeAllowedVariableNames } from '../../services/BrandingThemeTokens.js';
+import { brandingThemeAllowedVariableNames } from '../../branding/BrandingThemeTokens.js';
 
 /** Normal-write callback behavior, including one leading $ and collision insertion order. */
 export function normalizeBrandingVariables(

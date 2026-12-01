@@ -3,9 +3,9 @@ import { firstValueFrom } from 'rxjs';
 import type { diffRecordValues } from '@researchdatabox/sails-ng-common';
 import type { BrandingModel } from '../model/storage/BrandingModel.js';
 import type { UserModel } from '../model/storage/UserModel.js';
-import type { RecordsService } from '../RecordsService.js';
+import type { RecordsService } from '../records/RecordsService.js';
 import type { Forms } from '../forms/Forms.js';
-import { IntegrationAuditParams } from '../IntegrationAuditParams.js';
+import { IntegrationAuditParams } from '../integrations/IntegrationAuditParams.js';
 import { getRecordAuditTimestamp, RecordAuditActionType } from '../model/storage/RecordAuditModel.js';
 import { IntegrationAuditStatus } from '../model/storage/IntegrationAuditModel.js';
 import type {

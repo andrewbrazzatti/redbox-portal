@@ -1,4 +1,4 @@
-import type { IdentityRepositories } from './IdentityRepositories.js';
+import type { IdentityRepositories } from '../../identity/IdentityRepositories.js';
 import { definePersistenceGroup } from '../groupRuntime.js';
 import { prismaDatabase } from '../runtime.js';
 import { postgresqlRepositoryUrl } from '../prisma/postgresqlSelection.js';

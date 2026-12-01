@@ -4,15 +4,13 @@ import sinon from 'sinon';
 import * as sessions from '../../../src/http/fastify/session.js';
 const { NativeMongoSessionStore } = sessions;
 import { rawRequest } from './securityFixture.js';
-import { referenceOrigin } from './referenceProductionFixture.js';
+import { referenceOrigin, referenceProductionFixture } from './referenceProductionFixture.js';
 import assert from 'node:assert/strict';
 import { Agent, request } from 'node:http';
 import { writeFile } from 'node:fs/promises';
 import { Readable } from 'node:stream';
 import { setTimeout as pause } from 'node:timers/promises';
-import { referenceProductionFixture } from './referenceProductionFixture.js';
-import { recordQueryReadDeclarations } from '../../../src/http/readRoutes.js';
-import { addDataStreamsRoute } from '../../../src/api-routes/groups/records.js';
+import { recordQueryReadDeclarations, addDataStreamsRoute } from '../../../src/http/routes.js';
 import { persistenceStatus } from '../../../src/persistence/runtime.js';
 
 import { nothingLogger } from '@researchdatabox/sails-ng-common';

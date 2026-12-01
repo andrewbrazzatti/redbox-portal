@@ -28,7 +28,7 @@
       "classes": [
         {
           "name": "ApiExportReadController",
-          "file": "packages/redbox-core/src/http/controllers/ReadControllers.ts",
+          "file": "packages/redbox-core/src/records/http/exportControllers.ts",
           "lines": 12,
           "methods": [
             "downloadRecs"
@@ -62,7 +62,7 @@
       "classes": [
         {
           "name": "ExportReadController",
-          "file": "packages/redbox-core/src/http/controllers/ReadControllers.ts",
+          "file": "packages/redbox-core/src/records/http/exportControllers.ts",
           "lines": 12,
           "methods": [
             "downloadRecs"
@@ -86,7 +86,7 @@
       "classes": [
         {
           "name": "ApiRecordSchemaReadController",
-          "file": "packages/redbox-core/src/http/controllers/ReadControllers.ts",
+          "file": "packages/redbox-core/src/recordSchema/http/controllers.ts",
           "lines": 45,
           "methods": [
             "create",
@@ -111,7 +111,7 @@
       "classes": [
         {
           "name": "ApiHarvestRunReadController",
-          "file": "packages/redbox-core/src/http/controllers/ReadControllers.ts",
+          "file": "packages/redbox-core/src/records/http/harvestReadController.ts",
           "lines": 30,
           "methods": [
             "listRuns",
@@ -134,7 +134,7 @@
       "classes": [
         {
           "name": "ApiIntegrationAuditReadController",
-          "file": "packages/redbox-core/src/http/controllers/ReadControllers.ts",
+          "file": "packages/redbox-core/src/integrations/http/auditController.ts",
           "lines": 12,
           "methods": [
             "getAuditLog"
@@ -158,7 +158,7 @@
       "classes": [
         {
           "name": "RecordAuditReadController",
-          "file": "packages/redbox-core/src/http/controllers/ReadControllers.ts",
+          "file": "packages/redbox-core/src/records/http/auditReadController.ts",
           "lines": 39,
           "methods": [
             "getAuditData",
@@ -183,7 +183,7 @@
       ],
       "moduleRequirements": [],
       "classes": [],
-      "plugin": "packages/redbox-core/src/api-routes/groups/recordtypes.ts#recordTypeRoutePlugin"
+      "plugin": "packages/redbox-core/src/recordTypes/http/routePlugin.ts#recordTypeRoutePlugin"
     },
     {
       "factory": "webservice/FormManagementController",
@@ -200,7 +200,7 @@
       "classes": [
         {
           "name": "FormManagementController",
-          "file": "packages/redbox-core/src/http/controllers/ReferenceControllers.ts",
+          "file": "packages/redbox-core/src/forms/http/controllers.ts",
           "lines": 9,
           "methods": [
             "listForms",
@@ -223,7 +223,7 @@
       "classes": [
         {
           "name": "WorkspaceTypesController",
-          "file": "packages/redbox-core/src/http/controllers/ReferenceControllers.ts",
+          "file": "packages/redbox-core/src/workspaces/http/controllers.ts",
           "lines": 9,
           "methods": [
             "get",
@@ -262,7 +262,7 @@
       "classes": [
         {
           "name": "ApiUserManagementController",
-          "file": "packages/redbox-core/src/http/controllers/IdentityAdministrationControllers.ts",
+          "file": "packages/redbox-core/src/identity/http/administrationControllers.ts",
           "lines": 143,
           "methods": [
             "createUser",
@@ -312,7 +312,7 @@
       "classes": [
         {
           "name": "AdminIdentityController",
-          "file": "packages/redbox-core/src/http/controllers/IdentityAdministrationControllers.ts",
+          "file": "packages/redbox-core/src/identity/http/administrationControllers.ts",
           "lines": 133,
           "methods": [
             "disableUser",
@@ -351,7 +351,7 @@
       "classes": [
         {
           "name": "ApiAdminOperationsController",
-          "file": "packages/redbox-core/src/http/controllers/IdentityAdministrationControllers.ts",
+          "file": "packages/redbox-core/src/configuration/http/adminController.ts",
           "lines": 33,
           "methods": [
             "getAppConfig",
@@ -383,7 +383,7 @@
       "classes": [
         {
           "name": "ApiSiemAdministrationController",
-          "file": "packages/redbox-core/src/http/controllers/IdentityAdministrationControllers.ts",
+          "file": "packages/redbox-core/src/integrations/siem/http/adminController.ts",
           "lines": 25,
           "methods": [
             "saveConfig",
@@ -392,7 +392,7 @@
         },
         {
           "name": "ApiSiemReadController",
-          "file": "packages/redbox-core/src/http/controllers/ReadControllers.ts",
+          "file": "packages/redbox-core/src/integrations/siem/http/readController.ts",
           "lines": 30,
           "methods": [
             "getConfig",
@@ -465,7 +465,7 @@
       "classes": [
         {
           "name": "MutationUploadController",
-          "file": "packages/redbox-core/src/http/controllers/UploadControllers.ts",
+          "file": "packages/redbox-core/src/records/http/uploadControllers.ts",
           "lines": 10,
           "methods": [
             "addDataStreams"
@@ -473,7 +473,7 @@
         },
         {
           "name": "ApiRecordMutationController",
-          "file": "packages/redbox-core/src/http/controllers/MutationControllers.ts",
+          "file": "packages/redbox-core/src/records/http/mutationControllers.ts",
           "lines": 165,
           "methods": [
             "create",
@@ -496,7 +496,7 @@
         },
         {
           "name": "ApiRecordReadController",
-          "file": "packages/redbox-core/src/http/controllers/ReadControllers.ts",
+          "file": "packages/redbox-core/src/records/http/readControllers.ts",
           "lines": 65,
           "methods": [
             "listDatastreams",
@@ -511,7 +511,7 @@
         },
         {
           "name": "RecordController",
-          "file": "packages/redbox-core/src/http/controllers/webservice/RecordController.ts",
+          "file": "packages/redbox-core/src/records/http/metadataController.ts",
           "lines": 37,
           "methods": [
             "execute",
@@ -586,7 +586,7 @@
       "classes": [
         {
           "name": "RecordUploadController",
-          "file": "packages/redbox-core/src/http/controllers/UploadControllers.ts",
+          "file": "packages/redbox-core/src/records/http/uploadControllers.ts",
           "lines": 10,
           "methods": [
             "doAttachment"
@@ -594,7 +594,7 @@
         },
         {
           "name": "RecordMutationController",
-          "file": "packages/redbox-core/src/http/controllers/MutationControllers.ts",
+          "file": "packages/redbox-core/src/records/http/mutationControllers.ts",
           "lines": 65,
           "methods": [
             "create",
@@ -607,7 +607,7 @@
         },
         {
           "name": "RecordReadController",
-          "file": "packages/redbox-core/src/http/controllers/ReadControllers.ts",
+          "file": "packages/redbox-core/src/records/http/readControllers.ts",
           "lines": 112,
           "methods": [
             "attachmentNotFound",
@@ -627,7 +627,7 @@
         },
         {
           "name": "RecordReferenceController",
-          "file": "packages/redbox-core/src/http/controllers/ReferenceControllers.ts",
+          "file": "packages/redbox-core/src/records/http/referenceController.ts",
           "lines": 45,
           "methods": [
             "getAllTypes",
@@ -658,7 +658,7 @@
       "classes": [
         {
           "name": "ApiAppConfigMutationController",
-          "file": "packages/redbox-core/src/http/controllers/MutationControllers.ts",
+          "file": "packages/redbox-core/src/configuration/http/mutationControllers.ts",
           "lines": 25,
           "methods": [
             "saveAppConfig",
@@ -667,7 +667,7 @@
         },
         {
           "name": "AppConfigController",
-          "file": "packages/redbox-core/src/http/controllers/ReferenceControllers.ts",
+          "file": "packages/redbox-core/src/configuration/http/readControllers.ts",
           "lines": 6,
           "methods": [
             "getAppConfig"
@@ -689,7 +689,7 @@
       "classes": [
         {
           "name": "AppConfigMutationController",
-          "file": "packages/redbox-core/src/http/controllers/MutationControllers.ts",
+          "file": "packages/redbox-core/src/configuration/http/mutationControllers.ts",
           "lines": 15,
           "methods": [
             "saveAppConfig"
@@ -697,7 +697,7 @@
         },
         {
           "name": "AppConfigFormController",
-          "file": "packages/redbox-core/src/http/controllers/ReferenceControllers.ts",
+          "file": "packages/redbox-core/src/configuration/http/readControllers.ts",
           "lines": 6,
           "methods": [
             "getAppConfigForm"
@@ -725,7 +725,7 @@
       "classes": [
         {
           "name": "ApiTranslationMutationController",
-          "file": "packages/redbox-core/src/http/controllers/MutationControllers.ts",
+          "file": "packages/redbox-core/src/translations/http/mutationControllers.ts",
           "lines": 45,
           "methods": [
             "setEntry",
@@ -736,7 +736,7 @@
         },
         {
           "name": "TranslationController",
-          "file": "packages/redbox-core/src/http/controllers/ReferenceControllers.ts",
+          "file": "packages/redbox-core/src/translations/http/readControllers.ts",
           "lines": 12,
           "methods": [
             "listEntries",
@@ -765,7 +765,7 @@
       "classes": [
         {
           "name": "TranslationMutationController",
-          "file": "packages/redbox-core/src/http/controllers/MutationControllers.ts",
+          "file": "packages/redbox-core/src/translations/http/mutationControllers.ts",
           "lines": 25,
           "methods": [
             "setEntryApp",
@@ -774,7 +774,7 @@
         },
         {
           "name": "BrowserTranslationController",
-          "file": "packages/redbox-core/src/http/controllers/ReferenceControllers.ts",
+          "file": "packages/redbox-core/src/translations/http/readControllers.ts",
           "lines": 15,
           "methods": [
             "getLanguages",
@@ -809,7 +809,7 @@
       "classes": [
         {
           "name": "ApiDashboardMutationController",
-          "file": "packages/redbox-core/src/http/controllers/MutationControllers.ts",
+          "file": "packages/redbox-core/src/dashboards/http/mutationControllers.ts",
           "lines": 64,
           "methods": [
             "saveWorkflowTarget",
@@ -822,8 +822,8 @@
         },
         {
           "name": "DashboardConfigController",
-          "file": "packages/redbox-core/src/http/controllers/ReferenceControllers.ts",
-          "lines": 29,
+          "file": "packages/redbox-core/src/dashboards/http/readControllers.ts",
+          "lines": 24,
           "methods": [
             "listTargets",
             "getWorkflowTarget",
@@ -858,7 +858,7 @@
       "classes": [
         {
           "name": "DashboardMutationController",
-          "file": "packages/redbox-core/src/http/controllers/MutationControllers.ts",
+          "file": "packages/redbox-core/src/dashboards/http/mutationControllers.ts",
           "lines": 55,
           "methods": [
             "saveWorkflowTarget",
@@ -870,8 +870,8 @@
         },
         {
           "name": "DashboardConfigController",
-          "file": "packages/redbox-core/src/http/controllers/ReferenceControllers.ts",
-          "lines": 29,
+          "file": "packages/redbox-core/src/dashboards/http/readControllers.ts",
+          "lines": 24,
           "methods": [
             "listTargets",
             "getWorkflowTarget",
@@ -905,7 +905,7 @@
       "classes": [
         {
           "name": "ApiNamedQueryMutationController",
-          "file": "packages/redbox-core/src/http/controllers/MutationControllers.ts",
+          "file": "packages/redbox-core/src/queries/http/namedQueryWriteController.ts",
           "lines": 35,
           "methods": [
             "createQuery",
@@ -915,7 +915,7 @@
         },
         {
           "name": "ApiNamedQueryReadController",
-          "file": "packages/redbox-core/src/http/controllers/ReadControllers.ts",
+          "file": "packages/redbox-core/src/queries/http/namedQueryReadController.ts",
           "lines": 30,
           "methods": [
             "listQueries",
@@ -947,7 +947,7 @@
       "classes": [
         {
           "name": "ApiReportMutationController",
-          "file": "packages/redbox-core/src/http/controllers/MutationControllers.ts",
+          "file": "packages/redbox-core/src/queries/http/reportWriteControllers.ts",
           "lines": 35,
           "methods": [
             "createConfig",
@@ -957,7 +957,7 @@
         },
         {
           "name": "ApiReportReadController",
-          "file": "packages/redbox-core/src/http/controllers/ReadControllers.ts",
+          "file": "packages/redbox-core/src/queries/http/reportReadControllers.ts",
           "lines": 39,
           "methods": [
             "executeNamedQuery",
@@ -992,7 +992,7 @@
       "classes": [
         {
           "name": "ReportMutationController",
-          "file": "packages/redbox-core/src/http/controllers/MutationControllers.ts",
+          "file": "packages/redbox-core/src/queries/http/reportWriteControllers.ts",
           "lines": 35,
           "methods": [
             "createConfig",
@@ -1002,7 +1002,7 @@
         },
         {
           "name": "ReportReadController",
-          "file": "packages/redbox-core/src/http/controllers/ReadControllers.ts",
+          "file": "packages/redbox-core/src/queries/http/reportReadControllers.ts",
           "lines": 57,
           "methods": [
             "listConfigs",
@@ -1030,7 +1030,7 @@
       "classes": [
         {
           "name": "ActionController",
-          "file": "packages/redbox-core/src/http/controllers/MutationControllers.ts",
+          "file": "packages/redbox-core/src/action-execution/http/controller.ts",
           "lines": 12,
           "methods": [
             "callService"
@@ -1061,7 +1061,7 @@
       "classes": [
         {
           "name": "ApiVocabularyController",
-          "file": "packages/redbox-core/src/http/controllers/IntegrationControllers.ts",
+          "file": "packages/redbox-core/src/vocabulary/http/controllers.ts",
           "lines": 83,
           "methods": [
             "import",
@@ -1098,7 +1098,7 @@
       "classes": [
         {
           "name": "VocabularyController",
-          "file": "packages/redbox-core/src/http/controllers/IntegrationControllers.ts",
+          "file": "packages/redbox-core/src/vocabulary/http/controllers.ts",
           "lines": 73,
           "methods": [
             "import",
@@ -1144,7 +1144,7 @@
       "classes": [
         {
           "name": "ApiBrandingUploadController",
-          "file": "packages/redbox-core/src/http/controllers/UploadControllers.ts",
+          "file": "packages/redbox-core/src/branding/http/controllers.ts",
           "lines": 14,
           "methods": [
             "uploadFace",
@@ -1154,7 +1154,7 @@
         },
         {
           "name": "ApiBrandingController",
-          "file": "packages/redbox-core/src/http/controllers/IntegrationControllers.ts",
+          "file": "packages/redbox-core/src/branding/http/controllers.ts",
           "lines": 123,
           "methods": [
             "config",
@@ -1204,7 +1204,7 @@
       "classes": [
         {
           "name": "BrandingAppUploadController",
-          "file": "packages/redbox-core/src/http/controllers/UploadControllers.ts",
+          "file": "packages/redbox-core/src/branding/http/controllers.ts",
           "lines": 14,
           "methods": [
             "uploadFace",
@@ -1214,7 +1214,7 @@
         },
         {
           "name": "BrandingAppController",
-          "file": "packages/redbox-core/src/http/controllers/IntegrationControllers.ts",
+          "file": "packages/redbox-core/src/branding/http/controllers.ts",
           "lines": 113,
           "methods": [
             "config",
@@ -1247,7 +1247,7 @@
       "classes": [
         {
           "name": "BrandingController",
-          "file": "packages/redbox-core/src/http/controllers/IntegrationControllers.ts",
+          "file": "packages/redbox-core/src/branding/http/controllers.ts",
           "lines": 13,
           "methods": [
             "createPreview"
@@ -1278,7 +1278,7 @@
       "classes": [
         {
           "name": "ApiFigshareCrosswalkController",
-          "file": "packages/redbox-core/src/http/controllers/IntegrationControllers.ts",
+          "file": "packages/redbox-core/src/integrations/figshare/http/controllers.ts",
           "lines": 93,
           "methods": [
             "list",
@@ -1318,7 +1318,7 @@
       "classes": [
         {
           "name": "ApiFigshareVocabularyController",
-          "file": "packages/redbox-core/src/http/controllers/IntegrationControllers.ts",
+          "file": "packages/redbox-core/src/integrations/figshare/http/controllers.ts",
           "lines": 103,
           "methods": [
             "listCatalogues",
@@ -1357,7 +1357,7 @@
       "classes": [
         {
           "name": "ApiSearchController",
-          "file": "packages/redbox-core/src/http/controllers/IntegrationControllers.ts",
+          "file": "packages/redbox-core/src/queries/http/searchIndexController.ts",
           "lines": 35,
           "methods": [
             "index",
@@ -1367,7 +1367,7 @@
         },
         {
           "name": "ApiSearchReadController",
-          "file": "packages/redbox-core/src/http/controllers/ReadControllers.ts",
+          "file": "packages/redbox-core/src/queries/http/searchReadController.ts",
           "lines": 12,
           "methods": [
             "search"
@@ -1392,7 +1392,7 @@
       "classes": [
         {
           "name": "EmailController",
-          "file": "packages/redbox-core/src/http/controllers/IntegrationControllers.ts",
+          "file": "packages/redbox-core/src/integrations/http/notificationController.ts",
           "lines": 13,
           "methods": [
             "sendNotification"
@@ -1422,7 +1422,7 @@
       "classes": [
         {
           "name": "FormVocabularyController",
-          "file": "packages/redbox-core/src/http/controllers/IntegrationControllers.ts",
+          "file": "packages/redbox-core/src/forms/http/vocabularyController.ts",
           "lines": 66,
           "methods": [
             "get",
@@ -1457,7 +1457,7 @@
       "classes": [
         {
           "name": "UserController",
-          "file": "packages/redbox-core/src/http/controllers/IntegrationControllers.ts",
+          "file": "packages/redbox-core/src/identity/http/userController.ts",
           "lines": 14,
           "methods": [
             "find"
@@ -1465,7 +1465,7 @@
         },
         {
           "name": "UserIdentityController",
-          "file": "packages/redbox-core/src/http/controllers/IdentityAdministrationControllers.ts",
+          "file": "packages/redbox-core/src/identity/http/administrationControllers.ts",
           "lines": 33,
           "methods": [
             "generateUserKey",

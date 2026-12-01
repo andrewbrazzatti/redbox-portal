@@ -30,7 +30,7 @@ import type { RecordTypeModel } from '../model/storage/RecordTypeModel.js';
 import {
   assertStorageConcurrencyCapabilityForMode,
   type StorageCapabilityProvider,
-} from '../RecordStorageConcurrency.js';
+} from '../records/RecordStorageConcurrency.js';
 import {
   isRecordSchemaEnabled,
   validateRecordTypeRecordSchemaConfig,

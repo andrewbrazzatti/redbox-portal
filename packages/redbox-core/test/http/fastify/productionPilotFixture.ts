@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { MongoClient } from 'mongodb';
 import { nothingLogger } from '@researchdatabox/sails-ng-common';
 import { createPortalFastifyApplication, createPortalFastifyHost } from '../../../src/application/portal/index.js';
-import { getMetaRoute, updateMetaRoute, addDataStreamsRoute } from '../../../src/api-routes/groups/records.js';
+import { getMetaRoute, updateMetaRoute, addDataStreamsRoute } from '../../../src/http/routes.js';
 import { prepareSelectedPersistenceIndexes } from '../../../src/persistence/maintenance.js';
 import { selectedAgendaMongoOptions } from '../../../src/queues/indexes.js';
 import { initializeBrandingPersistence, getBrandingRepository } from '../../../src/persistence/branding/runtime.js';

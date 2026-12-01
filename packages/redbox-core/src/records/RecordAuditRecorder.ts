@@ -1,6 +1,6 @@
 import type { RecordAuditModel } from '../model/storage/RecordAuditModel.js';
-import type { StorageService } from '../StorageService.js';
-import type { StorageServiceResponse } from '../StorageServiceResponse.js';
+import type { StorageService } from '../storage/StorageService.js';
+import type { StorageServiceResponse } from '../storage/StorageServiceResponse.js';
 
 type AuditRecord = Record<string, unknown> | RecordAuditModel;
 

@@ -1,6 +1,6 @@
 import { MongoFieldFilter } from '@prisma/orm-mongo/query-ast';
 import type { CorePrismaClient } from '../prisma/client.js';
-import type { CacheEntryRecord, CacheEntryRepository, CacheEntryWrite } from './CacheEntryRepository.js';
+import type { CacheEntryRecord, CacheEntryRepository, CacheEntryWrite } from '../../cache/CacheEntryRepository.js';
 import { CachePersistenceError, DuplicateCacheEntryError } from './errors.js';
 import { PersistenceError } from '../errors.js';
 import { assertCacheEntryWrite, assertCacheEntryRecord, InvalidCacheEntryError } from './validation.js';

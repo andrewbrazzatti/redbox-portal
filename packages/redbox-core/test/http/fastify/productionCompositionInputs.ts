@@ -8,8 +8,10 @@ import type { NativePolicyInput } from '../../../src/http/fastify/policies.js';
 import type { NativeCsrfInput } from '../../../src/http/fastify/csrf.js';
 import type { NativeParserOptions } from '../../../src/http/fastify/parsers.js';
 import type { SafeHttpObservers } from '../../../src/http/fastify/responses.js';
-import type { NativeAuthenticationRoutesInput } from '../../../src/http/fastify/authentication.js';
-import type { prepareNativeAuthentication } from '../../../src/http/fastify/authentication.js';
+import type {
+  NativeAuthenticationRoutesInput,
+  prepareNativeAuthentication,
+} from '../../../src/authentication/http/authentication.js';
 import type { NativeIdentityProvidersInput } from '../../../src/http/fastify/identityProviders.js';
 import type { apiRouteRegistrations, composeRoutes } from '../../../src/http/fastify/routes.js';
 import type { composeHttpFallbacks } from '../../../src/http/fastify/fallbacks.js';
@@ -164,7 +166,8 @@ export function productionCompositionInputCases() {
           raw: same(undefined),
           pages: same(undefined),
           pageDeclaration: same(undefined),
-          assetCache: value => assert(value instanceof module('http/brandingDeliveryCache').BrandingDeliveryCache),
+          assetCache: value =>
+            assert(value instanceof module('branding/http/brandingDeliveryCache').BrandingDeliveryCache),
           rawDeclaration: same(undefined),
           actionPreparation: value => {
             assert(value && typeof value === 'object' && 'applies' in value && 'run' in value);

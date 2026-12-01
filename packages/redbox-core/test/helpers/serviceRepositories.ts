@@ -2,7 +2,7 @@ import { createRequire } from 'node:module';
 import { repositoryFixtures } from './repositoryFixtures.js';
 import { repositoryFixtures as fixtures } from './repositoryFixtures.js';
 import { projectReferenceFields } from '../../src/persistence/reference/selection.js';
-import { secretLeaseRepository } from '../services/legacySecretLeases.js';
+import { secretLeaseRepository } from '../configuration/legacySecretLeases.js';
 import { PersistenceError } from '../../src/persistence/errors.js';
 
 // A fixture may return a promise or use a callback. Both are test data sources;

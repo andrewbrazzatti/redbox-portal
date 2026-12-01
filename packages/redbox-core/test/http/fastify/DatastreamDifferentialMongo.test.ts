@@ -1,9 +1,8 @@
 import { createRequire } from 'node:module';
 import { authorizationWitness } from './authorizationRequests.js';
 import { mutationWitnessCases } from './mutationWitnessSelection.js';
-import { assertGolden, goldenControls as matrixControls } from './goldenContracts.js';
-import { assertGoldenNext, goldenControls } from './goldenContracts.js';
-import { resumableUploadRoutes } from '../../../src/http/uploadRoutes.js';
+import { assertGolden, goldenControls as matrixControls, assertGoldenNext, goldenControls } from './goldenContracts.js';
+import { resumableUploadRoutes, datastreamReadRoutes } from '../../../src/http/routes.js';
 import assert from 'node:assert/strict';
 import { assertNoNewConnections } from './ownedCleanup.js';
 
@@ -15,7 +14,6 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import sinon from 'sinon';
 import { nothingLogger } from '@researchdatabox/sails-ng-common';
-import { datastreamReadRoutes } from '../../../src/http/datastreamRoutes.js';
 import { persistenceStatus } from '../../../src/persistence/runtime.js';
 import { getStorageRepositories } from '../../../src/persistence/storage/runtime.js';
 import { referenceOrigin, referenceProductionFixture } from './referenceProductionFixture.js';

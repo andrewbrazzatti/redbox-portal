@@ -10,7 +10,7 @@ import { createPortalFastifyApplication } from '../../src/application/portal/app
 import { runIndexMaintenance } from '../../src/maintenance/indexes.js';
 import * as maintenance from '../../src/persistence/maintenance.js';
 import { persistenceStatus } from '../../src/persistence/runtime.js';
-import { listRecordTypesRoute } from '../../src/api-routes/groups/recordtypes.js';
+import { listRecordTypesRoute } from '../../src/http/routes.js';
 import { coreRouteName } from '../../src/http/fastify/routes.js';
 import { bindControllerFactory } from '../../src/http/controllers.js';
 

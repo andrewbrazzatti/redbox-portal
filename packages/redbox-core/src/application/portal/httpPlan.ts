@@ -1,6 +1,6 @@
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import type { PoliciesConfig } from '../../config/policies.config.js';
-import type { RecordMetadataInput } from '../../http/actions/recordMetadata.js';
+import type { RecordMetadataInput } from '../../records/http/metadataActions.js';
 import { portalHttpPolicies } from './httpPolicies.js';
 
 /** The selected production domain slices consumed by metadata HTTP actions. */

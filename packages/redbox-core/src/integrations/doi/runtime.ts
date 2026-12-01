@@ -1,13 +1,13 @@
 import * as Context from 'effect/Context';
 import * as Effect from 'effect/Effect';
 import * as Layer from 'effect/Layer';
-import type { DoiPublishing, DoiOperationResult, DoiRunContext } from '../../services/doi-v2/types.js';
-import { DoiClientTag, type makeClientLayer } from '../../services/doi-v2/http.js';
+import type { DoiPublishing, DoiOperationResult, DoiRunContext } from './types.js';
+import { DoiClientTag, type makeClientLayer } from './http.js';
 import type { IntegrationAuditContext } from '../../queries/IntegrationAudits.js';
 import type { DoiAudit } from './input.js';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import { IntegrationAuditAction } from '../../model/storage/IntegrationAuditModel.js';
-import { runEffectProgram } from '../../services/integration-v2/runtime.js';
+import { runEffectProgram } from '../operations/runtime.js';
 
 export const DoiConfigTag = Context.Service<DoiPublishing>('redbox/DoiConfig');
 export const DoiRunContextTag = Context.Service<DoiRunContext>('redbox/DoiRunContext');

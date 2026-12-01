@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import type { FastifyRequest, FastifyReply } from 'fastify';
 import { HttpFailure, safeHttpErrorStatus } from '../../../src/http/fastify/errorBoundary.js';
-import { pagePreparationFailure, nativePageRenderingFacts } from '../../../src/http/fastify/pages.js';
+import { pagePreparationFailure, nativePageRenderingFacts } from '../../../src/pages/http/responses.js';
 import { resolveRequestBrand } from '../../../src/http/context.js';
 import type { PageRenderingInput } from '../../../src/pages/rendering.js';
 import { applyPageHeaders } from '../../../src/pages/headers.js';

@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import zod = require('zod');
 import z = zod.z;
 import { getMergedApiRoutes } from '../../src/api-routes/route-registry.js';
-import { getRecordTypeRoute } from '../../src/api-routes/groups/recordtypes.js';
+import { getRecordTypeRoute } from '../../src/http/routes.js';
 import { validateApiRouteRequest } from '../../src/api-routes/validation.js';
 
 describe('standalone HTTP contracts', () => {
@@ -49,7 +49,7 @@ describe('standalone HTTP contracts', () => {
         return load.call(this, name, ...args);
       };
       require('./dist/api-routes/validation');
-      require('./dist/api-routes/groups/recordtypes');
+      require('./dist/http/routes');
       require('./dist/api-routes/route-registry').getMergedApiRoutes({});
       assert.equal(global.sails, undefined);
       assert.equal(Object.keys(require.cache).some(p => /\/node_modules\/sails\//.test(p)), false);

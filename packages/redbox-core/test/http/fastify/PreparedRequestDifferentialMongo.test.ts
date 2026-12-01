@@ -8,9 +8,9 @@ import { Session } from 'node:inspector/promises';
 
 import {
   integrationDeclarations,
-  brandingOperationRoutes,
   vocabularyIntegrationRoutes,
-} from '../../../src/http/integrationRoutes.js';
+  brandingOperationRoutes,
+} from '../../../src/http/routes.js';
 import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture.js';
 
 import { integrationProviderFixture } from './integrationProviderFixture.js';
@@ -18,6 +18,8 @@ import { seedIntegrations, normalizeIntegrations } from './integrationDifferenti
 import { wire, session, settleMutationWork } from './mutationDifferentialSupport.js';
 import { onReplacement } from './requestReplacementHook.js';
 const require = createRequire(import.meta.url);
+const brandingPreparationScript = new URL('../../../src/branding/http/brandingOperations.js', import.meta.url).href;
+const vocabularyPreparationScript = new URL('../../../src/vocabulary/http/integrationActions.js', import.meta.url).href;
 
 const routes = [
   ...brandingOperationRoutes.filter(route => ['createPreview', 'preview'].includes(route.action)),
@@ -72,7 +74,7 @@ describe('FM-027 production beforeAction replacement differential', function () 
                 hookCalls++;
                 const counts = await coverage.post('Profiler.takePreciseCoverage');
                 for (const script of counts.result.filter(script =>
-                  /\/actions\/(brandingOperations|vocabularyIntegrations)\.js$/.test(script.url)
+                  [brandingPreparationScript, vocabularyPreparationScript].includes(script.url)
                 ))
                   for (const fn of script.functions.filter(fn => fn.functionName === 'run'))
                     assert.equal(fn.ranges[0].count, 0, 'Preparation must run after hooks');
@@ -99,9 +101,9 @@ describe('FM-027 production beforeAction replacement differential', function () 
               const preparedPreview = route.action === 'createPreview',
                 preparedSync = route.controller === 'VocabularyController';
               const counts = await coverage.post('Profiler.takePreciseCoverage');
-              const runCount = (name: string) =>
+              const runCount = (scriptUrl: string) =>
                 counts.result
-                  .filter(script => script.url.endsWith('/actions/' + name + '.js'))
+                  .filter(script => script.url === scriptUrl)
                   .flatMap(script => script.functions)
                   .filter(fn => fn.functionName === 'run')
                   .reduce((count, fn) => count + fn.ranges[0].count, 0);
@@ -109,8 +111,8 @@ describe('FM-027 production beforeAction replacement differential', function () 
               // This preparer has exactly one await; the domain lookup below
               // independently asserts one actual preparation, with no spy on
               // the frozen declaration. Optional-body preparation is synchronous.
-              assert.equal(runCount('brandingOperations'), 2 * Number(preparedPreview));
-              assert.equal(runCount('vocabularyIntegrations'), Number(preparedSync));
+              assert.equal(runCount(brandingPreparationScript), 2 * Number(preparedPreview));
+              assert.equal(runCount(vocabularyPreparationScript), Number(preparedSync));
               assert.equal(
                 lookup.callCount,
                 Number(preparedPreview),

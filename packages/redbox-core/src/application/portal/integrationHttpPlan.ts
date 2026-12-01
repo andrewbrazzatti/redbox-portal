@@ -1,21 +1,23 @@
-import { apiBrandingUploadController, brandingAppUploadController } from '../../http/controllers/UploadControllers.js';
-import type { BrandingUploadInput } from '../../http/actions/brandingUploads.js';
-import { brandingAssetController } from '../../http/controllers/AssetControllers.js';
-import { combineBrowserInput } from './pageHttpPlan.js';
-import * as browserControllers from '../../http/controllers/BrowserControllers.js';
-import type { BrowserPageBinding } from '../../http/controllers/BrowserControllers.js';
-import { integrationDeclarations } from '../../http/integrationRoutes.js';
+import { bindBrandingControllers } from '../../branding/http/bindings.js';
+import type { BrandingUploadInput } from '../../branding/http/brandingUploads.js';
+import { bindVocabularyControllers } from '../../vocabulary/http/bindings.js';
+import { bindUserController } from '../../identity/http/bindings.js';
+import type { BrowserPageBinding } from '../../pages/http/browserBinding.js';
+import { integrationDeclarations } from '../../http/routes.js';
 import { prepareReferenceRequest } from '../../http/actions/requestPreparation.js';
 import { readRequest, applyPreparedReadRequest, readAction } from '../../http/fastify/readActions.js';
 import type { RouteBinding } from '../../http/fastify/routes.js';
 import type { FastifyRequest, FastifyReply } from 'fastify';
 import type { PortalApplicationContext } from './application.js';
 import { bindControllerFactory } from '../../http/controllers.js';
-import * as c from '../../http/controllers/IntegrationControllers.js';
-import { combineHttpInputs, portalReadHttpInputs } from './readHttpPlan.js';
+import { bindFigshareControllers } from '../../integrations/figshare/http/bindings.js';
+import { bindSearchIndexController } from '../../queries/http/bindings.js';
+import { emailController } from '../../integrations/http/notificationController.js';
+import { formVocabularyController } from '../../forms/http/vocabularyController.js';
+import { portalReadHttpInputs } from './readHttpPlan.js';
 import { portalIdentityHttpInputs } from './identityHttpPlan.js';
-import type { BrandingDeliveryCache } from '../../http/brandingDeliveryCache.js';
-/** Resolve concrete inputs offline; borrow initialized owners on each request. */
+import type { BrandingDeliveryCache } from '../../branding/http/brandingDeliveryCache.js';
+
 export function portalIntegrationHttpInputs(portal: PortalApplicationContext) {
   const { data, providers, log } = portal,
     ref = data.reference;
@@ -88,43 +90,18 @@ export function portalIntegrationControllers(
   selected: ReadonlySet<string>,
   cache: BrandingDeliveryCache,
   browser?: BrowserPageBinding,
-  delivery?: { readonly delivery: import('../../pages/brandingDelivery.js').BrandingDelivery },
+  delivery?: { readonly delivery: import('../../branding/http/brandingDelivery.js').BrandingDelivery },
   uploads?: BrandingUploadInput
 ) {
-  const input = portalIntegrationHttpInputs(portal),
-    combine = combineHttpInputs;
-  const vocabulary = combine(input.vocabulary, input.rva);
+  const input = portalIntegrationHttpInputs(portal);
   const bindings = [
-    bindControllerFactory(c.apiVocabularyController, vocabulary),
-    browser
-      ? bindControllerFactory(browserControllers.vocabularyBrowserController, combineBrowserInput(vocabulary, browser))
-      : bindControllerFactory(c.vocabularyController, vocabulary),
-    uploads
-      ? bindControllerFactory(apiBrandingUploadController, combine(input.branding, { uploads }))
-      : bindControllerFactory(c.apiBrandingController, input.branding),
-    uploads
-      ? bindControllerFactory(brandingAppUploadController, combine(input.branding, { uploads }))
-      : bindControllerFactory(c.brandingAppController, input.branding),
-    delivery
-      ? bindControllerFactory(brandingAssetController, combine(input.branding, delivery))
-      : bindControllerFactory(c.brandingController, input.branding),
-    bindControllerFactory(c.apiFigshareCrosswalkController, input.figshare),
-    bindControllerFactory(c.apiFigshareVocabularyController, input.figshare),
-    bindControllerFactory(c.apiSearchController, combine(portalReadHttpInputs(portal).queries, input.operations)),
-    bindControllerFactory(c.emailController, input.operations),
-    bindControllerFactory(c.formVocabularyController, input.lookups),
-    browser
-      ? bindControllerFactory(
-          browserControllers.userBrowserController,
-          combineBrowserInput(
-            combine(portalIdentityHttpInputs(portal, () => cache.invalidate()).users, input.lookups),
-            browser
-          )
-        )
-      : bindControllerFactory(
-          c.userController,
-          combine(portalIdentityHttpInputs(portal, () => cache.invalidate()).users, input.lookups)
-        ),
+    ...bindVocabularyControllers(input.vocabulary, input.rva, browser),
+    ...bindBrandingControllers(input.branding, delivery, uploads),
+    ...bindFigshareControllers(input.figshare),
+    bindSearchIndexController(portalReadHttpInputs(portal).queries, input.operations),
+    bindControllerFactory(emailController, input.operations),
+    bindControllerFactory(formVocabularyController, input.lookups),
+    bindUserController(portalIdentityHttpInputs(portal, () => cache.invalidate()).users, input.lookups, browser),
   ].filter(binding => selected.has(binding.factory.name));
   const preparations = new Map(
     integrationDeclarations.flatMap(route =>

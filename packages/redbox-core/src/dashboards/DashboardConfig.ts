@@ -4,7 +4,7 @@ import type { ILogger } from '@researchdatabox/sails-ng-common';
 import type { ReferenceRepositories } from '../persistence/reference/ReferenceRepositories.js';
 import type { BrandingModel } from '../model/storage/BrandingModel.js';
 import type { DashboardViewDefinition } from '../config/dashboardview.config.js';
-import type { DashboardAggregate as DashboardConfigurationAttributes } from '../persistence/configuration/ConfigurationRepositories.js';
+import type { DashboardAggregate as DashboardConfigurationAttributes } from '../configuration/ConfigurationRepositories.js';
 import {
   DASHBOARD_CONFIGURATION_SCHEMA_VERSION,
   type DashboardConfigurationData,
@@ -97,8 +97,8 @@ const FIELD_CATALOGUE_TTL_MS = 60 * 1000;
 
 export interface DashboardConfigInput {
   readonly references: Pick<ReferenceRepositories, 'recordTypes' | 'workflows' | 'dashboardTypes'>;
-  readonly configuration: import('../persistence/configuration/ConfigurationRepositories.js').ConfigurationRepositories;
-  readonly brands: Pick<import('../persistence/branding/BrandingRepository.js').BrandingRepository, 'listBrands'>;
+  readonly configuration: import('../configuration/ConfigurationRepositories.js').ConfigurationRepositories;
+  readonly brands: Pick<import('../branding/BrandingRepository.js').BrandingRepository, 'listBrands'>;
   readonly migrations: { isExecuted(name: string): Promise<boolean> };
   readonly config: {
     dashboardview?: import('../config/dashboardview.config.js').DashboardViewConfig;

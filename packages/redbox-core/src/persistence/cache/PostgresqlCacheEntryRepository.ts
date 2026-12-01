@@ -1,6 +1,6 @@
 import { ObjectId } from 'mongodb';
 import type { PostgresqlPrismaClient } from '@researchdatabox/redbox-prisma-postgres';
-import type { CacheEntryRecord, CacheEntryRepository, CacheEntryWrite } from './CacheEntryRepository.js';
+import type { CacheEntryRecord, CacheEntryRepository, CacheEntryWrite } from '../../cache/CacheEntryRepository.js';
 import { CachePersistenceError, DuplicateCacheEntryError } from './errors.js';
 import { assertCacheEntryRecord, assertCacheEntryWrite, InvalidCacheEntryError } from './validation.js';
 import { coercePersistenceQueryScalar } from '../scalars.js';

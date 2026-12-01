@@ -7,9 +7,9 @@ This page documents the current Figshare publishing implementation for developer
 The Figshare integration is split across:
 
 - `packages/redbox-core/src/services/FigshareService.ts`
-- `packages/redbox-core/src/services/figshare-v2/`
+- `packages/redbox-core/src/integrations/figshare/publishing/`
 - `packages/redbox-core/src/configmodels/FigsharePublishing.ts`
-- `packages/redbox-core/test/services/FigshareService.test.ts`
+- `packages/redbox-core/test/integrations/figshare/FigshareService.test.ts`
 
 At runtime the service resolves the brand's `figsharePublishing` AppConfig, chooses either the live or fixture client, and then executes a phased sync pipeline:
 
@@ -55,7 +55,7 @@ The service also exposes several non-exported-but-public helpers used internally
 
 ## Runtime Configuration Resolution
 
-Config resolution lives in `packages/redbox-core/src/services/figshare-v2/config.ts`.
+Config resolution lives in `packages/redbox-core/src/integrations/figshare/publishing/config.ts`.
 
 Resolution rules:
 
@@ -351,7 +351,7 @@ Retry behavior is controlled by:
 The most important Figshare config and runtime types live in:
 
 - `packages/redbox-core/src/configmodels/FigsharePublishing.ts`
-- `packages/redbox-core/src/services/figshare-v2/types.ts`
+- `packages/redbox-core/src/integrations/figshare/publishing/types.ts`
 
 ### Binding Types
 
@@ -553,7 +553,7 @@ the `deleteCrosswalk` guard.
 
 ## Testing
 
-Coverage for the refactored surface currently lives in `packages/redbox-core/test/services/FigshareService.test.ts`.
+Coverage for the refactored surface currently lives in `packages/redbox-core/test/integrations/figshare/FigshareService.test.ts`.
 
 Useful assertions already in place:
 
@@ -565,7 +565,7 @@ Useful assertions already in place:
 - AppConfig defaults include queue and transition job fields
 
 Bootstrap-import coverage lives in
-`packages/redbox-core/test/services/FigshareVocabularyServiceBootstrap.test.ts` (unit) and
+`packages/redbox-core/test/vocabulary/FigshareVocabularyServiceBootstrap.test.ts` (unit) and
 `test/integration/services/FigshareVocabularyBootstrapData.test.ts` (integration, driven
 through the fixture client so no live Figshare call is made).
 
@@ -573,9 +573,9 @@ Binding and crosswalk coverage:
 
 | File | Covers |
 |---|---|
-| `packages/redbox-core/test/services/figshare-bindings.test.ts` | `evaluateBinding` per kind, `defaultValue` fallbacks, the unknown-kind error, and the crosswalk kind including the recursion guard and missing-brand cases |
-| `packages/redbox-core/test/services/FigshareVocabularyServiceResolve.test.ts` | `resolveCrosswalkValues` per output mode, the label fallback, historical exclusion, the fail-closed guards, and `getCrosswalkUsage` |
-| `packages/redbox-core/test/services/FigshareService.test.ts` | The `crosswalk category bindings` block: end-to-end categories resolution, `historicalTargets` × `allowUnmapped`, the `categoryId`-only rule, a `label` crosswalk feeding keywords, and a crosswalk under an author lookup rule |
+| `packages/redbox-core/test/integrations/figshare/figshare-bindings.test.ts` | `evaluateBinding` per kind, `defaultValue` fallbacks, the unknown-kind error, and the crosswalk kind including the recursion guard and missing-brand cases |
+| `packages/redbox-core/test/vocabulary/FigshareVocabularyServiceResolve.test.ts` | `resolveCrosswalkValues` per output mode, the label fallback, historical exclusion, the fail-closed guards, and `getCrosswalkUsage` |
+| `packages/redbox-core/test/integrations/figshare/FigshareService.test.ts` | The `crosswalk category bindings` block: end-to-end categories resolution, `historicalTargets` × `allowUnmapped`, the `categoryId`-only rule, a `label` crosswalk feeding keywords, and a crosswalk under an author lookup rule |
 | `packages/redbox-core/test/migrations/figshare-categories-crosswalk-binding.test.ts` | The legacy-config migration, including double-run idempotency |
 | `packages/redbox-core/test/migrations/figshare-drop-unused-config-keys.test.ts` | Removal of the unread config keys, including the `articleUrlPaths` carry-over |
 | `angular/projects/researchdatabox/app-config/src/app/fieldTypes/value-binding-editor/value-binding-editor.type.spec.ts` | Crosswalk round-tripping through `toModelValue`/`syncValue`, and the DOI gating that omits the kind and its form controls |

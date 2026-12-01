@@ -3,7 +3,7 @@ import { migrationName, migrationValues } from './encoding.js';
 import type { CorePrismaClient } from '../prisma/client.js';
 import { MongoFieldFilter } from '@prisma/orm-mongo/query-ast';
 import { PersistenceError } from '../errors.js';
-import type { MigrationExecution, MigrationLedgerRepository } from './MigrationLedgerRepository.js';
+import type { MigrationExecution, MigrationLedgerRepository } from '../../application/MigrationLedgerRepository.js';
 
 /** Private physical codec; no BSON/driver types are exported through the package root. */
 export class PrismaMigrationLedgerRepository implements MigrationLedgerRepository {

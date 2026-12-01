@@ -6,19 +6,20 @@ const previous = require('./reconcile-FM-028.cjs');
 const inventory = require('./FM-002.inventory.json');
 const { loadCore: source } = require('./reconciliation-core.cjs');
 const { coreRouteName, expressRuntimePath } = source('http/fastify/routes');
-const { pageRoutes } = source('http/pageRoutes');
-const { authenticationRoutes } = source('http/authenticationRoutes');
-const { brandingDeliveryRoutes, fontDeliveryRoute, dynamicAssetRoutes } = source('http/assetRoutes');
+const { pageRoutes } = source('http/routes');
+const { authenticationRoutes } = source('http/routes');
+const { brandingDeliveryRoutes, fontDeliveryRoute } = source('http/routes');
+const { dynamicAssetRoutes } = source('http/routes');
 const assetDeclarations = [...brandingDeliveryRoutes, fontDeliveryRoute, ...dynamicAssetRoutes];
 const pageRootRoute = { method: 'all', path: '/' };
 const { resolveEffectivePolicies } = source('http/policyConfiguration');
-const { datastreamReadRoutes } = source('http/datastreamRoutes');
-const { progressOperationRoutes, progressSocketGrantRoute } = source('http/progressRoutes');
+const { datastreamReadRoutes } = source('http/routes');
+const { progressOperationRoutes, progressSocketGrantRoute } = source('http/routes');
 const progressDeclarations = [...progressOperationRoutes, progressSocketGrantRoute].map(route => ({
   ...route,
   responses: {},
 }));
-const { uploadDeclarations } = source('http/uploadRoutes');
+const { uploadDeclarations } = source('http/routes');
 const migratedDeclarations = [
   ...new Set([
     ...previous.migratedDeclarations,

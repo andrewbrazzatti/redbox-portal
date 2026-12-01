@@ -44,7 +44,7 @@ type DashboardTypeUpdateInput = DashboardTypeInput;
 export interface DashboardTypesInput {
   readonly references: Pick<ReferenceRepositories, 'dashboardTypes'>;
   readonly configuration: Pick<
-    import('../persistence/configuration/ConfigurationRepositories.js').ConfigurationRepositories,
+    import('../configuration/ConfigurationRepositories.js').ConfigurationRepositories,
     'appConfigs'
   >;
   readonly config: {

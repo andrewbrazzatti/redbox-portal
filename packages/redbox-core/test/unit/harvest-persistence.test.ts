@@ -8,7 +8,7 @@ import {
   getHarvestRepositories,
   cleanupPersistence,
 } from '../../src/persistence/runtime.js';
-import type { HarvestRunRow } from '../../src/persistence/harvest/HarvestRepositories.js';
+import type { HarvestRunRow } from '../../src/records/HarvestRepositories.js';
 
 describe('J2 harvest boundaries', () => {
   const values = {

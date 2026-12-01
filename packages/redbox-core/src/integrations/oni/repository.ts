@@ -1,5 +1,5 @@
 import type { OniPublishingSiteConfig } from '../../configmodels/OniPublishing.js';
-import type { DatastreamService } from '../../DatastreamService.js';
+import type { DatastreamService } from '../../records/DatastreamService.js';
 import type { Services as StorageManagerServices } from '../../storage/StorageManager.js';
 import { Readable } from 'node:stream';
 import * as Context from 'effect/Context';
@@ -12,10 +12,10 @@ import type {
   OniOcflRepository,
   OniPublishInput,
   ResolvedOniPublishingConfigData,
-} from '../../services/oni-v2/types.js';
-import { createStorageManagerOcflStoreClass } from '../../services/oni-v2/flydriveOcflStore.js';
-import { createRootCollectionCrate } from '../../services/oni-v2/crate.js';
-import { runEffectProgram } from '../../services/integration-v2/runtime.js';
+} from './types.js';
+import { createStorageManagerOcflStoreClass } from './flydriveOcflStore.js';
+import { createRootCollectionCrate } from './crate.js';
+import { runEffectProgram } from '../operations/runtime.js';
 
 export const OniDatastreamServiceTag = Context.Service<DatastreamService>('redbox/OniDatastreamService');
 

@@ -2,7 +2,7 @@ import _ from 'lodash';
 import { FORM_VALIDATOR_DOI_REGEXP } from '@researchdatabox/sails-ng-common';
 import type { FigsharePublishingConfigData } from '../../configmodels/FigsharePublishing.js';
 import { RBValidationError } from '../../model/RBValidationError.js';
-import type { FigshareClient } from '../../services/figshare-v2/http.js';
+import type { FigshareClient } from './publishing/http.js';
 import {
   type RecordModel,
   type FigshareArticle,
@@ -12,10 +12,10 @@ import {
   type FigshareArticlePayload,
   type RecordContributor,
   getRecordField,
-} from '../../services/figshare-v2/types.js';
+} from './publishing/types.js';
 import type { createFigshareBindings } from './bindings.js';
 import type { BindingContext } from './context.js';
-import { toSourceCodeCandidates } from '../../services/figshare-v2/categories.js';
+import { toSourceCodeCandidates } from './publishing/categories.js';
 
 export interface FigshareMetadataInput {
   readonly bindings: ReturnType<typeof createFigshareBindings>;

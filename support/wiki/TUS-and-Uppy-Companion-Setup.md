@@ -103,7 +103,7 @@ retained for explicit reconciliation or an authorized restart of the upload.
 
 ## Code paths
 
-- `packages/redbox-core/src/http/fastify/resumableUploads.ts`: routes and owned tus adapter.
+- `packages/redbox-core/src/records/http/resumableUploadBoundary.ts`: routes and owned tus adapter.
 - `packages/redbox-core/src/http/integrations/companion/`: provider HTTP/socket admission and cleanup.
 - `packages/redbox-core/src/application/portal/host.ts`: production composition and policies.
 - `packages/redbox-core/src/configuration/portal.ts`: explicit configuration validation.

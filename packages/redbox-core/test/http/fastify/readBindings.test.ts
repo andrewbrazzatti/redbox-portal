@@ -2,8 +2,17 @@ import { sourceDirectory } from '../../support/source-paths.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { recordQueryReadDeclarations, recordReadRoutes, queryReadRoutes } from '../../../src/http/readRoutes.js';
-import * as controllers from '../../../src/http/controllers/ReadControllers.js';
+import { recordQueryReadDeclarations, recordReadRoutes, queryReadRoutes } from '../../../src/http/routes.js';
+import { apiReportReadController, reportReadController } from '../../../src/queries/http/reportReadControllers.js';
+import { apiNamedQueryReadController } from '../../../src/queries/http/namedQueryReadController.js';
+import { apiHarvestRunReadController } from '../../../src/records/http/harvestReadController.js';
+import { apiSiemReadController } from '../../../src/integrations/siem/http/readController.js';
+import { apiSearchReadController } from '../../../src/queries/http/searchReadController.js';
+import { apiIntegrationAuditReadController } from '../../../src/integrations/http/auditController.js';
+import { recordAuditReadController } from '../../../src/records/http/auditReadController.js';
+import { apiRecordReadController, recordReadController } from '../../../src/records/http/readControllers.js';
+import { apiExportReadController, exportReadController } from '../../../src/records/http/exportControllers.js';
+import { apiRecordSchemaReadController } from '../../../src/recordSchema/http/controllers.js';
 import { apiRouteRegistrations, composeRoutes, coreRouteName } from '../../../src/http/fastify/routes.js';
 import { coreRoutePrecedence } from '../../../src/http/fastify/precedence.js';
 import { portalHttpPolicies } from '../../../src/application/portal/httpPolicies.js';
@@ -40,7 +49,21 @@ describe('FM-024 production read scope and bindings', () => {
       legacyOrder: true,
       precedence: coreRoutePrecedence.filter(item => selected.has(item.winner) && selected.has(item.over)),
     });
-    const factories = Object.values(controllers).filter(value => typeof value === 'object' && 'actions' in value);
+    const factories = [
+      apiReportReadController,
+      reportReadController,
+      apiNamedQueryReadController,
+      apiHarvestRunReadController,
+      apiSiemReadController,
+      apiSearchReadController,
+      apiIntegrationAuditReadController,
+      recordAuditReadController,
+      apiRecordReadController,
+      recordReadController,
+      apiExportReadController,
+      exportReadController,
+      apiRecordSchemaReadController,
+    ];
     assert.deepEqual([...selected].sort(), rows.map((row: { name: string }) => row.name).sort());
     for (const row of rows) {
       assert.equal(row.nativeBinding.count, 1);
@@ -63,8 +86,8 @@ describe('FM-024 production read scope and bindings', () => {
         route => route.controller === 'webservice/RecordController' && route.action === 'getMeta'
       )
     );
-    assert(controllers.apiRecordReadController.actions.includes('getMeta'));
-    assert(controllers.apiRecordReadController.actions.includes('updateMeta'));
-    assert(controllers.recordReadController.actions.includes('getForm'));
+    assert(apiRecordReadController.actions.includes('getMeta'));
+    assert(apiRecordReadController.actions.includes('updateMeta'));
+    assert(recordReadController.actions.includes('getForm'));
   });
 });

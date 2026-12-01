@@ -5,7 +5,7 @@ import { Collection } from 'mongodb';
 import jwt from 'jsonwebtoken';
 import sinon from 'sinon';
 import { createPortalFastifyHost } from '../../../src/application/portal/host.js';
-import { getMetaRoute } from '../../../src/api-routes/groups/records.js';
+import { getMetaRoute } from '../../../src/http/routes.js';
 import { referenceProductionFixture } from './referenceProductionFixture.js';
 import { wire, type Wire, session, settleMutationWork } from './mutationDifferentialSupport.js';
 import { assertGolden, golden, goldenControls } from './goldenContracts.js';

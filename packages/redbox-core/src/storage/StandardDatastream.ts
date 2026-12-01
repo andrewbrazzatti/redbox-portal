@@ -1,8 +1,8 @@
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import type { Forms } from '../forms/Forms.js';
-import type { DatastreamRequestContext, DatastreamService } from '../DatastreamService.js';
-import { DatastreamServiceResponse } from '../DatastreamServiceResponse.js';
-import { Datastream } from '../Datastream.js';
+import type { DatastreamRequestContext, DatastreamService } from '../records/DatastreamService.js';
+import { DatastreamServiceResponse } from '../records/DatastreamServiceResponse.js';
+import { Datastream } from '../records/Datastream.js';
 import { type Observable, of } from 'rxjs';
 import { mergeMap } from 'rxjs/operators';
 import _ = require('lodash');
@@ -13,7 +13,7 @@ import type {
   AttachmentMetadataInput,
   AttachmentMetadataServiceContract as AttachmentMetadataService,
 } from '../persistence/storage/StorageRepositories.js';
-import { normalizeAttachmentStagingFileId } from '../AttachmentStagingIdentity.js';
+import { normalizeAttachmentStagingFileId } from '../records/AttachmentStagingIdentity.js';
 import { TusStorageManagerDataStore } from './TusStorageManagerDataStore.js';
 
 type IDisk = StorageManagerServices.IDisk;

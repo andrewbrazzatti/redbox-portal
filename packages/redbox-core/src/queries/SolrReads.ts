@@ -10,7 +10,7 @@ import type {
 import type { BrandingModel } from '../model/storage/BrandingModel.js';
 import type { UserModel } from '../model/storage/UserModel.js';
 import type { RoleModel } from '../model/storage/RoleModel.js';
-import type { RecordsService } from '../RecordsService.js';
+import type { RecordsService } from '../records/RecordsService.js';
 import { recordServiceChronicle } from '../utilities/serviceChronicle.js';
 export interface SolrReadsInput {
   readonly config: SolrConfig;

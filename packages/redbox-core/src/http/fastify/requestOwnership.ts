@@ -1,4 +1,4 @@
-import { bindResumableRequestView } from './resumableUploads.js';
+import { bindResumableRequestView } from '../../records/http/resumableUploadBoundary.js';
 import { bindAssetRequestView } from './assetCookies.js';
 import { isOwnedReadStream } from './readStreams.js';
 import { bindMultipartRequestView } from './rawMultipart.js';

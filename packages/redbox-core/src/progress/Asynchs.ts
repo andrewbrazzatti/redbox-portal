@@ -19,7 +19,7 @@
 
 import { type Observable, defer } from 'rxjs';
 import _ from 'lodash';
-import type { ProgressRepositories } from '../persistence/progress/ProgressRepositories.js';
+import type { ProgressRepositories } from './ProgressRepositories.js';
 
 import luxon = require('luxon');
 import DateTime = luxon.DateTime;

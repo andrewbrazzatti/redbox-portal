@@ -1,7 +1,19 @@
 import type { ReferenceRepositories } from '../persistence/reference/ReferenceRepositories.js';
-import type { ILogger } from '@researchdatabox/sails-ng-common';
+import {
+  type ILogger,
+  type FormConfigFrame,
+  type FormConfigOutline,
+  type FormModesConfig,
+  type ReusableFormDefinitions,
+  type AvailableFormComponentDefinitionOutlines,
+  type ValidationOperationDiscovery,
+  compareRecordValidationIdentifiers,
+  RECORD_VALIDATION_REFERENCE_PATTERN,
+  sanitizeValidationOperationDiscovery,
+  type TemplateCompileInput,
+} from '@researchdatabox/sails-ng-common';
 import _ from 'lodash';
-import { defer } from 'rxjs';
+import { defer, type Observable, of, firstValueFrom } from 'rxjs';
 import { PersistenceError } from '../persistence/errors.js';
 import type { JsonValue } from '../persistence/types.js';
 // Copyright (c) 2017 Queensland Cyber Infrastructure Foundation (http://www.qcif.edu.au/)
@@ -23,31 +35,18 @@ import type { JsonValue } from '../persistence/types.js';
 // with this program; if not, write to the Free Software Foundation, Inc.,
 // 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
-import { type Observable, of, firstValueFrom } from 'rxjs';
 import { mergeMap as flatMap, take, tap, map, catchError } from 'rxjs/operators';
 import type { BrandingModel } from '../model/storage/BrandingModel.js';
 import type { UserModel } from '../model/storage/UserModel.js';
 import type { FormAttributes } from '../persistence/rows/index.js';
 import { createSchema } from 'genson-js';
 import { VocabInlineFormConfigVisitor } from './VocabInlineFormConfigVisitor.js';
-import {
-  type FormConfigFrame,
-  type FormConfigOutline,
-  type FormModesConfig,
-  type ReusableFormDefinitions,
-  type AvailableFormComponentDefinitionOutlines,
-  type ValidationOperationDiscovery,
-  compareRecordValidationIdentifiers,
-  RECORD_VALIDATION_REFERENCE_PATTERN,
-  sanitizeValidationOperationDiscovery,
-} from '@researchdatabox/sails-ng-common';
 import { ClientFormConfigVisitor } from '../visitor/client.visitor.js';
 import { ConstructFormConfigVisitor } from '../visitor/construct.visitor.js';
 import { ContextVariablesFormConfigVisitor } from '../visitor/context-variables.visitor.js';
 import { TemplateFormConfigVisitor } from '../visitor/template.visitor.js';
-import type { TemplateCompileInput } from '@researchdatabox/sails-ng-common';
 import { RelatedObjectDataInlineFormConfigVisitor } from '../visitor/related-object-data-inline.visitor.js';
-import type { RecordsService } from '../RecordsService.js';
+import type { RecordsService } from '../records/RecordsService.js';
 import type { RecordValidationCandidate, RecordValidationOperationDiscoveryRequest } from './RecordValidation.js';
 import type {
   RecordContractContext,

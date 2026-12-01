@@ -1,21 +1,28 @@
 import { registerCoreApiRoutes } from '../api-routes/route-registry.js';
-import { referenceReadDeclarations, appConfigFormReadRoute } from './referenceRoutes.js';
-import { authenticationRoutes } from './authenticationRoutes.js';
-import { pageRoutes } from './pageRoutes.js';
-import { formVocabularyRoutes } from './integrationRoutes.js';
-import { configuredActionRoutes } from './mutationRoutes.js';
-import { resumableUploadRoutes } from './uploadRoutes.js';
-import { addDataStreamsRoute } from '../api-routes/groups/records.js';
+import {
+  referenceReadDeclarations,
+  appConfigFormReadRoute,
+  authenticationRoutes,
+  pageRoutes,
+  formVocabularyRoutes,
+  configuredActionRoutes,
+  resumableUploadRoutes,
+  addDataStreamsRoute,
+  applicationProbePaths,
+  csrfTokenRoute,
+  pageRootRoute,
+  progressOperationRoutes,
+  progressSocketGrantRoute,
+  dynamicAssetRoutes,
+  brandingDeliveryRoutes,
+  fontDeliveryRoute,
+  datastreamReadRoutes,
+  recordQueryReadDeclarations,
+  mutationDeclarations,
+  identityAdministrationDeclarations,
+  integrationDeclarations,
+} from './routes.js';
 const datastreamWriteRoutes = [addDataStreamsRoute];
-const csrfTokenRoute = { method: 'get', path: '/csrfToken' };
-import { progressOperationRoutes, progressSocketGrantRoute } from './progressRoutes.js';
-import { brandingDeliveryRoutes, fontDeliveryRoute, dynamicAssetRoutes } from './assetRoutes.js';
-import { datastreamReadRoutes } from './datastreamRoutes.js';
-import { recordQueryReadDeclarations } from './readRoutes.js';
-import { mutationDeclarations } from './mutationRoutes.js';
-import { identityAdministrationDeclarations } from './identityRoutes.js';
-import { integrationDeclarations } from './integrationRoutes.js';
-const pageRootRoute = { method: 'all', path: '/' };
 // Deduplicate API declarations that also participate in a browser family.
 const ownedHttpDeclarations = [
   ...new Map(
@@ -96,6 +103,6 @@ export function portalHttpOwnerDeclarations(
       : []),
     ...(config.server.rootContext
       ? []
-      : ['/healthz', '/readyz'].map(path => ({ ...owner({ method: 'get', path }), implicitHead: false as const }))),
+      : applicationProbePaths.map(path => ({ ...owner({ method: 'get', path }), implicitHead: false as const }))),
   ];
 }

@@ -14,7 +14,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { Readable } from 'node:stream';
 import { io, type Socket } from 'socket.io-client';
 import WebSocket from 'ws';
-import { formatRecordEntityTag } from '../../../src/RecordEntityTag.js';
+import { formatRecordEntityTag } from '../../../src/records/RecordEntityTag.js';
 import { runAcceptedPersistenceWork, persistenceStatus } from '../../../src/persistence/runtime.js';
 import { rawSocketFixture, uploadPath, grantPath, socketPath, canonical, deferred } from './rawSocketFixture.js';
 import { withoutSideEffects } from './noSideEffects.js';
@@ -1215,7 +1215,7 @@ describe('FM-020 complete multipart validation stages', function () {
     ['suffix', 'file', 'permit'],
   ];
   const { z } = require('zod') as typeof import('zod');
-  const source = require('../../../src/api-routes/groups/records')
+  const source = require('../../../src/http/routes')
     .addDataStreamsRoute as import('../../../src/api-routes/types.js').ApiRouteDefinition;
   async function send(f: Fixture, body: string, query = '', extra: Record<string, string> = {}) {
     const response = await fetch(f.url + uploadPath + query, {

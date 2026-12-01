@@ -11,12 +11,12 @@ import {
   type BrandingTypefaceSlot,
   type BrandingTypefaceState,
 } from '../model/BrandingTypeface.js';
-import { inspectWoff2Buffer, Woff2InspectError } from '../services/BrandingWoff2Inspector.js';
+import { inspectWoff2Buffer, Woff2InspectError } from './BrandingWoff2Inspector.js';
 import type {
   BrandRow as BrandingConfigAttributes,
   BrandingHistoryRow as BrandingConfigHistoryAttributes,
-} from '../persistence/branding/BrandingRepository.js';
-import type { BrandingRepository } from '../persistence/branding/BrandingRepository.js';
+  BrandingRepository,
+} from './BrandingRepository.js';
 import type { Services as Disks } from '../storage/StorageManager.js';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 

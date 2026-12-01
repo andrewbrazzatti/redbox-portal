@@ -1,38 +1,46 @@
-import { brandingUploadRoutes, resumableUploadRoutes, uploadDeclarations } from '../../http/uploadRoutes.js';
-import { datastreamReadRoutes } from '../../http/datastreamRoutes.js';
-import { brandingDeliveryRoutes, fontDeliveryRoute, dynamicAssetRoutes } from '../../http/assetRoutes.js';
-import { dynamicAssetController } from '../../http/controllers/AssetControllers.js';
-import { pageRoutes } from '../../http/pageRoutes.js';
-import { authenticationRoutes } from '../../http/authenticationRoutes.js';
-import { namedQueryPageController, reportsPageController } from '../../http/controllers/BrowserControllers.js';
+import {
+  resumableUploadRoutes,
+  uploadDeclarations,
+  brandingUploadRoutes,
+  brandingDeliveryRoutes,
+  fontDeliveryRoute,
+  datastreamReadRoutes,
+  dynamicAssetRoutes,
+  pageRootRoute,
+  pageRoutes,
+  authenticationRoutes,
+  integrationDeclarations,
+  mutationDeclarations,
+  identityAdministrationDeclarations,
+  recordQueryReadDeclarations,
+  recordSchemaReadRoutes,
+  progressSocketGrantRoute,
+  progressOperationRoutes,
+  addDataStreamsRoute,
+  updateMetaRoute,
+} from '../../http/routes.js';
+import { dynamicAssetController } from '../../pages/http/assetController.js';
+import { namedQueryPageController, reportsPageController } from '../../queries/http/browserControllers.js';
 import { PortalPages, type PortalPageOptions } from './pageHttpPlan.js';
-import { pageController, pageRootController } from '../../http/controllers/PageController.js';
+import { pageController, pageRootController } from '../../pages/http/pageController.js';
 import { resolveEffectivePolicies } from '../../http/policyConfiguration.js';
-import { recordTypeRoutePlugin } from '../../api-routes/groups/recordtypes.js';
-import type { NativePreHandlers } from '../../http/fastify/policies.js';
-import { integrationDeclarations } from '../../http/integrationRoutes.js';
+import { recordTypeRoutePlugin } from '../../recordTypes/http/routePlugin.js';
+import { type NativePreHandlers, nativePolicyNames } from '../../http/fastify/policies.js';
 import { portalIntegrationControllers } from './integrationHttpPlan.js';
-import { mutationDeclarations } from '../../http/mutationRoutes.js';
 import { portalMutationControllers } from './mutationHttpPlan.js';
 import { portalReadControllers } from './readHttpPlan.js';
 import { portalIdentityControllers } from './identityHttpPlan.js';
-import { identityAdministrationDeclarations } from '../../http/identityRoutes.js';
-import { BrandingDeliveryCache } from '../../http/brandingDeliveryCache.js';
-import { recordQueryReadDeclarations, recordSchemaReadRoutes } from '../../http/readRoutes.js';
-import type { ApiRouteSource } from '../../http/fastify/routes.js';
+import { BrandingDeliveryCache } from '../../branding/http/brandingDeliveryCache.js';
+import { type ApiRouteSource, coreRouteName, apiRouteRegistrations } from '../../http/fastify/routes.js';
 import type { PoliciesConfig } from '../../config/policies.config.js';
 import { resolveExtensionsV2, type loadInstalledExtensionProvidersV2 } from '../../extensions/v2.js';
 import { bindControllerFactory, type BoundControllerFactory } from '../../http/controllers.js';
-import { recordController } from '../../http/controllers/webservice/RecordController.js';
-import { coreRouteName, apiRouteRegistrations } from '../../http/fastify/routes.js';
+import { recordController } from '../../records/http/metadataController.js';
+import { bindRecordMetadataController } from '../../records/http/bindings.js';
 import { coreRoutePrecedence } from '../../http/fastify/precedence.js';
-import { nativePolicyNames } from '../../http/fastify/policies.js';
 import { PortalRawHttp } from './rawHttp.js';
-import { datastreamController } from '../../http/controllers/webservice/DatastreamController.js';
-import { progressController } from '../../http/controllers/ProgressController.js';
-import { progressSocketGrantRoute, progressOperationRoutes } from '../../http/progressRoutes.js';
-import { addDataStreamsRoute } from '../../api-routes/groups/records.js';
-import { updateMetaRoute } from '../../api-routes/groups/records.js';
+import { datastreamController } from '../../records/http/datastreamController.js';
+import { progressController } from '../../progress/http/controller.js';
 import type { ExtensionFactory } from '../../extensions/index.js';
 import type { PortalApplicationContext } from './application.js';
 import { portalHttpPlan, portalHttpSettings } from './httpPlan.js';
@@ -41,7 +49,7 @@ import { coreFallbackReservedPrefixes } from '../../http/fastify/registry.js';
 import zod = require('zod');
 import z = zod.z;
 import { portalHttpOwnerDeclarations } from '../../http/ownedRoutes.js';
-import { progressSocketHttpOwners } from '../../http/integrations/progressSockets.js';
+import { progressSocketHttpOwners } from '../../progress/http/sockets.js';
 import type {
   ProductionApiRouteOptions,
   ProductionExtensionResolutionOptions,
@@ -57,7 +65,7 @@ export interface PortalFastifySelection {
   readonly progress?: boolean;
   /** Browser controller families and reusable rendering infrastructure. */
   readonly pages?: PortalPageOptions;
-  readonly actions?: Readonly<Record<string, import('../../http/actions/configuredActions.js').ConfiguredAction>>;
+  readonly actions?: Readonly<Record<string, import('../../action-execution/http/actions.js').ConfiguredAction>>;
   readonly policyConfiguration?: PoliciesConfig;
   readonly portals?: readonly string[];
   /** Bind concrete inputs offline; getters borrow initialized domain instances later. */
@@ -91,7 +99,7 @@ export async function resolvePortalInstallation(
       return raw!.resumable;
     },
   };
-  const brandingUploadInput: import('../../http/actions/brandingUploads.js').BrandingUploadInput = {
+  const brandingUploadInput: import('../../branding/http/brandingUploads.js').BrandingUploadInput = {
     log: context.log,
     faceMaxBytes: context.config.branding.typefaceFaceMaxBytes,
     get branding() {
@@ -422,9 +430,8 @@ export async function resolvePortalInstallation(
           {
             provider: '@researchdatabox/redbox-core',
             declaration: {
-              name: coreRouteName('all', '/'),
-              method: 'all' as const,
-              path: '/',
+              name: coreRouteName(pageRootRoute.method, pageRootRoute.path),
+              ...pageRootRoute,
               controller: pageRootController.name,
               action: 'redirect',
               access: { kind: 'public' as const },
@@ -456,13 +463,7 @@ export async function resolvePortalInstallation(
     coreRoutes.splice(0, coreRoutes.length, ...ordered);
   }
   const bindings = Object.freeze([
-    ...(metadataOnly
-      ? [
-          upload
-            ? bindControllerFactory(datastreamController, uploadInputs!)
-            : bindControllerFactory(recordController, plan.metadata),
-        ]
-      : []),
+    ...(metadataOnly ? [bindRecordMetadataController(plan.metadata, uploadInputs)] : []),
     ...(progress
       ? [
           bindControllerFactory(progressController, {

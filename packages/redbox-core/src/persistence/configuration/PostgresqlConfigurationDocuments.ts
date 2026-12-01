@@ -3,7 +3,7 @@ import { postgresqlDocumentRow, postgresqlDocuments } from '../prisma/postgresql
 import { isPostgresqlUniqueViolation } from '../prisma/postgresqlErrors.js';
 import { PersistenceError } from '../errors.js';
 import { configurationFields } from './physical.js';
-import type { SecretLeaseRepository } from './ConfigurationRepositories.js';
+import type { SecretLeaseRepository } from '../../configuration/ConfigurationRepositories.js';
 
 const duplicateMessage = 'Q unique key or lease owner conflict.';
 

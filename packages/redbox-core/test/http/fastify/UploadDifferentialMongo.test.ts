@@ -13,11 +13,10 @@ import { setTimeout as pause } from 'node:timers/promises';
 import sinon from 'sinon';
 import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture.js';
 
-import { uploadDeclarations, brandingUploadRoutes } from '../../../src/http/uploadRoutes.js';
-import { datastreamReadRoutes } from '../../../src/http/datastreamRoutes.js';
+import { uploadDeclarations, brandingUploadRoutes, datastreamReadRoutes } from '../../../src/http/routes.js';
 import { persistenceStatus } from '../../../src/persistence/runtime.js';
 
-import { recordRepresentationConcurrency } from '../../../src/RecordHttpConcurrency.js';
+import { recordRepresentationConcurrency } from '../../../src/records/http/RecordHttpConcurrency.js';
 import type { PoliciesConfig } from '../../../src/config/policies.config.js';
 const require = createRequire(import.meta.url);
 

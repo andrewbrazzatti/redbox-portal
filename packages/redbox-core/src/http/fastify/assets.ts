@@ -5,7 +5,7 @@ import { stat } from 'node:fs/promises';
 import type { PageArtifacts } from '../../pages/Artifacts.js';
 import { applyPageHeaders, isImmutableAssetPath, type PageHeaderInput } from '../../pages/headers.js';
 import { sendSerializedJson, sendFreshResponse } from './responses.js';
-import { pagePreparationFailure } from './pages.js';
+import { pagePreparationFailure } from '../../pages/http/responses.js';
 import { sendReadStream } from './readStreams.js';
 import { requestPathname } from './router.js';
 import mime from 'mime-types';

@@ -1,27 +1,31 @@
 import { portalCompanion } from './rawHttp.js';
-import { datastreamReadGuard } from '../../http/fastify/datastreamReads.js';
-import { datastreamReadRoutes } from '../../http/datastreamRoutes.js';
+import { datastreamReadGuard } from '../../records/http/datastreamBoundary.js';
+import {
+  csrfTokenRoute,
+  datastreamReadRoutes,
+  integrationDeclarations,
+  mutationDeclarations,
+  recordQueryReadDeclarations,
+  identityAdministrationDeclarations,
+  referenceReadDeclarations,
+  progressOperationRoutes,
+  progressSocketGrantRoute,
+} from '../../http/routes.js';
 import { serveStaticAsset } from '../../http/fastify/assets.js';
-import { sendPageError } from '../../http/fastify/pages.js';
+import { sendPageError } from '../../pages/http/responses.js';
 import { httpReplySubmitted } from '../../http/fastify/errorBoundary.js';
 import { requestContext } from '../../http/context.js';
 import { applyPageHeaders } from '../../pages/headers.js';
 import { requestPathname } from '../../http/fastify/router.js';
-import { integrationDeclarations } from '../../http/integrationRoutes.js';
 import { integrationGuard } from '../../http/fastify/integrations.js';
 import { mutationGuard } from '../../http/fastify/mutations.js';
-import { mutationDeclarations } from '../../http/mutationRoutes.js';
-import { recordQueryReadDeclarations } from '../../http/readRoutes.js';
-import { identityAdministrationDeclarations } from '../../http/identityRoutes.js';
-import { identityAdministrationGuard } from '../../http/fastify/identityAdministration.js';
+import { identityAdministrationGuard } from '../../identity/http/administrationGuard.js';
 import { schemaReadPrelude } from '../../http/fastify/readActions.js';
-import { referenceReadDeclarations } from '../../http/referenceRoutes.js';
-import { coreRouteName } from '../../http/fastify/routes.js';
-import type { RouteBinding } from '../../http/fastify/routes.js';
+import { coreRouteName, type RouteBinding } from '../../http/fastify/routes.js';
 import type { Application } from '../Application.js';
 import { portalHttpSettings, type PortalMetadataContext } from './httpPlan.js';
 import type { PersistenceOwner } from '../../persistence/owner.js';
-import { recordMetadataBodyPrelude } from '../../http/controllers/webservice/RecordController.js';
+import { recordMetadataBodyPrelude } from '../../records/http/metadataController.js';
 import { createControllerHost } from '../../http/fastify/composition.js';
 import { createNativePolicies, type NativePolicyInput } from '../../http/fastify/policies.js';
 import { createNativeCsrf } from '../../http/fastify/csrf.js';
@@ -32,7 +36,7 @@ import {
   createNativeAuthenticationActions,
   type NativeAuthentication,
   type NativeAuthenticationRoutesInput,
-} from '../../http/fastify/authentication.js';
+} from '../../authentication/http/authentication.js';
 import type { NativeIdentityProvidersInput } from '../../http/fastify/identityProviders.js';
 import type { HttpIdentity } from '../../authentication/HttpIdentity.js';
 import type { FastifyPreparation } from '../../http/fastify/preparation.js';
@@ -44,7 +48,6 @@ import type {
   ProductionAuthenticationRoutesInput,
 } from './compositionInputs.js';
 
-import { progressOperationRoutes, progressSocketGrantRoute } from '../../http/progressRoutes.js';
 import { prepareCompanionRoutes } from '../../http/integrations/companion/fastify.js';
 
 /** Production Fastify portal assembly with explicit declarations and bindings. */
@@ -343,7 +346,7 @@ export async function createPortalFastifyHost(
           return typeof id === 'string' ? identity.session(id) : false;
         });
         authentication = await prepareNativeAuthentication(app, input.authentication());
-        app.get(rootContext + '/csrfToken', csrf.token);
+        app.get(rootContext + csrfTokenRoute.path, csrf.token);
         const authenticationInput = {
           identity: input.authentication().identity,
           validContext: input.login.validContext,

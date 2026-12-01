@@ -3,8 +3,8 @@ import type { AxiosError } from 'axios' with { 'resolution-mode': 'require' };
 import { Configuration, RaidApi, type RaidCreateRequest } from '@researchdatabox/raido-openapi-generated-node';
 import * as Effect from 'effect/Effect';
 import * as Layer from 'effect/Layer';
-import { RaidAuthenticationError, RaidHttpError } from '../../services/raid-v2/errors.js';
-import { RaidConfigTag, RaidHttpClientTag, RaidRunContextTag } from '../../services/raid-v2/tags.js';
+import { RaidAuthenticationError, RaidHttpError } from './errors.js';
+import { RaidConfigTag, RaidHttpClientTag, RaidRunContextTag } from './tags.js';
 
 export type RaidTokenEntry = { token: string; expiresAt: number };
 

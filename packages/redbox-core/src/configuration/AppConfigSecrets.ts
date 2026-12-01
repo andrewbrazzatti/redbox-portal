@@ -4,7 +4,7 @@ export interface AppConfigSecretsInput {
   leases(): SecretLeaseRepository;
   readonly log: Pick<ILogger, 'warn' | 'error'>;
 }
-import type { SecretLeaseRepository, SecretLock } from '../persistence/configuration/ConfigurationRepositories.js';
+import type { SecretLeaseRepository, SecretLock } from './ConfigurationRepositories.js';
 import { randomUUID, createHash } from 'node:crypto';
 import {
   CreateSecretCommand,

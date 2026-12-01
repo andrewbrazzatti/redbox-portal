@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util';
-import type { Values } from './IdentityRepositories.js';
+import type { Values } from '../../identity/IdentityRepositories.js';
 import { identityFields } from './fields.js';
 
 /** Only submitted profile changes; never round-trip nulls materialized by model reads. */

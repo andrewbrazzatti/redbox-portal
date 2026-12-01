@@ -5,7 +5,7 @@ import { postgresqlRepositoryUrl } from '../prisma/postgresqlSelection.js';
 import { persistenceOperation } from '../runtime.js';
 import { PersistenceError } from '../errors.js';
 import { postgresqlRecordDocuments } from './PostgresqlRecordDocuments.js';
-import { INITIAL_RECORD_REVISION } from '../../RecordStorageConcurrency.js';
+import { INITIAL_RECORD_REVISION } from '../../records/RecordStorageConcurrency.js';
 import { postgresqlAffectedRows } from '@researchdatabox/redbox-prisma-postgres';
 
 const tables = ['record', 'deletedrecord', 'recordidentity'] as const;

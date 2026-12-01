@@ -1,7 +1,7 @@
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
 
-import { formatRecordFormFingerprint } from '../../src/RecordFormFingerprint.js';
+import { formatRecordFormFingerprint } from '../../src/records/RecordFormFingerprint.js';
 
 describe('RecordFormFingerprint', function () {
   it('is stable across object insertion order and changes with the form contract', function () {

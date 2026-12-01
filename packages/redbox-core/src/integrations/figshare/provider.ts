@@ -1,8 +1,8 @@
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import type { Services as Audits } from '../../queries/IntegrationAudits.js';
 import type { AgendaQueue } from '../../queues/AgendaQueue.js';
-import type { FigshareLicense } from '../../services/figshare-v2/types.js';
-import { makeClientLayer } from '../../services/figshare-v2/http.js';
+import type { FigshareLicense } from './publishing/types.js';
+import { makeClientLayer } from './publishing/http.js';
 import { Services as Figshare } from '../Figshare.js';
 import { createFigshareConfiguration, type FigshareConfigurationInput } from './config.js';
 import { createFigshareContext } from './context.js';

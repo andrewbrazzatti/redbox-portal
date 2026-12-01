@@ -2,7 +2,7 @@ import { firstValueFrom } from 'rxjs';
 import { HttpIdentity } from '../../../src/authentication/HttpIdentity.js';
 import { getIdentityRepositories } from '../../../src/persistence/identity/runtime.js';
 import { userFromActor } from '../../../src/http/actors.js';
-import { formatRecordEntityTag } from '../../../src/RecordEntityTag.js';
+import { formatRecordEntityTag } from '../../../src/records/RecordEntityTag.js';
 import { ObjectId, type Document } from 'mongodb';
 import assert from 'node:assert/strict';
 import { request } from 'node:http';

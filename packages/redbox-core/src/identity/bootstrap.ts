@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import type { AuthBrandConfig } from '../authentication/Accounts.js';
-import type { IdentityRepositories, IdentityRows } from '../persistence/identity/IdentityRepositories.js';
+import type { IdentityRepositories, IdentityRows } from './IdentityRepositories.js';
 
 export interface BootstrapRole {
   readonly id: string;

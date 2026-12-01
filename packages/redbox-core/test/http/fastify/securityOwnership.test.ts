@@ -656,7 +656,7 @@ describe('FM-016 authentication early termination with delayed send', function (
       const logs: any[] = [];
       let effects = 0,
         sends = 0;
-      const { installNativeAuthenticationRoutes } = require('../../../src/http/fastify/authentication');
+      const { installNativeAuthenticationRoutes } = require('../../../src/authentication/http/authentication');
       const host = new FastifyHost(new ApplicationRuntime(owner(), []), {
         hostname: '127.0.0.1',
         port: 0,

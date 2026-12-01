@@ -1,4 +1,4 @@
-import { brandingThemeAllowedVariableNames } from '../services/BrandingThemeTokens.js';
+import { brandingThemeAllowedVariableNames } from '../branding/BrandingThemeTokens.js';
 import {
   BRANDING_HISTORY_MAX_VERSIONS,
   BRANDING_TYPEFACE_FACE_MAX_BYTES,

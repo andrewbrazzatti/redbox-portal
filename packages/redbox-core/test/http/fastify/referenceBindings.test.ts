@@ -2,14 +2,22 @@ import { sourceDirectory } from '../../support/source-paths.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { recordTypeRoutePlugin } from '../../../src/api-routes/groups/recordtypes.js';
-import { referenceReadDeclarations } from '../../../src/http/referenceRoutes.js';
-import * as controllers from '../../../src/http/controllers/ReferenceControllers.js';
-import { apiRouteRegistrations, composeRoutes } from '../../../src/http/fastify/routes.js';
+import { recordTypeRoutePlugin } from '../../../src/recordTypes/http/routePlugin.js';
+import { referenceReadDeclarations } from '../../../src/http/routes.js';
+import { recordTypeController } from '../../../src/recordTypes/http/controllers.js';
+import { appConfigController, appConfigFormController } from '../../../src/configuration/http/readControllers.js';
+import { translationController, browserTranslationController } from '../../../src/translations/http/readControllers.js';
+import { formManagementController } from '../../../src/forms/http/controllers.js';
+import { workspaceTypesController } from '../../../src/workspaces/http/controllers.js';
+import {
+  dashboardConfigController,
+  browserDashboardConfigController,
+} from '../../../src/dashboards/http/readControllers.js';
+import { recordReferenceController } from '../../../src/records/http/referenceController.js';
+import { apiRouteRegistrations, composeRoutes, coreRouteName } from '../../../src/http/fastify/routes.js';
 import { coreRoutePrecedence } from '../../../src/http/fastify/precedence.js';
 import { portalHttpPolicies } from '../../../src/application/portal/httpPolicies.js';
 import { nativePolicyNames } from '../../../src/http/fastify/policies.js';
-import { coreRouteName } from '../../../src/http/fastify/routes.js';
 
 describe('FM-023 declaration-derived reference bindings', () => {
   it('binds precisely the 43 FM-002 routes to one named action, preserving policy and implicit HEAD', async () => {
@@ -32,9 +40,21 @@ describe('FM-023 declaration-derived reference bindings', () => {
     }
 
     // The deprecated export is available to hooks while core selects the plugin factory.
-    const factories = [...Object.values(controllers), recordTypeRoutePlugin.controller]
+    const factories = [
+      recordTypeController,
+      appConfigController,
+      appConfigFormController,
+      translationController,
+      formManagementController,
+      workspaceTypesController,
+      browserTranslationController,
+      dashboardConfigController,
+      browserDashboardConfigController,
+      recordReferenceController,
+      recordTypeRoutePlugin.controller,
+    ]
       .filter(value => typeof value === 'object' && 'actions' in value)
-      .filter(factory => factory !== controllers.recordTypeController);
+      .filter(factory => factory !== recordTypeController);
     const registrations = apiRouteRegistrations({
       declarations: referenceReadDeclarations,
       configuration: portalHttpPolicies(),

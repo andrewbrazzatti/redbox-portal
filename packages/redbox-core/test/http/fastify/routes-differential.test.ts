@@ -13,7 +13,7 @@ import fastify, { type HTTPMethods } from 'fastify';
 import { inventory, inventoryRegistration, productionInventoryOrder } from './inventory-fixture.js';
 import { getMergedApiRoutes, registerCoreApiRoutes } from '../../../dist/api-routes/route-registry.js';
 import { validateApiRouteRequest } from '../../../dist/api-routes/validation.js';
-import { updateMetaRoute } from '../../../dist/api-routes/groups/records.js';
+import { updateMetaRoute } from '../../../dist/http/routes.js';
 
 import {
   apiRouteRegistrations,

@@ -32,17 +32,17 @@ import {
 import { mergeMap as flatMap } from 'rxjs/operators';
 import _ from 'lodash';
 import { logAtLevel, type ILogger } from '@researchdatabox/sails-ng-common';
-import type { IdentityRepositories } from '../persistence/identity/IdentityRepositories.js';
+import type { IdentityRepositories } from '../identity/IdentityRepositories.js';
 import type { RecordConfig } from '../config/record.config.js';
 import { recordServiceChronicle } from '../utilities/serviceChronicle.js';
 import { metTriggerCondition } from '../utilities/metTriggerCondition.js';
 import { convertToType } from '../utilities/convertToType.js';
-import type { QueueService } from '../QueueService.js';
+import type { QueueService } from '../queues/QueueService.js';
 import { RBValidationError } from '../model/RBValidationError.js';
-import type { StorageServiceResponse } from '../StorageServiceResponse.js';
+import type { StorageServiceResponse } from '../storage/StorageServiceResponse.js';
 import { momentShim as moment } from '../shims/momentShim.js';
 import numeral from 'numeral';
-import { validateRecordHookConfiguration, RecordHookConfigurationError } from '../services/record-hooks/coordinator.js';
+import { validateRecordHookConfiguration, RecordHookConfigurationError } from './hooks/coordinator.js';
 
 export interface RecordTriggersInput {
   readonly config: Pick<

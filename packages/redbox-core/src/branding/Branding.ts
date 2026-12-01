@@ -23,8 +23,8 @@ import type { BrandingModel } from '../model/storage/BrandingModel.js';
 import type {
   BrandRow as BrandingConfigAttributes,
   BrandingHistoryRow as BrandingConfigHistoryAttributes,
-} from '../persistence/branding/BrandingRepository.js';
-import type { BrandingRepository } from '../persistence/branding/BrandingRepository.js';
+  BrandingRepository,
+} from './BrandingRepository.js';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import _ from 'lodash';
 import * as crypto from 'crypto';
@@ -41,7 +41,7 @@ import {
   type BrandingTypefaceSlot,
   type BrandingTypefaceState,
 } from '../model/BrandingTypeface.js';
-import type { CacheEntryRepository } from '../persistence/cache/CacheEntryRepository.js';
+import type { CacheEntryRepository } from '../cache/CacheEntryRepository.js';
 
 /** Canonical Admin configuration response (design.md section 5.3). */
 export interface BrandingVersionEntry {

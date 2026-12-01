@@ -1,4 +1,4 @@
-import type { ConfigurationRepositories } from '../persistence/configuration/ConfigurationRepositories.js';
+import type { ConfigurationRepositories } from '../configuration/ConfigurationRepositories.js';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import type { InitOptions } from 'i18next' with { 'resolution-mode': 'require' };
 // Copyright (c) 2017 Queensland Cyber Infrastructure Foundation (http://www.qcif.edu.au/)

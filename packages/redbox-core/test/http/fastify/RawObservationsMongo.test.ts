@@ -4,7 +4,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { request } from 'node:http';
 import { setTimeout as delay } from 'node:timers/promises';
 import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture.js';
-import { resumableUploadRoutes } from '../../../src/http/uploadRoutes.js';
+import { resumableUploadRoutes } from '../../../src/http/routes.js';
 
 const require = createRequire(import.meta.url);
 

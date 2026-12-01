@@ -1,24 +1,25 @@
 import _ from 'lodash';
 import { createHash, randomUUID } from 'node:crypto';
 import type { FigshareSyncModel, FigshareIntentKind, FigshareBinding } from '../../model/storage/FigshareSyncModel.js';
-import type {
-  RecordModel,
-  FigshareArticle,
-  FigshareArticlePayload,
-  FigsharePublicationPlan,
-  FigshareJob,
-} from '../../services/figshare-v2/types.js';
-import { getRecordField, setRecordField } from '../../services/figshare-v2/types.js';
+import {
+  type RecordModel,
+  type FigshareArticle,
+  type FigshareArticlePayload,
+  type FigsharePublicationPlan,
+  type FigshareJob,
+  getRecordField,
+  setRecordField,
+} from './publishing/types.js';
 import { DEFAULT_FIGSHARE_PROCESSING, type FigshareOperation } from '../../configmodels/FigsharePublishing.js';
 import type { ResolvedFigsharePublishingConfigData } from './config.js';
-import { FigshareLeaseLost, type FigshareSyncStore } from '../../services/figshare-v2/sync-store.js';
+import { FigshareLeaseLost, type FigshareSyncStore } from './publishing/sync-store.js';
 import {
   figshareExecution,
   workerClient,
   FigshareWaiting,
   FigshareRepairRequired,
   type FigshareExecution,
-} from '../../services/figshare-v2/execution.js';
+} from './publishing/execution.js';
 import {
   apiNamespace,
   resolveCreationOwner,
@@ -26,17 +27,12 @@ import {
   provisionalTitle,
   recoverCreate,
   observedPublished,
-} from '../../services/figshare-v2/identity.js';
-import {
-  makeLiveClient,
-  makeFixtureClient,
-  FigshareHttpError,
-  type FigshareClient,
-} from '../../services/figshare-v2/http.js';
+} from './publishing/identity.js';
+import { makeLiveClient, makeFixtureClient, FigshareHttpError, type FigshareClient } from './publishing/http.js';
 import { isCurationLocked, listArticleFiles } from './runtime.js';
 import type { FigshareWorkerInput } from './worker-input.js';
 import { IntegrationAuditAction } from '../../model/storage/IntegrationAuditModel.js';
-import { RecordWriteConflict } from '../../RecordWriteOptions.js';
+import { RecordWriteConflict } from '../../records/RecordWriteOptions.js';
 
 export interface QueuedFigshareService {
   makeClient(

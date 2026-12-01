@@ -1,7 +1,6 @@
-import type { BrandingCollection } from './fields.js';
-import { brandingFields } from './fields.js';
+import { type BrandingCollection, brandingFields } from './fields.js';
 import { normalizePersistenceFields } from '../fieldNormalization.js';
-import type { BrandingValues } from './BrandingRepository.js';
+import type { BrandingValues } from '../../branding/BrandingRepository.js';
 
 export const normalizeBrandingFields = (
   collection: BrandingCollection,

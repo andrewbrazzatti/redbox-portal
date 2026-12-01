@@ -29,7 +29,7 @@ import { createFigshareConfiguration } from '../../integrations/figshare/config.
 import { doiAudit } from '../../integrations/doi/audit.js';
 import * as doiConfiguration from '../../integrations/doi/config.js';
 import * as doiRuntime from '../../integrations/doi/runtime.js';
-import { makeClientLayer } from '../../services/doi-v2/http.js';
+import { makeClientLayer } from '../../integrations/doi/http.js';
 import * as oniConfiguration from '../../integrations/oni/config.js';
 import { createOniRepository } from '../../integrations/oni/repository.js';
 import { runPublishDatasetProgram } from '../../integrations/oni/runtime.js';

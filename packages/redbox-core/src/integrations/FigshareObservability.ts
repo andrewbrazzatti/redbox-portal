@@ -1,5 +1,5 @@
 import { trace, SpanStatusCode, type Attributes } from '@opentelemetry/api';
-import type { FigshareRunContext } from '../services/figshare-v2/types.js';
+import type { FigshareRunContext } from './figshare/publishing/types.js';
 import { redactObject } from '../utilities/RedactionUtils.js';
 import { type ILogger, logAtLevel } from '@researchdatabox/sails-ng-common';
 

@@ -3,7 +3,7 @@ import type { UpdateResult } from '@prisma/orm-mongo/query-ast';
 import type { CorePrismaClient } from '../prisma/client.js';
 import { prismaCommand } from '../prisma/documents.js';
 import { PersistenceError } from '../errors.js';
-import type { SecretLeaseRepository } from './ConfigurationRepositories.js';
+import type { SecretLeaseRepository } from '../../configuration/ConfigurationRepositories.js';
 
 /** Typed Prisma conditional single-document updates, with unchanged BSON dates and fencing. */
 export function prismaSecretLeases(client: CorePrismaClient): SecretLeaseRepository {

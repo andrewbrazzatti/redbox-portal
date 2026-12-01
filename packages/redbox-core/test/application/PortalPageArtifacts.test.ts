@@ -3,7 +3,7 @@ import { mkdir, writeFile, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { PageArtifacts } from '../../src/pages/Artifacts.js';
 import { referenceProductionFixture } from '../http/fastify/referenceProductionFixture.js';
-import { referenceReadDeclarations } from '../../src/http/referenceRoutes.js';
+import { referenceReadDeclarations } from '../../src/http/routes.js';
 
 describe('production page artifact precedence', () => {
   it('asserts the complete asset order across sources, specificity, generated routes and bundle selection', async function () {

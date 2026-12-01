@@ -13,7 +13,7 @@ import type {
   HarvestChunkRow,
   HarvestEventRow,
   HarvestRunFilter,
-} from './HarvestRepositories.js';
+} from '../../records/HarvestRepositories.js';
 import { encodeHarvest, harvestId as id, harvestOperation } from './physical.js';
 
 type Values = Record<string, unknown>;

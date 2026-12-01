@@ -1,7 +1,7 @@
 import { ApplicationRuntime } from '../../../src/application/index.js';
 import { FastifyHost } from '../../../src/http/fastify/FastifyHost.js';
 import { prepareNativeSessions } from '../../../src/http/fastify/session.js';
-import { prepareNativeAuthentication } from '../../../src/http/fastify/authentication.js';
+import { prepareNativeAuthentication } from '../../../src/authentication/http/authentication.js';
 import assert from 'node:assert/strict';
 
 import { installedPilot } from './installedPilot.js';

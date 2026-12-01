@@ -2,57 +2,13 @@ import { buildApiBlueprint } from './apib.js';
 import { buildOpenApiDocument } from './openapi.js';
 import { getRedboxRoleExtension, type AuthRuleLike, ensureUniqueApiRoutes, toRouteMap } from './helpers.js';
 import type { ApiRouteDefinition, ApiRouteProvider } from './types.js';
-import { appConfigApiRoutes } from './groups/appconfig.js';
-import { adminApiRoutes } from './groups/admin.js';
-import { brandingApiRoutes } from './groups/branding.js';
-import { dashboardConfigApiRoutes } from './groups/dashboard-config.js';
-import { exportApiRoutes } from './groups/export.js';
-import { figshareCrosswalkApiRoutes } from './groups/figshare-crosswalks.js';
-import { figshareVocabularyApiRoutes } from './groups/figshare-vocabulary.js';
-import { formApiRoutes } from './groups/forms.js';
-import { harvestRunApiRoutes } from './groups/harvest-runs.js';
-import { integrationAuditApiRoutes } from './groups/integration-audit.js';
-import { notificationApiRoutes } from './groups/notifications.js';
-import { recordApiRoutes } from './groups/records.js';
-import { recordSchemaApiRoutes } from './groups/record-schemas.js';
-import { recordTypeApiRoutes } from './groups/recordtypes.js';
-import { reportsApiRoutes } from './groups/reports.js';
-import { searchApiRoutes } from './groups/search.js';
-import { translationApiRoutes } from './groups/translation.js';
-import { userApiRoutes } from './groups/users.js';
-import { vocabularyApiRoutes } from './groups/vocabulary.js';
-import { namedQueryApiRoutes } from './groups/named-query.js';
-import { siemApiRoutes } from './groups/siem.js';
+import { coreApiRouteGroups } from '../http/routes.js';
 
 const apiDocumentInfo = {
   title: 'ReDBox Portal API',
   version: '1.0.0',
   description: 'Contract-first API routes for the ReDBox Portal',
 } as const;
-
-const coreApiRouteGroups = [
-  recordApiRoutes,
-  recordSchemaApiRoutes,
-  userApiRoutes,
-  searchApiRoutes,
-  formApiRoutes,
-  harvestRunApiRoutes,
-  vocabularyApiRoutes,
-  figshareVocabularyApiRoutes,
-  figshareCrosswalkApiRoutes,
-  recordTypeApiRoutes,
-  adminApiRoutes,
-  appConfigApiRoutes,
-  brandingApiRoutes,
-  dashboardConfigApiRoutes,
-  translationApiRoutes,
-  reportsApiRoutes,
-  integrationAuditApiRoutes,
-  exportApiRoutes,
-  notificationApiRoutes,
-  namedQueryApiRoutes,
-  siemApiRoutes,
-] as const;
 
 export function registerCoreApiRoutes(): ApiRouteDefinition[] {
   return [...ensureUniqueApiRoutes(coreApiRouteGroups.flat(), 'core API routes')];

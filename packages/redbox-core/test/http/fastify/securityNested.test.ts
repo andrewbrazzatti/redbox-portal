@@ -1,7 +1,7 @@
 import { assertGoldenNext, goldenControls } from './goldenContracts.js';
 import { inventory, inventoryRegistration } from './inventory-fixture.js';
-import { ApiNamedQueryMutationController } from '../../../src/http/controllers/MutationControllers.js';
-import { ApiReportReadController } from '../../../src/http/controllers/ReadControllers.js';
+import { ApiNamedQueryMutationController } from '../../../src/queries/http/namedQueryWriteController.js';
+import { ApiReportReadController } from '../../../src/queries/http/reportReadControllers.js';
 import { nothingLogger } from '@researchdatabox/sails-ng-common';
 import assert from 'node:assert/strict';
 import type { FastifyRequest } from 'fastify';

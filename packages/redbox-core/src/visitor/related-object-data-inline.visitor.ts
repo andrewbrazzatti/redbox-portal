@@ -1,8 +1,6 @@
 import lodash from 'lodash';
-import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { RecordsService } from '../RecordsService.js';
-import type { FormRecordAccessContext } from '../forms/Forms.js';
 import {
+  type ILogger,
   type AccordionFieldComponentDefinitionOutline,
   type AccordionFormComponentDefinitionOutline,
   type AccordionPanelFieldComponentDefinitionOutline,
@@ -20,6 +18,8 @@ import {
   type TabFieldComponentDefinitionOutline,
   type TabFormComponentDefinitionOutline,
 } from '@researchdatabox/sails-ng-common';
+import type { RecordsService } from '../records/RecordsService.js';
+import type { FormRecordAccessContext } from '../forms/Forms.js';
 
 export class RelatedObjectDataInlineFormConfigVisitor extends FormConfigVisitor {
   protected override logName = 'RelatedObjectDataInlineFormConfigVisitor';

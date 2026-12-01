@@ -22,7 +22,7 @@ const exportsByModule = new Map([
   ['http/fastify/parsers.js', ['prepareNativeParsers']],
   ['http/fastify/responses.js', ['installSafeHttpErrors']],
   ['http/fastify/session.js', ['prepareNativeSessions']],
-  ['http/fastify/authentication.js', ['prepareNativeAuthentication', 'installNativeAuthenticationRoutes']],
+  ['authentication/http/authentication.js', ['prepareNativeAuthentication', 'installNativeAuthenticationRoutes']],
   ['http/fastify/identityProviders.js', ['prepareNativeIdentityProviders']],
 ]);
 

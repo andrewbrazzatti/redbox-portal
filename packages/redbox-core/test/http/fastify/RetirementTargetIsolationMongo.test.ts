@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict';
 import sinon from 'sinon';
-import { createNamedQueryRoute, updateNamedQueryRoute } from '../../../src/api-routes/groups/named-query.js';
-import { updateVocabularyRoute, syncVocabularyRoute } from '../../../src/api-routes/groups/vocabulary.js';
-import { identityLinkRoutes } from '../../../src/http/identityRoutes.js';
+import {
+  createNamedQueryRoute,
+  updateNamedQueryRoute,
+  updateVocabularyRoute,
+  syncVocabularyRoute,
+  identityLinkRoutes,
+  getMetaRoute,
+} from '../../../src/http/routes.js';
 import { integrationProviderFixture } from './integrationProviderFixture.js';
-import { getMetaRoute } from '../../../src/api-routes/groups/records.js';
 import { referenceOrigin, referenceProductionFixture } from './referenceProductionFixture.js';
 import { wire, type Wire, settleMutationWork } from './mutationDifferentialSupport.js';
 import { assertGolden, goldenControls } from './goldenContracts.js';

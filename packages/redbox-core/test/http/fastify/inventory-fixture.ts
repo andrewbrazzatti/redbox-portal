@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { portalHttpOwnerDeclarations } from '../../../src/http/ownedRoutes.js';
-import { brandingUploadRoutes } from '../../../src/http/uploadRoutes.js';
+import { brandingUploadRoutes } from '../../../src/http/routes.js';
 import { apiRouteRegistrations, type RouteRegistration } from '../../../dist/http/fastify/routes.js';
 import type { ApiRouteDefinition } from '../../../dist/api-routes/types.js';
 

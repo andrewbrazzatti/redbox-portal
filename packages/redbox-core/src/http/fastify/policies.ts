@@ -1,7 +1,7 @@
 import type { FastifyReply, FastifyRequest, preHandlerAsyncHookHandler } from 'fastify';
 // Loads the Session field augmentation for programs that do not reach authentication.ts.
-import type {} from './authentication.js';
-import type { BrandingRepository, BrandRow } from '../../persistence/branding/BrandingRepository.js';
+import type {} from '../../authentication/http/authentication.js';
+import type { BrandingRepository, BrandRow } from '../../branding/BrandingRepository.js';
 import type { PathRules, RuleRole } from '../../authorization/PathRules.js';
 import { schemaProblem } from '../../api-routes/schemaDelivery.js';
 import {

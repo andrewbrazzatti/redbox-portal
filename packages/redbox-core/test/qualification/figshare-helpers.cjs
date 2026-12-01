@@ -13,7 +13,7 @@ const { createFigshareBindings } = require('../../dist/integrations/figshare/bin
 const { createFigshareMetadata } = require('../../dist/integrations/figshare/metadata');
 const { createFigshareAssets } = require('../../dist/integrations/figshare/assets');
 const { createFigshareEmbargo } = require('../../dist/integrations/figshare/embargo');
-const { makeLiveClient } = require('../../dist/services/figshare-v2/http');
+const { makeLiveClient } = require('../../dist/integrations/figshare/publishing/http');
 const { Services: Disks } = require('../../dist/storage/StorageManager');
 
 test(

@@ -12,7 +12,7 @@ import type {
   HarvestRunRow,
   HarvestRunFilter,
   HarvestEventFilter,
-} from '../persistence/harvest/HarvestRepositories.js';
+} from '../records/HarvestRepositories.js';
 import { toRunModel, toChunkModel, toEventModel } from './harvestModels.js';
 export class HarvestHistory {
   public constructor(

@@ -24,13 +24,12 @@ import type { BrandingModel } from '../model/storage/BrandingModel.js';
 import type { RecordModel } from '../model/storage/RecordModel.js';
 import _ from 'lodash';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { RecordsService } from '../RecordsService.js';
+import { type RecordsService, createRecordMetadataDelta } from './RecordsService.js';
 import type { Services as Translation } from '../translations/Translation.js';
 import { metTriggerCondition } from '../utilities/metTriggerCondition.js';
 import { recordServiceChronicle } from '../utilities/serviceChronicle.js';
 import { momentShim as moment } from '../shims/momentShim.js';
 import numeral from 'numeral';
-import { createRecordMetadataDelta } from '../RecordsService.js';
 
 export interface WorkflowTriggersInput {
   readonly log: ILogger;

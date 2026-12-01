@@ -11,7 +11,7 @@ import type {
   TranslationBundle,
   TranslationEntry,
   SecretLeaseRepository,
-} from './ConfigurationRepositories.js';
+} from '../../configuration/ConfigurationRepositories.js';
 import {
   configurationId as id,
   encodeConfiguration as encode,

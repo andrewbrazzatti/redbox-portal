@@ -8,10 +8,9 @@ import { nothingLogger } from '@researchdatabox/sails-ng-common';
 import { createPortalFastifyApplication } from '../../../src/application/portal/application.js';
 import { StaticOwnershipTable } from '../../../src/http/fastify/staticOwnership.js';
 import { coreRouteName } from '../../../src/http/fastify/routes.js';
-import { resumableUploadRoutes } from '../../../src/http/uploadRoutes.js';
-import { progressSocketHttpOwners } from '../../../src/http/integrations/progressSockets.js';
+import { resumableUploadRoutes, getMetaRoute } from '../../../src/http/routes.js';
+import { progressSocketHttpOwners } from '../../../src/progress/http/sockets.js';
 import { persistenceStatus } from '../../../src/persistence/runtime.js';
-import { getMetaRoute } from '../../../src/api-routes/groups/records.js';
 
 const require = createRequire(import.meta.url);
 

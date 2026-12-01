@@ -1,5 +1,5 @@
 import { assertGoldenNext, goldenControls } from './goldenContracts.js';
-import { retiredDashboardOperation } from '../../../src/http/actions/metadataReads.js';
+import { retiredDashboardOperation } from '../../../src/dashboards/http/readActions.js';
 import assert from 'node:assert/strict';
 import { securityFixture, route, canonical } from './securityFixture.js';
 import { requestContext } from '../../../src/http/index.js';

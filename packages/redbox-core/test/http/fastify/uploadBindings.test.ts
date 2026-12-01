@@ -1,6 +1,6 @@
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
-import { uploadDeclarations } from '../../../src/http/uploadRoutes.js';
+import { uploadDeclarations } from '../../../src/http/routes.js';
 import { coreRouteName } from '../../../src/http/fastify/routes.js';
 import { StaticOwnershipTable } from '../../../src/http/fastify/staticOwnership.js';
 import type { ResolvedPortalInstallation } from '../../../src/application/portal/installation.js';

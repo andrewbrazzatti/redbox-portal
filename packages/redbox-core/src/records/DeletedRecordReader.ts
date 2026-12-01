@@ -1,5 +1,5 @@
 import _ from 'lodash';
-import type { StorageService } from '../StorageService.js';
+import type { StorageService } from '../storage/StorageService.js';
 import type { RecordModel } from '../model/storage/RecordModel.js';
 import type { BrandingModel } from '../model/storage/BrandingModel.js';
 export class DeletedRecordReader {

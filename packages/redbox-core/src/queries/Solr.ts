@@ -18,8 +18,8 @@ import { SolrReads } from './SolrReads.js';
 // with this program; if not, write to the Free Software Foundation, Inc.,
 // 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
-import type { QueueService } from '../QueueService.js';
-import type { SearchService } from '../SearchService.js';
+import type { QueueService } from '../queues/QueueService.js';
+import type { SearchService } from './SearchService.js';
 import type {
   SolrSearchConfig,
   SolrCoreConfig,

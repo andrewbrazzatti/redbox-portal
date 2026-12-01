@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { setImmediate } from 'node:timers/promises';
 import { auditPersistenceSucceeded, RecordAuditRecorder } from '../../src/records/RecordAuditRecorder.js';
-import { StorageServiceResponse } from '../../src/StorageServiceResponse.js';
+import { StorageServiceResponse } from '../../src/storage/StorageServiceResponse.js';
 
 describe('RecordAuditRecorder', () => {
   const logHeader = 'RecordsService::';

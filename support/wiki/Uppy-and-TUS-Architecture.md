@@ -25,7 +25,7 @@ for deployment data, client credentials and verification.
    lifetime; restarting Companion requires a fresh process.
 
 The production wiring is `packages/redbox-core/src/application/portal/host.ts`.
-Transport implementations are `packages/redbox-core/src/http/fastify/resumableUploads.ts`
+Transport implementations are `packages/redbox-core/src/records/http/resumableUploadBoundary.ts`
 and `packages/redbox-core/src/http/integrations/companion/`. Configuration is validated
 in `packages/redbox-core/src/configuration/portal.ts`; browser integration lives in
 `angular/projects/researchdatabox/form/src/app/component/file-upload.component.ts`.

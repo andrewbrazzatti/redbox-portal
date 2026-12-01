@@ -25,7 +25,7 @@ import {
   type TabFormComponentDefinitionOutline,
   type ILogger,
 } from '@researchdatabox/sails-ng-common';
-import type { EntryRow as VocabularyEntryAttributes } from '../persistence/vocabulary/VocabularyRepositories.js';
+import type { EntryRow as VocabularyEntryAttributes } from '../vocabulary/VocabularyRepositories.js';
 
 export interface InlineVocabularyInput {
   getEntries(

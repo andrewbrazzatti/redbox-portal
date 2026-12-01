@@ -11,7 +11,7 @@ import { referenceProductionFixture, referenceOrigin } from './referenceProducti
 import { oidcFixture } from './oidcFixture.js';
 import { availablePort } from './authenticationFixture.js';
 
-import { progressSocketHttpOwners } from '../../../src/http/integrations/progressSockets.js';
+import { progressSocketHttpOwners } from '../../../src/progress/http/sockets.js';
 import type { Wire, assetWire } from './AssetDifferentialMongo.test.js';
 const require = createRequire(import.meta.url);
 

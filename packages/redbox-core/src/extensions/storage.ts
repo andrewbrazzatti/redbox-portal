@@ -13,20 +13,20 @@ export { persistenceStringTimestamps } from '../persistence/timestamps.js';
 export { writeGridFSStream } from '../storage/writeGridFSStream.js';
 export { ownGridFSDownload } from '../storage/ownGridFSDownload.js';
 export { TusStorageManagerDataStore } from '../storage/TusStorageManagerDataStore.js';
-export { StorageServiceResponse, StorageMutationResponse } from '../StorageServiceResponse.js';
-export { DatastreamServiceResponse } from '../DatastreamServiceResponse.js';
-export { Datastream } from '../Datastream.js';
-export { Attachment } from '../Attachment.js';
-export type { StorageService } from '../StorageService.js';
-export type { DatastreamService, DatastreamRequestContext } from '../DatastreamService.js';
+export { StorageServiceResponse, StorageMutationResponse } from '../storage/StorageServiceResponse.js';
+export { DatastreamServiceResponse } from '../records/DatastreamServiceResponse.js';
+export { Datastream } from '../records/Datastream.js';
+export { Attachment } from '../records/Attachment.js';
+export type { StorageService } from '../storage/StorageService.js';
+export type { DatastreamService, DatastreamRequestContext } from '../records/DatastreamService.js';
 export type * as StorageManagerService from '../storage/StorageManager.js';
 export type * from '../model/index.js';
 export { RBValidationError } from '../model/RBValidationError.js';
-export type { RecordRelationshipExpandOptions, RecordRelationshipGraph } from '../RecordsService.js';
-export * from '../RecordWriteOptions.js';
-export * from '../RecordStorageConcurrency.js';
-export { isCanonicalSaveRequestId } from '../RecordSaveResponse.js';
-export { normalizeAttachmentStagingFileId } from '../AttachmentStagingIdentity.js';
+export type { RecordRelationshipExpandOptions, RecordRelationshipGraph } from '../records/RecordsService.js';
+export * from '../records/RecordWriteOptions.js';
+export * from '../records/RecordStorageConcurrency.js';
+export { isCanonicalSaveRequestId } from '../records/RecordSaveResponse.js';
+export { normalizeAttachmentStagingFileId } from '../records/AttachmentStagingIdentity.js';
 export { isRecordConcurrencyResolution, isRecordRevision } from '@researchdatabox/sails-ng-common';
 export { ExportJSONTransformer } from '../transformers/ExportJSONTransformer.js';
 export { normalizeRecordRelations, type NormalizedRecordRelation } from '../config/recordtype.config.js';
@@ -39,8 +39,8 @@ export {
   isDeletedRecordLifecycleOperationForState,
   isDeletedRecordLifecycleState,
 } from '../model/storage/DeletedRecordModel.js';
-export { RecordAuditParams } from '../RecordAuditParams.js';
-export { IntegrationAuditParams } from '../IntegrationAuditParams.js';
+export { RecordAuditParams } from '../records/RecordAuditParams.js';
+export { IntegrationAuditParams } from '../integrations/IntegrationAuditParams.js';
 export { metTriggerCondition } from '../utilities/metTriggerCondition.js';
 /** Physical codecs for finite, application-owned institution data migrations. */
 export { encodeReference, decodeReference, referenceId } from '../persistence/reference/physical.js';

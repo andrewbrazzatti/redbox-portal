@@ -1,24 +1,25 @@
-import { combineBrowserInput } from './pageHttpPlan.js';
-import * as browserControllers from '../../http/controllers/BrowserControllers.js';
-import type { BrowserPageBinding } from '../../http/controllers/BrowserControllers.js';
+import type { BrowserPageBinding } from '../../pages/http/browserBinding.js';
 import type { PortalApplicationContext } from './application.js';
-import type { RecordReadInput } from '../../http/actions/recordReads.js';
-import type { QueryReadInput } from '../../http/actions/queryReads.js';
+import type { RecordReadInput } from '../../records/http/readActions.js';
+import type { QueryReadInput } from '../../queries/http/readRequest.js';
 import { ContextVariables } from '../../forms/ContextVariables.js';
 import { RecordAuditViews } from '../../queries/RecordAuditViews.js';
 import { SiemReads } from '../../queries/SiemReads.js';
 import { summarizeFigshareStatus } from '../../queries/FigshareStatus.js';
 import { diffRecordValues } from '@researchdatabox/sails-ng-common';
 import * as persistence from '../../persistence/runtime.js';
-import type { FastifyRequest, FastifyReply } from 'fastify';
-import {
-  DatastreamController,
-  type DatastreamControllerInput,
-} from '../../http/controllers/webservice/DatastreamController.js';
-import { defineController, bindControllerFactory } from '../../http/controllers.js';
-import * as c from '../../http/controllers/ReadControllers.js';
+import type { DatastreamControllerInput } from '../../records/http/datastreamController.js';
+import { bindControllerFactory } from '../../http/controllers.js';
+import { bindRecordAuditController, bindRecordReadControllers } from '../../records/http/bindings.js';
+import { apiRecordSchemaReadController } from '../../recordSchema/http/controllers.js';
+import { bindReportAndQueryReadControllers } from '../../queries/http/bindings.js';
+import { apiHarvestRunReadController } from '../../records/http/harvestReadController.js';
+import { apiSiemReadController } from '../../integrations/siem/http/readController.js';
+import { apiSearchReadController } from '../../queries/http/searchReadController.js';
+import { apiIntegrationAuditReadController } from '../../integrations/http/auditController.js';
 import { portalHttpPlan } from './httpPlan.js';
 import { portalReferenceHttpInputs } from './referenceHttpPlan.js';
+
 /** Offline domain selection for the production Fastify host. Getters borrow only
  * initialized modules; no connection, controller or domain is acquired here. */
 export function portalReadHttpInputs(portal: PortalApplicationContext) {
@@ -98,26 +99,6 @@ export function portalReadHttpInputs(portal: PortalApplicationContext) {
   };
   return { records, queries, downloads };
 }
-type ReadUploadInput = c.ApiRecordReadControllerInput & DatastreamControllerInput;
-class ReadUploadController extends c.ApiRecordReadController {
-  private readonly uploads: DatastreamController;
-  constructor(input: ReadUploadInput) {
-    super(input);
-    this.uploads = new DatastreamController(input);
-  }
-  addDataStreams(request: FastifyRequest, reply: FastifyReply) {
-    return this.uploads.addDataStreams(request, reply);
-  }
-}
-const readUploadController = defineController({
-  name: c.apiRecordReadController.name,
-  requires: ['portal-raw-http'],
-  actions: [...c.apiRecordReadController.actions, 'addDataStreams'],
-  create: (input: ReadUploadInput) => new ReadUploadController(input),
-});
-export const combineHttpInputs = <A extends object, B extends object>(a: A, b: B): A & B =>
-  Object.defineProperties({}, { ...Object.getOwnPropertyDescriptors(a), ...Object.getOwnPropertyDescriptors(b) }) as A &
-    B;
 
 export function portalReadControllers(
   portal: PortalApplicationContext,
@@ -126,55 +107,25 @@ export function portalReadControllers(
   browser?: BrowserPageBinding
 ) {
   const inputs = portalReadHttpInputs(portal);
-  const metadata = combineHttpInputs(portalHttpPlan(portal, {}).metadata, { downloads: inputs.downloads }),
-    refs = portalReferenceHttpInputs(portal);
-  // Preserve lazy domain getters when combining a controller's explicit inputs.
-  const combine = combineHttpInputs;
+  const { metadata } = portalHttpPlan(portal, {});
+  const refs = portalReferenceHttpInputs(portal);
   const bindings = [
-    ...(uploads
-      ? [bindControllerFactory(readUploadController, combine(combine(metadata, inputs.records), uploads))]
-      : [bindControllerFactory(c.apiRecordReadController, combine(metadata, inputs.records))]),
-    bindControllerFactory(
-      c.recordReadController,
-      combine(
-        combine(inputs.records, { downloads: inputs.downloads }),
-        combine(refs.form, {
-          get recordTypes() {
-            return refs.metadata.recordTypes;
-          },
-          get workflowSteps() {
-            return refs.metadata.workflowSteps;
-          },
-          get dashboardTypes() {
-            return refs.metadata.dashboardTypes;
-          },
-          get dashboardConfig() {
-            return refs.metadata.dashboardConfig;
-          },
-        })
-      )
-    ),
-    bindControllerFactory(c.apiExportReadController, inputs.records),
-    browser
-      ? bindControllerFactory(
-          browserControllers.exportReadBrowserController,
-          combineBrowserInput(inputs.records, browser)
-        )
-      : bindControllerFactory(c.exportReadController, inputs.records),
-    bindControllerFactory(c.apiRecordSchemaReadController, inputs.records),
-    bindControllerFactory(c.apiReportReadController, inputs.queries),
-    bindControllerFactory(c.reportReadController, inputs.queries),
-    bindControllerFactory(c.apiNamedQueryReadController, inputs.queries),
-    bindControllerFactory(c.apiHarvestRunReadController, inputs.queries),
-    bindControllerFactory(c.apiSiemReadController, inputs.queries),
-    bindControllerFactory(c.apiSearchReadController, inputs.queries),
-    bindControllerFactory(c.apiIntegrationAuditReadController, inputs.queries),
-    browser
-      ? bindControllerFactory(
-          browserControllers.recordAuditReadBrowserController,
-          combineBrowserInput(inputs.queries, browser)
-        )
-      : bindControllerFactory(c.recordAuditReadController, inputs.queries),
+    ...bindRecordReadControllers({
+      metadata,
+      reads: inputs.records,
+      downloads: inputs.downloads,
+      reference: refs.metadata,
+      form: refs.form,
+      uploads,
+      browser,
+    }),
+    bindControllerFactory(apiRecordSchemaReadController, inputs.records),
+    ...bindReportAndQueryReadControllers(inputs.queries),
+    bindControllerFactory(apiHarvestRunReadController, inputs.queries),
+    bindControllerFactory(apiSiemReadController, inputs.queries),
+    bindControllerFactory(apiSearchReadController, inputs.queries),
+    bindControllerFactory(apiIntegrationAuditReadController, inputs.queries),
+    bindRecordAuditController(inputs.queries, browser),
   ].filter(binding => selected.has(binding.factory.name));
   return { controllers: bindings.map(binding => binding.factory), bindings, downloads: inputs.downloads };
 }

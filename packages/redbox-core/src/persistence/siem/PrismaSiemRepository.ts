@@ -10,7 +10,7 @@ import { assertPersistencePage } from '../pagination.js';
 import type { CorePrismaClient } from '../prisma/client.js';
 import { mongoRepositoryDocuments } from '../prisma/mongoRepositoryDocuments.js';
 import type { PostgresqlDocumentPage } from '../prisma/postgresqlDocuments.js';
-import type { SiemRepository, SecurityEventRow, DeliveryAttemptRow } from './SiemRepository.js';
+import type { SiemRepository, SecurityEventRow, DeliveryAttemptRow } from '../../integrations/siem/SiemRepository.js';
 import type { SiemCollection } from './physical.js';
 import { encodeSiem, siemOperation, siemFields } from './physical.js';
 import { PersistenceError } from '../errors.js';

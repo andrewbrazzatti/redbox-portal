@@ -5,7 +5,7 @@ import sinon from 'sinon';
 import type { ResolvedPortalInstallation } from '../../../src/application/portal/installation.js';
 import * as rendering from '../../../src/pages/rendering.js';
 import { browserPage, type BrowserPageInput } from '../../../src/pages/browser.js';
-import { pageRoutes } from '../../../src/http/pageRoutes.js';
+import { pageRoutes } from '../../../src/http/routes.js';
 import { HttpFailure } from '../../../src/http/fastify/errorBoundary.js';
 const require = createRequire(import.meta.url);
 

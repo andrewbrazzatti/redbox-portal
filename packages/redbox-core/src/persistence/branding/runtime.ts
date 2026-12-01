@@ -1,4 +1,4 @@
-import type { BrandingRepository } from './BrandingRepository.js';
+import type { BrandingRepository } from '../../branding/BrandingRepository.js';
 import { definePersistenceGroup } from '../groupRuntime.js';
 import { prismaDatabase } from '../runtime.js';
 import { postgresqlRepositoryUrl } from '../prisma/postgresqlSelection.js';

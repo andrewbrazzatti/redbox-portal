@@ -2,8 +2,21 @@ import { sourceDirectory } from '../../support/source-paths.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { integrationDeclarations } from '../../../src/http/integrationRoutes.js';
-import * as controllers from '../../../src/http/controllers/IntegrationControllers.js';
+import { integrationDeclarations } from '../../../src/http/routes.js';
+import { apiVocabularyController, vocabularyController } from '../../../src/vocabulary/http/controllers.js';
+import {
+  apiFigshareCrosswalkController,
+  apiFigshareVocabularyController,
+} from '../../../src/integrations/figshare/http/controllers.js';
+import { apiSearchController } from '../../../src/queries/http/searchIndexController.js';
+import { emailController } from '../../../src/integrations/http/notificationController.js';
+import { formVocabularyController } from '../../../src/forms/http/vocabularyController.js';
+import { userController } from '../../../src/identity/http/userController.js';
+import {
+  apiBrandingController,
+  brandingAppController,
+  brandingController,
+} from '../../../src/branding/http/controllers.js';
 import { apiRouteRegistrations, composeRoutes } from '../../../src/http/fastify/routes.js';
 import { coreRoutePrecedence } from '../../../src/http/fastify/precedence.js';
 import { portalHttpPolicies } from '../../../src/application/portal/httpPolicies.js';
@@ -34,7 +47,19 @@ describe('FM-027 declaration-derived production integration bindings', () => {
       legacyOrder: true,
       precedence: coreRoutePrecedence.filter(r => names.has(r.winner) && names.has(r.over)),
     });
-    const factories = Object.values(controllers).filter(value => typeof value === 'object' && 'actions' in value);
+    const factories = [
+      apiVocabularyController,
+      vocabularyController,
+      apiFigshareCrosswalkController,
+      apiFigshareVocabularyController,
+      apiSearchController,
+      emailController,
+      formVocabularyController,
+      userController,
+      apiBrandingController,
+      brandingAppController,
+      brandingController,
+    ];
     assert.deepEqual([...names].sort(), rows.map((r: { name: string }) => r.name).sort());
     for (const row of rows) {
       assert.equal(row.nativeBinding.count, 1);

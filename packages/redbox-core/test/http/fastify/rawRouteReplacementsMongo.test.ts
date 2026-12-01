@@ -6,9 +6,13 @@ import { request as httpRequest } from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { io } from 'socket.io-client';
-import { addDataStreamsRoute, getMetaRoute, updateMetaRoute } from '../../../src/api-routes/groups/records.js';
-import { progressSocketGrantRoute } from '../../../src/http/progressRoutes.js';
-import { progressOperationRoutes } from '../../../src/http/progressRoutes.js';
+import {
+  addDataStreamsRoute,
+  getMetaRoute,
+  updateMetaRoute,
+  progressSocketGrantRoute,
+  progressOperationRoutes,
+} from '../../../src/http/routes.js';
 import { coreRouteName } from '../../../src/http/fastify/routes.js';
 import { runAcceptedPersistenceWork, persistenceStatus } from '../../../src/persistence/runtime.js';
 import { productionRawPortal } from './productionRawPortal.js';
@@ -76,10 +80,10 @@ async function replacementPortal(
   const subclass = kind === 'subclass' || options.overrideAction;
   const controllerFile =
     family === 'progress'
-      ? 'ProgressController'
+      ? 'progress/http/controller'
       : options.metadataOnly
-        ? 'webservice/RecordController'
-        : 'webservice/DatastreamController';
+        ? 'records/http/metadataController'
+        : 'records/http/datastreamController';
   const className =
     family === 'progress' ? 'ProgressController' : options.metadataOnly ? 'RecordController' : 'DatastreamController';
   const factoryName =
@@ -139,7 +143,7 @@ async function replacementPortal(
 const storage = require(${JSON.stringify(path.resolve(sourceDirectory(import.meta.dirname), '../../../../sails-hook-redbox-storage-mongo/dist/extension.js'))});
 const { bindControllerFactory } = require(${JSON.stringify(modulePath('http/controllers'))});
 const { z } = require(${JSON.stringify(require.resolve('zod'))});
-const source = require(${JSON.stringify(family === 'progress' ? modulePath('http/progressRoutes') : modulePath('api-routes/groups/records'))})[${JSON.stringify(family === 'upload' ? 'addDataStreamsRoute' : family === 'metadata' ? 'updateMetaRoute' : 'progressSocketGrantRoute')}];
+const source = require(${JSON.stringify(modulePath('http/routes'))})[${JSON.stringify(family === 'upload' ? 'addDataStreamsRoute' : family === 'metadata' ? 'updateMetaRoute' : 'progressSocketGrantRoute')}];
 const { receiveMultipart } = require(${JSON.stringify(modulePath('http/fastify/rawMultipart'))});
 exports.inspectPrismaStagedStorage = storage.inspectPrismaStagedStorage;
 exports.ensurePrismaStagedStorageIndexes = storage.ensurePrismaStagedStorageIndexes;
@@ -172,7 +176,7 @@ const probe = { name: 'probe-final-raw-bindings', stage: 'beforeAction', scope: 
 } };
 ${
   subclass
-    ? `const { ${className}: Base, ${factoryName}: base } = require(${JSON.stringify(modulePath('http/controllers/' + controllerFile))});
+    ? `const { ${className}: Base, ${factoryName}: base } = require(${JSON.stringify(modulePath(controllerFile))});
 class InstalledController extends Base {
   async ${source.action}(request, reply) {
     ${family === 'upload' ? `assert.deepEqual(request.body, ${kind === 'strict' ? "{ approvalField: 'yes' }" : '{}'});` : ''}

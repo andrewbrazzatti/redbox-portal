@@ -3,7 +3,7 @@ export function authenticationFailureEvent(
   req: { readonly method: string; readonly path: string; readonly body?: unknown },
   context: { brandId: string; portalId?: string },
   usernameField = 'username'
-): import('../services/siem/SiemTypes.js').SecurityEventInput {
+): import('../integrations/siem/SiemTypes.js').SecurityEventInput {
   const username: unknown = req.body && typeof req.body === 'object' ? Reflect.get(req.body, usernameField) : undefined;
   return {
     ...context,

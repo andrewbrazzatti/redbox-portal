@@ -16,15 +16,14 @@ import type {
   VocabServiceLookupRequest,
   VocabServiceLookupResponse,
 } from '../config/vocab.config.js';
-import { evaluateBinding, asTrimmedString } from '../services/doi-v2/bindings.js';
-import { createBindingContext, createRunContext } from '../services/doi-v2/context.js';
-import { buildDoiPayload } from '../services/doi-v2/payload.js';
-import { resolveProfile } from '../services/doi-v2/profiles.js';
-import type { DoiRecordModel } from '../services/doi-v2/types.js';
+import { evaluateBinding, asTrimmedString } from './doi/bindings.js';
+import { createBindingContext, createRunContext } from './doi/context.js';
+import { buildDoiPayload } from './doi/payload.js';
+import { resolveProfile } from './doi/profiles.js';
+import type { DoiRecordModel, DoiPublishing } from './doi/types.js';
 import { IntegrationAuditAction } from '../model/storage/IntegrationAuditModel.js';
-import type { DoiPublishing } from '../services/doi-v2/types.js';
 import type { IntegrationAuditContext } from '../queries/IntegrationAudits.js';
-import { createRecordMetadataDelta } from '../RecordsService.js';
+import { createRecordMetadataDelta } from '../records/RecordsService.js';
 
 type DoiAction = 'create' | 'update';
 type DoiAuditOptions = Record<string, unknown> & {

@@ -1,4 +1,4 @@
-import type { ProgressRepositories } from './ProgressRepositories.js';
+import type { ProgressRepositories } from '../../progress/ProgressRepositories.js';
 import { definePersistenceGroup } from '../groupRuntime.js';
 import { prismaDatabase } from '../runtime.js';
 import { postgresqlRepositoryUrl } from '../prisma/postgresqlSelection.js';

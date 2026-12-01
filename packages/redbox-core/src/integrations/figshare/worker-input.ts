@@ -4,7 +4,7 @@ import type { UserModel } from '../../model/storage/UserModel.js';
 import type { BrandingModel } from '../../model/storage/BrandingModel.js';
 import type { RecordTypeModel } from '../../model/storage/RecordTypeModel.js';
 import type { WorkflowDefinition } from '../../persistence/reference/ReferenceRepositories.js';
-import type { FigshareSyncStore } from '../../services/figshare-v2/sync-store.js';
+import type { FigshareSyncStore } from './publishing/sync-store.js';
 import type { FigshareSourceIntents } from '../../records/FigshareSourceIntents.js';
 import type { AgendaQueue } from '../../queues/AgendaQueue.js';
 import type { createFigshareConfiguration } from './config.js';

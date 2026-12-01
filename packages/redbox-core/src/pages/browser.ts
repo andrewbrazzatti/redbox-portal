@@ -13,7 +13,7 @@ import { hasViewAccess, hasEditAccess } from '../records/access.js';
 import { referenceValue as singleHttpResult } from '../http/actions/reference.js';
 import { recordServiceChronicle } from '../utilities/serviceChronicle.js';
 import { HttpFailure } from '../http/fastify/errorBoundary.js';
-import type { pageRoutes } from '../http/pageRoutes.js';
+import type { pageRoutes } from '../http/routes.js';
 
 export interface BrowserPageInput extends PageRenderingInput {
   forms: Pick<Forms, 'getFormByStartingWorkflowStep' | 'getFormByName'>;

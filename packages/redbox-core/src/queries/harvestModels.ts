@@ -11,7 +11,7 @@ import type {
   HarvestRunRow,
   HarvestChunkRow as HarvestRunChunkRow,
   HarvestEventRow as HarvestRecordEventRow,
-} from '../persistence/harvest/HarvestRepositories.js';
+} from '../records/HarvestRepositories.js';
 export function toRunModel(row: HarvestRunRow): HarvestRunModel {
   return new HarvestRunModel({
     id: row.id,

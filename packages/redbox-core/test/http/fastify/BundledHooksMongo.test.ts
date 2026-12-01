@@ -4,7 +4,7 @@ import { assertGoldenNext, goldenControls } from './goldenContracts.js';
 import assert from 'node:assert/strict';
 import { mkdir, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { referenceReadDeclarations } from '../../../src/http/referenceRoutes.js';
+import { referenceReadDeclarations } from '../../../src/http/routes.js';
 import { referenceProductionFixture } from './referenceProductionFixture.js';
 import { wire } from './mutationDifferentialSupport.js';
 const require = createRequire(import.meta.url);

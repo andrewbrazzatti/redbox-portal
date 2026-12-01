@@ -9,7 +9,7 @@ import type { RecordModel } from '../model/storage/RecordModel.js';
 import type { UserModel } from '../model/storage/UserModel.js';
 import type { FormAttributes } from '../persistence/rows/index.js';
 import type { ReusableFormDefinitions } from '@researchdatabox/sails-ng-common';
-import { recordRepresentationConcurrency } from '../RecordHttpConcurrency.js';
+import { recordRepresentationConcurrency } from '../records/http/RecordHttpConcurrency.js';
 
 type FingerprintRecord = Record<string, unknown>;
 export interface FormDeliveryInput {

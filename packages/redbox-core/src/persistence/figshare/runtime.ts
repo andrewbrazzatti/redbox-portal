@@ -1,4 +1,4 @@
-import type { FigshareSyncRepository } from './FigshareSyncRepository.js';
+import type { FigshareSyncRepository } from '../../integrations/figshare/FigshareSyncRepository.js';
 import { definePersistenceGroup } from '../groupRuntime.js';
 import { prismaDatabase } from '../runtime.js';
 import { postgresqlRepositoryUrl } from '../prisma/postgresqlSelection.js';

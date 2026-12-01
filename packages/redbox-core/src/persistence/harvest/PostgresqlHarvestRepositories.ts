@@ -5,7 +5,7 @@ import { postgresqlDocumentRow, postgresqlDocuments } from '../prisma/postgresql
 import { prismaModelRow } from '../prisma/modelRow.js';
 import { missingRunCounters } from './atomicCounters.js';
 import { HarvestRunStatus } from '../../model/storage/HarvestRunModel.js';
-import type { HarvestRunRow } from './HarvestRepositories.js';
+import type { HarvestRunRow } from '../../records/HarvestRepositories.js';
 
 export function postgresqlHarvestRepositories(prisma: PostgresqlPrismaClient) {
   const { documents, count } = postgresqlDocuments(

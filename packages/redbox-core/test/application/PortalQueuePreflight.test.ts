@@ -10,7 +10,7 @@ import * as maintenance from '../../src/persistence/maintenance.js';
 import { persistenceStatus } from '../../src/persistence/runtime.js';
 import { agendaQueueDefaultJobs } from '../../src/config/agendaQueueJobs.js';
 
-import { getMetaRoute } from '../../src/api-routes/groups/records.js';
+import { getMetaRoute } from '../../src/http/routes.js';
 
 describe('production queue index preflight', () => {
   for (const mongoOverride of [false, true]) {

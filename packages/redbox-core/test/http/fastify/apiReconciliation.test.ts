@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import type { ResolvedPortalInstallation } from '../../../src/application/portal/installation.js';
-import { referenceReadDeclarations } from '../../../src/http/referenceRoutes.js';
+import { referenceReadDeclarations } from '../../../src/http/routes.js';
 import { buildCoreApiOpenApiDocument } from '../../../src/api-routes/route-registry.js';
 
 const require = createRequire(import.meta.url);

@@ -5,11 +5,14 @@ const ts = require('typescript');
 // Grandfather one Services namespace per listed file. Remove entries as the
 // domains migrate. Any additional exception is visible in this list's diff.
 const namespaces = new Set([
-  'CoreService.ts',
+  'application/CoreService.ts',
   'branding/Branding.ts',
   'branding/BrandingLogo.ts',
   'branding/BrandingThemeCss.ts',
   'branding/BrandingTypeface.ts',
+  'branding/Contrast.ts',
+  'branding/SassCompiler.ts',
+  'cache/Cache.ts',
   'dashboards/DashboardConfig.ts',
   'dashboards/DashboardTypes.ts',
   'forms/DomSanitizer.ts',
@@ -34,13 +37,10 @@ const namespaces = new Set([
   'queries/Reports.ts',
   'queries/Solr.ts',
   'recordSchema/RecordSchema.ts',
+  'records/AttachmentMetadata.ts',
   'records/HarvestRuns.ts',
   'records/Records.ts',
   'records/WorkflowTriggers.ts',
-  'services/AttachmentMetadataService.ts',
-  'services/CacheService.ts',
-  'services/ContrastService.ts',
-  'services/SassCompilerService.ts',
   'storage/StandardDatastream.ts',
   'storage/StorageManager.ts',
   'translations/Translation.ts',
@@ -54,10 +54,10 @@ const namespaces = new Set([
   'workspaces/Workspaces.ts',
 ]);
 const subclasses = new Set([
-  'services/AttachmentMetadataService.ts',
-  'services/CacheService.ts',
-  'services/ContrastService.ts',
-  'services/SassCompilerService.ts',
+  'branding/Contrast.ts',
+  'branding/SassCompiler.ts',
+  'cache/Cache.ts',
+  'records/AttachmentMetadata.ts',
 ]);
 
 const root = path.resolve('packages/redbox-core/src');
@@ -67,7 +67,7 @@ const program = ts.createProgram(
   { allowJs: true, module: ts.ModuleKind.NodeNext, skipLibCheck: true, types: [] }
 );
 const checker = program.getTypeChecker();
-const baseFile = path.join(root, 'CoreService.ts');
+const baseFile = path.join(root, 'application/CoreService.ts');
 
 function isCoreService(expression) {
   if (ts.isIdentifier(expression) && expression.text === 'CoreService') return true;

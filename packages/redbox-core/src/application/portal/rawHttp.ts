@@ -3,16 +3,13 @@ import * as persistence from '../../persistence/runtime.js';
 import { getBrandingRepository } from '../../persistence/branding/runtime.js';
 import { firstValueFrom } from 'rxjs';
 import { BrandingModel } from '../../model/storage/BrandingModel.js';
-import { ResumableUploads } from '../../http/actions/resumableUploads.js';
+import { ResumableUploads } from '../../records/http/resumableUploads.js';
 import type { Server } from 'node:http';
 import type { ApplicationModule } from '../Application.js';
 import type { PortalApplicationContext } from './application.js';
 import { StreamingMultipart } from '../../http/integrations/multipart.js';
-import {
-  ProgressSockets,
-  progressSocketPath,
-  type ProgressCredential,
-} from '../../http/integrations/progressSockets.js';
+import { ProgressSockets, type ProgressCredential } from '../../progress/http/sockets.js';
+import { progressSocketPath } from '../../http/routes.js';
 import type { AuthenticatedActor } from '../../authentication/HttpIdentity.js';
 import { CompanionUploads, companionOptions } from '../../http/integrations/companion/uploads.js';
 

@@ -5,7 +5,12 @@ import type { Contract } from '../prisma/generated/contract.js';
 import type { MongoCollection } from '@prisma/orm-mongo/orm';
 import { prismaModelValues } from '../prisma/modelValues.js';
 import { prismaModelFilter } from '../prisma/modelFilter.js';
-import type { ProgressRepositories, ProgressRow, ProgressQuery, WorkspaceStatus } from './ProgressRepositories.js';
+import type {
+  ProgressRepositories,
+  ProgressRow,
+  ProgressQuery,
+  WorkspaceStatus,
+} from '../../progress/ProgressRepositories.js';
 import { progressId as id, encodeProgress, decodeProgress, progressOperation, progressFields } from './physical.js';
 import { namedQueryCriteria, namedQueryScalar, namedQueryFieldType } from '../reference/NamedQueryExecution.js';
 import { PersistenceError } from '../errors.js';

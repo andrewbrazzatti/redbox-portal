@@ -6,11 +6,11 @@ const collectFiles = require('mocha/lib/cli/collect-files.js');
 const { loadOptions } = require('mocha/lib/cli/options.js');
 
 const mocha = require.resolve('mocha/bin/mocha.js');
-const source = 'test/http/fastify/*.test.ts';
-const expected = globSync(source)
-  .sort((left, right) => left.localeCompare(right, 'en'))
+const sources = ['test/http/fastify/*.test.ts', 'test/*/http/fastify/*.test.ts'];
+const expected = globSync(sources)
+  .sort((left, right) => path.basename(left).localeCompare(path.basename(right), 'en'))
   .map(file => path.join('dist-test/redbox-core', file.replace(/\.ts$/, '.js')));
-if (!expected.length) throw new Error(`No HTTP controller sources match ${source}`);
+if (!expected.length) throw new Error(`No HTTP controller sources match ${sources.join(', ')}`);
 const missing = expected.filter(file => !statSync(file, { throwIfNoEntry: false })?.isFile());
 if (missing.length) throw new Error(`Missing compiled HTTP controller specs:\n${missing.join('\n')}`);
 

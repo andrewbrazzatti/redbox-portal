@@ -2,7 +2,7 @@ import * as Context from 'effect/Context';
 import * as Layer from 'effect/Layer';
 import type { IntegrationAuditContext, Services as IntegrationAuditServices } from '../../queries/IntegrationAudits.js';
 import { type IntegrationAuditAction, IntegrationAuditName } from '../../model/storage/IntegrationAuditModel.js';
-import type { OniRunContext } from '../../services/oni-v2/types.js';
+import type { OniRunContext } from './types.js';
 
 export interface OniAuditService {
   start(

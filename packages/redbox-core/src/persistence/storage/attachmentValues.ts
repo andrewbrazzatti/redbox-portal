@@ -1,4 +1,4 @@
-import { normalizeAttachmentStagingFileId } from '../../AttachmentStagingIdentity.js';
+import { normalizeAttachmentStagingFileId } from '../../records/AttachmentStagingIdentity.js';
 import type {
   AttachmentMetadataInput,
   AttachmentAccessEvent,

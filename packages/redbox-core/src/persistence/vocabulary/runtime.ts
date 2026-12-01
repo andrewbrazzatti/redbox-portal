@@ -1,4 +1,4 @@
-import type { VocabularyRepositories } from './VocabularyRepositories.js';
+import type { VocabularyRepositories } from '../../vocabulary/VocabularyRepositories.js';
 import { definePersistenceGroup } from '../groupRuntime.js';
 import { prismaDatabase } from '../runtime.js';
 import { postgresqlRepositoryUrl } from '../prisma/postgresqlSelection.js';

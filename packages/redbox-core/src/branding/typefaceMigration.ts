@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import type { BrandRow, BrandingHistoryRow, BrandingRepository } from '../persistence/branding/BrandingRepository.js';
+import type { BrandRow, BrandingHistoryRow, BrandingRepository } from './BrandingRepository.js';
 
 export const BRANDING_TYPEFACE_MIGRATION_NAME = '20260904000000-branding-typeface-backfill';
 export interface BrandingTypefaceMigrationInput {

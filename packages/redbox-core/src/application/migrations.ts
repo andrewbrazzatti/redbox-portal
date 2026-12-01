@@ -1,6 +1,6 @@
 import os from 'os';
 import { Umzug, type MigrationMeta, type RunnableMigration, type UmzugStorage } from 'umzug';
-import type { MigrationLedgerRepository } from '../persistence/migration/MigrationLedgerRepository.js';
+import type { MigrationLedgerRepository } from './MigrationLedgerRepository.js';
 
 export interface ApplicationMigration<Context extends object = object> {
   name: string;

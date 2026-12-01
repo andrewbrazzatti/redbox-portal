@@ -1,5 +1,5 @@
-import type { SiemRepository } from '../persistence/siem/SiemRepository.js';
-import type { SecurityEventRow as SecurityEventAttributes } from '../persistence/siem/SiemRepository.js';
+import type { SiemRepository } from '../integrations/siem/SiemRepository.js';
+import type { SecurityEventRow as SecurityEventAttributes } from '../integrations/siem/SiemRepository.js';
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
 export class SiemReads {

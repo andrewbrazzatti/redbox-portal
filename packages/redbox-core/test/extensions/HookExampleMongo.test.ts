@@ -7,7 +7,7 @@ import path from 'node:path';
 import type { ApplicationModule } from '../../src/application/index.js';
 import type { RedboxExtensionV2 } from '../../src/extensions/index.js';
 import type { BoundControllerFactory } from '../../src/http/index.js';
-import { referenceReadDeclarations } from '../../src/http/referenceRoutes.js';
+import { referenceReadDeclarations } from '../../src/http/routes.js';
 import { referenceProductionFixture } from '../http/fastify/referenceProductionFixture.js';
 
 // The published source lives outside this package's compiler root. Its own

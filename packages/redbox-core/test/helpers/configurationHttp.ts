@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import sinon from 'sinon';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import type { AppConfigs } from '../../src/configuration/AppConfigs.js';
-import { referenceReadDeclarations } from '../../src/http/referenceRoutes.js';
-import { identityAdministrationDeclarations } from '../../src/http/identityRoutes.js';
-import { mutationDeclarations } from '../../src/http/mutationRoutes.js';
+import {
+  referenceReadDeclarations,
+  identityAdministrationDeclarations,
+  mutationDeclarations,
+} from '../../src/http/routes.js';
 import { referenceProductionFixture } from '../http/fastify/referenceProductionFixture.js';
 import { createDefaultPortalHost } from '../../src/application/portal/index.js';
 

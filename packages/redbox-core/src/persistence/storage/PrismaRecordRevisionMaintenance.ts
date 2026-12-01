@@ -1,11 +1,15 @@
 import { MongoParamRef } from '@prisma/orm-mongo/value';
 import { MONGO_OBJECTID_CODEC_ID } from '@prisma/orm-mongo/target/codec-ids';
-import { MongoAndExpr } from '@prisma/orm-mongo/query-ast';
-import { MongoAggFieldRef as Ref, MongoAggLiteral as Lit, MongoAggOperator as Op } from '@prisma/orm-mongo/query-ast';
-import type { UpdateResult } from '@prisma/orm-mongo/query-ast';
+import {
+  MongoAndExpr,
+  MongoAggFieldRef as Ref,
+  MongoAggLiteral as Lit,
+  MongoAggOperator as Op,
+  type UpdateResult,
+} from '@prisma/orm-mongo/query-ast';
 import type { StoragePrismaClient } from '../prisma/client.js';
 import { prismaModelFilter } from '../prisma/modelFilter.js';
-import { INITIAL_RECORD_REVISION } from '../../RecordStorageConcurrency.js';
+import { INITIAL_RECORD_REVISION } from '../../records/RecordStorageConcurrency.js';
 
 /** Bounded, wrapper-only maintenance; record persistence uses the same Prisma owner. @internal */
 export function prismaRecordRevisionBatches(client: StoragePrismaClient) {

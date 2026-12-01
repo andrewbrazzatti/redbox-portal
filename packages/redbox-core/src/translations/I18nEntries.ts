@@ -1,5 +1,5 @@
 import { currentRequestChronicle } from '../utilities/RequestChronicleContext.js';
-import type { ConfigurationRepositories } from '../persistence/configuration/ConfigurationRepositories.js';
+import type { ConfigurationRepositories } from '../configuration/ConfigurationRepositories.js';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import _ from 'lodash';
 // Copyright (c) 2017 Queensland Cyber Infrastructure Foundation (http://www.qcif.edu.au/)
@@ -22,8 +22,8 @@ import _ from 'lodash';
 // 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
 import type { BrandingModel } from '../model/storage/BrandingModel.js';
-import type { TranslationBundle as I18nBundleAttributes } from '../persistence/configuration/ConfigurationRepositories.js';
-import type { TranslationEntry as I18nTranslationAttributes } from '../persistence/configuration/ConfigurationRepositories.js';
+import type { TranslationBundle as I18nBundleAttributes } from '../configuration/ConfigurationRepositories.js';
+import type { TranslationEntry as I18nTranslationAttributes } from '../configuration/ConfigurationRepositories.js';
 import { sanitizeTranslationHtml } from '../utilities/TranslationHtml.js';
 
 export interface TranslationEntriesInput {

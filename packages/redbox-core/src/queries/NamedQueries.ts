@@ -1,13 +1,14 @@
 import { assertNamedQueryParameterSafe } from './namedQueryParameters.js';
 import { bootstrapFailureDetails } from './bootstrapDiagnostics.js';
 import _ from 'lodash';
-import { defer } from 'rxjs';
-import type { ILogger } from '@researchdatabox/sails-ng-common';
+import { defer, firstValueFrom } from 'rxjs';
+import { type ILogger, handlebarsCompile } from '@researchdatabox/sails-ng-common';
 import type { ReferenceRepositories } from '../persistence/reference/ReferenceRepositories.js';
-import type {
-  NamedQueryRequest,
-  NamedQueryPage,
-  NamedQueryTargetMetadata,
+import {
+  type NamedQueryRequest,
+  type NamedQueryPage,
+  type NamedQueryTargetMetadata,
+  assertNamedQueryPath,
 } from '../persistence/reference/NamedQueryExecution.js';
 import { recordServiceChronicle } from '../utilities/serviceChronicle.js';
 export interface NamedQueriesInput {
@@ -18,7 +19,6 @@ export interface NamedQueriesInput {
   target(name: string): NamedQueryTargetMetadata;
   execute(request: NamedQueryRequest, count?: boolean): Promise<NamedQueryPage>;
 }
-import { assertNamedQueryPath } from '../persistence/reference/NamedQueryExecution.js';
 
 // Copyright (c) 2017 Queensland Cyber Infrastructure Foundation (http://www.qcif.edu.au/)
 //
@@ -45,12 +45,10 @@ import * as path from 'node:path';
 import luxon = require('luxon');
 import DateTime = luxon.DateTime;
 import { ListAPIResponse } from '../model/ListAPIResponse.js';
-import { firstValueFrom } from 'rxjs';
 import type { BrandingModel } from '../model/storage/BrandingModel.js';
 import type { RecordModel } from '../model/storage/RecordModel.js';
-import type { RecordsService } from '../RecordsService.js';
+import type { RecordsService } from '../records/RecordsService.js';
 import type { NamedQueryAttributes } from '../persistence/rows/index.js';
-import { handlebarsCompile } from '@researchdatabox/sails-ng-common';
 
 export type NamedQueryResponseMetadata = Record<string, unknown> | string | number | boolean | null;
 

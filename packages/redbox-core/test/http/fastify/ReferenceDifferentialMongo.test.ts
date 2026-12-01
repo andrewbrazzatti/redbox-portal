@@ -7,7 +7,7 @@ import { request } from 'node:http';
 import { writeFile } from 'node:fs/promises';
 import sinon from 'sinon';
 import { of, throwError } from 'rxjs';
-import { referenceReadDeclarations } from '../../../src/http/referenceRoutes.js';
+import { referenceReadDeclarations } from '../../../src/http/routes.js';
 import { coreRouteName } from '../../../src/http/fastify/routes.js';
 import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture.js';
 

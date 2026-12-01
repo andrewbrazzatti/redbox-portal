@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { oidcFixture } from './oidcFixture.js';
-import { getMetaRoute } from '../../../src/api-routes/groups/records.js';
+import { getMetaRoute } from '../../../src/http/routes.js';
 import { availablePort } from './authenticationFixture.js';
 import { referenceProductionFixture } from './referenceProductionFixture.js';
 import { settleMutationWork } from './mutationDifferentialSupport.js';

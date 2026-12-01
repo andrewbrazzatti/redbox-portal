@@ -1,9 +1,12 @@
-import { nothingLogger } from '@researchdatabox/sails-ng-common';
+import {
+  nothingLogger,
+  FormConfigFrame,
+  RelatedObjectDataFormComponentDefinitionOutline,
+  type ILogger,
+} from '@researchdatabox/sails-ng-common';
 let expect: Chai.ExpectStatic;
 import('chai').then(mod => (expect = mod.expect));
-import { FormConfigFrame, RelatedObjectDataFormComponentDefinitionOutline } from '@researchdatabox/sails-ng-common';
-import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { RecordsService } from '../../src/RecordsService.js';
+import type { RecordsService } from '../../src/records/RecordsService.js';
 import { UserModel } from '../../src/model/storage/UserModel.js';
 import { ConstructFormConfigVisitor } from '../../src/visitor/construct.visitor.js';
 import { RelatedObjectDataInlineFormConfigVisitor } from '../../src/visitor/related-object-data-inline.visitor.js';

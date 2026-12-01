@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { withoutSideEffects } from './noSideEffects.js';
 import sinon from 'sinon';
-import { progressOperationRoutes, progressSocketGrantRoute } from '../../../src/http/progressRoutes.js';
+import { progressOperationRoutes, progressSocketGrantRoute } from '../../../src/http/routes.js';
 import { getProgressRepositories } from '../../../src/persistence/progress/runtime.js';
 import { BrandingModel } from '../../../src/model/storage/BrandingModel.js';
 import { wire, type Wire } from './mutationDifferentialSupport.js';

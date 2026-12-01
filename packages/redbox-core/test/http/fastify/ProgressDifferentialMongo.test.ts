@@ -14,7 +14,7 @@ import WebSocket from 'ws';
 import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture.js';
 import { withoutSideEffects } from './noSideEffects.js';
 
-import { progressOperationRoutes, progressSocketGrantRoute } from '../../../src/http/progressRoutes.js';
+import { progressOperationRoutes, progressSocketGrantRoute } from '../../../src/http/routes.js';
 
 const require = createRequire(import.meta.url);
 

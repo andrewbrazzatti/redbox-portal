@@ -11,18 +11,20 @@ import { IntegrationAuditAction } from '../model/storage/IntegrationAuditModel.j
 import type { IntegrationAuditContext } from '../queries/IntegrationAudits.js';
 import { getRequestedOniSiteName, resolveOniSite } from './oni/config.js';
 import { createRunContext } from './oni/context.js';
-import { applyCitationWriteBack, applyPublicationError } from '../services/oni-v2/crate.js';
-import type { AnyRecord, OniRecordModel, OniUserModel } from '../services/oni-v2/types.js';
-import type { OniPublishingSiteConfig } from '../configmodels/OniPublishing.js';
+import { applyCitationWriteBack, applyPublicationError } from './oni/crate.js';
 import type {
+  AnyRecord,
+  OniRecordModel,
+  OniUserModel,
   OniOcflRepository,
   OniPublishInput,
   OniPublishResult,
   OniRunContext,
   ResolvedOniPublishingConfigData,
-} from '../services/oni-v2/types.js';
-import { ingestOniRepository, type OniIngestionResult } from '../services/oni-v2/ingestion.js';
-import { createRecordMetadataDelta } from '../RecordsService.js';
+} from './oni/types.js';
+import type { OniPublishingSiteConfig } from '../configmodels/OniPublishing.js';
+import { ingestOniRepository, type OniIngestionResult } from './oni/ingestion.js';
+import { createRecordMetadataDelta } from '../records/RecordsService.js';
 
 export namespace Services {
   /**

@@ -9,7 +9,7 @@ import { Readable } from 'node:stream';
 import { ObjectId } from 'mongodb';
 import { stringify } from 'qs';
 import { of, throwError } from 'rxjs';
-import { recordQueryReadDeclarations, queryReadRoutes, recordSchemaReadRoutes } from '../../../src/http/readRoutes.js';
+import { recordQueryReadDeclarations, queryReadRoutes, recordSchemaReadRoutes } from '../../../src/http/routes.js';
 import { portalHttpPolicies } from '../../../src/application/portal/httpPolicies.js';
 import { persistenceStatus } from '../../../src/persistence/runtime.js';
 import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture.js';

@@ -1,7 +1,7 @@
 import type { VocabularyCollection } from './PrismaVocabularyRepositories.js';
 import { vocabularyFields } from './fields.js';
 import { normalizePersistenceFields } from '../fieldNormalization.js';
-import type { VocabularyValues } from './VocabularyRepositories.js';
+import type { VocabularyValues } from '../../vocabulary/VocabularyRepositories.js';
 
 export const normalizeVocabularyFields = (
   collection: VocabularyCollection,

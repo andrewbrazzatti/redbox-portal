@@ -1,4 +1,4 @@
-import type { ConfigurationRepositories } from './ConfigurationRepositories.js';
+import type { ConfigurationRepositories } from '../../configuration/ConfigurationRepositories.js';
 import { definePersistenceGroup } from '../groupRuntime.js';
 import { prismaDatabase } from '../runtime.js';
 import { postgresqlRepositoryUrl } from '../prisma/postgresqlSelection.js';

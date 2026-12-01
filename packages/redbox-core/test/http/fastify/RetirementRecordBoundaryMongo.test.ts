@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
 import sinon from 'sinon';
-import { createRecordRoute } from '../../../src/api-routes/groups/records.js';
+import { createRecordRoute, uploadDeclarations } from '../../../src/http/routes.js';
 import { BrandingModel } from '../../../src/model/storage/BrandingModel.js';
-import { uploadDeclarations } from '../../../src/http/uploadRoutes.js';
 import { getReferenceRepositories } from '../../../src/persistence/reference/runtime.js';
-import { formatRecordEntityTag } from '../../../src/RecordEntityTag.js';
+import { formatRecordEntityTag } from '../../../src/records/RecordEntityTag.js';
 import { referenceProductionFixture } from './referenceProductionFixture.js';
 import {
   wire,

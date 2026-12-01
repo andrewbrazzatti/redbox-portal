@@ -11,7 +11,7 @@ import {
   installNativeAuthenticationRoutes,
   type NativeAuthentication,
   type NativeAuthenticationRoutesInput,
-} from '../../../dist/http/fastify/authentication.js';
+} from '../../../dist/authentication/http/authentication.js';
 import { HttpRouteRegistry, coreFallbackReservedPrefixes } from '../../../dist/http/fastify/registry.js';
 import { coreHttpNamespaces } from '../../../dist/http/fastify/coreNamespaces.js';
 import type { FastifyHost } from '../../../dist/http/fastify/FastifyHost.js';

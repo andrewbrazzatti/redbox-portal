@@ -16,7 +16,12 @@ import {
   normalizeMapping,
   normalizeSyncRun,
 } from './normalization.js';
-import type { EntryLookup, EntryRow, VocabularyPage, VocabularyValues } from './VocabularyRepositories.js';
+import type {
+  EntryLookup,
+  EntryRow,
+  VocabularyPage,
+  VocabularyValues,
+} from '../../vocabulary/VocabularyRepositories.js';
 
 function assertVocabularyData(value: unknown): void {
   try {

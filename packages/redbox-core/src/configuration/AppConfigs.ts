@@ -1,8 +1,11 @@
-import type { ConfigurationRepositories } from '../persistence/configuration/ConfigurationRepositories.js';
+import type {
+  ConfigurationRepositories,
+  AppConfiguration as AppConfigAttributes,
+} from './ConfigurationRepositories.js';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
 import _ from 'lodash';
 import { AppConfigAlreadyExistsError } from './brand.js';
-import { siemSecretPaths, existingSiemSecretPath } from '../services/siem/SiemConfigSecrets.js';
+import { siemSecretPaths, existingSiemSecretPath } from '../integrations/siem/SiemConfigSecrets.js';
 // Copyright (c) 2017 Queensland Cyber Infrastructure Foundation (http://www.qcif.edu.au/)
 //
 // GNU GENERAL PUBLIC LICENSE
@@ -23,7 +26,6 @@ import { siemSecretPaths, existingSiemSecretPath } from '../services/siem/SiemCo
 // 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
 import type { BrandingModel } from '../model/storage/BrandingModel.js';
-import type { AppConfiguration as AppConfigAttributes } from '../persistence/configuration/ConfigurationRepositories.js';
 import type { ConfigModelRegistry, ConfigModelInfo } from './ConfigModelRegistry.js';
 import type { BrandingConfigurationDefaultsConfig } from '../config/brandingConfigurationDefaults.config.js';
 import { RESERVED_DASHBOARD_APP_CONFIG_KEYS } from './dashboardKeys.js';

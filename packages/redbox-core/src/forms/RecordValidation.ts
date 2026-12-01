@@ -1,8 +1,5 @@
-import type { ILogger } from '@researchdatabox/sails-ng-common';
-import { performance } from 'node:perf_hooks';
-import _ from 'lodash';
-import { metrics, type Attributes } from '@opentelemetry/api';
 import {
+  type ILogger,
   calculateValidationGroups,
   ExpressionsConditionKind,
   type FormConfigFrame,
@@ -33,6 +30,9 @@ import {
   SuggestedValidationSummaryComponentName,
   ValidatorsSupport,
 } from '@researchdatabox/sails-ng-common';
+import { performance } from 'node:perf_hooks';
+import _ from 'lodash';
+import { metrics, type Attributes } from '@opentelemetry/api';
 import type { RecordValidationConfig } from '../config/recordValidation.config.js';
 import {
   isRecordSchemaUnknownProperties,
@@ -43,17 +43,17 @@ import {
 import type { RecordTypeValidationConfig } from '../config/recordtype.config.js';
 import type { WorkflowStageConfig } from '../config/workflow.config.js';
 import type { RecordMetaMetadata, RecordWorkflow } from '../model/storage/RecordModel.js';
-import { formatRecordFormFingerprint } from '../RecordFormFingerprint.js';
-import { RecordContractContextResolutionError } from '../record-contract/record-contract-context.js';
-import type {
-  RecordContractContext,
-  RecordContractContextActor,
-  RecordContractContextFailureKind,
-  RecordContractContextRequest,
-  RecordContractCreateContext,
-  RecordContractReusableFormDefinitions,
-  RecordContractSourceForm,
-  RecordContractUpdateContext,
+import { formatRecordFormFingerprint } from '../records/RecordFormFingerprint.js';
+import {
+  RecordContractContextResolutionError,
+  type RecordContractContext,
+  type RecordContractContextActor,
+  type RecordContractContextFailureKind,
+  type RecordContractContextRequest,
+  type RecordContractCreateContext,
+  type RecordContractReusableFormDefinitions,
+  type RecordContractSourceForm,
+  type RecordContractUpdateContext,
 } from '../record-contract/record-contract-context.js';
 import type { FormAttributes } from '../persistence/rows/index.js';
 import { ConstructFormConfigVisitor } from '../visitor/construct.visitor.js';

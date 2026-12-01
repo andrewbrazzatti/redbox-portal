@@ -1,10 +1,9 @@
 import type { FigshareAdminInput } from './worker-input.js';
 import { randomUUID } from 'node:crypto';
-import type { RecordModel, FigshareArticle } from '../../services/figshare-v2/types.js';
-import { getRecordField } from '../../services/figshare-v2/types.js';
-import { makeLiveClient, makeFixtureClient } from '../../services/figshare-v2/http.js';
-import { recoverCreate, apiNamespace, observedPublished } from '../../services/figshare-v2/identity.js';
-import { figshareExecution, FigshareRepairRequired } from '../../services/figshare-v2/execution.js';
+import { type RecordModel, type FigshareArticle, getRecordField } from './publishing/types.js';
+import { makeLiveClient, makeFixtureClient } from './publishing/http.js';
+import { recoverCreate, apiNamespace, observedPublished } from './publishing/identity.js';
+import { figshareExecution, FigshareRepairRequired } from './publishing/execution.js';
 import { isCurationLocked } from './runtime.js';
 import type {
   FigshareSyncModel,

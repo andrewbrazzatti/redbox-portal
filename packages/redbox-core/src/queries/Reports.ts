@@ -1,9 +1,14 @@
 import { bootstrapFailureDetails } from './bootstrapDiagnostics.js';
 import _ from 'lodash';
-import { defer, from, map } from 'rxjs';
-import type { ILogger } from '@researchdatabox/sails-ng-common';
+import { defer, from, map, type Observable, firstValueFrom } from 'rxjs';
+import {
+  type ILogger,
+  handlebarsCompile,
+  ReportDto,
+  type TemplateCompileInput,
+} from '@researchdatabox/sails-ng-common';
 import type { ReferenceRepositories } from '../persistence/reference/ReferenceRepositories.js';
-import type { Services as Queries } from './NamedQueries.js';
+import type { Services as Queries, NamedQueryConfig } from './NamedQueries.js';
 import { convertToType } from '../utilities/convertToType.js';
 export interface ReportParameters {
   param(name: string): string | undefined | null;
@@ -36,16 +41,13 @@ export interface ReportsInput {
 // with this program; if not, write to the Free Software Foundation, Inc.,
 // 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
-import { type Observable, firstValueFrom } from 'rxjs';
 import type { ListAPIResponse } from '../model/ListAPIResponse.js';
 import { ReportConfig, ReportFilterType, ReportSource, ReportResult } from '../model/config/ReportConfig.js';
 import type { ReportDefinition } from '../config/report.config.js';
-import type { NamedQueryConfig } from './NamedQueries.js';
 import type { ReportModel } from '../model/storage/ReportModel.js';
-import type { SearchService } from '../SearchService.js';
+import type { SearchService } from './SearchService.js';
 
 import type { BrandingModel } from '../model/storage/BrandingModel.js';
-import { handlebarsCompile, ReportDto, type TemplateCompileInput } from '@researchdatabox/sails-ng-common';
 import csv = require('csv-stringify/sync');
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';

@@ -7,7 +7,7 @@ import { ObjectId } from 'mongodb';
 import { setTimeout as delay } from 'node:timers/promises';
 import { BrandingModel } from '../../../src/model/storage/BrandingModel.js';
 import { getReferenceRepositories } from '../../../src/persistence/reference/runtime.js';
-import { formatRecordEntityTag } from '../../../src/RecordEntityTag.js';
+import { formatRecordEntityTag } from '../../../src/records/RecordEntityTag.js';
 import { packed, preparePilot, fixture, login, normalize, target } from './pilotMongoFixture.js';
 
 type Fixture = Awaited<ReturnType<typeof fixture>>;

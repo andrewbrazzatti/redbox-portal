@@ -4,7 +4,7 @@ import {
   brandingThemeEditableTokenMap,
   brandingThemeTokens,
   type BrandingThemeToken,
-} from '../services/BrandingThemeTokens.js';
+} from './BrandingThemeTokens.js';
 import {
   BRANDING_TYPEFACE_SLOTS,
   normalizeTypefaceState,

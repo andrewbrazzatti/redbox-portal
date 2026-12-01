@@ -10,7 +10,7 @@ import type { FastifyPreparation } from '../../../src/http/fastify/preparation.j
 import { FastifyHost } from '../../../src/http/fastify/FastifyHost.js';
 import { prepareNativeParsers } from '../../../src/http/fastify/parsers.js';
 import { installSafeHttpErrors, type SafeHttpObservers } from '../../../src/http/fastify/responses.js';
-import { prepareNativeAuthentication } from '../../../src/http/fastify/authentication.js';
+import { prepareNativeAuthentication } from '../../../src/authentication/http/authentication.js';
 import { createNativePolicies, bindNativeRouteSecurity } from '../../../src/http/fastify/policies.js';
 import { createNativeCsrf } from '../../../src/http/fastify/csrf.js';
 import { composeRoutes, type RouteRegistration } from '../../../src/http/fastify/routes.js';

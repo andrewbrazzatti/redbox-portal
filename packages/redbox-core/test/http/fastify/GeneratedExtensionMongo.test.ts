@@ -16,11 +16,12 @@ import {
   renderPageShell,
   sendPageResponse,
   type PageRenderingInput,
+  bindControllerFactory,
+  type ControllerFactory,
 } from '../../../src/http/index.js';
-import { bindControllerFactory, type ControllerFactory } from '../../../src/http/index.js';
 import { createNativeCsrf } from '../../../src/http/fastify/csrf.js';
 import { HttpFailure } from '../../../src/http/fastify/errorBoundary.js';
-import { referenceReadDeclarations } from '../../../src/http/referenceRoutes.js';
+import { referenceReadDeclarations } from '../../../src/http/routes.js';
 import { referenceProductionFixture } from './referenceProductionFixture.js';
 import { wire } from './mutationDifferentialSupport.js';
 

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { availablePort } from './authenticationFixture.js';
 import { createPortalFastifyHost } from '../../../src/application/portal/host.js';
 import { referenceProductionFixture } from './referenceProductionFixture.js';
-import { referenceReadDeclarations } from '../../../src/http/referenceRoutes.js';
+import { referenceReadDeclarations } from '../../../src/http/routes.js';
 import { settleMutationWork } from './mutationDifferentialSupport.js';
 import { oidcFixture } from './oidcFixture.js';
 import { assertGolden, goldenControls } from './goldenContracts.js';

@@ -1,6 +1,10 @@
 import { createHash } from 'node:crypto';
 import { metrics, type Attributes } from '@opentelemetry/api';
-import { VALIDATION_OPERATION_NAME_PATTERN, type FormComponentDefinitionFrame } from '@researchdatabox/sails-ng-common';
+import {
+  VALIDATION_OPERATION_NAME_PATTERN,
+  type FormComponentDefinitionFrame,
+  type ILogger,
+} from '@researchdatabox/sails-ng-common';
 
 import {
   recordSchema as defaultRecordSchemaConfig,
@@ -72,11 +76,10 @@ import {
   RECORD_SCHEMA_STORAGE_CAPABILITY_METHODS,
   type StorageService,
   type RecordSchemaStorageCapabilityMethod,
-} from '../StorageService.js';
+} from '../storage/StorageService.js';
 import { RECORD_SCHEMA_PROBLEM_CODES } from '../record-contract/codes.js';
-import type { StorageServiceResponse } from '../StorageServiceResponse.js';
+import type { StorageServiceResponse } from '../storage/StorageServiceResponse.js';
 import type { ConfiguredRecordContractFormCandidate, FormRecordAccessContext } from '../forms/Forms.js';
-import type { ILogger } from '@researchdatabox/sails-ng-common';
 import { isInternalRecordSchemaAuthorizationCapability } from './internal-authorization.js';
 
 export const RECORD_SCHEMA_LIFECYCLE_ERROR_CODE = 'record-schema.lifecycle-failed' as const;

@@ -6,7 +6,7 @@ import type {
   CrosswalkRow,
   MappingRow,
   SyncRunRow,
-} from '../vocabulary/VocabularyRepositories.js';
+} from '../../vocabulary/VocabularyRepositories.js';
 // Repository rows admit extension keys; public attributes expose only declared fields.
 type RowFields<T> = { [K in keyof T as string extends K ? never : number extends K ? never : K]: T[K] };
 /** Plain repository data contracts. No runtime model registration or query methods. */

@@ -9,15 +9,18 @@ import { observation } from './securityFixture.js';
 import { stableInventoryBody } from './securityInventoryWire.js';
 import { referenceProductionFixture } from './referenceProductionFixture.js';
 import { withoutSideEffects } from './noSideEffects.js';
-import { referenceReadDeclarations } from '../../../src/http/referenceRoutes.js';
-import { recordQueryReadDeclarations } from '../../../src/http/readRoutes.js';
-import { datastreamReadRoutes } from '../../../src/http/datastreamRoutes.js';
-import { uploadDeclarations } from '../../../src/http/uploadRoutes.js';
-import { identityAdministrationDeclarations } from '../../../src/http/identityRoutes.js';
-import { mutationDeclarations } from '../../../src/http/mutationRoutes.js';
-import { integrationDeclarations } from '../../../src/http/integrationRoutes.js';
-import { progressOperationRoutes } from '../../../src/http/progressRoutes.js';
-import { addDataStreamsRoute, getMetaRoute } from '../../../src/api-routes/groups/records.js';
+import {
+  referenceReadDeclarations,
+  recordQueryReadDeclarations,
+  datastreamReadRoutes,
+  uploadDeclarations,
+  identityAdministrationDeclarations,
+  mutationDeclarations,
+  integrationDeclarations,
+  progressOperationRoutes,
+  addDataStreamsRoute,
+  getMetaRoute,
+} from '../../../src/http/routes.js';
 
 const declarations = [
   ...new Set([

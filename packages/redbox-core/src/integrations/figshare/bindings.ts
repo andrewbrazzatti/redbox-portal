@@ -1,10 +1,10 @@
 import _ from 'lodash';
 import { handlebarsCompile, jsonataCompileAndEvaluate } from '@researchdatabox/sails-ng-common';
 import type { CrosswalkBinding, ValueBinding } from '../../configmodels/FigsharePublishing.js';
-import type { AnyRecord } from '../../services/figshare-v2/types.js';
-import { validateSafeHandlebarsTemplate } from '../../services/integration-v2/bindings.js';
+import type { AnyRecord } from './publishing/types.js';
+import { validateSafeHandlebarsTemplate } from '../operations/bindings.js';
 import type { BindingContext } from './context.js';
-import { toSourceCodeCandidates } from '../../services/figshare-v2/categories.js';
+import { toSourceCodeCandidates } from './publishing/categories.js';
 
 export interface CrosswalkBindingResult {
   values: Array<number | string>;

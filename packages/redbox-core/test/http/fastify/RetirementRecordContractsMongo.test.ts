@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import sinon from 'sinon';
-import { formatRecordEntityTag } from '../../../src/RecordEntityTag.js';
-import { mutationDeclarations } from '../../../src/http/mutationRoutes.js';
-import { recordQueryReadDeclarations } from '../../../src/http/readRoutes.js';
+import { formatRecordEntityTag } from '../../../src/records/RecordEntityTag.js';
+import { mutationDeclarations, recordQueryReadDeclarations } from '../../../src/http/routes.js';
 import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture.js';
 import { normalizeMutation, session, settleMutationWork, wire } from './mutationDifferentialSupport.js';
 import { assertGolden, goldenControls } from './goldenContracts.js';

@@ -1,4 +1,4 @@
-import type { IdentityCollection } from './IdentityRepositories.js';
+import type { IdentityCollection } from '../../identity/IdentityRepositories.js';
 
 export interface IdentityField {
   type: 'string' | 'boolean' | 'json' | 'id';

@@ -4,11 +4,10 @@
     "./config/recordSchema.test.ts",
     "./fixtures/record-contract.fixtures.ts",
     "./loader/record-contract-contributor-loader.test.ts",
-    "./services/RecordSchema*.test.ts",
+    "./recordSchema/RecordSchemaService.test.ts",
     "./unit/build-response-contract.test.ts",
-    "./unit/record-contract-fixtures.test.ts",
-    "./unit/record-contract/**/*.test.ts",
-    "./unit/record-schema-contracts.test.ts",
-    "./unit/storage-service-record-schema-capability.test.ts"
+    "./record-contract/**/*.test.ts",
+    "./recordSchema/record-schema-contracts.test.ts",
+    "./storage/storage-service-record-schema-capability.test.ts"
   ]
 }

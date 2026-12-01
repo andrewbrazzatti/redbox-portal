@@ -1,5 +1,5 @@
 import type { PoliciesConfig, ControllerPolicies } from '../../config/policies.config.js';
-import { pageRoutes } from '../../http/pageRoutes.js';
+import { pageRoutes } from '../../http/routes.js';
 import { pilotPolicyChain } from '../../http/policyConfiguration.js';
 
 /** Transport helpers now live in adapters. These chains preserve authentication and path authorization. */

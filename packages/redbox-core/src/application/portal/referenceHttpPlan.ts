@@ -1,11 +1,16 @@
 import type { PortalApplicationContext } from './application.js';
-import { recordTypeRoutePlugin } from '../../api-routes/groups/recordtypes.js';
+import { recordTypeRoutePlugin } from '../../recordTypes/http/routePlugin.js';
 import { bindControllerFactory } from '../../http/controllers.js';
-import * as controllers from '../../http/controllers/ReferenceControllers.js';
-import type { ConfigurationReadInput } from '../../http/actions/configurationReads.js';
-import type { MetadataReadInput } from '../../http/actions/metadataReads.js';
-import type { RecordTypeReadInput } from '../../http/actions/recordTypeReads.js';
-import type { FormDeliveryInput } from '../../http/actions/formDelivery.js';
+import { bindDashboardReadControllers } from '../../dashboards/http/bindings.js';
+import { bindAppConfigReadControllers } from '../../configuration/http/bindings.js';
+import { translationController, browserTranslationController } from '../../translations/http/readControllers.js';
+import { formManagementController } from '../../forms/http/controllers.js';
+import { workspaceTypesController } from '../../workspaces/http/controllers.js';
+import { bindRecordReferenceController } from '../../records/http/bindings.js';
+import type { ConfigurationReadInput } from '../../configuration/http/readInput.js';
+import type { MetadataReadInput } from '../../records/http/referenceInput.js';
+import type { RecordTypeReadInput } from '../../recordTypes/http/recordTypeReads.js';
+import type { FormDeliveryInput } from '../../forms/http/deliveryActions.js';
 import { ContextVariables } from '../../forms/ContextVariables.js';
 import { Services as Prehydrate } from '../../forms/FormPayloadPrehydrate.js';
 
@@ -98,60 +103,33 @@ export function portalReferenceHttpInputs(portal: PortalApplicationContext) {
 
 export function portalReferenceControllers(portal: PortalApplicationContext, selected: ReadonlySet<string>) {
   const inputs = portalReferenceHttpInputs(portal);
-  const dashboard: controllers.DashboardConfigControllerInput = {
-    get dashboardConfig() {
-      return inputs.metadata.dashboardConfig;
-    },
-  };
-  const appConfig: controllers.AppConfigControllerInput = {
-    get appConfigs() {
-      return inputs.configuration.appConfigs;
-    },
-  };
-  const translation: controllers.TranslationControllerInput = {
-    get translations() {
-      return inputs.configuration.translations;
-    },
-  };
+
   const bindings = [
     bindControllerFactory(recordTypeRoutePlugin.controller, inputs.recordTypes),
-    bindControllerFactory(controllers.appConfigController, appConfig),
-    bindControllerFactory(controllers.appConfigFormController, appConfig),
-    bindControllerFactory(controllers.translationController, translation),
-    bindControllerFactory(controllers.formManagementController, {
+    ...bindAppConfigReadControllers(inputs.configuration),
+    bindControllerFactory(translationController, {
+      get translations() {
+        return inputs.configuration.translations;
+      },
+    }),
+    bindControllerFactory(formManagementController, {
       get forms() {
         return inputs.configuration.forms;
       },
       loadRecord: inputs.configuration.loadRecord,
     }),
-    bindControllerFactory(controllers.workspaceTypesController, {
+    bindControllerFactory(workspaceTypesController, {
       get workspaceTypes() {
         return inputs.metadata.workspaceTypes;
       },
     }),
-    bindControllerFactory(controllers.browserTranslationController, {
+    bindControllerFactory(browserTranslationController, {
       get translations() {
         return inputs.metadata.translations;
       },
     }),
-    bindControllerFactory(controllers.dashboardConfigController, dashboard),
-    bindControllerFactory(controllers.browserDashboardConfigController, dashboard),
-    bindControllerFactory(controllers.recordReferenceController, {
-      get recordTypes() {
-        return inputs.metadata.recordTypes;
-      },
-      get workflowSteps() {
-        return inputs.metadata.workflowSteps;
-      },
-      get dashboardTypes() {
-        return inputs.metadata.dashboardTypes;
-      },
-      get dashboardConfig() {
-        return inputs.metadata.dashboardConfig;
-      },
-      contextVariables: inputs.form.contextVariables,
-      delivery: inputs.form.delivery,
-    }),
+    ...bindDashboardReadControllers(inputs.metadata),
+    bindRecordReferenceController(inputs.metadata, inputs.form),
   ].filter(binding => selected.has(binding.factory.name));
   return { controllers: bindings.map(binding => binding.factory), bindings, recordTypes: inputs.recordTypes };
 }

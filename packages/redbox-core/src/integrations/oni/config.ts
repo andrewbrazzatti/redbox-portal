@@ -6,7 +6,7 @@ import {
 } from '../../configmodels/OniPublishing.js';
 import type { BrandingModel } from '../../model/storage/BrandingModel.js';
 import { RBValidationError } from '../../model/RBValidationError.js';
-import type { OniRecordModel, ResolvedOniPublishingConfigData } from '../../services/oni-v2/types.js';
+import type { OniRecordModel, ResolvedOniPublishingConfigData } from './types.js';
 
 const APP_CONFIG_PRESENT_KEYS_SYMBOL = Symbol.for('redbox.appConfig.presentKeys');
 type BrandConfigRecord = {

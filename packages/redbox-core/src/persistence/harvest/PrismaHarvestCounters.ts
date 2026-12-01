@@ -2,7 +2,7 @@ import { prismaModelRow } from '../prisma/modelRow.js';
 import { MongoParamRef } from '@prisma/orm-mongo/value';
 import { MONGO_OBJECTID_CODEC_ID } from '@prisma/orm-mongo/target/codec-ids';
 import type { CorePrismaClient } from '../prisma/client.js';
-import type { HarvestRepositories, HarvestRunRow } from './HarvestRepositories.js';
+import type { HarvestRepositories, HarvestRunRow } from '../../records/HarvestRepositories.js';
 import {
   MongoAggFieldRef as Ref,
   MongoAggLiteral as Lit,

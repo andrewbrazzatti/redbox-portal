@@ -11,7 +11,7 @@ import * as maintenance from '../../src/persistence/maintenance.js';
 import * as identity from '../../src/persistence/identity/runtime.js';
 import type { IdentityPersistenceInput } from '../../src/persistence/identity/runtime.js';
 
-import { getMetaRoute } from '../../src/api-routes/groups/records.js';
+import { getMetaRoute } from '../../src/http/routes.js';
 
 const require = createRequire(import.meta.url);
 

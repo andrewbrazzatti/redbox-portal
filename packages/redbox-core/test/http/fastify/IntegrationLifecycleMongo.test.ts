@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { request } from 'node:http';
-import { integrationDeclarations } from '../../../src/http/integrationRoutes.js';
+import { integrationDeclarations } from '../../../src/http/routes.js';
 import { persistenceStatus } from '../../../src/persistence/runtime.js';
 import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture.js';
 

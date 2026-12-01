@@ -20,7 +20,7 @@ import {
 } from '../../../src/persistence/reference/runtime.js';
 import { HttpIdentity } from '../../../src/authentication/HttpIdentity.js';
 import { BrandingModel } from '../../../src/model/storage/BrandingModel.js';
-import { referenceReadDeclarations } from '../../../src/http/referenceRoutes.js';
+import { referenceReadDeclarations } from '../../../src/http/routes.js';
 import { persistenceStatus } from '../../../src/persistence/runtime.js';
 import type { PoliciesConfig } from '../../../src/config/policies.config.js';
 import { requestContext } from '../../../src/http/context.js';
@@ -58,7 +58,7 @@ export async function referenceProductionFixture(
     readonly bindings?: import('../../../src/application/portal/application.js').PortalApplicationOptions['bindings'];
     readonly httpBindings?: import('../../../src/application/portal/installation.js').PortalFastifySelection['bindings'];
     readonly actions?: Readonly<
-      Record<string, import('../../../src/http/actions/configuredActions.js').ConfiguredAction>
+      Record<string, import('../../../src/action-execution/http/actions.js').ConfiguredAction>
     >;
   }
 ) {

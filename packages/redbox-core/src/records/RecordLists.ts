@@ -1,10 +1,10 @@
 import _ from 'lodash';
 import type { ILogger } from '@researchdatabox/sails-ng-common';
-import type { RecordsService } from '../RecordsService.js';
-import type { StorageServiceResponse } from '../StorageServiceResponse.js';
+import type { RecordsService } from './RecordsService.js';
+import type { StorageServiceResponse } from '../storage/StorageServiceResponse.js';
 import type { BrandingModel } from '../model/storage/BrandingModel.js';
 import { ListAPIResponse } from '../model/ListAPIResponse.js';
-import { recordRepresentationRevision } from '../RecordHttpConcurrency.js';
+import { recordRepresentationRevision } from './http/RecordHttpConcurrency.js';
 type AnyRecord = Record<string, unknown>;
 
 /** Normalized record-list filters and the actor context selected by the caller. */

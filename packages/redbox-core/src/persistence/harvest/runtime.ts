@@ -1,4 +1,4 @@
-import type { HarvestRepositories } from './HarvestRepositories.js';
+import type { HarvestRepositories } from '../../records/HarvestRepositories.js';
 import { definePersistenceGroup } from '../groupRuntime.js';
 import { prismaDatabase } from '../runtime.js';
 import { postgresqlRepositoryUrl } from '../prisma/postgresqlSelection.js';

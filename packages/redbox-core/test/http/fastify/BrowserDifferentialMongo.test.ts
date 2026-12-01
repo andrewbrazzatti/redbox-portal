@@ -8,15 +8,14 @@ import { mutationWitnessCases } from './mutationWitnessSelection.js';
 import { request } from 'node:http';
 import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { pageRoutes } from '../../../src/http/pageRoutes.js';
-import { coreRouteName } from '../../../src/http/fastify/routes.js';
+import { pageRoutes } from '../../../src/http/routes.js';
+import { coreRouteName, type ApiRouteSource } from '../../../src/http/fastify/routes.js';
 import { getReferenceRepositories } from '../../../src/persistence/reference/runtime.js';
 import { referenceProductionFixture } from './referenceProductionFixture.js';
 
 import { oidcFixture } from './oidcFixture.js';
 import { aafAssertion, availablePort } from './authenticationFixture.js';
 import type { ResolvedPortalInstallation } from '../../../src/application/portal/installation.js';
-import type { ApiRouteSource } from '../../../src/http/fastify/routes.js';
 
 import type { OidcAuthConfig } from '../../../src/authentication/Accounts.js';
 const require = createRequire(import.meta.url);
