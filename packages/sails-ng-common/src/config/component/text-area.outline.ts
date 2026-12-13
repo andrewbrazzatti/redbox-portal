@@ -31,15 +31,15 @@ export const TextAreaComponentName = 'TextAreaComponent' as const;
 export type TextAreaComponentNameType = typeof TextAreaComponentName;
 
 export interface TextAreaFieldComponentConfigFrame extends FieldComponentConfigFrame {
-  rows?: number;
-  cols?: number;
+  rows?: number | string;
+  cols?: number | string;
   placeholder?: string;
 }
 
 export interface TextAreaFieldComponentConfigOutline
   extends TextAreaFieldComponentConfigFrame, FieldComponentConfigOutline {
-  rows: number;
-  cols: number;
+  rows: number | string;
+  cols: number | string;
   placeholder?: string;
 }
 
@@ -58,7 +58,7 @@ export interface TextAreaFieldComponentDefinitionOutline
 
 export const TextAreaModelName = 'TextAreaModel' as const;
 export type TextAreaModelNameType = typeof TextAreaModelName;
-export type TextAreaModelValueType = string;
+export type TextAreaModelValueType = string | number | Array<string | number> | null;
 
 export interface TextAreaFieldModelConfigFrame extends FieldModelConfigFrame<TextAreaModelValueType> {}
 

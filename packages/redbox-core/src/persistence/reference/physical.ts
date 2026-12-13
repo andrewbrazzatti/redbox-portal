@@ -6,7 +6,12 @@ import { normalizePersistenceField } from '../scalars.js';
 import { ObjectId } from 'mongodb';
 import { assertJsonValue } from '../cache/validation.js';
 import { PersistenceError } from '../errors.js';
-import type { DefinitionValues, Definition } from './ReferenceRepositories.js';
+import {
+  formEditorOverride,
+  formEditorOverrideKey,
+  type DefinitionValues,
+  type Definition,
+} from './ReferenceRepositories.js';
 export type ReferenceCollection =
   'themeconfig' | 'form' | 'recordtype' | 'workflowstep' | 'dashboardtype' | 'report' | 'namedquery' | 'workspacetype';
 interface Field {
@@ -363,6 +368,19 @@ export function decodeReference<T extends Definition>(
     } else if (field !== '_id') result[field] = value;
   }
   assertPlainReferenceData(result);
+  if (collection === 'form') {
+    const configuration = result.configuration;
+    if (
+      configuration &&
+      typeof configuration === 'object' &&
+      !Array.isArray(configuration) &&
+      Object.hasOwn(configuration, formEditorOverrideKey)
+    ) {
+      const { [formEditorOverrideKey]: overridden, ...form } = configuration as Record<string, unknown>;
+      result.configuration = form;
+      if (overridden === true) Object.defineProperty(result, formEditorOverride, { value: true });
+    }
+  }
   return result as T;
 }
 export const referenceOperation = <T>(operation: () => Promise<T>): Promise<T> =>

@@ -53,6 +53,7 @@ import {
   DynamicScriptResponse,
   FieldModelDefinitionKind,
   FormComponentDefinitionFrame,
+  FormComponentDefinitionOutline,
   FormComponentDefinitionKind,
   FormConfigFrame,
   FormFieldComponentStatus,
@@ -77,6 +78,9 @@ import {
   LineagePaths,
   queryJSONata,
   ValidatorsSupport,
+  FormConstructionError,
+  isAdvisoryOnlyValidator,
+  SuggestedValidationSummaryComponentName,
   LineagePathsOptional,
   isPrefixLineagePaths,
   isMatchingLineagePaths,
@@ -84,7 +88,7 @@ import {
 } from '@researchdatabox/sails-ng-common';
 import { HttpClient, HttpContext, HttpHeaders } from '@angular/common/http';
 import { APP_BASE_HREF } from '@angular/common';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, type Subscription } from 'rxjs';
 import { VocabTreeService } from './service/vocab-tree.service';
 import { FormLoadConcurrencyState, parseFormLoadConcurrency } from './form-concurrency-state';
 
@@ -136,7 +140,10 @@ export class FormService extends HttpClientService {
   private loadedValidatorDefinitions?: Map<string, FormValidatorDefinition>;
   private dynamicImportFormCompiledItemsPromises = new Map<string, DynamicImportCacheEntry>();
   private formCompiledItems?: Promise<DynamicScriptResponse>;
+  private draftPreviewToken?: string;
   private currentFormMode: FormModesConfig = 'edit';
+  private readonly requiredApplicability = new WeakMap<AbstractControl, (rule: FormValidatorConfig) => boolean>();
+  private readonly advisoryGroupsByDefinition = new WeakMap<FormValidationGroups, string[]>();
   // Suggested validation is read from template getters, so cache by control to avoid rebuilding validators on every change detection pass.
   private suggestedValidatorSummaryCache = new WeakMap<AbstractControl, SuggestedValidatorSummaryCacheEntry>();
 
@@ -303,9 +310,33 @@ export class FormService extends HttpClientService {
     // The lineage paths passed to this method are expected to reflect the real structure.
     const components = await this.resolveFormComponentClasses(componentDefinitions, parentLineagePaths);
 
+    // Nested synthetic forms reuse the root's validation group definition.
+    if (formConfig.validationGroups && parentLineagePaths.formConfig.length === 1) {
+      this.advisoryGroupsByDefinition.set(formConfig.validationGroups, this.advisoryGroups(componentDefinitions));
+    }
     // Instantiate the field classes, note these are optional, i.e. components may not have a form bound value
     this.createFormFieldModelInstances(components, formConfig?.enabledValidationGroups, formConfig?.validationGroups);
     return new FormComponentsMap(components, formConfig, meta, concurrency);
+  }
+
+  private advisoryGroups(definitions: readonly FormComponentDefinitionFrame[]): string[] {
+    const groups = new Set<string>();
+    const visit = (definition: FormComponentDefinitionFrame) => {
+      const config = definition.component?.config as {
+        componentDefinitions?: FormComponentDefinitionFrame[];
+        tabs?: FormComponentDefinitionFrame[];
+        panels?: FormComponentDefinitionFrame[];
+        elementTemplate?: FormComponentDefinitionFrame;
+        enabledValidationGroups?: string[];
+      } | undefined;
+      if (definition.component?.class === SuggestedValidationSummaryComponentName) {
+        for (const group of config?.enabledValidationGroups ?? []) groups.add(group);
+      }
+      (config?.componentDefinitions ?? config?.tabs ?? config?.panels)?.forEach(visit);
+      if (config?.elementTemplate) visit(config.elementTemplate);
+    };
+    definitions.forEach(visit);
+    return [...groups];
   }
 
   /**
@@ -328,6 +359,7 @@ export class FormService extends HttpClientService {
 
       const componentName = componentConfig?.name;
       const isModuleCustom = componentConfig.module === 'custom';
+      if (this.isDraftPreview && isModuleCustom) continue;
 
       let modelClass: typeof FormFieldModel<unknown> | undefined = undefined;
       let componentClass: typeof FormFieldBaseComponent<unknown> | undefined = undefined;
@@ -438,11 +470,12 @@ export class FormService extends HttpClientService {
       // Add the field definition to the list if it has the minimum requirements.
       if (!_isEmpty(fieldDef)) {
         _merge(fieldDef, {
+          viewMode: this.currentFormMode === 'view',
           // TODO: This may need a check for whether the dataModel should include the component name or not.
           //       Maybe use formService.shouldIncludeInFormControlMap?
           lineagePaths: this.buildLineagePaths(parentLineagePaths, {
-            angularComponents: [componentName],
-            dataModel: modelClass ? [componentName] : [],
+            angularComponents: componentName === null ? [] : [componentName],
+            dataModel: modelClass && componentName !== null ? [componentName] : [],
             formConfig: [index],
             layout: [`${componentName}-layout`],
           }),
@@ -463,8 +496,14 @@ export class FormService extends HttpClientService {
     this.loggerService.debug(
       `${this.logName}: create form field model instances from ${components?.length ?? 0} components ${names.join(',')}.`
     );
-    for (let compEntry of components) {
-      this.createFormFieldModelInstance(compEntry, enabledValidationGroups, validationGroups);
+    for (const entry of components) {
+      try {
+        this.createFormFieldModelInstance(entry, enabledValidationGroups, validationGroups);
+      } catch (error) {
+        const pointer = (entry.compConfigJson as FormComponentDefinitionOutline)?.previewDefinition?.pointer;
+        if (typeof pointer === 'string') throw new FormConstructionError(pointer + '/model', error);
+        throw error;
+      }
     }
   }
 
@@ -568,6 +607,18 @@ export class FormService extends HttpClientService {
     return compMap;
   }
 
+  /** Compute the record metadata sent by Save and displayed in the form debugger. */
+  public recordFormPayload(form: AbstractControl | undefined, groupMap: Record<string, FormFieldCompMapEntry> = {}) {
+    const formValue = structuredClone((form?.value ?? {}) as Record<string, unknown>);
+    for (const [name, compEntry] of Object.entries(groupMap)) {
+      const includeByConfig = this.shouldIncludeInFormControlMap(compEntry);
+      if (!includeByConfig) {
+        delete formValue[name];
+      }
+    }
+    return formValue;
+  }
+
   public shouldIncludeInFormControlMap(compEntry: FormFieldCompMapEntry | null | undefined): boolean {
     if (!compEntry) {
       return false;
@@ -628,7 +679,7 @@ export class FormService extends HttpClientService {
       return result;
     }
 
-    if (enabledValidationGroups.length === 0) {
+    if (this.currentFormMode === 'view' || enabledValidationGroups.length === 0) {
       return result;
     }
 
@@ -651,7 +702,7 @@ export class FormService extends HttpClientService {
     if (shouldGetValidationErrors) {
       const errors = await this.getCachedSuggestedValidatorComponentErrors(
         formControl,
-        this.prepareValidatorConfigs(validators, mapEntry),
+        this.prepareValidatorConfigs(validators, mapEntry).filter(rule => this.requiredApplies(formControl, rule)),
         enabledValidationGroups,
         validationGroups
       );
@@ -748,7 +799,7 @@ export class FormService extends HttpClientService {
    * @param control
    */
   public getFormValidatorComponentErrors(control: AbstractControl | null | undefined): FormValidatorComponentErrors[] {
-    return this.validatorsSupport.getFormValidatorComponentErrors(control?.errors ?? {});
+    return this.currentFormMode === 'view' ? [] : this.validatorsSupport.getFormValidatorComponentErrors(control?.errors ?? {});
   }
 
   /**
@@ -828,6 +879,25 @@ export class FormService extends HttpClientService {
    *    By default, it also updates the value and validity of its ancestors.
    * @param mapEntry The component map entry related to the form control.
    */
+  public async bindRequiredConditions(
+    form: AbstractControl, entries: FormFieldCompMapEntry[], groups: () => string[],
+    availableGroups: FormValidationGroups, changed: () => void
+  ): Promise<Subscription | undefined> {
+    const usesCondition = (entry: FormFieldCompMapEntry): boolean =>
+      !!entry.model?.validators.some(rule => rule.class === 'required' && Object.hasOwn(rule, 'requiredWhen')) ||
+      (entry.compConfigJson.component?.class !== 'RepeatableComponent' &&
+        !!entry.component?.formFieldCompMapEntries.some(usesCondition));
+    if (this.currentFormMode === 'view' || !entries.some(usesCondition)) return;
+    const { bindRequiredConditions } = await import('./required-condition-binding');
+    return bindRequiredConditions(form, entries, this.requiredApplicability, target => {
+      this.setValidators(target.model?.formControl, target.model?.validators, groups(), availableGroups, { emitEvent: false }, target);
+    }, changed);
+  }
+
+  private requiredApplies(control: AbstractControl, rule: FormValidatorConfig): boolean {
+    return this.requiredApplicability.get(control)?.(rule) ?? true;
+  }
+
   public setValidators(
     formControl?: AbstractControl | null,
     validators?: FormValidatorConfig[] | null,
@@ -855,11 +925,13 @@ export class FormService extends HttpClientService {
     validators = this.prepareValidatorConfigs(validators, mapEntry);
 
     // Filter the validator configs to the enabled ones.
-    const enabledValidators = this.validatorsSupport.enabledValidators(
+    const advisoryGroups = this.advisoryGroupsByDefinition.get(availableGroups) ?? [];
+    const enabledValidators = this.currentFormMode === 'view' ? [] : this.validatorsSupport.enabledValidators(
       availableGroups,
       enabledValidationGroups,
       validators
-    );
+    ).filter(rule => !isAdvisoryOnlyValidator(availableGroups, rule, advisoryGroups) && this.requiredApplies(formControl, rule));
+    mapEntry?.model?.blockingValidators.set(enabledValidators);
     const validatorFns = this.getValidatorInstances(enabledValidators);
 
     // For debugging:
@@ -931,11 +1003,13 @@ export class FormService extends HttpClientService {
     const ts = new Date().getTime().toString();
 
     const remainingPaths = oid ? `auto/${oid}` : `${recordType}`;
-    const url = new URL(remainingPaths, `${this.brandingAndPortalUrl}/record/form/`);
-    url.searchParams.set('ts', ts);
-    url.searchParams.set('edit', editable?.toString() ?? 'false');
-    if (formName) {
-      url.searchParams.set('formName', formName?.toString());
+    const url = this.draftPreviewToken
+      ? new URL(`${this.brandingAndPortalUrl}/admin/form-config/draft-preview/${this.draftPreviewToken}/config`)
+      : new URL(remainingPaths, `${this.brandingAndPortalUrl}/record/form/`);
+    if (!this.draftPreviewToken) {
+      url.searchParams.set('ts', ts);
+      url.searchParams.set('edit', editable?.toString() ?? 'false');
+      if (formName) url.searchParams.set('formName', formName.toString());
     }
 
     type rawRespType = { data: FormConfigFrame; meta: Record<string, unknown>; prehydrate?: FormPrehydratePayload };
@@ -967,6 +1041,13 @@ export class FormService extends HttpClientService {
    * @param recordType The recordtype.
    */
   public async getModelData(oid?: string, recordType?: string): Promise<Record<string, unknown>> {
+    if (this.draftPreviewToken) {
+      const result = await firstValueFrom(this.http.get<{ data: Record<string, unknown> }>(
+        `${this.brandingAndPortalUrl}/admin/form-config/draft-preview/${this.draftPreviewToken}/sample`,
+        { headers: { 'X-ReDBox-Api-Version': '2.0' } }
+      ));
+      return result.data;
+    }
     if (!oid && !recordType) {
       throw new Error('Must provide oid or recordType.');
     }
@@ -996,6 +1077,11 @@ export class FormService extends HttpClientService {
     oid?: string,
     formMode?: FormModesConfig
   ): Promise<DynamicScriptResponse> {
+    if (this.draftPreviewToken) {
+      return this.utilityService.getDynamicImport(this.brandingAndPortalUrl, [
+        'admin', 'form-config', 'draft-preview', this.draftPreviewToken, 'compiled',
+      ]);
+    }
     const normalizedRecordType = String(recordType ?? '').trim() || (oid ? 'auto' : '');
     const cacheKey = JSON.stringify([normalizedRecordType, oid ?? '', formMode ?? '']);
     const cachedPromise = this.getDynamicImportFormCompiledItemsPromise(cacheKey);
@@ -1013,6 +1099,14 @@ export class FormService extends HttpClientService {
     });
     this.setDynamicImportFormCompiledItemsPromise(cacheKey, promise);
     return await promise;
+  }
+
+  public get isDraftPreview(): boolean {
+    return !!this.draftPreviewToken;
+  }
+
+  public setDraftPreviewToken(token: string): void {
+    this.draftPreviewToken = token;
   }
 
   /**
@@ -1083,7 +1177,7 @@ export class FormService extends HttpClientService {
     }
     const jsonPointer = item.lineagePaths?.angularComponentsJsonPointer;
     let property: JSONataClientQuerySourceProperty = {
-      name: item.compConfigJson?.name,
+      name: item.compConfigJson?.name ?? '',
       lineagePaths: item.lineagePaths,
       jsonPointer: jsonPointer,
     };

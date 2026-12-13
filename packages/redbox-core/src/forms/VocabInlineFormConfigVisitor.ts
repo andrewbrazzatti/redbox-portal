@@ -11,6 +11,7 @@ import {
   type DropdownOption,
   type FormConfigOutline,
   FormConfigVisitor,
+  hasAvailableOption, hasAvailableTreeOption, checkboxTreeStoredCode,
   type FormComponentDefinitionOutline,
   type HistoricalVocabMode,
   type GroupFieldComponentDefinitionOutline,
@@ -51,12 +52,14 @@ type ComponentConfigWithInlineVocab = {
 
 type ResolveVocabsOptions = {
   includeHistoricalValues?: boolean;
+  resolveReferences?: 'flat' | 'all';
 };
 
 export class VocabInlineFormConfigVisitor extends FormConfigVisitor {
   protected override logName = 'VocabInlineFormConfigVisitor';
   private branding = '';
   private includeHistoricalValues = false;
+  private resolveReferences?: ResolveVocabsOptions['resolveReferences'];
   private pendingResolutions: Promise<void>[] = [];
 
   constructor(
@@ -78,6 +81,7 @@ export class VocabInlineFormConfigVisitor extends FormConfigVisitor {
 
     this.branding = branding;
     this.includeHistoricalValues = options?.includeHistoricalValues === true;
+    this.resolveReferences = options?.resolveReferences;
     this.pendingResolutions = [];
     await form.accept(this);
     await Promise.all(this.pendingResolutions);
@@ -186,7 +190,8 @@ export class VocabInlineFormConfigVisitor extends FormConfigVisitor {
     componentConfig: ComponentConfigWithInlineVocab | undefined,
     treeMode: boolean
   ): Promise<void> {
-    if (!componentConfig?.inlineVocab || !componentConfig.vocabRef) {
+    const resolveReference = this.resolveReferences === 'all' || (this.resolveReferences === 'flat' && !treeMode);
+    if (!componentConfig?.vocabRef || (!componentConfig.inlineVocab && !resolveReference)) {
       return;
     }
 
@@ -200,6 +205,7 @@ export class VocabInlineFormConfigVisitor extends FormConfigVisitor {
   ): Promise<void> {
     try {
       const entries = await this.fetchAllEntries(this.branding, String(componentConfig.vocabRef ?? ''));
+      if (!entries) return;
       const filteredEntries = await this.filterHistoricalEntries(entries, definition, componentConfig, treeMode);
       if (treeMode) {
         componentConfig.treeData = this.buildTreeData(filteredEntries, componentConfig);
@@ -218,7 +224,39 @@ export class VocabInlineFormConfigVisitor extends FormConfigVisitor {
     }
   }
 
-  private async fetchAllEntries(branding: string, vocabRef: string): Promise<VocabularyEntryAttributes[]> {
+  async choiceAvailability(brand: string, reference: string, configs: readonly {
+    tree: boolean; leafOnly: boolean; maxDepth: number;
+  }[]): Promise<Array<boolean | undefined>> {
+    const entries = (await this.fetchAllEntries(brand, reference, false, true))?.filter(entry => !this.isHistorical(entry));
+    const tree = entries && configs.some(config => config.tree) ? this.buildTreeData(entries, {}) : [];
+    return configs.map(config => entries === undefined ? undefined : config.tree
+      ? hasAvailableTreeOption(tree, config.leafOnly, config.maxDepth)
+      : hasAvailableOption(entries));
+  }
+
+  async ruleChoiceAvailability(brand: string, reference: string, checks: readonly {
+    code: string; tree: boolean; leafOnly: boolean; maxDepth: number;
+  }[]): Promise<Array<{ available: boolean; label?: string } | undefined>> {
+    const entries = await this.fetchAllEntries(brand, reference, true, true);
+    const active = entries?.filter(entry => !this.isHistorical(entry));
+    const tree = active && checks.some(check => check.tree) ? this.buildTreeData(active, {}) : [];
+    return checks.map(({ code, tree: useTree, leafOnly, maxDepth }) => {
+      if (!active) return undefined;
+      const contains = (nodes: CheckboxTreeNode[], depth: number): boolean => nodes.some(node =>
+        (!node.disabled && (!leafOnly || !node.children?.length) && checkboxTreeStoredCode(node) === code) ||
+        ((!maxDepth || depth < maxDepth) && contains(node.children ?? [], depth + 1)));
+      const available = useTree ? contains(tree, 1) : active.some(entry => entry.value === code);
+      const label = entries?.find(entry => entry.value === code)?.label;
+      return { available, label: label == null ? undefined : String(label) };
+    });
+  }
+
+  private async fetchAllEntries(
+    branding: string,
+    vocabRef: string,
+    includeHistoricalValues = this.includeHistoricalValues,
+    allowMissing = this.resolveReferences !== undefined
+  ): Promise<VocabularyEntryAttributes[] | undefined> {
     const allEntries: VocabularyEntryAttributes[] = [];
     const limit = 1000;
     let offset = 0;
@@ -228,9 +266,10 @@ export class VocabInlineFormConfigVisitor extends FormConfigVisitor {
       const response = await this.input.getEntries(branding, vocabRef, {
         limit,
         offset,
-        includeHistoricalValues: this.includeHistoricalValues,
+        includeHistoricalValues,
       });
       if (!response) {
+        if (allowMissing) return undefined;
         throw new Error(`Inline vocabulary '${vocabRef}' was not found for branding '${branding}'`);
       }
       const pageEntries = response.entries ?? [];

@@ -127,9 +127,9 @@ class RepeatableFormArray extends FormArray<AbstractControl<unknown>> implements
         <button
           type="button"
           class="rb-form-repeatable__add btn btn-success"
-          (click)="appendNewElement()"
+          (click)="addItem()"
           [attr.aria-label]="'add-button-label' | i18next"
-          [disabled]="isDisabled"
+          [disabled]="isDisabled || hasReadonlyLock"
         >
           <span class="fa fa-plus-circle" aria-hidden="true"></span>
           <span>{{ 'add-button-label' | i18next }}</span>
@@ -550,6 +550,10 @@ export class RepeatableComponent extends FormFieldBaseComponent<Array<unknown>> 
     return elementTemplateModelConfig?.newEntryValue ?? elementTemplateModelConfig?.value;
   }
 
+  protected addItem(): void {
+    if (!this.hasReadonlyLock) void this.appendNewElement();
+  }
+
   public async appendNewElement(
     value?: any,
     markFormDirty: boolean = true,
@@ -659,6 +663,8 @@ export class RepeatableComponent extends FormFieldBaseComponent<Array<unknown>> 
   }
 
   protected rebuildLineagePaths(options?: RepeatableSetValueOptions) {
+    const label = this.formFieldCompMapEntry?.compConfigJson.layout?.config?.label || this.label;
+    const translatedLabel = label && this.formService.translate(label);
     for (let index = 0; index < this.compDefMapEntries.length; index++) {
       const indexStr = index.toString();
       const lineagePath = this.formService.buildLineagePaths(this.formFieldCompMapEntry?.lineagePaths, {
@@ -670,6 +676,7 @@ export class RepeatableComponent extends FormFieldBaseComponent<Array<unknown>> 
       const entry = this.compDefMapEntries[index].defEntry;
       const previous = entry.lineagePaths;
       entry.lineagePaths = lineagePath;
+      if (translatedLabel) entry.repeatableItemLabel = translatedLabel + ' ' + (index + 1);
       if (previous) this.rebaseDescendantLineage(entry.component?.formFieldCompMapEntries ?? [], previous, lineagePath);
     }
     this.publishDefinitionChange(options);
@@ -713,12 +720,15 @@ export class RepeatableComponent extends FormFieldBaseComponent<Array<unknown>> 
     options?: RepeatableSetValueOptions
   ): RepeatableElementEntry {
     const localUniqueId = RepeatableFieldComponentConfig.getLocalUID();
+    const compConfigJson = _cloneDeep(templateEntry.compConfigJson);
 
     const elemEntry: FormFieldCompMapEntry = {
       modelClass: templateEntry.modelClass,
       layoutClass: templateEntry.layoutClass,
       componentClass: templateEntry.componentClass,
-      compConfigJson: _cloneDeep(templateEntry.compConfigJson),
+      compConfigJson,
+      expressions: compConfigJson?.expressions,
+      viewMode: templateEntry.viewMode,
     };
 
     // The component and layout names are set from the repeatable component name or a default name,
@@ -793,6 +803,7 @@ export class RepeatableComponent extends FormFieldBaseComponent<Array<unknown>> 
     applyModelChange: ModelChange = change => change()
   ) {
     const elemFieldEntry = elemEntry.defEntry;
+    this.inheritReadonly([elemFieldEntry]);
     // Pushing early so rebuilding the lineage paths will be accurate
     this.compDefMapEntries.push(elemEntry);
     this.updateCanRemoveFlags();
@@ -811,7 +822,9 @@ export class RepeatableComponent extends FormFieldBaseComponent<Array<unknown>> 
       elemEntry.wrapperRef = wrapperRef;
       return wrapperRef;
     }
-    layoutInstance.removeFn = this.removeElementFn(elemEntry);
+    layoutInstance.removeFn = () => {
+      if (!this.hasReadonlyLock) this.removeElementFn(elemEntry)();
+    };
     layoutInstance.moveUpFn = this.moveElementFn(elemEntry, -1);
     layoutInstance.moveDownFn = this.moveElementFn(elemEntry, 1);
     layoutInstance.canRemove = this.shouldKeepAtLeastOneRow()
@@ -874,7 +887,7 @@ export class RepeatableComponent extends FormFieldBaseComponent<Array<unknown>> 
   public moveElementFn(elemEntry: RepeatableElementEntry, delta: -1 | 1, options?: RepeatableSetValueOptions) {
     const that = this;
     return function () {
-      if (!that.canSort || that.isDisabled) {
+      if (!that.canSort || that.isDisabled || that.hasReadonlyLock) {
         return;
       }
       const fromIndex = that.compDefMapEntries.findIndex(entry => entry.localUniqueId === elemEntry.localUniqueId);
@@ -1039,7 +1052,7 @@ export interface RepeatableElementEntry {
                 (click)="clickedMoveUp()"
                 [attr.aria-label]="'move-up-button-label' | i18next"
                 [attr.title]="'move-up-button-label' | i18next"
-                [disabled]="isDisabled || !canMoveUp"
+                [disabled]="isDisabled || hasReadonlyLock || !canMoveUp"
               >
                 <span class="fa fa-arrow-up" aria-hidden="true"></span>
               </button>
@@ -1049,7 +1062,7 @@ export interface RepeatableElementEntry {
                 (click)="clickedMoveDown()"
                 [attr.aria-label]="'move-down-button-label' | i18next"
                 [attr.title]="'move-down-button-label' | i18next"
-                [disabled]="isDisabled || !canMoveDown"
+                [disabled]="isDisabled || hasReadonlyLock || !canMoveDown"
               >
                 <span class="fa fa-arrow-down" aria-hidden="true"></span>
               </button>
@@ -1062,7 +1075,7 @@ export interface RepeatableElementEntry {
               (click)="clickedRemove()"
               [attr.aria-label]="'remove-button-label' | i18next"
               [attr.title]="'remove-button-label' | i18next"
-              [disabled]="isDisabled"
+              [disabled]="isDisabled || hasReadonlyLock"
             >
               <span class="fa fa-minus-circle" aria-hidden="true"></span>
             </button>
@@ -1076,6 +1089,7 @@ export interface RepeatableElementEntry {
         <redbox-field-error-summary
           [errors]="componentValidationList"
           [fieldName]="componentName"
+          [errorId]="layoutErrorId"
         ></redbox-field-error-summary>
       }
     </ng-template>

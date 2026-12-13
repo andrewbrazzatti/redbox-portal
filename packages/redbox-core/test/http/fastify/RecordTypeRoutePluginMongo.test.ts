@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
+import { browserFormConfigRoutes, formConfigApiRoutes } from '../../../src/api-routes/groups/form-config.js';
 import { isRecord } from '../../../src/api-routes/helpers.js';
 import { coreRouteName } from '../../../src/http/fastify/routes.js';
 import { referenceReadDeclarations } from '../../../src/http/referenceRoutes.js';
@@ -13,6 +14,9 @@ import { sourcePath } from '../../support/source-paths.js';
 import { referenceProductionFixture, referenceOrigin } from './referenceProductionFixture.js';
 
 const csrfResponse = z.object({ _csrf: z.string() });
+const formConfigRouteNames = new Set(
+  [...formConfigApiRoutes, ...browserFormConfigRoutes].map(route => coreRouteName(route.method, route.path))
+);
 
 function wire(url: string, method: string, headers: Record<string, string>, body = '') {
   return new Promise<{ status: number; headers: IncomingHttpHeaders; body: string }>((resolve, reject) => {
@@ -133,13 +137,16 @@ exports.registerRedboxExtension = () => ({ ...register(), routes: [route] });
       await observeRequest('session-with-csrf', invalid, 'GET', { ...cookie, 'X-CSRF-Token': csrf });
       await observeRequest('session-brand-first', invalid.replace('/default/', '/missing/'), 'GET', cookie);
     }
-    const bindings = fixture.portal.installation.routePlan.bindings.map(binding => ({
-      name: binding.route.declaration.name,
-      method: binding.method,
-      url: binding.path.url,
-      kind: binding.kind,
-    }));
-    const registered = fixture.host.registeredRoutes();
+    // The golden records the order of the historical reference routes within the live host.
+    const bindings = fixture.portal.installation.routePlan.bindings
+      .filter(binding => !formConfigRouteNames.has(binding.route.declaration.name))
+      .map(binding => ({
+        name: binding.route.declaration.name,
+        method: binding.method,
+        url: binding.path.url,
+        kind: binding.kind,
+      }));
+    const registered = fixture.host.registeredRoutes().filter(route => !formConfigRouteNames.has(route.name));
     return { responses, bindings, registered };
   } finally {
     await fixture.close();

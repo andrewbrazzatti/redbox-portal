@@ -1,4 +1,5 @@
-import { Component, inject, DestroyRef, Input, ChangeDetectionStrategy, signal } from '@angular/core';
+import { afterRenderEffect, Component, ElementRef, inject, DestroyRef, Input, ChangeDetectionStrategy, signal, viewChild } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import { Subscription } from 'rxjs';
 import {
   FormFieldBaseComponent,
@@ -9,7 +10,9 @@ import { FormComponent } from '../form.component';
 import {
   ContentComponentName,
   ContentFieldComponentConfig,
+  FormComponentDefinitionOutline,
   FormFieldComponentStatus,
+  formVisibilityBinding,
   guessType,
   handlebarsTemplate,
 } from '@researchdatabox/sails-ng-common';
@@ -41,7 +44,7 @@ import {
   template: `
     @if (isVisible) {
       <ng-container *ngTemplateOutlet="getTemplateRef('before')" />
-      <span
+      <span #renderedContent
         class="rb-form-content"
         [class.rb-form-rich-text-content]="isRichTextContent"
         [attr.aria-busy]="isContentLoading()"
@@ -56,11 +59,27 @@ import {
 export class ContentComponent extends FormFieldBaseComponent<string> {
   protected override logName: string = ContentComponentName;
   private readonly contentValue = signal('');
+  private readonly renderedContent = viewChild<ElementRef<HTMLElement>>('renderedContent');
+  private readonly document = inject(DOCUMENT);
   public get content(): string {
     return this.contentValue();
   }
   public set content(value: string) {
-    this.contentValue.set(value);
+    if (!/<h[1-6]\b/i.test(value)) {
+      this.contentValue.set(value);
+      return;
+    }
+    const html = this.document.createElement('template');
+    html.innerHTML = value;
+    let removed = false;
+    for (const heading of html.content.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+      if (heading.textContent?.trim() || heading.getAttribute('aria-label')?.trim() ||
+          heading.getAttribute('aria-labelledby')?.trim() ||
+          [...heading.querySelectorAll('img[alt]')].some(image => image.getAttribute('alt')?.trim())) continue;
+      heading.remove();
+      removed = true;
+    }
+    this.contentValue.set(removed ? html.innerHTML : value);
   }
   public isRichTextContent = false;
   public readonly isContentLoading = signal(false);
@@ -79,6 +98,38 @@ export class ContentComponent extends FormFieldBaseComponent<string> {
 
   protected get getFormComponent(): FormComponent {
     return this.formComponent;
+  }
+
+  constructor() {
+    super();
+    afterRenderEffect(() => {
+      const content = this.renderedContent()?.nativeElement;
+      const definition = this.formFieldCompMapEntry?.compConfigJson as FormComponentDefinitionOutline | undefined;
+      const original = definition?.previewDefinition?.componentClass;
+      if (!content || !definition || !original || !this.getFormComponent.previewMode || this.getFormComponent.editMode()) return;
+      // The compiled form has already been filtered to View and can omit its mode constraints.
+      if (original === ContentComponentName &&
+          !formVisibilityBinding({ ...definition, constraints: { allowModes: ['view'] } }, [])) return;
+
+      this.contentValue(); // Recheck focusability whenever the rendered answer changes.
+      const selector = '[class*="rb-preview-definition-"]';
+      const values = [...content.querySelectorAll<HTMLElement>(selector)].filter(value => !value.querySelector(selector));
+      const heading = content.querySelector<HTMLElement>(':scope > :is(h1, h2, h3, h4, h5, h6):only-child');
+      if ((values.length || heading) && content.hasAttribute('data-preview-read-only-value')) {
+        content.removeAttribute('data-preview-read-only-value');
+        content.removeAttribute('tabindex');
+      }
+      for (const value of values.length ? values : [heading ?? content]) {
+        if (value.hasAttribute('tabindex') && !value.hasAttribute('data-preview-read-only-value')) continue;
+        const hasValue = !!value.textContent?.trim() || !!value.querySelector('img[alt]:not([alt=""])');
+        const hasControl = !!value.querySelector(
+          'a[href], button:enabled, input:not([type=hidden]):enabled, select:enabled, textarea:enabled, summary, [tabindex="0"]'
+        );
+        value.toggleAttribute('data-preview-read-only-value', hasValue && !hasControl);
+        if (hasValue && !hasControl) value.tabIndex = 0;
+        else value.removeAttribute('tabindex');
+      }
+    });
   }
 
   protected override async initData(): Promise<void> {
@@ -107,6 +158,10 @@ export class ContentComponent extends FormFieldBaseComponent<string> {
         'config',
         'template',
       ];
+      const source = (this.formFieldCompMapEntry?.compConfigJson as FormComponentDefinitionOutline | undefined)?.previewDefinition;
+      const reportFailure = () => {
+        if (source) this.getFormComponent.reportPreviewFailure(source.templatePointer ?? source.pointer, true);
+      };
       this.content = '';
       this.isContentLoading.set(true);
       try {
@@ -134,11 +189,18 @@ export class ContentComponent extends FormFieldBaseComponent<string> {
           }
 
           // Build the variables available to the template.
-          renderTemplate(form.getRawValue?.() ?? form.value ?? {});
+          const update = () => {
+            try {
+              renderTemplate(form.getRawValue?.() ?? form.value ?? {});
+            } catch (error) {
+              reportFailure();
+              this.loggerService.error(`${this.logName}: Error updating content component '${name}'`, error);
+              this.status.set(FormFieldComponentStatus.ERROR);
+            }
+          };
+          update();
           this.formValueChangesSub?.unsubscribe();
-          this.formValueChangesSub = form.valueChanges.subscribe(() =>
-            renderTemplate(form.getRawValue?.() ?? form.value ?? {})
-          );
+          this.formValueChangesSub = form.valueChanges.subscribe(update);
         };
 
         bindRenderToForm();
@@ -147,6 +209,7 @@ export class ContentComponent extends FormFieldBaseComponent<string> {
         );
       } catch (error) {
         if (version !== this.renderVersion || this.contentDestroyRef.destroyed) return;
+        reportFailure();
         this.loggerService.error(
           `${this.logName}: Error loading content component '${name}' at ${JSON.stringify(templateLineagePath)}`,
           error
@@ -194,7 +257,7 @@ export class ContentComponent extends FormFieldBaseComponent<string> {
 
   private translate(value: string): string {
     const translated = this.translationService.t(value);
-    return translated === undefined || translated === null || translated === '' ? value : translated.toString();
+    return translated === undefined || translated === null ? value : translated.toString();
   }
 
   private escapeHtml(value: string): string {

@@ -20,6 +20,12 @@ export function formValidatorLengthOrSize(value: null | string | unknown[] | Set
   return null;
 }
 
+export class ValidatorSettingError extends Error {
+  constructor(readonly key: string, message: string) {
+    super(message);
+  }
+}
+
 export function formValidatorGetDefinitionItem(
   config: FormValidatorCreateConfig | null | undefined,
   key: string,
@@ -27,7 +33,7 @@ export function formValidatorGetDefinitionItem(
 ): unknown {
   const value = lodash.get(config ?? {}, key, defaultValue);
   if (value === undefined) {
-    throw new Error(`Must define '${key}' in validator config.`);
+    throw new ValidatorSettingError(key, `Must define '${key}' in validator config.`);
   }
   return value;
 }
@@ -50,7 +56,7 @@ export function formValidatorGetDefinitionNumber(
   const valueString = value?.toString() ?? '';
   const valueNumber = parseFloat(valueString);
   if (!Number.isFinite(valueNumber)) {
-    throw new Error(`Invalid numeric value '${value}' for key '${key}' in validator config.`);
+    throw new ValidatorSettingError(key, `Invalid numeric value '${value}' for key '${key}' in validator config.`);
   }
   return valueNumber;
 }
@@ -73,7 +79,11 @@ export function formValidatorGetDefinitionRegexp(
   if (value instanceof RegExp) {
     return value;
   }
-  return new RegExp(value?.toString() ?? '');
+  try {
+    return new RegExp(value?.toString() ?? '');
+  } catch (error) {
+    throw new ValidatorSettingError(key, error instanceof Error ? error.message : 'Invalid regular expression.');
+  }
 }
 
 export function formValidatorGetDefinitionArray(
@@ -85,7 +95,7 @@ export function formValidatorGetDefinitionArray(
   if (Array.isArray(value)) {
     return value;
   }
-  throw new Error(`Invalid array value '${value}' for key '${key}' in validator config.`);
+  throw new ValidatorSettingError(key, `Invalid array value '${value}' for key '${key}' in validator config.`);
 }
 
 export function formValidatorGetDefinitionObject(
@@ -97,7 +107,7 @@ export function formValidatorGetDefinitionObject(
   if (guessType(value) === 'object') {
     return value as Record<string, unknown>;
   }
-  throw new Error(`Invalid object value '${value}' for key '${key}' in validator config.`);
+  throw new ValidatorSettingError(key, `Invalid object value '${value}' for key '${key}' in validator config.`);
 }
 
 export function formValidatorBuildError(

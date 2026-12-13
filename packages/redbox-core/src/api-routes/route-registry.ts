@@ -1,3 +1,4 @@
+import { formConfigApiRoutes } from './groups/form-config.js';
 import { buildApiBlueprint } from './apib.js';
 import { buildOpenApiDocument } from './openapi.js';
 import { getRedboxRoleExtension, type AuthRuleLike, ensureUniqueApiRoutes, toRouteMap } from './helpers.js';
@@ -45,6 +46,7 @@ const coreApiRouteGroups = [
   appConfigApiRoutes,
   brandingApiRoutes,
   dashboardConfigApiRoutes,
+  formConfigApiRoutes,
   translationApiRoutes,
   reportsApiRoutes,
   integrationAuditApiRoutes,

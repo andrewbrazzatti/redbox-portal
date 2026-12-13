@@ -1,4 +1,5 @@
 import * as crypto from 'node:crypto';
+import { isFormPreviewPage } from '../http/formPreviewContext.js';
 export interface CspConfig {
   enabled?: boolean;
   reportOnly?: boolean;
@@ -61,8 +62,9 @@ export function pageCsp(input: {
   };
 
   // Merge settings: shallow for top-level, replace arrays for directives keys if provided
-  const enabled = cfg.enabled != null ? !!cfg.enabled : defaults.enabled;
-  const reportOnly = cfg.reportOnly != null ? !!cfg.reportOnly : defaults.reportOnly;
+  const preview = isFormPreviewPage(input.pathname);
+  const enabled = preview || ( cfg.enabled != null ? !!cfg.enabled : defaults.enabled);
+  const reportOnly = !preview && (cfg.reportOnly != null ? !!cfg.reportOnly : defaults.reportOnly);
   let addNonceTo = Array.isArray(cfg.addNonceTo) ? cfg.addNonceTo : defaults.addNonceTo;
   // Browsers upgrade every HTTP request when this directive is present.
   // That makes an HTTP appUrl unusable during LAN development, so retain
@@ -73,6 +75,18 @@ export function pageCsp(input: {
       ? configuredExtras.filter(directive => directive.trim().toLowerCase() !== 'upgrade-insecure-requests')
       : configuredExtras;
   const directives: Record<string, string[] | undefined> = Object.assign({}, defaults.directives, cfg.directives || {});
+
+  if (preview) {
+    directives['frame-ancestors'] = ["'self'"];
+    directives['form-action'] = ["'none'"];
+    directives['frame-src'] = ["'none'"];
+    directives['script-src'] = ["'self'"];
+    directives['connect-src'] = ["'self'"];
+    directives['img-src'] = ["'self'", 'data:'];
+    directives['media-src'] = ["'none'"];
+    directives['object-src'] = ["'none'"];
+    addNonceTo = ['script-src', 'style-src'];
+  }
 
   if (/\/admin\/api-docs(?:\/|$)/.test(input.pathname)) {
     addNonceTo = [];
@@ -100,7 +114,7 @@ export function pageCsp(input: {
 
   // Allow-list the branding's configured web analytics provider (if enabled).
   const analytics = input.analytics;
-  if (analytics?.enabled === true && /^[A-Za-z0-9\-_]+$/.test(String(analytics.trackingId ?? '').trim())) {
+  if (!preview && analytics?.enabled === true && /^[A-Za-z0-9\-_]+$/.test(String(analytics.trackingId ?? '').trim())) {
     const sources = WEB_ANALYTICS_CSP_SOURCES[analytics.provider ?? ''];
     for (const [name, values] of Object.entries(sources ?? {}))
       directives[name] = [...new Set([...(directives[name] ?? []), ...(values ?? [])])];

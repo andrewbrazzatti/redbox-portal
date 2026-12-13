@@ -8,7 +8,33 @@ import {
   FormValidatorFns,
   FormValidatorTargetFieldConfig,
 } from './form.model.js';
+import { formValidatorGetDefinitionObject, ValidatorSettingError } from './helpers.js';
 import { isTypeFormValidatorDefinition } from '../config/form-types.model.js';
+
+/** A rule with membership exclusively in suggestion groups does not block a save. */
+export function isAdvisoryOnlyValidator(
+  availableGroups: FormValidationGroups,
+  validator: Pick<FormValidatorConfig, 'groups'>,
+  advisoryGroups: readonly string[]
+): boolean {
+  if (!advisoryGroups.length) return false;
+  const { include = [], exclude = [] } = validator.groups ?? {};
+  const memberships = Object.entries(availableGroups).filter(([group, config]) =>
+    !exclude.includes(group) && (config?.initialMembership === 'all' || include.includes(group)));
+  return memberships.length > 0 && memberships.every(([group, config]) =>
+    config?.initialMembership !== 'all' && advisoryGroups.includes(group));
+}
+
+export function isActiveRequiredRule(rule: Pick<FormValidatorConfig, 'class' | 'config'>): boolean {
+  return (rule.class === 'required' || rule.class === 'requiredTrue') && rule.config?.[rule.class] !== false;
+}
+
+/** The index is relative to the configuration passed to the shared validator factory. */
+export class ValidatorConstructionError extends Error {
+  constructor(readonly index: number, readonly setting: string, cause: unknown) {
+    super(cause instanceof Error ? cause.message : 'Could not construct validator.', { cause });
+  }
+}
 
 export class ValidatorsSupport {
   /**
@@ -60,24 +86,30 @@ export class ValidatorsSupport {
     }
     const classOccurrences = new Map<string, number>();
 
-    for (const validatorConfigItem of config ?? []) {
+    for (const [index, validatorConfigItem] of (config ?? []).entries()) {
       const validatorClass = validatorConfigItem?.class;
       const def = defMap.get(validatorClass);
       if (!def) {
-        throw new Error(
+        throw new ValidatorConstructionError(index, 'class', new Error(
           `No validator definition with class '${validatorClass}', ` +
             `the available validators are: '${Array.from(defMap.keys()).sort().join(', ')}'.`
-        );
+        ));
       }
-      const message = validatorConfigItem?.message ?? def.message;
+
+      let message: string | undefined;
+      try {
+        message = validatorConfigItem.message?.trim();
+      } catch (error) {
+        throw new ValidatorConstructionError(index, 'message', error);
+      }
       const createConfig: FormValidatorCreateConfig = {
-        ...(validatorConfigItem?.config ?? {}),
+        ...(validatorConfigItem.config ?? {}),
         class: validatorClass,
-        message: message,
+        message: message ? validatorConfigItem.message : def.message,
+        usesDefaultMessage: !message,
       };
 
-      // Only assign a unique error key when the class is used more than once on this control.
-      // Single-use classes keep the class as the error key, so the error shape is unchanged.
+      // Single-use classes keep the class as the error key.
       const occurrence = classOccurrences.get(validatorClass) ?? 0;
       classOccurrences.set(validatorClass, occurrence + 1);
       if ((classCounts.get(validatorClass) ?? 0) > 1) {
@@ -88,14 +120,22 @@ export class ValidatorsSupport {
         createConfig.targetField = validatorConfigItem.targetField;
       }
 
-      if ('create' in def) {
-        result.syncDefs.push(def.create(createConfig));
-      } else if ('createAsync' in def) {
-        result.asyncDefs.push(def.createAsync(createConfig));
-      } else {
-        throw new Error(
-          `Invalid validator definition: must specify 'create' or 'createAsync' function. Definition is ${JSON.stringify(validatorConfigItem)}.`
-        );
+      try {
+        // An invalid error destination must fail at construction, even when
+        // the initial answers happen to pass the check.
+        formValidatorGetDefinitionObject(createConfig, 'targetField', {});
+        if ('create' in def) {
+          result.syncDefs.push(def.create(createConfig));
+        } else if ('createAsync' in def) {
+          result.asyncDefs.push(def.createAsync(createConfig));
+        } else {
+          throw new Error("Invalid validator definition: must specify 'create' or 'createAsync' function.");
+        }
+      } catch (error) {
+        const key = error instanceof ValidatorSettingError ? error.key :
+          error instanceof Error && error.message.match(/(?:Must define|for key) '([^']+)'/i)?.[1];
+        throw new ValidatorConstructionError(index, key === 'targetField' && 'targetField' in validatorConfigItem
+          ? 'targetField' : key ? 'config/' + key : 'config', error);
       }
     }
     return result;

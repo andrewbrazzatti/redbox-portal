@@ -89,6 +89,8 @@ export interface QuestionTreeQuestionAnswer {
    * `${question-tree-name}-item-${question-id}-${answer-id}-label`.
    */
   label?: string | null;
+  /** Translation key to retain when the stored value changes or a label override is used. */
+  labelKey?: string;
   /**
    * The optional outcome applied when this answer is selected.
    *
@@ -237,6 +239,11 @@ export interface QuestionTreeQuestion {
    * When set, this value is used directly for the rendered question label.
    */
   label?: string;
+  /** Translation keys retained independently of the question ID and inline overrides. */
+  labelKey?: string;
+  helpKey?: string;
+  /** Inline help text override. */
+  help?: string;
   /**
    * The minimum number of answers that can be supplied.
    * Must be at least 1, up to the maximum or the number of answers.

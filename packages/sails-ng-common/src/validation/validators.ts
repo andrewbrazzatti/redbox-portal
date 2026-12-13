@@ -1,6 +1,7 @@
 import {
   FormSyncValidatorDefinition,
   FormValidatorConfig,
+  FormValidatorCreateConfig,
   FormValidatorDefinition,
   FormValidatorFn,
 } from './form.model.js';
@@ -16,6 +17,17 @@ import {
 } from './helpers.js';
 import { JSONataEvaluate } from '../jsonata-helpers.js';
 import lodash from 'lodash';
+
+export const formLengthMessages = {
+  minLength: { text: '@validator-error-min-length', items: '@validator-error-min-items' },
+  maxLength: { text: '@validator-error-max-length', items: '@validator-error-max-items' },
+} as const;
+
+function lengthErrorConfig(config: FormValidatorCreateConfig | null | undefined, rule: keyof typeof formLengthMessages, value: unknown) {
+  const defaults = formLengthMessages[rule];
+  return (Array.isArray(value) || value instanceof Set) && config?.usesDefaultMessage !== false && config?.message === defaults.text
+    ? { ...config, message: defaults.items } : config;
+}
 
 function hasMeaningfulValue(value: unknown): boolean {
   if (value == null) {
@@ -84,7 +96,8 @@ function createNestedSyncValidator(validatorConfig: FormValidatorConfig): FormVa
   return syncDefinition.create({
     ...(validatorConfig.config ?? {}),
     class: validatorConfig.class,
-    message: validatorConfig.message ?? syncDefinition.message,
+    message: validatorConfig.message?.trim() ? validatorConfig.message : syncDefinition.message,
+    usesDefaultMessage: !validatorConfig.message?.trim(),
   });
 }
 
@@ -164,7 +177,7 @@ export const formValidatorsSharedDefinitions: FormValidatorDefinition[] = [
   },
   {
     class: 'minLength',
-    message: '@validator-error-min-length',
+    message: formLengthMessages.minLength.text,
     create: config => {
       const optionMinLengthKey = 'minLength';
       const optionMinLengthValue = formValidatorGetDefinitionNumber(config, optionMinLengthKey);
@@ -177,7 +190,7 @@ export const formValidatorsSharedDefinitions: FormValidatorDefinition[] = [
         }
 
         return length < optionMinLengthValue
-          ? formValidatorBuildError(config, {
+          ? formValidatorBuildError(lengthErrorConfig(config, 'minLength', control.value), {
               requiredLength: optionMinLengthValue,
               actualLength: length,
             })
@@ -187,14 +200,14 @@ export const formValidatorsSharedDefinitions: FormValidatorDefinition[] = [
   },
   {
     class: 'maxLength',
-    message: '@validator-error-max-length',
+    message: formLengthMessages.maxLength.text,
     create: config => {
       const optionMaxLengthKey = 'maxLength';
       const optionMaxLengthValue = formValidatorGetDefinitionNumber(config, optionMaxLengthKey);
       return control => {
         const length = formValidatorLengthOrSize(control.value);
         if (length !== null && length > optionMaxLengthValue) {
-          return formValidatorBuildError(config, {
+          return formValidatorBuildError(lengthErrorConfig(config, 'maxLength', control.value), {
             requiredLength: optionMaxLengthValue,
             actualLength: length,
           });
@@ -260,10 +273,16 @@ export const formValidatorsSharedDefinitions: FormValidatorDefinition[] = [
         if (!optionRequiredValue) {
           return null;
         }
-        const isValid =
+        if (control.isChoiceDisabled) {
+          return formValidatorBuildError({ ...config, message: '@validator-error-required-retired-choice' }, {
+            required: optionRequiredValue,
+            actual: control.value,
+          });
+        }
+        const isValid = (
           optionAnyOfFields.length > 0
             ? hasRequiredFieldValue(control.value, optionAnyOfFields)
-            : control.value != null && formValidatorLengthOrSize(control.value) !== 0;
+            : control.value != null && formValidatorLengthOrSize(control.value) !== 0);
         if (!isValid) {
           return formValidatorBuildError(config, {
             required: optionRequiredValue,
@@ -331,7 +350,7 @@ export const formValidatorsSharedDefinitions: FormValidatorDefinition[] = [
     message: '@validator-error-pattern',
     create: config => {
       const optionDescriptionKey = 'description';
-      const optionDescriptionValue = formValidatorGetDefinitionString(config, optionDescriptionKey);
+      const optionDescriptionValue = formValidatorGetDefinitionString(config, optionDescriptionKey, '');
       const optionPatternKey = 'pattern';
       const pattern = formValidatorGetDefinitionItem(config, optionPatternKey);
       let regex: RegExp;
@@ -358,7 +377,7 @@ export const formValidatorsSharedDefinitions: FormValidatorDefinition[] = [
           ? null
           : formValidatorBuildError(config, {
               requiredPattern: regexStr,
-              description: optionDescriptionValue,
+              description: optionDescriptionValue || regexStr,
               actual: value,
             });
       };
@@ -366,16 +385,18 @@ export const formValidatorsSharedDefinitions: FormValidatorDefinition[] = [
   },
   {
     class: 'different-values',
-    message: '@validator-error-different-values',
+    message: '@validator-error-different-field-values',
     create: config => {
       const optionControlNamesKey = 'controlNames';
       const optionControlNamesValue = formValidatorGetDefinitionArray(config, optionControlNamesKey);
       return control => {
-        // TODO: fix how control values are obtained - need to use full angular component path
         const controls =
           (optionControlNamesValue ?? [])
             ?.filter(i => i !== null && i !== undefined)
-            ?.map(n => control?.get(n?.toString())) ?? [];
+            ?.map(n => {
+              const name = n.toString();
+              return control.get([name]) ?? control.get(name);
+            }) ?? [];
         const values = new Set(controls?.map(c => c?.value) ?? []);
         const compare = values.size === controls.length;
         return compare

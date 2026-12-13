@@ -15,6 +15,7 @@ export * from './groups/record-schemas.js';
 export * from './groups/users.js';
 export * from './groups/search.js';
 export * from './groups/forms.js';
+export * from './groups/form-config.js';
 export * from './groups/harvest-runs.js';
 export * from './groups/vocabulary.js';
 export * from './groups/figshare-vocabulary.js';

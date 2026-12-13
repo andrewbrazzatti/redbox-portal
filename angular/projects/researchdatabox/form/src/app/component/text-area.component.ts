@@ -19,6 +19,12 @@ export class TextAreaModel extends FormFieldModel<string> {
       <textarea
         [formControl]="formControl"
         class="form-control"
+        [attr.aria-labelledby]="layoutLabelId"
+          [attr.aria-describedby]="layoutErrorDescription"
+        [attr.aria-label]="layoutLabelId ? null : (accessibleFieldLabel | i18next)"
+        [attr.required]=\"isRequired ? '' : null\"
+        [attr.aria-required]="isRequired ? 'true' : null"
+        [attr.aria-invalid]="!isValid ? 'true' : null"
         [class.is-valid]="showValidState"
         [class.is-invalid]="!isValid"
         [readonly]="isReadonly"
@@ -36,8 +42,8 @@ export class TextAreaModel extends FormFieldModel<string> {
 export class TextAreaComponent extends FormFieldBaseComponent<string> {
   protected override logName = TextAreaComponentName;
   public tooltip: string = '';
-  public rows: number | undefined = undefined;
-  public cols: number | undefined = undefined;
+  public rows: number | string | undefined = undefined;
+  public cols: number | string | undefined = undefined;
   public placeholder: string | undefined = '';
 
   /**

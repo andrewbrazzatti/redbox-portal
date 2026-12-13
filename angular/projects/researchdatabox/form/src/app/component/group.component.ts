@@ -135,6 +135,7 @@ export class GroupFieldComponent extends FormFieldBaseComponent<GroupFieldModelV
       formConfig: ['component', 'config', 'componentDefinitions'],
     });
     this.formComponentsMap = await this.formService.createFormComponentsMap(elementFormConfig, parentLineagePaths);
+    this.inheritReadonly(this.formComponentsMap.components);
 
     if (_isEmpty(this.formComponentsMap)) {
       throw new Error(`${this.logName}: No components found in the formComponentsMap.`);

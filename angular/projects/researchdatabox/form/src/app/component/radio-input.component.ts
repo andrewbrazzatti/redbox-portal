@@ -18,6 +18,9 @@ export class RadioInputModel extends FormFieldModel<RadioInputModelValueType> {
   template: `
     @if (isVisible) {
       <ng-container *ngTemplateOutlet="getTemplateRef('before')" />
+      <fieldset [attr.aria-labelledby]="layoutLabelId"
+          [attr.aria-describedby]="layoutErrorDescription"
+          [attr.aria-label]="layoutLabelId ? null : (accessibleFieldLabel | i18next)">
       @for (opt of options; track $index) {
         <div class="form-check">
           <input
@@ -28,12 +31,16 @@ export class RadioInputModel extends FormFieldModel<RadioInputModelValueType> {
             [attr.value]="opt.value"
             [value]="opt.value"
             [checked]="isOptionSelected(opt.value)"
+            [attr.required]=\"isRequired ? '' : null\"
+            [attr.aria-required]="isRequired ? 'true' : null"
             [attr.disabled]="isOptionDisabled(opt) ? true : null"
             [id]="this.getOptionId(opt)"
             [attr.id]="this.getOptionId(opt)"
             (change)="onOptionChange(opt)"
             [class.is-valid]="showValidState"
-            [class.is-invalid]="!isValid"
+            [attr.aria-invalid]="!isValid ? 'true' : null"
+                [attr.aria-describedby]="layoutErrorDescription"
+                [class.is-invalid]="!isValid"
             [title]="tooltip | i18next"
           />
           <label class="form-check-label" [attr.for]="getOptionId(opt)">
@@ -41,6 +48,7 @@ export class RadioInputModel extends FormFieldModel<RadioInputModelValueType> {
           </label>
         </div>
       }
+      </fieldset>
       <ng-container *ngTemplateOutlet="getTemplateRef('after')" />
     }
   `,
@@ -63,9 +71,10 @@ export class RadioInputComponent extends OptionInputBaseComponent<
   protected override async initData(): Promise<void> {
     // Validate the component definition; options and tooltip are read from the config on demand.
     this.getOptionInputConfig(RadioInputComponentName);
+    this.trackDisabledChoices();
   }
 
-  public isOptionSelected(optionValue: string): boolean {
+  public isOptionSelected(optionValue: RadioOption['value']): boolean {
     return this.formControl?.value === optionValue;
   }
 

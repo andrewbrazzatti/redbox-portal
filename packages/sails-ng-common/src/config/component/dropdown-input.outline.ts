@@ -32,7 +32,7 @@ export type DropdownInputComponentNameType = typeof DropdownInputComponentName;
 
 export interface DropdownOption {
   label: string;
-  value: string;
+  value: string | number | boolean;
   disabled?: boolean;
 }
 
@@ -63,7 +63,7 @@ export interface DropdownInputFieldComponentDefinitionOutline
 /* Dropdown Input Model */
 export const DropdownInputModelName = 'DropdownInputModel' as const;
 export type DropdownInputModelNameType = typeof DropdownInputModelName;
-export type DropdownInputModelValueType = string | null | Array<string>;
+export type DropdownInputModelValueType = string | number | boolean | null | Array<string | number | boolean>;
 
 export interface DropdownInputFieldModelConfigFrame extends FieldModelConfigFrame<DropdownInputModelValueType> {}
 

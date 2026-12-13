@@ -24,7 +24,7 @@ import { escapeHtmlText } from './html-helpers.js';
 import { getMarkdownParser } from './markdown-parser.js';
 export { loadMarkdownParser } from './markdown-parser.js';
 
-function isHandlebarsOptionsArg(value: unknown): boolean {
+function isHandlebarsOptionsArg(value: unknown): value is { hash?: Record<string, unknown> } {
   return (
     typeof value === 'object' &&
     value !== null &&
@@ -274,12 +274,18 @@ export const handlebarsHelperDefinitions = {
    *
    * @example {{formatDate lastSaveDate "dd/MM/yyyy hh:mm a"}}
    */
-  formatDate: function (dateValue: string | Date, formatOrOptions?: string | Record<string, unknown>): string {
+  formatDate: function (
+    dateValue: string | Date,
+    formatOrOptions?: string | Record<string, unknown>,
+    options?: Record<string, unknown>
+  ): string {
     if (!dateValue) {
       return '';
     }
     try {
-      const dt = dateValue instanceof Date ? DateTime.fromJSDate(dateValue) : DateTime.fromISO(dateValue);
+      const args = options ?? formatOrOptions;
+      const zone = isHandlebarsOptionsArg(args) && args.hash?.['zone'] === 'utc' ? 'utc' : undefined;
+      const dt = dateValue instanceof Date ? DateTime.fromJSDate(dateValue, { zone }) : DateTime.fromISO(dateValue, { zone });
       if (!dt.isValid) {
         return String(dateValue);
       }

@@ -1145,7 +1145,7 @@ describe('The FormRecordConsistencyService', function () {
           errors: [
             {
               class: 'different-values',
-              message: '@validator-error-different-values',
+              message: '@validator-error-different-field-values',
               params: {
                 controlCount: 2,
                 controlNames: ['text_1', 'text_2'],

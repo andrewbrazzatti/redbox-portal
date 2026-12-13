@@ -21,6 +21,7 @@ import {
   FileUploadModelName,
   FileUploadModelValueType,
   FileUploadSourceType,
+  type FileUploadRestrictions,
 } from './file-upload.outline.js';
 
 /* File Upload Component */
@@ -29,7 +30,7 @@ export class FileUploadFieldComponentConfig
   extends FieldComponentConfig
   implements FileUploadFieldComponentConfigOutline
 {
-  restrictions?: Record<string, unknown>;
+  restrictions?: FileUploadRestrictions;
   enabledSources: FileUploadSourceType[] = [];
   companionUrl?: string;
   allowUploadWithoutSave = false;

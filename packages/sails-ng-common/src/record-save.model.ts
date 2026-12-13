@@ -149,6 +149,7 @@ const PUBLIC_VALIDATOR_PARAMETER_RULES: Readonly<
   max: { requiredThreshold: 'number' },
   minLength: { actualLength: 'number', requiredLength: 'number' },
   maxLength: { actualLength: 'number', requiredLength: 'number' },
+  aggregateMaxLength: { actualLength: 'number', requiredLength: 'number' },
   required: { required: 'boolean' },
   requiredTrue: { required: 'boolean' },
   'different-values': { controlCount: 'number', valueCount: 'number' },

@@ -765,7 +765,7 @@ describe('QuestionTreeComponent', async () => {
     expect(questionTree.formFieldCompMapEntries[0].layout?.getStringProperty('label')).toEqual(expectedValue);
     expect(questionTree.formFieldCompMapEntries[0].layout?.isVisible).toBeTrue();
 
-    const fieldLabels = qtElement.querySelectorAll('label.rb-form-field-label');
+    const fieldLabels = qtElement.querySelectorAll('.rb-form-field-label');
     expect(fieldLabels).toHaveSize(1);
     const firstLabel = fieldLabels[0];
     expect(firstLabel).toBeTruthy();

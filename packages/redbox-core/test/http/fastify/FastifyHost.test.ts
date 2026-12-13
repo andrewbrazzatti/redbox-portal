@@ -11,6 +11,7 @@ import { resolve } from 'node:path';
 import sinon from 'sinon';
 import { ApplicationRuntime, type ApplicationModuleFactory } from '../../../dist/application/index.js';
 import { FastifyHost, type FastifyHostOptions } from '../../../dist/http/fastify/FastifyHost.js';
+import { formVocabularyRoutes } from '../../../dist/http/integrationRoutes.js';
 
 const deferred = () => Promise.withResolvers<void>();
 const turn = () => new Promise<void>(done => setImmediate(done));
@@ -136,6 +137,87 @@ describe('internal late-listening Fastify host', function () {
     assert(address);
     return address.port;
   }
+
+  it('rejects preview-context writes before invoking a mutation handler', async () => {
+    let writes = 0;
+    const { host } = compose([], async app => {
+      app.post('/write-fixture', async () => ({ writes: ++writes }));
+    });
+    await host.initialize();
+    await host.activate();
+    const url = `http://127.0.0.1:${port(host)}/write-fixture`;
+    for (const [header, value] of [
+      ['referer', `http://127.0.0.1:${port(host)}/root/default/rdmp/admin/form-config/preview?mode=edit`],
+      ['x-redbox-form-preview', '1'],
+    ]) {
+      const result = await fetch(url, { method: 'POST', headers: { [header]: value } });
+      assert.equal(result.status, 403);
+      assert.deepEqual(await result.json(), { error: 'form-preview-read-only' });
+    }
+    assert.equal(writes, 0);
+    assert.equal((await fetch(url, { method: 'POST' })).status, 200);
+    assert.equal(writes, 1);
+  });
+
+  it('permits GETs for stored vocabulary trees and denies search in preview context', async () => {
+    let reads = 0;
+    const scope = '/root/default/rdmp';
+    const snapshot = scope + '/admin/form-config/draft-preview/9fbe96c2-c6ea-4121-8e49-de7837d1447b/config';
+    const vocabulary = '/root/:branding/:portal/vocab/:vocabIdOrSlug';
+    const node = { id: 'agriculture', label: 'Agricultural sciences' };
+    const blockedReads = [
+      '/record/search', '/query/vocab/named-query', '/external/vocab/ror', '/service/vocab/lookup',
+      '/vocab/anzsrc-2020-for/entries?search=agri', '/extension/vocab/anzsrc-2020-for/children',
+    ];
+    const { host } = compose([], async app => {
+      for (const path of blockedReads)
+        app.get(scope + path.split('?')[0], async () => ({ reads: ++reads }));
+      for (const action of ['children', 'expandPath']) {
+        const declaration = formVocabularyRoutes.find(route => route.action === action)!;
+        const binding = { route: { provider: 'fixture', declaration: { ...declaration, name: 'fixture-' + action } } };
+        const data = action === 'children' ? [node] : { '30': [node] };
+        app.get('/root' + declaration.path, { config: { redboxRoute: binding } }, async () => ({ data }));
+      }
+      app.post(vocabulary + '/children', async () => ({ reads: ++reads }));
+      app.post(scope + '/external/vocab/ror', async () => ({ reads: ++reads }));
+      app.route({ method: 'HEAD', url: vocabulary + '/children', handler: async () => ({ reads: ++reads }) });
+      app.get(snapshot, async () => ({}));
+      app.get('/root/default/default/js/551.index.bundle.js', async () => '');
+      app.get(scope + '/locales/en/translation.json', async () => ({}));
+    });
+    await host.initialize();
+    await host.activate();
+    const base = `http://127.0.0.1:${port(host)}`;
+    const tree = base + scope + '/vocab/anzsrc-2020-for';
+    for (const headers of [
+      new Headers({ referer: base + scope + '/admin/form-config/preview?mode=edit' }),
+      new Headers({ 'x-redbox-form-preview': '1' }),
+    ]) {
+      const children = await fetch(tree + '/children?parentId=parent', { headers });
+      assert.equal(children.status, 200);
+      assert.deepEqual(await children.json(), { data: [node] });
+      const path = await fetch(tree + '/expandPath?notation=30', { headers });
+      assert.equal(path.status, 200);
+      assert.deepEqual(await path.json(), { data: { '30': [node] } });
+      for (const endpoint of blockedReads) {
+        const lookup = await fetch(base + scope + endpoint, { headers });
+        assert.equal(lookup.status, 403);
+        assert.deepEqual(await lookup.json(), { error: 'form-preview-lookups-disabled' });
+      }
+      assert.equal((await fetch(tree + '/children', { method: 'HEAD', headers })).status, 403);
+      for (const url of [tree + '/children', base + scope + '/external/vocab/ror']) {
+        const write = await fetch(url, { method: 'POST', headers });
+        assert.equal(write.status, 403);
+        assert.deepEqual(await write.json(), { error: 'form-preview-read-only' });
+      }
+      assert.equal((await fetch(base + snapshot, { headers })).status, 200);
+      assert.equal((await fetch(base + '/root/default/default/js/551.index.bundle.js', { headers })).status, 200);
+      assert.equal((await fetch(base + scope + '/locales/en/translation.json', { headers })).status, 200);
+    }
+    assert.equal(reads, 0);
+    assert.equal((await fetch(base + scope + '/record/search')).status, 200);
+    assert.equal(reads, 1);
+  });
 
   it('reaps a keep-alive connection that becomes idle after a held request drains during stop retry', async () => {
     const started = barrier(),

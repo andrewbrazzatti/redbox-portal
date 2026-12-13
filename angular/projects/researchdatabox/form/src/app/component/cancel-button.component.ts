@@ -12,10 +12,10 @@ import { createFormRedirectRequestedEvent } from '../form-state';
     @if (isVisible) {
       <ng-container *ngTemplateOutlet="getTemplateRef('before')" />
       <div class="rb-form-cancel-button">
-        <button
+        <button #actionButton data-preview-action
           type="button"
           [class]="buttonCssClasses"
-          (click)="cancel()"
+          (click)="cancel(actionButton)"
           [disabled]="isCancelDisabled"
           [innerHtml]="displayLabel"
         ></button>
@@ -49,12 +49,12 @@ export class CancelButtonComponent extends ButtonBaseComponent {
     return this.formComponent.form?.dirty ?? false;
   }
 
-  public async cancel(): Promise<void> {
-    if (this.formIsDirty) {
-      const confirmed = await this.confirmCancel();
-      if (!confirmed) {
-        return;
-      }
+  public async cancel(button?: HTMLButtonElement): Promise<void> {
+    const preview = this.getFormComponent.previewMode;
+    if ((preview || this.formIsDirty) && !(await this.confirmCancel())) return;
+    if (preview) {
+      this.getFormComponent.showPreviewActionNotice(button);
+      return;
     }
 
     const redirectLocationRaw = String(this.componentDefinition?.config?.redirectLocation ?? '').trim();

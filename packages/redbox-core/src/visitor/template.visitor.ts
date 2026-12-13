@@ -1,4 +1,4 @@
-import { FormConfigVisitor, type FormValidatorConfig } from '@researchdatabox/sails-ng-common';
+import { currentFormValidatorExpression, FormConfigVisitor, type FormValidatorConfig } from '@researchdatabox/sails-ng-common';
 import type { FormConfigOutline } from '@researchdatabox/sails-ng-common';
 import type { TemplateCompileInput } from '@researchdatabox/sails-ng-common';
 import type {
@@ -168,6 +168,13 @@ import type { ILogger } from '@researchdatabox/sails-ng-common';
 import { FormPathHelper } from '@researchdatabox/sails-ng-common';
 import type { FormBehaviourConfigFrame } from '@researchdatabox/sails-ng-common';
 
+import { ExpressionsConditionKind } from '@researchdatabox/sails-ng-common';
+import type { RuleLocation } from '../forms/FormConfigRules.js';
+
+export interface RuleTemplateCompileInput extends TemplateCompileInput {
+  rule?: RuleLocation;
+}
+
 /**
  * Visit each form config class type and extract information about any
  * templates that need to be compiled.
@@ -180,7 +187,8 @@ export class TemplateFormConfigVisitor extends FormConfigVisitor {
 
   private formPathHelper: FormPathHelper;
 
-  private templates: TemplateCompileInput[];
+  private templates: RuleTemplateCompileInput[];
+  private captureRuleLocations = false;
 
   constructor(logger: ILogger) {
     super(logger);
@@ -193,7 +201,8 @@ export class TemplateFormConfigVisitor extends FormConfigVisitor {
    * @param options Configure the visitor.
    * @param options.form The constructed form.
    */
-  async start(options: { form: FormConfigOutline }): Promise<TemplateCompileInput[]> {
+  async start(options: { form: FormConfigOutline; captureRuleLocations?: boolean }): Promise<RuleTemplateCompileInput[]> {
+    this.captureRuleLocations = options.captureRuleLocations === true;
     this.formPathHelper.reset();
     this.templates = [];
 
@@ -212,6 +221,11 @@ export class TemplateFormConfigVisitor extends FormConfigVisitor {
         this.formPathHelper.lineagePathsForFormConfigComponentDefinition(componentDefinition, index)
       );
     }
+  }
+
+  private templateText(value: string | undefined): string {
+    if (this.captureRuleLocations && typeof value !== 'string') return '';
+    return (value ?? '').trim();
   }
 
   /* SimpleInput */
@@ -233,7 +247,7 @@ export class TemplateFormConfigVisitor extends FormConfigVisitor {
   /* Content */
 
   override async visitContentFieldComponentDefinition(item: ContentFieldComponentDefinitionOutline): Promise<void> {
-    const template = (item.config?.template ?? '').trim();
+    const template = this.templateText(item.config?.template);
     if (template) {
       this.templates?.push({
         key: [...(this.formPathHelper.formPath.formConfig ?? []), 'config', 'template'],
@@ -250,7 +264,7 @@ export class TemplateFormConfigVisitor extends FormConfigVisitor {
   override async visitRelatedObjectDataFieldComponentDefinition(
     item: RelatedObjectDataFieldComponentDefinitionOutline
   ): Promise<void> {
-    const template = (item.config?.template ?? '').trim();
+    const template = this.templateText(item.config?.template);
     if (template) {
       this.templates?.push({
         key: [...(this.formPathHelper.formPath.formConfig ?? []), 'config', 'template'],
@@ -443,7 +457,7 @@ export class TemplateFormConfigVisitor extends FormConfigVisitor {
   override async visitSaveButtonFieldComponentDefinition(
     item: SaveButtonFieldComponentDefinitionOutline
   ): Promise<void> {
-    const redirectLocation = (item.config?.redirectLocation ?? '').trim();
+    const redirectLocation = this.templateText(item.config?.redirectLocation);
     if (redirectLocation) {
       this.templates?.push({
         key: [...(this.formPathHelper.formPath.formConfig ?? []), 'config', 'redirectLocation'],
@@ -462,7 +476,7 @@ export class TemplateFormConfigVisitor extends FormConfigVisitor {
   override async visitCancelButtonFieldComponentDefinition(
     item: CancelButtonFieldComponentDefinitionOutline
   ): Promise<void> {
-    const redirectLocation = (item.config?.redirectLocation ?? '').trim();
+    const redirectLocation = this.templateText(item.config?.redirectLocation);
     if (redirectLocation) {
       this.templates?.push({
         key: [...(this.formPathHelper.formPath.formConfig ?? []), 'config', 'redirectLocation'],
@@ -483,7 +497,7 @@ export class TemplateFormConfigVisitor extends FormConfigVisitor {
   override async visitDeleteButtonFieldComponentDefinition(
     item: DeleteButtonFieldComponentDefinitionOutline
   ): Promise<void> {
-    const redirectLocation = (item.config?.redirectLocation ?? '').trim();
+    const redirectLocation = this.templateText(item.config?.redirectLocation);
     if (redirectLocation) {
       this.templates?.push({
         key: [...(this.formPathHelper.formPath.formConfig ?? []), 'config', 'redirectLocation'],
@@ -548,7 +562,7 @@ export class TemplateFormConfigVisitor extends FormConfigVisitor {
   override async visitCheckboxTreeFieldComponentDefinition(
     item: CheckboxTreeFieldComponentDefinitionOutline
   ): Promise<void> {
-    const labelTemplate = (item.config?.labelTemplate ?? '').trim();
+    const labelTemplate = this.templateText(item.config?.labelTemplate);
     if (labelTemplate) {
       this.templates?.push({
         key: [...(this.formPathHelper.formPath.formConfig ?? []), 'config', 'labelTemplate'],
@@ -607,7 +621,7 @@ export class TemplateFormConfigVisitor extends FormConfigVisitor {
   override async visitTypeaheadInputFieldComponentDefinition(
     item: TypeaheadInputFieldComponentDefinitionOutline
   ): Promise<void> {
-    const labelTemplate = (item.config?.labelTemplate ?? '').trim();
+    const labelTemplate = this.templateText(item.config?.labelTemplate);
     if (labelTemplate) {
       this.templates?.push({
         key: [...(this.formPathHelper.formPath.formConfig ?? []), 'config', 'labelTemplate'],
@@ -674,7 +688,7 @@ export class TemplateFormConfigVisitor extends FormConfigVisitor {
   }
 
   override async visitPDFListFieldComponentDefinition(item: PDFListFieldComponentDefinitionOutline): Promise<void> {
-    const fileNameTemplate = (item.config?.fileNameTemplate ?? '').trim();
+    const fileNameTemplate = this.templateText(item.config?.fileNameTemplate);
     if (fileNameTemplate) {
       this.templates?.push({
         key: [...(this.formPathHelper.formPath.formConfig ?? []), 'config', 'fileNameTemplate'],
@@ -805,30 +819,39 @@ export class TemplateFormConfigVisitor extends FormConfigVisitor {
   /* Shared */
 
   protected async acceptFormComponentDefinition(item: FormComponentDefinitionOutline) {
-    await this.extractExpressions(item.expressions);
+    await this.extractExpressions(item.expressions, item);
     await this.formPathHelper.acceptFormComponentDefinition(item);
   }
 
-  protected async extractExpressions(expressions?: FormExpressionsConfigFrame[]): Promise<void> {
+  protected async extractExpressions(expressions?: FormExpressionsConfigFrame[], item?: FormComponentDefinitionOutline): Promise<void> {
     (expressions ?? []).forEach((expression, index) => {
-      for (const prop of ['template', 'condition'] as const) {
+      for (const property of ['template', 'condition'] as const) {
         const config = expression.config as
           { template?: string; condition?: string; conditionKind?: string } | undefined;
-        const value = config?.[prop];
-        const kind = config?.conditionKind;
-        if (kind == 'jsonpointer' && prop == 'condition') {
-          // Ignore JSONPointer conditions, no need to compile these
-          continue;
-        }
-        if (value) {
-          this.templates?.push({
-            key: [...(this.formPathHelper.formPath.formConfig ?? []), 'expressions', index.toString(), 'config', prop],
-            value: value,
-            kind: 'jsonata',
-          });
-        }
+        const value = config?.[property];
+        if (property === 'condition' && config?.conditionKind !== ExpressionsConditionKind.JSONata &&
+            config?.conditionKind !== ExpressionsConditionKind.JSONataQuery) continue;
+        if (value == null || (!this.captureRuleLocations && !value)) continue;
+        const owner = item?.previewDefinition?.pointer ?? '';
+        const key = [...this.formPathHelper.formPath.formConfig, 'expressions', String(index), 'config', property];
+        this.templates.push({
+          key, value, kind: 'jsonata',
+          ...(this.captureRuleLocations ? { rule: {
+            owner,
+            pointer: owner + '/expressions/' + index + '/config/' + property,
+            field: item?.name || 'Form',
+            name: expression.name,
+            property,
+          } } : {}),
+        });
       }
     });
+  }
+
+  async behaviourTemplates(behaviour: FormBehaviourConfigFrame, index: number): Promise<TemplateCompileInput[]> {
+    this.templates = [];
+    await this.extractBehaviours([behaviour], index);
+    return this.templates;
   }
 
   /**
@@ -846,8 +869,9 @@ export class TemplateFormConfigVisitor extends FormConfigVisitor {
    *   `runTemplate` action `template`, and nested `values`/`properties` entries
    * - custom processors/actions are out of scope
    */
-  protected async extractBehaviours(behaviours?: FormBehaviourConfigFrame[]): Promise<void> {
-    (behaviours ?? []).forEach((behaviour: FormBehaviourConfigFrame, behaviourIndex: number) => {
+  protected async extractBehaviours(behaviours?: FormBehaviourConfigFrame[], offset = 0): Promise<void> {
+    (behaviours ?? []).forEach((behaviour: FormBehaviourConfigFrame, index: number) => {
+      const behaviourIndex = offset + index;
       const conditionKind = behaviour.conditionKind ?? 'jsonpointer';
       if (behaviour.condition && conditionKind !== 'jsonpointer') {
         this.templates.push({
@@ -883,7 +907,7 @@ export class TemplateFormConfigVisitor extends FormConfigVisitor {
       ).forEach(([listName, actions]) => {
         (actions ?? []).forEach((action: any, actionIndex: number) => {
           const keyPrefix = ['behaviours', behaviourIndex.toString(), listName, actionIndex.toString(), 'config'];
-          const config = action.config as {
+          const config = (action.config ?? {}) as {
             template?: string;
             values?: unknown[];
             properties?: unknown[];
@@ -955,7 +979,7 @@ export class TemplateFormConfigVisitor extends FormConfigVisitor {
               : ['validators', index.toString(), 'config', 'expression'];
           this.templates?.push({
             key,
-            value: value,
+            value: currentFormValidatorExpression(value),
             kind: 'jsonata',
           });
         }

@@ -297,6 +297,7 @@ const defaultAdminSidebarConfig: BrandingAdminSidebarConfig = {
           href: '/admin/appconfig/edit/authorizedDomainsEmails',
         },
         { id: 'dashboard-config', labelKey: 'menu-dashboard-config', href: '/admin/dashboard-config' },
+        { id: 'form-config', labelKey: 'menu-form-config', href: '/admin/form-config' },
         { id: 'named-query', labelKey: 'menu-named-query', href: '/admin/named-query' },
       ],
     },

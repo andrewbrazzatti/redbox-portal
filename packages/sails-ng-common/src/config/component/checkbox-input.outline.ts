@@ -33,7 +33,7 @@ export type CheckboxInputComponentNameType = typeof CheckboxInputComponentName;
 
 export interface CheckboxOption {
   label: string;
-  value: string;
+  value: string | number | boolean;
   disabled?: boolean;
 }
 
@@ -64,7 +64,7 @@ export interface CheckboxInputFieldComponentDefinitionOutline
 /* Checkbox Input Model */
 export const CheckboxInputModelName = 'CheckboxInputModel' as const;
 export type CheckboxInputModelNameType = typeof CheckboxInputModelName;
-export type CheckboxInputModelValueType = string | boolean | null | Array<string>;
+export type CheckboxInputModelValueType = string | number | boolean | null | Array<string | number | boolean>;
 
 export interface CheckboxInputFieldModelConfigFrame extends FieldModelConfigFrame<CheckboxInputModelValueType> {}
 

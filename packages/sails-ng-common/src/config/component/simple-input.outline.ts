@@ -64,7 +64,7 @@ export interface SimpleInputFieldComponentDefinitionOutline
 /* Simple Input Model */
 export const SimpleInputModelName = 'SimpleInputModel' as const;
 export type SimpleInputModelNameType = typeof SimpleInputModelName;
-export type SimpleInputModelValueType = string;
+export type SimpleInputModelValueType = string | number | Array<string | number> | null;
 
 export interface SimpleInputFieldModelConfigFrame extends FieldModelConfigFrame<SimpleInputModelValueType> {}
 

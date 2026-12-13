@@ -20,7 +20,11 @@ interface WorkflowFields extends Definition {
 export interface WorkflowDefinition extends WorkflowFields {
   form: string | null;
 }
+/** Marks a stored editor override on decoded rows without serializing it in FormConfig responses. */
+export const formEditorOverride = Symbol('formEditorOverride');
+export const formEditorOverrideKey = '_redboxFormEditorOverride';
 export interface FormDefinition extends BrandedDefinition {
+  readonly [formEditorOverride]?: true;
   configuration?: unknown;
 }
 export interface DashboardDefinition extends BrandedDefinition {
@@ -59,6 +63,11 @@ export interface FormRepository {
   findByName(name: string | null, branding?: string): Promise<FormDefinition | null>;
   findByIds(ids: readonly string[]): Promise<FormDefinition[]>;
   createDefinition(values: DefinitionValues): Promise<FormDefinition>;
+  replaceConfiguration(
+    form: Pick<FormDefinition, 'id' | 'branding' | 'updatedAt'>,
+    configuration: Record<string, import('../types.js').JsonValue>,
+    overridden: boolean
+  ): Promise<FormDefinition | null>;
   removeByName(name: string, branding: string): Promise<void>;
 }
 export interface RecordTypeRepository {

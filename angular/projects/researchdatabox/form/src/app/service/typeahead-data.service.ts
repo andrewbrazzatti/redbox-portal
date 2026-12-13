@@ -4,7 +4,7 @@ import { Inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { get as _get } from 'lodash-es';
 import { ConfigService, HttpClientService, UtilityService } from '@researchdatabox/portal-ng-common';
-import { TypeaheadOption } from '@researchdatabox/sails-ng-common';
+import { matchingStaticTypeaheadOptions, normalizeStaticTypeaheadOption, TypeaheadOption } from '@researchdatabox/sails-ng-common';
 
 type WrappedResponse<T> = { data?: T; meta?: Record<string, unknown> };
 
@@ -45,29 +45,8 @@ export class TypeaheadDataService extends HttpClientService {
   }
 
   public async searchStatic(search: string, options: TypeaheadOption[], maxResults = 25): Promise<TypeaheadOption[]> {
-    const term = String(search ?? '')
-      .trim()
-      .toLowerCase();
-    const list = Array.isArray(options) ? options : [];
-    const matches = !term
-      ? list
-      : list.filter(
-          opt =>
-            String(opt?.label ?? '')
-              .toLowerCase()
-              .includes(term) ||
-            String(opt?.value ?? '')
-              .toLowerCase()
-              .includes(term)
-        );
-    return matches.slice(0, Math.max(maxResults, 1)).map(opt => ({
-      label: String(opt?.label ?? ''),
-      value: String(opt?.value ?? ''),
-      sourceType: opt?.sourceType ?? 'static',
-      historical: opt?.historical === true,
-      disabled: opt?.disabled === true,
-      raw: opt?.raw,
-    }));
+    const list = Array.isArray(options) ? options.map(normalizeStaticTypeaheadOption) : [];
+    return matchingStaticTypeaheadOptions(String(search ?? ''), list, Math.max(maxResults, 1));
   }
 
   public searchVocabularyEntries(

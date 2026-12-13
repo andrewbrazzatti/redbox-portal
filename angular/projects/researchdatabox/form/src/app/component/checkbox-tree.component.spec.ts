@@ -6,7 +6,14 @@ import { createFormAndWaitForReady, createTestbedModule, DynamicAssetOptions } f
 import { CheckboxTreeComponent } from './checkbox-tree.component';
 import { VocabTreeService } from '../service/vocab-tree.service';
 
+function renderTree(config: FormConfigFrame, editMode = true, assets?: DynamicAssetOptions) {
+  return createFormAndWaitForReady(config, {
+    oid: `oid-generated-${Date.now()}`, recordType: 'rdmp', editMode, formName: 'default-1.0-draft', downloadAndCreateOnInit: false,
+  }, undefined, assets);
+}
+
 describe('CheckboxTreeComponent', () => {
+  let translations: Record<string, string>;
   const createDeferred = <T>() => {
     let resolve!: (value: T) => void;
     let reject!: (reason?: unknown) => void;
@@ -18,11 +25,12 @@ describe('CheckboxTreeComponent', () => {
   };
 
   beforeEach(async () => {
-    await createTestbedModule({
+    const { translationService } = await createTestbedModule({
       declarations: {
         CheckboxTreeComponent: CheckboxTreeComponent,
       },
     });
+    translations = translationService.translationMap;
   });
 
   it('should create component', () => {
@@ -64,14 +72,44 @@ describe('CheckboxTreeComponent', () => {
       ],
     };
 
-    const { fixture } = await createFormAndWaitForReady(formConfig);
+    const { fixture } = await renderTree(formConfig);
     const compiled = fixture.nativeElement as HTMLElement;
-    (compiled.querySelector('button') as HTMLButtonElement)?.click();
+    compiled.querySelector<HTMLElement>('.rb-expander')!.click();
     await fixture.whenStable();
 
     const checkboxes = compiled.querySelectorAll('input[type="checkbox"]');
     expect(checkboxes.length).toBe(1);
     expect((compiled.textContent ?? '').includes('Leaf')).toBeTrue();
+  });
+
+  it('expands fixed choices locally and translates their labels and checkbox names', async () => {
+    translations['@fixed-tree-leaf'] = 'Translated tree choice';
+    const getChildren = spyOn(TestBed.inject(VocabTreeService), 'getChildren');
+    const { fixture } = await renderTree({
+      name: 'testing',
+      componentDefinitions: [{
+        name: 'subjects',
+        component: { class: 'CheckboxTreeComponent', config: {
+          treeData: [{ id: 'root', label: 'Root', value: 'root',
+            children: [{ id: 'leaf', label: '@fixed-tree-leaf', value: 'leaf' }] }],
+        } },
+        model: { class: 'CheckboxTreeModel', config: { value: [] } },
+      }],
+    });
+    const root: HTMLElement = fixture.nativeElement;
+    root.querySelector<HTMLElement>('.rb-expander')!.click();
+    await fixture.whenStable();
+    expect(getChildren).not.toHaveBeenCalled();
+    expect(root.querySelector('.rb-tree-label:last-of-type')?.textContent).toContain('Root');
+    const checkbox = root.querySelector<HTMLInputElement>('.rb-tree-checkbox')!;
+    const leaf = checkbox.closest('[role="treeitem"]')!;
+    const labelId = leaf.getAttribute('aria-labelledby');
+    expect(checkbox.getAttribute('aria-labelledby')).toBe(labelId);
+    expect(checkbox.getAttribute('aria-label')).toBeNull();
+    expect(document.getElementById(labelId!)?.textContent?.trim()).toBe('Translated tree choice');
+    expect(checkbox.tabIndex).toBe(-1);
+    expect(root.querySelector('.rb-expander')?.getAttribute('aria-hidden')).toBe('true');
+    expect(root.textContent).toContain('Translated tree choice');
   });
 
   it('expands parent nodes when their label is clicked instead of toggling the parent checkbox', async () => {
@@ -107,7 +145,7 @@ describe('CheckboxTreeComponent', () => {
       ],
     };
 
-    const { fixture } = await createFormAndWaitForReady(formConfig);
+    const { fixture } = await renderTree(formConfig);
     const compiled = fixture.nativeElement as HTMLElement;
     const parentLabel = compiled.querySelector('.rb-tree-label') as HTMLLabelElement;
     const parentCheckbox = compiled.querySelector('input[type="checkbox"]') as HTMLInputElement;
@@ -120,6 +158,8 @@ describe('CheckboxTreeComponent', () => {
     fixture.detectChanges();
 
     expect(compiled.querySelectorAll('[role="treeitem"]').length).toBe(2);
+    expect(compiled.querySelector('[role="tree"] > [role="treeitem"][aria-level="2"]')?.textContent)
+      .toContain('Leaf');
     expect((compiled.textContent ?? '').includes('Leaf')).toBeTrue();
     expect(parentCheckbox.checked).toBeFalse();
   });
@@ -168,12 +208,7 @@ describe('CheckboxTreeComponent', () => {
         },
       ],
     };
-    const { fixture, formComponent } = await createFormAndWaitForReady(
-      formConfig,
-      undefined,
-      undefined,
-      dynamicAssetOptions
-    );
+    const { fixture, formComponent } = await renderTree(formConfig, true, dynamicAssetOptions);
     const compiled = fixture.nativeElement as HTMLElement;
     expect(
       (compiled.textContent ?? '').includes('300101 - Agricultural biotechnology diagnostics (incl. biosensors)')
@@ -236,7 +271,7 @@ describe('CheckboxTreeComponent', () => {
         },
       ],
     };
-    const { fixture } = await createFormAndWaitForReady(formConfig, undefined, undefined, dynamicAssetOptions);
+    const { fixture } = await renderTree(formConfig, true, dynamicAssetOptions);
     const compiled = fixture.nativeElement as HTMLElement;
     const component = fixture.debugElement.query(By.directive(CheckboxTreeComponent))
       .componentInstance as CheckboxTreeComponent;
@@ -290,9 +325,9 @@ describe('CheckboxTreeComponent', () => {
       ],
     };
 
-    const { fixture, formComponent } = await createFormAndWaitForReady(formConfig);
+    const { fixture, formComponent } = await renderTree(formConfig);
     const compiled = fixture.nativeElement as HTMLElement;
-    (compiled.querySelector('button') as HTMLButtonElement)?.click();
+    compiled.querySelector<HTMLElement>('.rb-expander')!.click();
     await fixture.whenStable();
 
     const checkboxes = compiled.querySelectorAll('input[type="checkbox"]') as NodeListOf<HTMLInputElement>;
@@ -326,7 +361,7 @@ describe('CheckboxTreeComponent', () => {
       ],
     };
 
-    const { fixture } = await createFormAndWaitForReady(formConfig);
+    const { fixture } = await renderTree(formConfig);
     const compiled = fixture.nativeElement as HTMLElement;
     const tree = compiled.querySelector('[role="tree"]');
     const treeItem = compiled.querySelector('[role="treeitem"]');
@@ -357,7 +392,7 @@ describe('CheckboxTreeComponent', () => {
       ],
     };
 
-    const { fixture } = await createFormAndWaitForReady(formConfig);
+    const { fixture } = await renderTree(formConfig);
     const compiled = fixture.nativeElement as HTMLElement;
     const tree = compiled.querySelector('[role="tree"]') as HTMLElement;
     tree.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
@@ -366,6 +401,7 @@ describe('CheckboxTreeComponent', () => {
 
     let activeItem = compiled.querySelector('[role="treeitem"][tabindex="0"]') as HTMLElement;
     expect(activeItem.textContent ?? '').toContain('Root 2');
+    expect(document.activeElement).toBe(activeItem);
 
     tree.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
     fixture.detectChanges();
@@ -373,6 +409,45 @@ describe('CheckboxTreeComponent', () => {
 
     const selectedCheckbox = activeItem.querySelector('input[type="checkbox"]') as HTMLInputElement;
     expect(selectedCheckbox.checked).toBeTrue();
+  });
+
+  it('lets View browse the tree while retaining its read-only selection', async () => {
+    const selected = [{ notation: 'alpha', label: 'Alpha', name: 'Alpha' }];
+    const { fixture, formComponent } = await renderTree({
+      name: 'view-tree',
+      componentDefinitions: [{
+        name: 'subjects',
+        component: { class: 'CheckboxTreeComponent', config: {
+          leafOnly: false,
+          treeData: [{ id: 'root', label: 'Root', value: 'root', hasChildren: true,
+            children: [{ id: 'alpha', label: 'Alpha', value: 'alpha' }] }],
+        } },
+        model: { class: 'CheckboxTreeModel', config: { value: selected } },
+      }],
+    }, false);
+    const root = fixture.nativeElement as HTMLElement;
+    const branch = root.querySelector<HTMLElement>('[role="treeitem"]')!;
+    const press = (item: HTMLElement, key: string) => item.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    press(branch, 'ArrowLeft');
+    await fixture.whenStable();
+    expect(branch.getAttribute('aria-expanded')).toBe('false');
+    press(branch, 'ArrowRight');
+    await fixture.whenStable();
+    expect(branch.getAttribute('aria-expanded')).toBe('true');
+
+    const leaf = root.querySelector<HTMLElement>('[aria-level="2"]')!;
+    const checkbox = leaf.querySelector<HTMLInputElement>('input')!;
+    expect(leaf.getAttribute('aria-checked')).toBe('true');
+    expect(leaf.getAttribute('aria-posinset')).toBe('1');
+    expect(leaf.getAttribute('aria-setsize')).toBe('1');
+    expect(checkbox.disabled).toBeTrue();
+    checkbox.click();
+    leaf.focus();
+    press(leaf, ' ');
+    press(leaf, 'Enter');
+    await fixture.whenStable();
+    expect(checkbox.checked).toBeTrue();
+    expect(formComponent.form!.controls['subjects'].value).toEqual(selected);
   });
 
   it('keeps disabled selected nodes checked and prevents keyboard toggling', async () => {
@@ -401,7 +476,7 @@ describe('CheckboxTreeComponent', () => {
       ],
     };
 
-    const { fixture, formComponent } = await createFormAndWaitForReady(formConfig);
+    const { fixture, formComponent } = await renderTree(formConfig);
     const compiled = fixture.nativeElement as HTMLElement;
     const checkbox = compiled.querySelector('input[type="checkbox"]') as HTMLInputElement;
     expect(checkbox.disabled).toBeTrue();
@@ -441,7 +516,7 @@ describe('CheckboxTreeComponent', () => {
       ],
     };
 
-    const { fixture, formComponent } = await createFormAndWaitForReady(formConfig);
+    const { fixture, formComponent } = await renderTree(formConfig);
     const component = fixture.debugElement.query(By.directive(CheckboxTreeComponent))
       .componentInstance as CheckboxTreeComponent;
     const compiled = fixture.nativeElement as HTMLElement;
@@ -497,11 +572,11 @@ describe('CheckboxTreeComponent', () => {
       ],
     };
 
-    const { fixture } = await createFormAndWaitForReady(formConfig);
+    const { fixture } = await renderTree(formConfig);
     const compiled = fixture.nativeElement as HTMLElement;
     const component = fixture.debugElement.query(By.directive(CheckboxTreeComponent)).componentInstance;
     const expand = spyOn(component, 'toggleExpand').and.callThrough();
-    (compiled.querySelector('button') as HTMLButtonElement)?.click();
+    compiled.querySelector<HTMLElement>('.rb-expander')!.click();
     await fixture.whenStable();
     expect((compiled.textContent ?? '').includes('Loading...')).toBeTrue();
 
@@ -513,7 +588,8 @@ describe('CheckboxTreeComponent', () => {
     await fixture.whenStable();
 
     expect((compiled.textContent ?? '').includes('Loading...')).toBeFalse();
-    expect(compiled.querySelector('input[aria-label="Loaded leaf"]')).not.toBeNull();
+    const checkbox = compiled.querySelector<HTMLInputElement>('.rb-tree-checkbox')!;
+    expect(document.getElementById(checkbox.getAttribute('aria-labelledby')!)?.textContent?.trim()).toBe('Loaded leaf');
   });
 
   it('queues overlapping display sync while lazy child nodes are loading', async () => {
@@ -552,7 +628,7 @@ describe('CheckboxTreeComponent', () => {
       ],
     };
 
-    const { fixture, formComponent } = await createFormAndWaitForReady(formConfig);
+    const { fixture, formComponent } = await renderTree(formConfig);
     const component = fixture.debugElement.query(By.directive(CheckboxTreeComponent))
       .componentInstance as CheckboxTreeComponent;
     const control = (formComponent as any).form.get('anzsrc');
@@ -612,7 +688,7 @@ describe('CheckboxTreeComponent', () => {
       ],
     };
 
-    const { fixture } = await createFormAndWaitForReady(formConfig);
+    const { fixture } = await renderTree(formConfig);
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelectorAll('[role="treeitem"]').length).toBe(0);
     expect((compiled.textContent ?? '').includes('Unable to load vocabulary tree.')).toBeFalse();
@@ -695,7 +771,7 @@ describe('CheckboxTreeComponent', () => {
       ],
     };
 
-    const { fixture } = await createFormAndWaitForReady(formConfig);
+    const { fixture } = await renderTree(formConfig);
     const compiled = fixture.nativeElement as HTMLElement;
     expect(expandPath).not.toHaveBeenCalled();
     expect(getChildren).toHaveBeenCalledWith('anzsrc-2020-for');
@@ -803,7 +879,7 @@ describe('CheckboxTreeComponent', () => {
       ],
     };
 
-    const { fixture } = await createFormAndWaitForReady(formConfig);
+    const { fixture } = await renderTree(formConfig);
     const component = fixture.debugElement.query(By.directive(CheckboxTreeComponent))
       .componentInstance as CheckboxTreeComponent;
 
@@ -875,7 +951,7 @@ describe('CheckboxTreeComponent', () => {
       ],
     };
 
-    const { fixture } = await createFormAndWaitForReady(formConfig);
+    const { fixture } = await renderTree(formConfig);
     const compiled = fixture.nativeElement as HTMLElement;
     expect(expandPath).toHaveBeenCalledOnceWith('anzsrc-2020-for', ['0801']);
     expect(getChildren).toHaveBeenCalledWith('anzsrc-2020-for');
@@ -905,7 +981,7 @@ describe('CheckboxTreeComponent', () => {
       ],
     };
 
-    const { fixture } = await createFormAndWaitForReady(formConfig);
+    const { fixture } = await renderTree(formConfig);
     const compiled = fixture.nativeElement as HTMLElement;
     const treeItems = compiled.querySelectorAll('[role="treeitem"]');
     expect(treeItems.length).toBe(1);
@@ -938,7 +1014,7 @@ describe('CheckboxTreeComponent', () => {
       ],
     };
 
-    const { fixture } = await createFormAndWaitForReady(formConfig);
+    const { fixture } = await renderTree(formConfig);
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelectorAll('[role="treeitem"]').length).toBe(250);
   });
@@ -965,7 +1041,7 @@ describe('CheckboxTreeComponent', () => {
       ],
     };
 
-    const { fixture } = await createFormAndWaitForReady(formConfig);
+    const { fixture } = await renderTree(formConfig);
     const compiled = fixture.nativeElement as HTMLElement;
     expect((compiled.textContent ?? '').includes('Failed to load children')).toBeTrue();
   });

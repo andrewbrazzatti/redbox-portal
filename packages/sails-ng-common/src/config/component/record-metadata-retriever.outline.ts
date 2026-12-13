@@ -15,6 +15,8 @@ import {
   FormComponentDefinitionKindType,
 } from '../shared.outline.js';
 
+export const RecordMetadataFetchExpressionOperation = 'fetchMetadata' as const;
+
 export const RecordMetadataRetrieverComponentName = 'RecordMetadataRetrieverComponent' as const;
 export type RecordMetadataRetrieverComponentNameType = typeof RecordMetadataRetrieverComponentName;
 

@@ -1,5 +1,5 @@
 import lodash from 'lodash';
-import { FormConfig, isLikelyNaturalLanguage, ValidatorsSupport } from '@researchdatabox/sails-ng-common';
+import { FormConfig, ValidatorsSupport } from '@researchdatabox/sails-ng-common';
 
 import { FormConfigVisitor } from '@researchdatabox/sails-ng-common';
 import type { FormConfigFrame, FormConfigOutline } from '@researchdatabox/sails-ng-common';
@@ -58,8 +58,10 @@ import {
   InlineLayoutName,
 } from '@researchdatabox/sails-ng-common';
 import { InlineFieldLayoutConfig } from '@researchdatabox/sails-ng-common';
-import { FormExpressionsConfig } from '@researchdatabox/sails-ng-common';
-import type { FormComponentDefinitionFrame, FormComponentDefinitionOutline } from '@researchdatabox/sails-ng-common';
+import { FormExpressionsConfig, readGeneratedRulePair } from '@researchdatabox/sails-ng-common';
+import { formTranslationKey, walkFormConfig } from '../forms/FormConfigLint.js';
+import { generatedRulePairStart } from '../forms/FormConfigRules.js';
+import type { FormComponentDefinitionFrame, FormComponentDefinitionOutline, PreviewFormDefinition } from '@researchdatabox/sails-ng-common';
 import {
   ContentComponentName,
   type ContentFieldComponentDefinitionFrame,
@@ -370,7 +372,7 @@ import type { ILogger } from '@researchdatabox/sails-ng-common';
 import type { FormModesConfig } from '@researchdatabox/sails-ng-common';
 import type { FieldModelConfigFrame, FieldModelDefinitionOutline } from '@researchdatabox/sails-ng-common';
 import { FormOverride } from '@researchdatabox/sails-ng-common';
-import { FormPathHelper, PropertiesHelper } from '@researchdatabox/sails-ng-common';
+import { FormPathHelper, PropertiesHelper, FormConstructionError } from '@researchdatabox/sails-ng-common';
 import type { LineagePath } from '@researchdatabox/sails-ng-common';
 
 /**
@@ -393,6 +395,7 @@ export class ConstructFormConfigVisitor extends FormConfigVisitor {
   private preserveDefaultValues: boolean;
   private extractedDefaultValues: Record<string, unknown>;
   private translate?: (key: string) => string;
+  private preview = false;
 
   private mostRecentRepeatableElementTemplatePath: LineagePath | null;
 
@@ -425,7 +428,7 @@ export class ConstructFormConfigVisitor extends FormConfigVisitor {
     this.formConfig = new FormConfig();
 
     this.formOverride = new FormOverride(logger);
-    this.formPathHelper = new FormPathHelper(logger, this);
+    this.formPathHelper = new FormPathHelper(logger, this, path => this.sourcePointer(path));
     this.sharedProps = new PropertiesHelper();
     this.validatorsSupport = new ValidatorsSupport();
   }
@@ -439,7 +442,7 @@ export class ConstructFormConfigVisitor extends FormConfigVisitor {
    * @param options.record The record metadata values. Set to undefined or null to use the form default values.
    * @param options.removeOverrides True to remove all overrides, false to retain the overrides that the client visitor might use.
    * @param options.preserveDefaultValues Preserve model default values for downstream contract compilation.
-   * @param options.translate Resolve a translation code to text, used for form config default values.
+   * @param options.translate Resolve translation keys used as authored defaults.
    */
   async start(options: {
     data: FormConfigFrame;
@@ -449,11 +452,18 @@ export class ConstructFormConfigVisitor extends FormConfigVisitor {
     removeOverrides?: boolean;
     preserveDefaultValues?: boolean;
     translate?: (key: string) => string;
+    preview?: boolean;
   }): Promise<FormConfigOutline> {
     this.data = lodash.cloneDeep(options.data);
     this.reusableFormDefs = options.reusableFormDefs ?? {};
     this.formMode = options.formMode ?? 'view';
     this.translate = options.translate;
+    this.preview = options.preview === true;
+    if (this.preview) {
+      walkFormConfig(this.data as unknown as Record<string, unknown>, (definition, pointer) => {
+        if (pointer) definition.previewDefinition = { pointer };
+      });
+    }
 
     // When options.record is null or undefined, use the form defaults. Otherwise, use recordValues only.
     // This allows for specifying an empty record '{}' and using that instead of the defaults.
@@ -473,6 +483,17 @@ export class ConstructFormConfigVisitor extends FormConfigVisitor {
     this.formConfig = new FormConfig();
     await this.formConfig.accept(this);
     return this.formConfig;
+  }
+
+  private sourcePointer(path: LineagePath): string {
+    for (let length = path.length; length > 0; length--) {
+      const definition = lodash.get(this.data, path.slice(0, length));
+      const pointer = definition?.previewDefinition?.pointer;
+      if (typeof pointer === 'string') {
+        return pointer + (length === path.length ? '' : '/' + path.slice(length).join('/'));
+      }
+    }
+    return path.length ? '/' + path.join('/') : '';
   }
 
   /* Form Config */
@@ -2094,6 +2115,12 @@ export class ConstructFormConfigVisitor extends FormConfigVisitor {
     item: DropdownInputFormComponentDefinitionOutline
   ): Promise<void> {
     await this.populateFormComponent(item);
+    const model = item.model?.config;
+    if (this.recordValues === null && model && item.component?.config?.options
+        ?.some(option => option.value === model.value && option.disabled === true)) {
+      // A configured default is a new answer. A stored answer is retained for review.
+      model.value = '';
+    }
   }
 
   /* Typeahead Input */
@@ -2359,7 +2386,14 @@ export class ConstructFormConfigVisitor extends FormConfigVisitor {
   /* Shared */
 
   protected constructFormComponent(item: FormComponentDefinitionFrame): AllFormComponentDefinitionOutlines {
-    return this.sharedProps.sharedConstructFormComponent(item);
+    try {
+      return this.sharedProps.sharedConstructFormComponent(item);
+    } catch (error) {
+      const pointer = (item as FormComponentDefinitionFrame & { previewDefinition?: PreviewFormDefinition })
+        ?.previewDefinition?.pointer;
+      if (pointer) throw new FormConstructionError(pointer, error);
+      throw error;
+    }
   }
 
   protected async populateFormComponent(item: FormComponentDefinitionOutline) {
@@ -2370,11 +2404,39 @@ export class ConstructFormConfigVisitor extends FormConfigVisitor {
       );
     }
 
+    if (this.preview) {
+      // Expanded reusable definitions and generated questions point to their
+      // nearest authored definition unless the draft configures them directly.
+      const path = this.formPathHelper.formPath.formConfig;
+      let source = currentData as { previewDefinition?: PreviewFormDefinition };
+      for (let depth = path.length - 1; !source?.previewDefinition && depth > 0; depth--) {
+        source = lodash.get(this.data, path.slice(0, depth));
+      }
+      if (source?.previewDefinition?.pointer) {
+        const componentClass = item.component.class;
+        const sourceTemplate = (currentData.component.config as { template?: unknown } | undefined)?.template;
+        const mode = this.formMode;
+        const overrideTemplate = mode && currentData.overrides?.formModeClasses?.[mode]?.template;
+        const templatePath = typeof overrideTemplate === 'string' && overrideTemplate.trim()
+          ? '/overrides/formModeClasses/' + mode + '/template'
+          : typeof sourceTemplate === 'string' && sourceTemplate.trim() ? '/component/config/template' : undefined;
+        item.previewDefinition = {
+          ...(templatePath && { authoredTemplate: true,
+            ...(source === currentData && { templatePointer: source.previewDefinition.pointer + templatePath }) }),
+          pointer: source.previewDefinition.pointer,
+          componentClass,
+          sampleLookup: componentClass === 'TypeaheadInputComponent' &&
+            ((currentData.component.config as { sourceType?: string } | undefined)?.sourceType ?? 'static') !== 'static',
+        };
+      }
+    }
+
     // NOTE: Leaving expressions form-level processing placeholder, currently unused and unimplemented.
     // Set the expressions
     item.expressions = [];
     const expressionNames = new Set<string>();
-    for (const exprData of currentData.expressions ?? []) {
+    const expressions = currentData.expressions ?? [];
+    for (const [index, exprData] of expressions.entries()) {
       if (expressionNames.has(exprData.name)) {
         throw new Error(`Duplicate name in expression: ${exprData.name}`);
       }
@@ -2387,6 +2449,7 @@ export class ConstructFormConfigVisitor extends FormConfigVisitor {
       if (!exprItem.config) {
         throw new Error(`Missing config for expression: ${exprData.name}`);
       }
+      if (readGeneratedRulePair(expressions, index)) Object.assign(exprItem, { [generatedRulePairStart]: true });
       item.expressions.push(exprItem);
     }
 
@@ -2511,8 +2574,6 @@ export class ConstructFormConfigVisitor extends FormConfigVisitor {
 
     // Set the model.config.value or new item value
     if (isElementTemplate) {
-      // newEntryValue is the elementTemplate's equivalent of defaultValue, so it is
-      // authored in the form config and needs the same translation code resolution.
       item.config.newEntryValue = this.translateConfigDefault(config?.newEntryValue);
     } else if (!isElementTemplateDescendant) {
       // NOTE: It is useless to set the model.config.value on an elementTemplate or a descendant component.
@@ -2536,16 +2597,7 @@ export class ConstructFormConfigVisitor extends FormConfigVisitor {
    * @protected
    */
   protected currentModelValue(itemDefaultValue?: unknown): unknown {
-    // Use the collected default value if form config default values are being used, otherwise, use the record values.
-    const useFormConfigDefaultValues = this.recordValues === null;
-
-    const defaultValue = this.currentDefaultValue(itemDefaultValue);
-    const recordValue = this.currentRecordValue();
-
-    // For debugging:
-    // this.logger.info(`currentModelValue itemDefaultValue ${JSON.stringify(itemDefaultValue)} defaultValue ${JSON.stringify(defaultValue)} recordValue ${JSON.stringify(recordValue)} formPath ${JSON.stringify(this.formPathHelper.formPath.dataModel)}`);
-
-    return useFormConfigDefaultValues ? defaultValue : recordValue;
+    return this.recordValues === null ? this.currentDefaultValue(itemDefaultValue) : this.currentRecordValue();
   }
 
   /**
@@ -2559,36 +2611,18 @@ export class ConstructFormConfigVisitor extends FormConfigVisitor {
     return this.translateConfigDefault(value);
   }
 
-  /**
-   * Resolve translation codes in a form config default value.
-   *
-   * Default values are authored in the form config, so a value such as
-   * '@dataPublication-citation-publisher-default' is a translation code rather than
-   * literal text. Labels are resolved by the client i18next pipe, but a default value
-   * becomes record metadata, so leaving it unresolved persists the raw code. Strings
-   * that look like natural language are left untouched, and an unknown code resolves
-   * to itself, so this is a no-op unless the value really is a translation code.
-   *
-   * @param value The default value from the form config.
-   * @protected
-   */
+  /** Resolve marked keys inside authored defaults while preserving their structure. */
   protected translateConfigDefault(value: unknown): unknown {
-    if (!this.translate) {
-      return value;
-    }
+    if (!this.translate) return value;
     if (typeof value === 'string') {
-      return isLikelyNaturalLanguage(value) ? value : this.translate(value);
+      return formTranslationKey.test(value) ? this.translate(value) : value;
     }
     if (Array.isArray(value)) {
       return value.map(entry => this.translateConfigDefault(entry));
     }
-    // Only walk plain objects, so class instances and dates are left as they are.
     if (value !== null && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype) {
       return Object.fromEntries(
-        Object.entries(value as Record<string, unknown>).map(([key, entry]) => [
-          key,
-          this.translateConfigDefault(entry),
-        ])
+        Object.entries(value).map(([key, entry]) => [key, this.translateConfigDefault(entry)])
       );
     }
     return value;

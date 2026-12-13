@@ -1,5 +1,7 @@
 import {
   Component,
+  DestroyRef,
+  ElementRef,
   ViewChild,
   ViewContainerRef,
   ComponentRef,
@@ -43,6 +45,7 @@ import { DefaultLayoutComponent } from './default-layout.component';
     <div [class]="resolvedLayoutConfig.tabShellCssClass">
       <div [class]="resolvedLayoutConfig.tabNavWrapperCssClass">
         <div
+          #tabList
           [class]="resolvedLayoutConfig.buttonSectionCssClass"
           role="tablist"
           [attr.aria-orientation]="resolvedLayoutConfig.buttonSectionAriaOrientation"
@@ -52,13 +55,16 @@ import { DefaultLayoutComponent } from './default-layout.component';
               <button
                 class="nav-link"
                 [class.active]="tabInstance && tab.name == tabInstance.selectedTabId"
-                [attr.id]="tab.name + '-tab-button'"
+                [attr.id]="tabInstance?.panelKey($index) + '-tab-button'"
+                [attr.data-preview-tab]="tabFormService.isDraftPreview ? tab.name : null"
                 type="button"
                 role="tab"
                 [attr.aria-selected]="tabInstance && tab.name == tabInstance.selectedTabId"
-                [attr.aria-controls]="tab.name + '-tab-content'"
+                [attr.aria-controls]="tabInstance?.panelKey($index) + '-tab-content'"
+                [attr.tabindex]="tab.name === tabInstance?.selectedTabId ? 0 : -1"
                 [innerHTML]="translateLabel(tab.layout?.config?.buttonLabel)"
-                (click)="selectTab(tab.name)"
+                (click)="selectTab(tab.name ?? '')"
+                (keydown)="moveTabFocus($event, tabList, $index)"
               ></button>
             }
           }
@@ -74,6 +80,7 @@ import { DefaultLayoutComponent } from './default-layout.component';
 })
 export class TabComponentLayout extends DefaultLayoutComponent<undefined> {
   protected override logName = TabLayoutName;
+  private readonly tabFormService = inject(FormService);
   public override componentDefinition?: TabFieldLayoutDefinitionFrame;
 
   protected get tabConfig(): TabFieldComponentConfigFrame {
@@ -171,6 +178,35 @@ export class TabComponentLayout extends DefaultLayoutComponent<undefined> {
 
   protected translateLabel(label?: string): string {
     return this.formService.translate(label);
+  }
+
+  protected moveTabFocus(event: KeyboardEvent, list: HTMLElement, index: number): void {
+    if (event.key === 'Tab') {
+      // Make the selected tab the starting point for native sequential focus, even after arrowing elsewhere.
+      list.querySelector<HTMLButtonElement>('button[tabindex="0"]')?.focus({ preventScroll: true });
+      return;
+    }
+    const vertical = this.resolvedLayoutConfig.buttonSectionAriaOrientation === 'vertical';
+    const count = list.children.length;
+    let next: number;
+    switch (event.key) {
+      case 'Home':
+        next = 0;
+        break;
+      case 'End':
+        next = count - 1;
+        break;
+      case vertical ? 'ArrowUp' : 'ArrowLeft':
+        next = (index - 1 + count) % count;
+        break;
+      case vertical ? 'ArrowDown' : 'ArrowRight':
+        next = (index + 1) % count;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    (list.children.item(next) as HTMLButtonElement | null)?.focus();
   }
 }
 
@@ -301,6 +337,7 @@ export class TabComponent extends FormFieldBaseComponent<undefined> {
       const alreadySelected = this.wrapperRefs.find(
         ref => ref.instance.formFieldCompMapEntry?.compConfigJson?.name === tabId
       );
+      if (alreadySelected) this.applyTabPaneClasses(alreadySelected);
       selectionResult.errorType = TabSelectionErrorType.ALREADY_SELECTED;
       selectionResult.selectedWrapper = alreadySelected ? alreadySelected.instance : null;
       return selectionResult;
@@ -332,6 +369,11 @@ export class TabComponent extends FormFieldBaseComponent<undefined> {
     return selectionResult;
   }
 
+  public panelKey(index: number): string | undefined {
+    const instance = this.wrapperRefs[index]?.instance.formFieldCompMapEntry?.componentRef?.instance;
+    return instance instanceof TabContentComponent ? instance.panelKey : this.tabs[index]?.name ?? undefined;
+  }
+
   private applyTabPaneClasses(selectedWrapperRef: ComponentRef<FormBaseWrapperComponent<unknown>>): void {
     this.wrapperRefs.forEach(wrapperRef => {
       const isSelected = wrapperRef === selectedWrapperRef;
@@ -340,6 +382,8 @@ export class TabComponent extends FormFieldBaseComponent<undefined> {
         ? `${paneCssClasses.tabPaneCssClass} ${paneCssClasses.tabPaneActiveCssClass}`.trim()
         : paneCssClasses.tabPaneCssClass;
       wrapperRef.changeDetectorRef.detectChanges();
+      const panel = wrapperRef.instance.formFieldCompMapEntry?.componentRef?.instance;
+      if (panel instanceof TabContentComponent) panel.setPanelSelected(isSelected);
     });
   }
 
@@ -381,7 +425,13 @@ export class TabComponent extends FormFieldBaseComponent<undefined> {
  */
 @Component({
   selector: 'redbox-form-tab-content',
-  template: `<ng-container #componentContainer></ng-container>`,
+  host: { role: 'tabpanel', '[attr.aria-labelledby]': "panelKey + '-tab-button'" },
+  template: `
+    @if (formService.isDraftPreview && tab?.layout?.config?.buttonLabel; as label) {
+      <h2 class="visually-hidden" [innerHTML]="formService.translate(label)"></h2>
+    }
+    <ng-container #componentContainer></ng-container>
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
@@ -389,6 +439,7 @@ export class TabContentComponent extends FormFieldBaseComponent<undefined> {
   protected override logName = TabContentComponentName;
   public override componentDefinition?: TabContentFieldComponentDefinitionFrame;
   tab?: TabContentFormComponentDefinitionFrame;
+  panelKey = '';
   @ViewChild('componentContainer', {
     read: ViewContainerRef,
     static: false,
@@ -398,6 +449,47 @@ export class TabContentComponent extends FormFieldBaseComponent<undefined> {
   componentRefs: ComponentRef<FormBaseWrapperComponent<unknown>>[] = [];
   private componentInstances: any[] = [];
   protected formDefMap?: FormComponentsMap;
+  private readonly panel = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly destroyRef = inject(DestroyRef);
+  private panelObserver?: MutationObserver;
+
+  setPanelSelected(selected: boolean): void {
+    this.panelObserver?.disconnect();
+    this.panelObserver = undefined;
+    if (!selected) {
+      this.panel.removeAttribute('tabindex');
+      return;
+    }
+
+    const refresh = () => {
+      const controls = this.panel.querySelectorAll<HTMLElement>(
+        'a[href], area[href], button, input:not([type="hidden"]), select, textarea, summary, iframe, [tabindex], [contenteditable]'
+      );
+      const hasTabStop = Array.from(controls).some(control =>
+        (control.tabIndex >= 0 || control.tabIndex === -1 && !control.hasAttribute('tabindex') && control.isContentEditable) &&
+        !control.matches(':disabled') && !control.closest('[inert], [hidden]') &&
+        control.getClientRects().length && getComputedStyle(control).visibility === 'visible'
+      );
+      if (hasTabStop) this.panel.removeAttribute('tabindex');
+      else if (this.panel.tabIndex !== 0) this.panel.tabIndex = 0;
+    };
+
+    const observer = new MutationObserver(refresh);
+    this.panelObserver = observer;
+    observer.observe(this.panel, {
+      subtree: true, childList: true, attributes: true,
+      attributeFilter: ['class', 'style', 'hidden', 'inert', 'disabled', 'tabindex', 'href', 'type', 'open', 'contenteditable'],
+    });
+    for (let parent = this.panel.parentElement; parent; parent = parent.parentElement) {
+      observer.observe(parent, { attributes: true, attributeFilter: ['class', 'style', 'hidden', 'inert'] });
+    }
+    refresh();
+  }
+
+  constructor() {
+    super();
+    this.destroyRef.onDestroy(() => this.panelObserver?.disconnect());
+  }
 
   protected override async initData() {
     const formCompDef = this.formFieldCompMapEntry?.compConfigJson;
@@ -407,6 +499,16 @@ export class TabContentComponent extends FormFieldBaseComponent<undefined> {
       this.tab = formCompDef;
       if (!this.tab) {
         this.loggerService.error(`${this.logName}: No tab defined in component configuration.`);
+        return;
+      }
+      // Tab names are local to their tab set. Keep the first panel's existing ID
+      // and disambiguate later panels with the same name.
+      const base = this.tab.name ?? '';
+      this.panelKey = base;
+      for (let suffix = 2; ; suffix++) {
+        const existing = this.panel.ownerDocument.getElementById(this.hostId);
+        if (!existing || existing === this.panel) break;
+        this.panelKey = base + '-' + suffix;
       }
     }
   }
@@ -435,6 +537,7 @@ export class TabContentComponent extends FormFieldBaseComponent<undefined> {
       formConfig: ['component', 'config', 'componentDefinitions'],
     });
     this.formDefMap = await this.formService.createFormComponentsMap(compFormConfig, parentLineagePaths);
+    this.inheritReadonly(this.formDefMap.components);
     if (this.formDefMap !== null && this.formDefMap != undefined) {
       for (const formFieldDef of this.formDefMap.components) {
         const componentRef = this.componentsDefinitionsContainerRef.createComponent(FormBaseWrapperComponent<unknown>);
@@ -467,7 +570,7 @@ export class TabContentComponent extends FormFieldBaseComponent<undefined> {
   }
 
   @HostBinding('id') get hostId(): string {
-    return this.tab?.name + '-tab-content';
+    return this.panelKey + '-tab-content';
   }
 }
 

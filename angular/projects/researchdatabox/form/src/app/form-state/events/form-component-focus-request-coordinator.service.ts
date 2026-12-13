@@ -44,8 +44,7 @@ export class FormComponentFocusRequestCoordinator implements OnDestroy {
     }
 
     const lineagePath = event.lineagePath ?? [];
-    this.revealParents(lineagePath);
-    await this.awaitPaint();
+    await this.revealFieldParents(lineagePath);
 
     const focused = await this.focusWithRetry(event, 3);
     if (!focused) {
@@ -67,7 +66,7 @@ export class FormComponentFocusRequestCoordinator implements OnDestroy {
     const options = {
       scroll: true,
       scrollOptions: {
-        behavior: 'smooth',
+        behavior: this.formComponent?.previewMode ? 'instant' : 'smooth',
         block: 'center',
       } as ScrollIntoViewOptions,
     };
@@ -118,6 +117,11 @@ export class FormComponentFocusRequestCoordinator implements OnDestroy {
       'input:not([type="hidden"]):not([disabled]),select:not([disabled]),textarea:not([disabled]),button:not([disabled]),a[href]:not([disabled]),[tabindex]:not([tabindex="-1"])'
     );
     return focusable instanceof HTMLElement ? focusable : null;
+  }
+
+  public async revealFieldParents(angularPath: Array<string | number>): Promise<void> {
+    this.revealParents(angularPath);
+    await this.awaitPaint();
   }
 
   private revealParents(angularPath: Array<string | number>): void {

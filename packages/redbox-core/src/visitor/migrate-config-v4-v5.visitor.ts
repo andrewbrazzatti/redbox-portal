@@ -1934,7 +1934,7 @@ export class MigrationV4ToV5FormConfigVisitor extends FormConfigVisitor {
         : [];
       const sourcePointer = this.resolveComponentAngularComponentsJsonPointer(
         sourceName,
-        this.getCurrentContainerAngularComponentsJsonPointer(item.name)
+        this.getCurrentContainerAngularComponentsJsonPointer(item.name ?? undefined)
       );
       for (const actionConfig of onValueUpdate) {
         if (actionConfig?.action !== 'utilityService.getPropertyFromObject') {

@@ -1,9 +1,10 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import {
   ContentFieldComponentConfig,
   RelatedObjectDataComponentName,
   RelatedObjectDataFieldComponentConfig,
 } from '@researchdatabox/sails-ng-common';
+import { FormService } from '../form.service';
 import { ContentComponent } from './content.component';
 
 @Component({
@@ -11,6 +12,9 @@ import { ContentComponent } from './content.component';
   template: `
     @if (isVisible) {
       <ng-container *ngTemplateOutlet="getTemplateRef('before')" />
+      @if (previewFormService.isDraftPreview) {
+        <p class="small text-muted">{{ 'form-preview-sample-results' | i18next }}</p>
+      }
       <span class="rb-form-content" [class.rb-form-rich-text-content]="isRichTextContent" [innerHtml]="content"></span>
       <ng-container *ngTemplateOutlet="getTemplateRef('after')" />
     }
@@ -19,6 +23,7 @@ import { ContentComponent } from './content.component';
   standalone: false,
 })
 export class RelatedObjectDataComponent extends ContentComponent {
+  protected readonly previewFormService = inject(FormService);
   protected override logName = RelatedObjectDataComponentName;
 
   protected override shouldRenderWithTemplate(config: ContentFieldComponentConfig): boolean {

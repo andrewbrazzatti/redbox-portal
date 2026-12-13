@@ -12,6 +12,7 @@ import { FieldComponentConfig, FieldComponentDefinition } from '../field-compone
 import { AvailableFieldLayoutDefinitionOutlines } from '../dictionary.outline.js';
 import {
   DateInputComponentName,
+  type DateInputPickerConfig,
   DateInputFieldComponentConfigOutline,
   DateInputFieldComponentDefinitionOutline,
   DateInputFieldModelConfigOutline,
@@ -33,7 +34,7 @@ export class DateInputFieldComponentConfig
   containerClass?: string = 'theme-dark-blue';
   enableTimePicker?: boolean = false;
   robustParsing?: boolean = true;
-  bsFullConfig?: any = null;
+  bsFullConfig?: DateInputPickerConfig | null = null;
 
   constructor() {
     super();

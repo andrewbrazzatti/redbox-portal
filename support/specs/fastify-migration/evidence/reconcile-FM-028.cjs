@@ -18,7 +18,13 @@ const { mutationDeclarations } = source('http/mutationRoutes');
 const { integrationDeclarations } = source('http/integrationRoutes');
 const { uploadDeclarations } = source('http/uploadRoutes');
 const { getMetaRoute, listDatastreamsRoute, getDataStreamRoute } = source('api-routes/groups/records');
-const apiDeclarations = registerCoreApiRoutes();
+const { formConfigApiRoutes, browserFormConfigRoutes } = source('api-routes/groups/form-config');
+const docsPath = value => value.replace(/:([A-Za-z0-9_]+)\*/g, '{$1}').replace(/:([A-Za-z0-9_]+)/g, '{$1}');
+// FM-028 qualifies the frozen FM-002 inventory. The form editor has its own route tests.
+const formConfigRoutes = new Set([...formConfigApiRoutes, ...browserFormConfigRoutes]);
+const formConfigOperations = new Set(formConfigApiRoutes.map(route => route.method + ' ' + docsPath(route.path)));
+const historicalRoute = route => !formConfigRoutes.has(route);
+const apiDeclarations = registerCoreApiRoutes().filter(historicalRoute);
 // Collections retain their executable definitions; metadata GET predates FM-024.
 const migratedDeclarations = Object.freeze([
   ...new Set([
@@ -31,10 +37,9 @@ const migratedDeclarations = Object.freeze([
     getMetaRoute,
     listDatastreamsRoute,
     getDataStreamRoute,
-  ]),
+  ].filter(historicalRoute)),
 ]);
 assert(migratedDeclarations.every(Boolean));
-const docsPath = value => value.replace(/:([A-Za-z0-9_]+)\*/g, '{$1}').replace(/:([A-Za-z0-9_]+)/g, '{$1}');
 
 async function offlineApplication(declarations = migratedDeclarations, browser = false) {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'fm028-reconciliation-'));
@@ -101,7 +106,9 @@ function reconcile(installation, document = buildCoreApiOpenApiDocument(), bluep
   assert.equal(apiRows.length, 152);
   assert.equal(apiDeclarations.length, apiRows.length);
   assert.equal(
-    Object.values(document.paths).reduce((count, methods) => count + Object.keys(methods).length, 0),
+    Object.entries(document.paths)
+      .flatMap(([routePath, methods]) => Object.keys(methods).map(method => method + ' ' + routePath))
+      .filter(operation => !formConfigOperations.has(operation)).length,
     152
   );
   const rows = apiRows.map(row => {

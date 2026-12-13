@@ -143,7 +143,10 @@ export class TranslationService extends HttpClientService implements Service {
     // default loadPath
     this.loadPath = `${this.rootContext}/default/rdmp/locales/{{lng}}/{{ns}}.json`;
     this.i18NextService.on('initialized', () => this.translationChanges.next());
-    this.i18NextService.on('loaded', () => this.translationChanges.next());
+    this.i18NextService.on('loaded', () => {
+      this.translationKeyValueCache.clear();
+      this.translationChanges.next();
+    });
     this.i18NextService.on('languageChanged', () => {
       this.translationKeyValueCache.clear();
       this.translationChanges.next();
@@ -243,6 +246,11 @@ export class TranslationService extends HttpClientService implements Service {
       return key;
     }
 
+    if (typeof key === 'string' && /^@[\w.:-]+$/.test(key)) {
+      const lookup = typeof defaultValueOrOptions === 'object' ? defaultValueOrOptions : options;
+      if (!this.i18NextService.exists(key, lookup) && this.i18NextService.exists(key.slice(1), lookup)) key = key.slice(1);
+    }
+
     if (typeof defaultValueOrOptions === 'string') {
       const result = this.i18NextService.t(key, defaultValueOrOptions, options);
       this.translationKeyValueCache.set(cacheKey, result);
@@ -272,6 +280,24 @@ export class TranslationService extends HttpClientService implements Service {
       return 'en'; // fallback
     }
     return this.i18NextService.language;
+  }
+
+  /** Read the effective namespace used by the portal without changing its selected language. */
+  public translationResources() {
+    return {
+      scope: this.brandingAndPortalUrl,
+      languages: [...(this.i18NextService.languages ?? [this.getCurrentLanguage()])],
+      resource: (locale: string): Readonly<Record<string, unknown>> | undefined =>
+        this.i18NextService.getResourceBundle(locale, 'translation'),
+    };
+  }
+
+  public async loadTranslationResource(locale: string): Promise<Readonly<Record<string, unknown>>> {
+    await this.waitForInit();
+    return firstValueFrom(this.http.get<Record<string, unknown>>(
+      `${this.brandingAndPortalUrl}/locales/${encodeURIComponent(locale)}/translation.json`,
+      { headers: { 'Cache-Control': 'no-cache' } }
+    ));
   }
 
   public override getInitSubject(): Subject<any> {

@@ -137,3 +137,22 @@ export * from './validation/validators-support.js';
 export * from './translation-html.js';
 
 export * from './siem.model.js';
+
+export * from './config/form-visibility.js';
+export * from './config/form-lookup-inspection.js';
+export * from './config/typeahead-answer-entry.js';
+export * from './config/form-file-inspection.js';
+export * from './config/form-validator-inspection.js';
+export * from './config/form-validator-templates.js';
+export * from './config/form-view-transforms.js';
+export * from './config/form-inspection-shapes.js';
+export * from './config/form-arrangement.js';
+export * from './config/generated-form-rules.js';
+export type * from "./config/form-editor-settings.js";
+
+export * from './validation/form-validator-applicability.js';
+export * from './config/dropdown-selection.js';
+export * from './config/choice-availability.js';
+export * from './config/checkbox-tree-selection.js';
+
+export * from './validation/required-when.js';

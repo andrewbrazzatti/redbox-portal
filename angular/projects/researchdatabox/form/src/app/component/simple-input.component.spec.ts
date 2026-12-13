@@ -43,6 +43,27 @@ describe('SimpleInputComponent', () => {
     expect((inputElement as HTMLInputElement).value).toEqual('hello world saved!');
   });
 
+  it('names a Required textbox from its visible layout label', async () => {
+    const { fixture } = await createFormAndWaitForReady({
+      name: 'testing_accessible_text',
+      componentDefinitions: [{
+        name: 'project',
+        component: { class: 'SimpleInputComponent' },
+        layout: { class: 'DefaultLayout', config: { label: 'Project title' } },
+        model: { class: 'SimpleInputModel', config: { validators: [{ class: 'required' }] } },
+      }],
+    }, {
+      oid: '', recordType: 'rdmp', formName: 'testing_accessible_text', editMode: true,
+      downloadAndCreateOnInit: false,
+    });
+    const root: HTMLElement = fixture.nativeElement;
+    const input = root.querySelector('input[type="text"]')!;
+    const expectedLabel = input.getAttribute('aria-labelledby');
+    expect(expectedLabel).toBeTruthy();
+    expect(root.querySelector('[id="' + expectedLabel + '"]')?.textContent?.trim()).toBe('Project title');
+    expect(input.getAttribute('aria-required')).toBe('true');
+  });
+
   it('should not add is-valid class by default', async () => {
     const formConfig: FormConfigFrame = {
       name: 'testing',

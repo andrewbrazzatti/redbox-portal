@@ -3,6 +3,7 @@ import { FormFieldBaseComponent, FormFieldModel, LoggerService } from '@research
 import {
   FormExpressionsTargetComponentPrefix,
   FormExpressionsTargetFieldDisabled,
+  FormExpressionsTargetFieldReadonly,
   FormExpressionsTargetFieldVisible,
   FormExpressionsTargetLayoutPrefix,
   FormExpressionsTargetModelDisabled,
@@ -111,6 +112,8 @@ export async function applyExpressionTarget(
     const visible = toBoolean(targetValue);
     host.component?.setProperty?.(name, visible);
     host.layout?.setProperty?.(name, visible);
+  } else if (target === FormExpressionsTargetFieldReadonly) {
+    host.component?.setRuntimeReadonly(toBoolean(targetValue));
   } else if (target === FormExpressionsTargetFieldDisabled) {
     const name = 'disabled';
     const disabled = toBoolean(targetValue);

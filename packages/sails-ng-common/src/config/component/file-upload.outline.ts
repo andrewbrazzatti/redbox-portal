@@ -47,8 +47,18 @@ export interface FileUploadAttachmentValue {
 
 export type FileUploadModelValueType = FileUploadAttachmentValue[];
 
+export interface FileUploadRestrictions extends Record<string, unknown> {
+  minFileSize?: number | null;
+  maxFileSize?: number | null;
+  maxTotalFileSize?: number | null;
+  minNumberOfFiles?: number | null;
+  maxNumberOfFiles?: number | null;
+  allowedFileTypes?: string[] | null;
+  requiredMetaFields?: string[];
+}
+
 export interface FileUploadFieldComponentConfigFrame extends FieldComponentConfigFrame {
-  restrictions?: Record<string, unknown>;
+  restrictions?: FileUploadRestrictions;
   enabledSources?: FileUploadSourceType[];
   companionUrl?: string;
   allowUploadWithoutSave?: boolean;

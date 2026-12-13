@@ -9,7 +9,7 @@ import {
   FieldValueChangedEvent,
 } from './form-component-event.types';
 import { FormComponentValueChangeEventProducer } from './form-component-change-event-producer';
-import { ExpressionsConditionKind, FormExpressionsConfigFrame } from '@researchdatabox/sails-ng-common';
+import { ExpressionsConditionKind, FormExpressionsConfigFrame, generatedRulePair } from '@researchdatabox/sails-ng-common';
 import { Subject } from 'rxjs';
 import { CustomSetValueControl } from '../custom-set-value.control';
 import { createSetup } from './spec-helper';
@@ -37,6 +37,97 @@ describe('FormComponentValueChangeEventConsumer', () => {
   afterEach(() => {
     consumer.destroy();
   });
+
+  function bindGenerated(
+    target: FormComponentValueChangeEventConsumer,
+    form: FormGroup,
+    condition: (data: { source: string[] }) => boolean | Promise<boolean>,
+    write: jasmine.Spy,
+  ) {
+    const rules = generatedRulePair('show-when', 'show-when-source', [
+      { path: ['source'], kind: 'code-list', comparison: 'includes', answer: 'other' },
+    ]) as FormExpressionsConfigFrame[];
+    for (const rule of rules) rule.config.hasTemplate = true;
+    const binding = createSetup({ expressions: rules, initialFormControlValue: 'sentinel' });
+    Object.assign(binding.definition, { compConfigJson: { generatedRulePairs: [0] } });
+    spyOn(binding.component, 'setProperty').and.callFake(write);
+    spyOn(binding.layout!, 'setProperty');
+    const evaluate = jasmine.createSpy('compiled evaluation').and.callFake(
+      async (key: (string | number)[], data: { formData: { source: string[] } }) =>
+        key.at(-1) === 'condition' ? condition(data.formData) : key.at(-3) === 0
+    );
+    spyOn<any>(target, 'getCompiledItems').and.resolveTo({ evaluate });
+    target.formComponent = { form, config: {}, getQuerySource: () => undefined } as unknown as
+      NonNullable<typeof target.formComponent>;
+    target.bind(binding);
+    return { ...binding, evaluate };
+  }
+
+  function notify(sourceId = '*'): void {
+    eventStream$.next({ ...createFieldValueChangedEvent({ fieldId: '/source', sourceId, value: [] }), timestamp: 1 });
+  }
+
+  it('discards a generated result that finishes after a rapid toggle to newer input', fakeAsync(() => {
+    const source = new FormControl<string[]>([]);
+    const form = new FormGroup({ source });
+    const write = jasmine.createSpy('write');
+    const binding = bindGenerated(consumer, form, data => new Promise(resolve =>
+      setTimeout(() => resolve(data.source.includes('other')), data.source.includes('other') ? 40 : 5)
+    ), write);
+    source.setValue(['other']);
+    notify();
+    tick(1);
+    source.setValue([]);
+    notify();
+    tick(50);
+    expect(write.calls.allArgs()).toEqual([['visible', false]]);
+    expect(binding.control.value).toBe('sentinel');
+    expect(binding.evaluate.calls.count()).toBe(3);
+  }));
+
+  it('coalesces the form-ready burst into one generated pass over the raw form', fakeAsync(() => {
+    const source = new FormControl<string[]>([]);
+    const form = new FormGroup({ source });
+    const write = jasmine.createSpy('write');
+    const condition = jasmine.createSpy('condition').and.callFake((data: { source: string[] }) => data.source.includes('other'));
+    bindGenerated(consumer, form, condition, write);
+    notify(FormComponentEventType.FORM_DEFINITION_READY);
+    source.setValue(['other']);
+    notify(FormComponentEventType.FORM_DEFINITION_READY);
+    notify(FormComponentEventType.FORM_DEFINITION_READY);
+    tick();
+    expect(condition).toHaveBeenCalledOnceWith({ source: ['other'] });
+    expect(write).toHaveBeenCalledOnceWith('visible', true);
+  }));
+
+  it('refreshes a generated pair from a chained value write without another user event', fakeAsync(() => {
+    const first = createSetup([{
+      name: 'copy-source', config: {
+        conditionKind: 'jsonpointer', condition: '/trigger::field.value.changed',
+        target: 'model.value', template: '',
+      },
+    }]);
+    first.definition.lineagePaths!.angularComponentsJsonPointer = '/source';
+    const form = new FormGroup({ source: first.control });
+    const bus = TestBed.inject(FormComponentEventBus);
+    const producer = TestBed.runInInjectionContext(() => new FormComponentValueChangeEventProducer(bus));
+    const firstConsumer = TestBed.runInInjectionContext(() => new FormComponentValueChangeEventConsumer(bus));
+    const generated = TestBed.runInInjectionContext(() => new FormComponentValueChangeEventConsumer(bus));
+    const write = jasmine.createSpy('write');
+    try {
+      producer.bind(first);
+      firstConsumer.bind(first);
+      bindGenerated(generated, form, data => Array.isArray(data.source) && data.source.includes('other'), write);
+      bus.publish(createFieldValueChangedEvent({ fieldId: '/trigger', sourceId: '/trigger', value: ['other'] }));
+      tick();
+      expect(first.control.value).toEqual(['other']);
+      expect(write).toHaveBeenCalledOnceWith('visible', true);
+    } finally {
+      producer.destroy();
+      firstConsumer.destroy();
+      generated.destroy();
+    }
+  }));
 
   it('propagates a calculated value to a downstream expression without another user event', fakeAsync(() => {
     const first = createSetup([

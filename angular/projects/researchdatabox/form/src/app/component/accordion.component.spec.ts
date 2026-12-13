@@ -1,3 +1,4 @@
+import { PreviewSample } from '../preview-sample';
 import { TestBed } from '@angular/core/testing';
 import { TranslationService } from '@researchdatabox/portal-ng-common';
 import { FormConfigFrame } from '@researchdatabox/sails-ng-common';
@@ -72,6 +73,22 @@ describe('AccordionComponent', () => {
         SimpleInputComponent,
       },
     });
+  });
+
+  it('includes text entered inside the accordion in the Preview sample', async () => {
+    const { fixture, formComponent } = await createFormAndWaitForReady(buildAccordionForm('first-open'));
+    formComponent['previewAnswers'] = new PreviewSample({ untouched: 'Hidden for this role' });
+    const input = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>(
+      '[data-form-field="textfield_1"] input'
+    )!;
+    input.value = 'Answer from the accordion';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+
+    expect(formComponent['readPreviewSample']()).toEqual(jasmine.objectContaining({
+      untouched: 'Hidden for this role',
+      textfield_1: 'Answer from the accordion',
+    }));
   });
 
   it('renders expected number of panels', async () => {
@@ -240,6 +257,27 @@ describe('AccordionComponent', () => {
     expect(firstRegion.getAttribute('id')).toBe(controlsId);
     expect(firstRegion.getAttribute('role')).toBe('region');
     expect(firstRegion.getAttribute('aria-labelledby')).toBe(headerId);
+  });
+
+  it('names and links panels from separate accordions with the same local names', async () => {
+    const config = buildAccordionForm('all-open');
+    const first = config.componentDefinitions![0];
+    Object.assign(first.component.config!, { label: 'Funding sections' });
+    const copied = structuredClone(first);
+    copied.name = 'another-accordion';
+    Object.assign(copied.component.config!, { label: 'Partner sections' });
+    config.componentDefinitions!.push(copied);
+    const { fixture } = await createFormAndWaitForReady(config);
+    const root: HTMLElement = fixture.nativeElement;
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('.panel-heading button')];
+    expect(buttons.length).toBe(4);
+    expect(new Set(buttons.map(button => button.id)).size).toBe(4);
+    for (const [index, button] of buttons.entries()) {
+      const region = document.getElementById(button.getAttribute('aria-controls')!);
+      const [group, header] = region?.getAttribute('aria-labelledby')?.split(' ') ?? [];
+      expect(header).toBe(button.id);
+      expect(document.getElementById(group)?.textContent).toBe(index < 2 ? 'Funding sections' : 'Partner sections');
+    }
   });
 
   it('supports arrow key navigation across accordion headers', async () => {

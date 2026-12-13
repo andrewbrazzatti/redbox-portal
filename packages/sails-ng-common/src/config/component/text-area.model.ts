@@ -25,8 +25,8 @@ import { AvailableFieldLayoutDefinitionOutlines } from '../dictionary.outline.js
 /* Text Area Component */
 
 export class TextAreaFieldComponentConfig extends FieldComponentConfig implements TextAreaFieldComponentConfigOutline {
-  public rows: number = 2;
-  public cols: number = 20;
+  public rows: number | string = 2;
+  public cols: number | string = 20;
   public placeholder?: string = '';
 
   constructor() {

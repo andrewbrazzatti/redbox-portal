@@ -19,7 +19,7 @@ import {
   BehaviourCompiledTemplateEvaluator,
 } from './behaviour-compiled-template-evaluator';
 import { isRepeatableFieldEntry, resolveFieldByPointer } from './behaviour-field-resolver';
-import { matchBehaviourCondition } from './behaviour-condition-matcher';
+import { isCanonicalReadyBehaviour, matchBehaviourCondition } from './behaviour-condition-matcher';
 import {
   BehaviourPipelineContext,
   BehaviourReservedContextKeys,
@@ -36,6 +36,8 @@ export interface BehaviourHandlerContext {
   formComponent: FormComponent;
   logger: LoggerService;
   recordService: RecordService;
+  preserveAnswers?: boolean;
+  actionsFinished?: () => void;
 }
 
 export class BehaviourHandler {
@@ -73,7 +75,7 @@ export class BehaviourHandler {
     this.validateActions('onError', this.behaviour.onError ?? []);
 
     const observable = this.getEventObservable();
-    const debounceMs = this.behaviour.debounceMs ?? 0;
+    const debounceMs = isCanonicalReadyBehaviour(this.behaviour) ? 0 : this.behaviour.debounceMs ?? 0;
     const source$ = debounceMs > 0 ? observable.pipe(debounceTime(debounceMs)) : observable;
     this.subscriptions.push(
       source$.subscribe(event => {
@@ -140,13 +142,16 @@ export class BehaviourHandler {
     // the initial form-ready execution. This allows a form-ready behaviour to
     // publish broadcast events for downstream consumers without recursively
     // retriggering itself before the initial load pipeline completes.
-    if (runsOnlyOnFormReady && this.isProcessingFormReadyExecution && event.sourceId === '*') {
+    if (runsOnlyOnFormReady && this.isProcessingFormReadyExecution &&
+        (event.sourceId === '*' || (isFormReadyEvent && isCanonicalReadyBehaviour(this.behaviour)))) {
       return;
     }
 
+    if (isCanonicalReadyBehaviour(this.behaviour) && !isFormReadyEvent) return;
     if (isFormReadyEvent) {
       this.isProcessingFormReadyExecution = true;
     }
+    let ranActions = false;
     try {
       const condition = this.behaviour.condition;
       const conditionKind = this.behaviour.conditionKind ?? ExpressionsConditionKind.JSONPointer;
@@ -177,6 +182,7 @@ export class BehaviourHandler {
         });
       }
 
+      ranActions = !!this.behaviour.actions?.length;
       await this.executeActions('actions', this.behaviour.actions ?? [], value, event);
       if (isFormReadyEvent) {
         this.hasExecutedFormReady = true;
@@ -186,14 +192,17 @@ export class BehaviourHandler {
         error,
         behaviour: this.behaviour.name,
       });
-      await this.executeActions('onError', this.behaviour.onError ?? [], (event as { value?: unknown }).value, event);
-      if (isFormReadyEvent) {
-        this.hasExecutedFormReady = true;
+      try {
+        ranActions ||= !!this.behaviour.onError?.length;
+        await this.executeActions('onError', this.behaviour.onError ?? [], (event as { value?: unknown }).value, event);
+      } finally {
+        if (isFormReadyEvent) this.hasExecutedFormReady = true;
       }
     } finally {
       if (isFormReadyEvent) {
         this.isProcessingFormReadyExecution = false;
       }
+      if (ranActions) this.ctx.actionsFinished?.();
     }
   }
 
@@ -221,6 +230,7 @@ export class BehaviourHandler {
       }
       const pipelineContext = { ...this.buildPipelineContext(state.value, event), ...state.extras };
       await executeBehaviourAction(action, pipelineContext, {
+        preserveAnswers: this.ctx.preserveAnswers,
         behaviourIndex: this.behaviourIndex,
         behaviourChain: [...(event.behaviourChain ?? []), this.handlerId],
         expressionChain: event.expressionChain,

@@ -498,7 +498,7 @@ export class UtilityService {
   }
 
   public formFieldConfigName(
-    compMapEntry: { compConfigJson?: { name?: string }; name?: string } | undefined,
+    compMapEntry: { compConfigJson?: { name?: string | null }; name?: string } | undefined,
     defaultName?: string
   ) {
     return compMapEntry?.compConfigJson?.name || compMapEntry?.name || defaultName || '';

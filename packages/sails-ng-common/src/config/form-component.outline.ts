@@ -49,6 +49,8 @@ interface FormExpressionsBaseConfigFrame {
    * Optional flag to indicate whether the expression will run when the form is ready. Defaults to true.
    */
   runOnFormReady?: boolean;
+  /** When false, the expression is omitted from the View projection. */
+  runInView?: boolean;
 }
 
 /**
@@ -138,6 +140,13 @@ interface FormExpressionsTargetFieldDisabledConfigFrame {
   target: FormExpressionsTargetFieldDisabledType;
 }
 
+export const FormExpressionsTargetFieldReadonly = 'field.readonly' as const;
+interface FormExpressionsTargetFieldReadonlyConfigFrame {
+  target: typeof FormExpressionsTargetFieldReadonly;
+  /** Lock the field until this expression or another converted writer produces its first result. */
+  initialReadonly?: boolean;
+}
+
 export const FormExpressionsTargetValidationGroups = 'form.enabledValidationGroups' as const;
 type FormExpressionsTargetValidationGroupsType = typeof FormExpressionsTargetValidationGroups;
 interface FormExpressionsTargetValidationGroupsConfigFrame {
@@ -161,6 +170,7 @@ export type FormExpressionsTargetType =
   | FormExpressionsTargetComponentPropertyType
   | FormExpressionsTargetFieldVisibleType
   | FormExpressionsTargetFieldDisabledType
+  | typeof FormExpressionsTargetFieldReadonly
   | FormExpressionsTargetValidationGroupsType;
 
 /*
@@ -261,6 +271,8 @@ export type FormExpressionsOptionsConfigFrame =
   | FormExpressionsTemplateFieldVisibleConfigFrame
   | FormExpressionsOperationFieldDisabledConfigFrame
   | FormExpressionsTemplateFieldDisabledConfigFrame
+  | (FormExpressionsOperationNoTargetConfigFrame & FormExpressionsTargetFieldReadonlyConfigFrame)
+  | (FormExpressionsTemplateNoTargetConfigFrame & FormExpressionsTargetFieldReadonlyConfigFrame)
   | FormExpressionsOperationValidationGroupsConfigFrame
   | FormExpressionsTemplateValidationGroupsConfigFrame;
 
@@ -296,6 +308,12 @@ export interface FormConstraintConfigFrame {
    * If this is not specified, the form field will be included in all modes.
    */
   allowModes?: FormModesConfig[];
+  /**
+   * Exclude these modes even when allowModes includes them. This lets two
+   * mode-specific definitions share a display restriction without changing
+   * which definition belongs to each mode.
+   */
+  denyModes?: FormModesConfig[];
 }
 
 export interface FormConstraintConfigOutline extends FormConstraintConfigFrame {
@@ -374,9 +392,9 @@ export interface FormOverrideConfigOutline extends FormOverrideConfigFrame {}
  */
 export interface FormComponentDefinitionFrame {
   /**
-   * top-level field name, applies to field and the component, etc.
+   * Stored field name. Anonymous components, including repeatable group templates, can use null.
    */
-  name: string;
+  name: string | null;
   /**
    * The definition of the model that backs the form field.
    */
@@ -407,6 +425,16 @@ export interface FormComponentDefinitionFrame {
   overrides?: FormOverrideConfigFrame;
 }
 
+/** Runtime metadata for an unsaved draft preview. */
+export interface PreviewFormDefinition {
+  pointer: string;
+  componentClass: string;
+  authoredTemplate?: boolean;
+  templatePointer?: string;
+  sampleLookup?: boolean;
+  unavailable?: string;
+}
+
 export interface FormComponentDefinitionOutline extends FormComponentDefinitionFrame, CanVisit {
   model?: FieldModelDefinitionOutline<unknown>;
   component: FieldComponentDefinitionOutline;
@@ -414,4 +442,5 @@ export interface FormComponentDefinitionOutline extends FormComponentDefinitionF
   expressions?: FormExpressionsConfigOutline[];
   constraints?: FormConstraintConfigOutline;
   overrides?: FormOverrideConfigOutline;
+  previewDefinition?: PreviewFormDefinition;
 }

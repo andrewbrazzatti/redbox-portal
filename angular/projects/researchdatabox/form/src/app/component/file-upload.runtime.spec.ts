@@ -20,6 +20,27 @@ describe('Upload runtime sources', () => {
     expect(deps.OneDrivePlugin).toBeUndefined();
   });
 
+  it('enforces the edited file type, byte and count limits in the local picker', async () => {
+    const { loadUppyDependencies } = await import('./file-upload.runtime');
+    const { UppyCtor } = await loadUppyDependencies([]);
+    const restrictions = { allowedFileTypes: ['application/pdf', '.csv'], maxFileSize: 10, maxNumberOfFiles: 2 };
+    const uppy = new UppyCtor<Record<string, unknown>, Record<string, unknown>>({ autoProceed: false, restrictions });
+    const file = (name: string, type: string, content = 'test') => ({ name, type, data: new Blob([content], { type }) });
+    try {
+      expect(() => uppy.addFile(file('readme.txt', 'text/plain'))).toThrow();
+      expect(() => uppy.addFile(file('large.pdf', 'application/pdf', '12345678901'))).toThrow();
+      uppy.addFile(file('report.pdf', 'application/pdf'));
+      uppy.addFile(file('summary.csv', 'text/csv'));
+      expect(() => uppy.addFile(file('extra.csv', 'text/csv'))).toThrow();
+      expect(uppy.getFiles().map(item => item.name)).toEqual(['report.pdf', 'summary.csv']);
+      uppy.clear();
+      uppy.setOptions({ restrictions: { ...restrictions, allowedFileTypes: null } });
+      expect(() => uppy.addFile(file('readme.txt', 'text/plain'))).not.toThrow();
+    } finally {
+      uppy.destroy();
+    }
+  });
+
   it('removes a mounted dashboard and queued files when the real uploader is destroyed', async () => {
     const { loadUppyDependencies } = await import('./file-upload.runtime');
     const { UppyCtor, DashboardPlugin } = await loadUppyDependencies([]);

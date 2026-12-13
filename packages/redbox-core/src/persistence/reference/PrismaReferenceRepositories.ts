@@ -17,6 +17,7 @@ import type {
   ReportDefinitionRow,
   NamedQueryDefinitionRow,
 } from './ReferenceRepositories.js';
+import { formEditorOverrideKey } from './ReferenceRepositories.js';
 import { referenceId as id, encodeReference, decodeReference, referenceOperation } from './physical.js';
 
 export interface ReferenceDocuments {
@@ -126,6 +127,17 @@ export function referenceRepositories(documents: ReferenceDocuments): ReferenceR
           if (row) await remove('form', { _id: id(row.id) }, false);
         }),
       createDefinition: values => referenceOperation(() => create<FormDefinition>('form', values)),
+      replaceConfiguration: (form, configuration, overridden) =>
+        referenceOperation(() =>
+          patch<FormDefinition>(
+            'form',
+            { _id: id(form.id), ...byBrand(form.branding), updatedAt: form.updatedAt ?? null },
+            {
+              configuration: overridden ? { ...configuration, [formEditorOverrideKey]: true } : configuration,
+              updatedAt: new Date(Math.max(Date.now(), (Date.parse(form.updatedAt ?? '') || 0) + 1)).toISOString(),
+            }
+          )
+        ),
     },
     recordTypes: {
       listForBrand: (branding, fields) =>

@@ -1,3 +1,4 @@
+import { browserFormConfigRoutes, formConfigApiRoutes } from '../api-routes/groups/form-config.js';
 import { recordApiRoutes } from '../api-routes/groups/records.js';
 import { appConfigApiRoutes } from '../api-routes/groups/appconfig.js';
 import { translationApiRoutes } from '../api-routes/groups/translation.js';
@@ -45,6 +46,7 @@ export const configurationWriteRoutes = [
   ...appConfigApiRoutes.filter(route => route.method !== 'get'),
   ...translationApiRoutes.filter(route => route.method !== 'get'),
   ...dashboardWrites,
+  ...[...formConfigApiRoutes, ...browserFormConfigRoutes].filter(route => route.method !== 'get'),
   ...dashboardWrites
     .filter(route => route.action !== 'retiredOperation')
     .map(route => ({

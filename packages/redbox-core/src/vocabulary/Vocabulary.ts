@@ -313,6 +313,13 @@ export namespace Services {
       });
     }
 
+    public async isHistoricalChoice(branding: string, reference: string, value: string): Promise<boolean> {
+      const vocabulary = await this.getByIdOrSlug(branding, reference);
+      if (!vocabulary) return false;
+      const entry = await this.input.repository.getEntry({ vocabulary: vocabulary.id, valueLower: value.toLowerCase() });
+      return entry?.value === value && entry.historical === true;
+    }
+
     public async getEntries(
       branding: string,
       vocabIdOrSlug: string,

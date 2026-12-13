@@ -99,6 +99,10 @@ export class AccordionComponent extends FormFieldBaseComponent<undefined> {
     return component.config ?? { panels: [], startingOpenMode: 'all-open' };
   }
 
+  public get accordionLabel(): string {
+    return this.formService.translate(this.accordionConfig.label);
+  }
+
   protected override async initData() {
     this.panels = this.accordionConfig.panels ?? [];
     this.panels.forEach((panel, index) => {
@@ -123,7 +127,7 @@ export class AccordionComponent extends FormFieldBaseComponent<undefined> {
         componentClass: AccordionPanelComponent,
         compConfigJson: panel,
         lineagePaths: this.formService.buildLineagePaths(this.formFieldCompMapEntry?.lineagePaths, {
-          angularComponents: [panel?.name],
+          angularComponents: panel.name === null ? [] : [panel.name],
           layout: [`${panel?.name}-layout`],
           dataModel: [],
           formConfig: ['component', 'config', 'panels', index],
@@ -221,7 +225,7 @@ export class AccordionComponent extends FormFieldBaseComponent<undefined> {
   template: `
     <div class="panel panel-default shadow-sm">
       <div class="panel-heading">
-        <h4 class="panel-title mb-0">
+        <h2 class="panel-title mb-0">
           <button
             #panelToggleButton
             class="btn w-100 text-left p-0 border-0 bg-transparent text-decoration-none d-flex align-items-center"
@@ -235,15 +239,18 @@ export class AccordionComponent extends FormFieldBaseComponent<undefined> {
             <span class="panel-toggle-icon" aria-hidden="true">{{ isOpen ? '▾' : '▸' }}</span>
             {{ panelLabel }}
           </button>
-        </h4>
+        </h2>
       </div>
+      @if (accordionLabel; as label) {
+        <span [id]="accordionLabelId" class="visually-hidden">{{ label }}</span>
+      }
       <div
         #panelContentContainer
         class="panel-collapse collapse"
         role="region"
         [class.show]="isOpen"
         [attr.id]="panelContentId"
-        [attr.aria-labelledby]="panelHeaderId"
+        [attr.aria-labelledby]="accordionLabel ? accordionLabelId + ' ' + panelHeaderId : panelHeaderId"
       >
         <div class="panel-body">
           <ng-container #componentContainer></ng-container>
@@ -353,6 +360,14 @@ export class AccordionPanelComponent extends FormFieldBaseComponent<undefined> {
     return this.formService.translate(value);
   }
 
+  public get accordionLabel(): string {
+    return this.parentAccordion?.accordionLabel ?? '';
+  }
+
+  public get accordionLabelId(): string {
+    return `${this.panelDomIdBase}-accordion-label`;
+  }
+
   public get panelContentId(): string {
     return `${this.panelDomIdBase}-content`;
   }
@@ -375,6 +390,7 @@ export class AccordionPanelComponent extends FormFieldBaseComponent<undefined> {
 
   public registerParentAccordion(accordion: AccordionComponent): void {
     this.parentAccordion = accordion;
+    this.requestRender();
   }
 
   public focusHeader(): void {
@@ -432,6 +448,7 @@ export class AccordionPanelComponent extends FormFieldBaseComponent<undefined> {
       });
 
       this.formDefMap = await this.formService.createFormComponentsMap(compFormConfig, parentLineagePaths);
+      this.inheritReadonly(this.formDefMap.components);
       for (const formFieldDef of this.formDefMap.components) {
         const componentRef = this.componentsDefinitionsContainerRef.createComponent(FormBaseWrapperComponent<unknown>);
         await componentRef.instance.initWrapperComponent(formFieldDef);
@@ -464,7 +481,7 @@ export class AccordionPanelComponent extends FormFieldBaseComponent<undefined> {
   }
 
   private get panelDomIdBase(): string {
-    const raw = `${this.panel?.name ?? this.panelIndex}`;
-    return `${raw.replace(/[^a-zA-Z0-9_-]+/g, '-')}-accordion-panel`;
+    const path = this.formFieldCompMapEntry?.lineagePaths?.angularComponents ?? [this.panel?.name ?? this.panelIndex];
+    return `${path.map(part => encodeURIComponent(String(part))).join(':')}-accordion-panel`;
   }
 }

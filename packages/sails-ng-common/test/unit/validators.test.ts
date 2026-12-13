@@ -39,6 +39,22 @@ describe('Validator', async () => {
     }
   }
 
+  it('uses the class default when a configured message is blank or whitespace', async () => {
+    for (const message of ['', '   ']) {
+      await checkValidator({
+        title: 'blank maximum length message',
+        args: {
+          value: 'abc',
+          definition: formValidatorsSharedDefinitions,
+          block: { class: 'maxLength', message, config: { maxLength: 2 } },
+        },
+        expected: { maxLength: {
+          message: '@validator-error-max-length', params: { requiredLength: 2, actualLength: 3 },
+        } },
+      });
+    }
+  });
+
   describe('simple definitions', async () => {
     const cases: TestCase[] = [
       {
@@ -151,6 +167,28 @@ describe('Validator', async () => {
           block: { class: 'maxLength', config: { maxLength: 3 } },
         },
         expected: null,
+      },
+      {
+        title: 'maxLength counts items in a list',
+        args: {
+          value: ['A', 'B'],
+          definition: formValidatorsSharedDefinitions,
+          block: { class: 'maxLength', config: { maxLength: 1 } },
+        },
+        expected: { maxLength: {
+          message: '@validator-error-max-items', params: { actualLength: 2, requiredLength: 1 },
+        } },
+      },
+      {
+        title: 'minLength counts items in a list',
+        args: {
+          value: ['One long item'],
+          definition: formValidatorsSharedDefinitions,
+          block: { class: 'minLength', config: { minLength: 2 } },
+        },
+        expected: { minLength: {
+          message: '@validator-error-min-items', params: { actualLength: 1, requiredLength: 2 },
+        } },
       },
       {
         title: 'required - expect failure',
@@ -285,6 +323,20 @@ describe('Validator', async () => {
         },
       },
       {
+        title: 'pattern - validates without an optional description',
+        args: {
+          value: 'a',
+          definition: formValidatorsSharedDefinitions,
+          block: { class: 'pattern', config: { pattern: 'prefix.*' } },
+        },
+        expected: {
+          pattern: {
+            message: '@validator-error-pattern',
+            params: { actual: 'a', description: '^prefix.*$', requiredPattern: '^prefix.*$' },
+          },
+        },
+      },
+      {
         title: 'pattern - expect pass',
         args: {
           value: 'prefixa',
@@ -317,7 +369,7 @@ describe('Validator', async () => {
         },
         expected: {
           'different-values': {
-            message: '@validator-error-different-values',
+            message: '@validator-error-different-field-values',
             params: {
               controlCount: 2,
               controlNames: ['item1', 'item2'],

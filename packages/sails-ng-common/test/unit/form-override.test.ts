@@ -11,6 +11,10 @@ import {
   TypeaheadInputComponentName,
   FileUploadComponentName,
   DateInputComponentName,
+  DateInputFieldComponentDefinition,
+  DateInputFieldModelDefinition,
+  DateInputFormComponentDefinition,
+  type DateInputFormComponentDefinitionOutline,
   RichTextEditorComponentName,
   isTypeFieldDefinitionName,
   handlebarsCompile,
@@ -150,6 +154,27 @@ describe('FormOverride reusable expansion', () => {
     );
   });
 
+  it('shows the datetime in View in the configured zone, while date-only values keep their format', () => {
+    const formOverride = new FormOverride(testLogger);
+    const field = new DateInputFormComponentDefinition();
+    field.name = 'start';
+    field.component = Object.assign(new DateInputFieldComponentDefinition(), {
+      config: { enableTimePicker: true, bsFullConfig: { dateInputFormat: 'DD/MM/YYYY', useUtc: true } },
+    });
+    field.model = Object.assign(new DateInputFieldModelDefinition(), {
+      config: { value: '2026-02-25T09:30:00+10:30' },
+    });
+    const render = (input: DateInputFormComponentDefinitionOutline) => {
+      const { component } = formOverride.applyOverrideTransform(input, 'view', { phase: 'client' });
+      const config = component.config as { content: string; template: string };
+      return handlebarsCompile(config.template)({ content: config.content });
+    };
+
+    expect(render(field)).to.equal('<span data-value="2026-02-25T09:30:00+10:30">24/02/2026 23:00</span>');
+    field.model!.config = { dateOnly: true, value: '2026-02-25' };
+    expect(render(field)).to.equal('<span data-value="2026-02-25">2026/02/25</span>');
+  });
+
   it('reports component classes with default view transforms', () => {
     const formOverride = new FormOverride(testLogger);
 
@@ -262,6 +287,39 @@ describe('FormOverride reusable expansion', () => {
     expect(result).to.equal(
       '{{#if (get content "research_themes" "")}}{{#if (isArray (get content "research_themes" ""))}}<ul>{{#each (get content "research_themes" "")}}{{#if (eq this "tropicalEcoSystems")}}<li data-value="{{this}}">{{t "Tropical Eco Systems"}}</li>{{else}}{{#if (eq this "industriesEconomies")}}<li data-value="{{this}}">{{t "Industries and Economies"}}</li>{{else}}<li>{{this}}</li>{{/if}}{{/if}}{{/each}}</ul>{{else}}{{#if (eq (get content "research_themes" "") "tropicalEcoSystems")}}<span data-value="{{default (get content "research_themes" "") ""}}">{{t "Tropical Eco Systems"}}</span>{{else}}{{#if (eq (get content "research_themes" "") "industriesEconomies")}}<span data-value="{{default (get content "research_themes" "") ""}}">{{t "Industries and Economies"}}</span>{{else}}<span>{{default (get content "research_themes" "") ""}}</span>{{/if}}{{/if}}{{/if}}{{/if}}'
     );
+  });
+
+  it('renders boolean checkbox answers in leaf and grouped View templates', () => {
+    const override = new FormOverride(testLogger);
+    const source = {
+      name: 'choice',
+      component: {
+        class: CheckboxInputComponentName,
+        config: { booleanMode: true, options: [{ label: 'I agree', value: 'true' }] },
+      },
+      model: { class: 'CheckboxInputModel', config: { value: false, validators: [{ class: 'required' }] } },
+    } as const;
+    const translationService = { t: (key: string) =>
+      ({ '@form-confirm-dialog-yes': 'Yes', '@form-confirm-dialog-no': 'No' })[key] ?? key };
+    const leaf = override.applyOverrideTransform(source as never, 'view', { phase: 'client' });
+    const leafConfig = leaf.component.config as { content: unknown; template: string };
+    const render = handlebarsCompile(leafConfig.template);
+    expect(render({ content: false, translationService })).to.equal('No');
+    expect(render({ content: true, translationService })).to.equal('Yes');
+    expect(render({ content: null, translationService })).to.equal('');
+    const group = override.applyOverrideTransform({
+      name: 'group',
+      component: { class: GroupFieldComponentName, config: { componentDefinitions: [leaf] } },
+      model: { config: { value: { choice: false } } },
+    } as never, 'view', { phase: 'client' });
+    const grouped = handlebarsCompile((group.component.config as { template: string }).template);
+    expect(grouped({ content: { choice: false }, translationService })).to.contain('>No<');
+
+    const statement = override.applyOverrideTransform({
+      ...source, model: { config: { value: true, validators: [{ class: 'requiredTrue' }] } },
+    } as never, 'view', { phase: 'client' });
+    const statementConfig = statement.component.config as { template: string };
+    expect(handlebarsCompile(statementConfig.template)({ content: true, translationService })).to.equal('I agree');
   });
 
   it('renders typeahead leaf values using the configured label field', () => {

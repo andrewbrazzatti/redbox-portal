@@ -171,11 +171,13 @@ export async function browserPage(
         : route.view === 'record/view-orig' && !input.artifacts.view(route.view, brand.name!, request.context.portal)
           ? 'record/view'
           : route.view;
+    const isFormPreview = route.view === 'admin/form-config-preview';
+    if (isFormPreview) page.headers['Referrer-Policy'] = 'same-origin';
     return renderPageShell(
       page,
       view,
       mode === 'dashboard' ? String(page.locals.titleLabel) : state.title,
-      route.view === 'admin/api-docs'
+      route.view === 'admin/api-docs' || isFormPreview
     );
   } catch (failure) {
     if (failure instanceof HttpFailure) throw failure;

@@ -47,6 +47,7 @@ test('production image contains standalone exports, EJS views and every Angular 
       'admin-vocabulary',
       'admin-figshare-vocabulary',
       'dashboard-config-editor',
+      'form-config-editor',
       'named-query-editor',
       'manage-roles',
       'form',

@@ -20,6 +20,7 @@ import {
   type RoutePrecedence,
 } from '../../../dist/http/fastify/routes.js';
 import { registerCoreApiRoutes } from '../../../dist/api-routes/route-registry.js';
+import { formConfigApiRoutes } from '../../../dist/api-routes/groups/form-config.js';
 import { composeControllers } from '../../../dist/http/fastify/registration.js';
 import { defineController, bindControllerFactory } from '@researchdatabox/redbox-core/http';
 import { inventoryRegistration, type InventoryRoute } from './inventory-fixture.js';
@@ -92,11 +93,19 @@ describe('Fastify source-derived route inventory', function () {
     assert.equal(result.status, 0, result.stdout + result.stderr);
     assert.match(result.stdout, /migrated/);
   });
-  it('derives all 152 API identities, actions, access and schema references from the registry', async () => {
+  it('derives API identities, actions, access and schema references from the registry', async () => {
     const source = registerCoreApiRoutes();
     const registrations = apiRouteRegistrations();
-    assert.equal(source.length, 152);
+    const historicalApis = new Map(inventory.routes.filter(row => row.kind === 'api').map(row => [row.name, row]));
+    assert.equal(historicalApis.size, 152);
+    assert.equal(source.length, historicalApis.size + formConfigApiRoutes.length);
     assert.equal(registrations.length, source.length);
+    assert.deepEqual(
+      registrations
+        .filter(registration => !historicalApis.has(registration.declaration.name))
+        .map(registration => registration.declaration.api),
+      formConfigApiRoutes
+    );
     const policies = [
       ...new Set(registrations.flatMap(r => r.effectivePolicies!).filter((name): name is string => name !== false)),
     ];
@@ -106,15 +115,15 @@ describe('Fastify source-derived route inventory', function () {
       legacyOrder: true,
       precedence: coreRoutePrecedence.filter(override => names.has(override.winner) && names.has(override.over)),
     });
-    assert.equal(composition.routes.length, 152);
+    assert.equal(composition.routes.length, source.length);
     for (const registration of registrations) {
       const declaration = registration.declaration;
       const api = source.find(api => api === declaration.api)!;
       assert(api, declaration.name);
       assert.equal(declaration.api!.request, api.request);
       assert.equal(declaration.api!.responses, api.responses);
-      const row = inventory.routes.find(row => row.name === declaration.name)!;
-      assert.equal(row.kind, 'api');
+      const row = historicalApis.get(declaration.name);
+      if (!row) continue;
       for (const key of ['method', 'path', 'controller', 'action', 'csrf'] as const)
         assert.equal(declaration[key], row.original[key], declaration.name + ': ' + key);
       assert.deepEqual(registration.effectivePolicies, row.access.effectivePolicies, row.name);

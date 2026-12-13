@@ -9,6 +9,7 @@ import * as browserControllers from '../../http/controllers/BrowserControllers.j
 import type { BrowserPageBinding } from '../../http/controllers/BrowserControllers.js';
 import type { PortalApplicationContext } from './application.js';
 import { bindControllerFactory } from '../../http/controllers.js';
+import { browserFormConfigController, formConfigController, type FormConfigControllerInput } from '../../http/controllers/FormConfigController.js';
 import * as c from '../../http/controllers/MutationControllers.js';
 import { portalReadHttpInputs, combineHttpInputs } from './readHttpPlan.js';
 import { portalReferenceHttpInputs } from './referenceHttpPlan.js';
@@ -88,11 +89,12 @@ export function portalMutationControllers(
   actions: Readonly<Record<string, ConfiguredAction>>,
   uploads?: DatastreamControllerInput,
   browser?: BrowserPageBinding,
-  resumable?: ResumableControllerInput
+  resumable?: ResumableControllerInput,
+  renderDraftTemplates?: FormConfigControllerInput['renderDraftTemplates']
 ) {
   const input = portalMutationHttpInputs(portal, actions),
     reads = portalReadHttpInputs(portal),
-    refs = portalReferenceHttpInputs(portal),
+    refs = portalReferenceHttpInputs(portal, renderDraftTemplates),
     metadata = portalHttpPlan(portal, {}).metadata;
   const combine = combineHttpInputs;
   const browserRecords = combine(
@@ -119,6 +121,8 @@ export function portalMutationControllers(
     downloads: reads.downloads,
   });
   const bindings = [
+    bindControllerFactory(formConfigController, refs.formConfig),
+    bindControllerFactory(browserFormConfigController, refs.formConfig),
     uploads
       ? bindControllerFactory(mutationUploadController, combine(apiRecords, uploads))
       : bindControllerFactory(c.apiRecordMutationController, apiRecords),

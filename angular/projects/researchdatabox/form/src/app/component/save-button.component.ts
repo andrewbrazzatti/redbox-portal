@@ -10,10 +10,10 @@ import { ButtonBaseComponent } from './button-base.component';
     @if (isVisible) {
       <ng-container *ngTemplateOutlet="getTemplateRef('before')" />
       <div class="rb-form-save-button">
-        <button
+        <button #actionButton data-preview-action
           type="button"
           [class]="buttonCssClasses"
-          (click)="save()"
+          (click)="save(actionButton)"
           [innerHtml]="translate(currentLabel())"
           [disabled]="disabled()"
         ></button>
@@ -28,6 +28,7 @@ export class SaveButtonComponent extends ButtonBaseComponent {
   public override logName = SaveButtonComponentName;
   public override componentDefinition?: SaveButtonFieldComponentDefinitionOutline;
   protected currentLabel = signal<string | undefined>(this.componentDefinition?.config?.label);
+  private readonly previewSaving = signal(false);
   protected hasTargetStep = signal<boolean>(false);
   private readonly validationSignal = this.eventBus.selectSignal(FormComponentEventType.FORM_VALIDATION_BROADCAST);
 
@@ -62,7 +63,7 @@ export class SaveButtonComponent extends ButtonBaseComponent {
   constructor() {
     super();
     effect(() => {
-      const isSaving = this.formStateFacade.isSaving();
+      const isSaving = this.formStateFacade.isSaving() || this.previewSaving();
       const defaultLabel = this.componentDefinition?.config?.label;
       const savingLabel = this.componentDefinition?.config?.labelSaving ?? defaultLabel;
       this.currentLabel.set(isSaving ? savingLabel : defaultLabel);
@@ -74,7 +75,20 @@ export class SaveButtonComponent extends ButtonBaseComponent {
     this.hasTargetStep.set(String(this.componentDefinition?.config?.targetStep ?? '').trim().length > 0);
   }
 
-  public async save() {
+  public async save(button?: HTMLButtonElement) {
+    if (this.getFormComponent.previewMode) {
+      if (this.previewSaving()) return;
+      this.getFormComponent.showPreviewActionNotice(button, true);
+      if (this.componentDefinition?.config?.labelSaving) {
+        this.previewSaving.set(true);
+        try {
+          await new Promise<void>(resolve => setTimeout(resolve, 600));
+        } finally {
+          this.previewSaving.set(false);
+        }
+      }
+      return;
+    }
     if (!this.disabled()) {
       // Publish a typed event to request save; NgRx effects will orchestrate execution
       const redirectLocation = String(this.componentDefinition?.config?.redirectLocation ?? '').trim();

@@ -1,3 +1,9 @@
+import {
+  allowsFormMode, allowsFormRoles, formArrangementPath, formRoleAccess, readGeneratedRulePair, ruleValueKind, transformedRuleSource,
+  type ProjectedViewRuleData, type RuleValueKind, type TransformedRuleSource,
+} from '@researchdatabox/sails-ng-common';
+import { walkFormConfig } from '../forms/FormConfigLint.js';
+import { generatedRulePairStart, isRuleDataCondition, ruleDataReferences } from '../forms/FormConfigRules.js';
 import lodash from 'lodash';
 import type { FormConfigOutline } from '@researchdatabox/sails-ng-common';
 import type {
@@ -228,7 +234,14 @@ export class ClientFormConfigVisitor extends FormConfigVisitor {
 
     this.constraintPath = [];
 
-    this.formPathHelper = new FormPathHelper(logger, this);
+    this.formPathHelper = new FormPathHelper(logger, this, path => {
+      for (let length = path.length; length > 0; length--) {
+        const definition = lodash.get(this.clientFormConfig, path.slice(0, length));
+        const pointer = definition?.previewDefinition?.pointer;
+        if (typeof pointer === 'string') return pointer;
+      }
+      return path.length ? '/' + path.join('/') : '';
+    });
     this.formOverride = new FormOverride(logger);
   }
 
@@ -248,6 +261,8 @@ export class ClientFormConfigVisitor extends FormConfigVisitor {
     formMode?: FormModesConfig;
     userRoles?: string[];
     reusableFormDefs?: ReusableFormDefinitions;
+    beforeViewTransforms?: (form: FormConfigOutline) => void;
+    captureRuleBindings?: (bindings: Map<string, RuleValueKind[]>) => void;
   }) {
     this.clientFormConfig = options.form;
     this.formMode = options.formMode ?? 'view';
@@ -259,9 +274,82 @@ export class ClientFormConfigVisitor extends FormConfigVisitor {
     this.formPathHelper.reset();
 
     await this.clientFormConfig.accept(this);
+    options.beforeViewTransforms?.(this.clientFormConfig);
     this.applyPostPruningViewModeTransforms();
-
+    this.projectRules(options.captureRuleBindings);
     return this.clientFormConfig;
+  }
+
+  private projectRules(captureBindings?: (bindings: Map<string, RuleValueKind[]>) => void): void {
+    const view = this.formModeProvided && this.formMode === 'view';
+    const paths = new Map<string, (string | null)[]>();
+    const bindings = new Map<string, Array<{ kind: RuleValueKind; display?: TransformedRuleSource[typeof transformedRuleSource] }>>();
+    const owners: AvailableFormComponentDefinitionOutlines[] = [];
+    walkFormConfig(this.clientFormConfig as unknown as Record<string, unknown>, (item, at, slot) => {
+      if (!slot) return;
+      const node = item as unknown as AvailableFormComponentDefinitionOutlines & TransformedRuleSource;
+      const display = node[transformedRuleSource];
+      if (view || captureBindings) {
+        const parent = at.replace(/\/component\/config\/(?:componentDefinitions\/\d+|tabs\/\d+|panels\/\d+|elementTemplate)$/, '');
+        const path = formArrangementPath(paths.get(parent) ?? [], {
+          name: node.name, component: node.component, model: display || node.model,
+        }, slot === 'elementTemplate');
+        paths.set(at, path);
+        const kind = display?.kind ?? (node.model && ruleValueKind(node));
+        if (kind && path.length && !path.includes(null)) {
+          const key = JSON.stringify(path);
+          const matches = bindings.get(key) ?? [];
+          matches.push({ kind, display });
+          bindings.set(key, matches);
+        }
+      }
+      delete node[transformedRuleSource];
+      delete item.generatedRulePairs;
+      if (node.expressions?.length) owners.push(node);
+    });
+    captureBindings?.(new Map([...bindings].map(([key, matches]) => [key, matches.map(match => match.kind)])));
+
+    const viewData: Record<string, unknown> = Object.create(null);
+    const retainAnswer = (path: string[]) => {
+      const matches = bindings.get(JSON.stringify(path));
+      const display = matches?.length === 1 && matches[0].display;
+      if (!display || display.value === undefined) return;
+      let branch = viewData;
+      for (const segment of path.slice(0, -1)) {
+        branch[segment] ??= Object.create(null);
+        branch = branch[segment] as Record<string, unknown>;
+      }
+      branch[path[path.length - 1]] = display.value;
+    };
+    for (const node of owners) {
+      const rules = node.expressions!;
+      const pairs: number[] = [];
+      const retained: typeof rules = [];
+      for (let index = 0; index < rules.length; index++) {
+        const rule = rules[index] as typeof rules[number] & { [generatedRulePairStart]?: true };
+        const pair = rule[generatedRulePairStart] && readGeneratedRulePair(rules, index, undefined, true);
+        if (pair) {
+          const partner = rules[++index];
+          if (view && (pair.editOnly || pair.effect === 'read-only-when')) continue;
+          if (view) pair.conditions.forEach(condition => retainAnswer(condition.path));
+          pairs.push(retained.length);
+          retained.push(rule, partner);
+        } else if (!view || rule.config.runInView !== false) {
+          if (view && 'target' in rule.config && ['field.visible', 'layout.visible'].includes(rule.config.target ?? '')) {
+            for (const expression of [isRuleDataCondition(rule.config.conditionKind) ? rule.config.condition : undefined, rule.config.template]) {
+              if (!expression) continue;
+              try { ruleDataReferences(expression).paths.forEach(retainAnswer); }
+              catch { /* Template compilation reports the invalid expression. */ }
+            }
+          }
+          retained.push(rule);
+        }
+      }
+      if (retained.length) node.expressions = retained;
+      else delete node.expressions;
+      if (pairs.length) Object.assign(node, { generatedRulePairs: pairs });
+    }
+    if (Object.keys(viewData).length) (this.clientFormConfig as ProjectedViewRuleData).viewRuleData = viewData;
   }
 
   protected applyPostPruningViewModeTransforms(): void {
@@ -290,7 +378,8 @@ export class ClientFormConfigVisitor extends FormConfigVisitor {
 
   protected isExplicitlyDisallowedByFormMode(item: AvailableFormComponentDefinitionOutlines): boolean {
     const allowModes = item?.constraints?.allowModes;
-    return Array.isArray(allowModes) && allowModes.length > 0 && !allowModes.includes(this.formMode);
+    return item?.constraints?.denyModes?.includes(this.formMode) === true ||
+      (Array.isArray(allowModes) && allowModes.length > 0 && !allowModes.includes(this.formMode));
   }
 
   protected applyPostPruningTransformToComponent(
@@ -697,12 +786,12 @@ export class ClientFormConfigVisitor extends FormConfigVisitor {
   }
 
   override async visitGroupFormComponentDefinition(item: GroupFormComponentDefinitionOutline): Promise<void> {
+    const hadChildren = !!item.component?.config?.componentDefinitions?.length;
     await this.acceptCheckConstraintsCurrentPath(item);
     this.processFormComponentDefinition(item);
 
-    // if there are no components, this is an invalid component
-    // indicate this by deleting all properties on item
-    if ((item.component?.config?.componentDefinitions ?? [])?.length === 0) {
+    // A deliberately empty section remains available as a draft destination.
+    if (!item.component?.config?.componentDefinitions?.length && (hadChildren || !item.component?.config?.label)) {
       this.removePropsAll(item);
     }
   }
@@ -789,10 +878,12 @@ export class ClientFormConfigVisitor extends FormConfigVisitor {
   override async visitAccordionPanelFormComponentDefinition(
     item: AccordionPanelFormComponentDefinitionOutline
   ): Promise<void> {
+    const hadChildren = !!item.component?.config?.componentDefinitions?.length;
     await this.acceptCheckConstraintsCurrentPath(item);
     this.processFormComponentDefinition(item);
 
-    if ((item.component?.config?.componentDefinitions ?? []).length === 0) {
+    const labelled = item.layout?.config?.buttonLabel || item.component?.config?.label;
+    if (!item.component?.config?.componentDefinitions?.length && (hadChildren || !labelled)) {
       this.removePropsAll(item);
     }
   }
@@ -823,12 +914,13 @@ export class ClientFormConfigVisitor extends FormConfigVisitor {
   }
 
   override async visitTabContentFormComponentDefinition(item: TabContentFormComponentDefinitionOutline): Promise<void> {
+    const hadChildren = !!item.component?.config?.componentDefinitions?.length;
     await this.acceptCheckConstraintsCurrentPath(item);
     this.processFormComponentDefinition(item);
 
-    // if there are no components, this is an invalid component
-    // indicate this by deleting all properties on item
-    if ((item.component?.config?.componentDefinitions ?? [])?.length === 0) {
+    // A deliberately empty section remains available as a draft destination.
+    const labelled = item.layout?.config?.buttonLabel || item.component?.config?.label;
+    if (!item.component?.config?.componentDefinitions?.length && (hadChildren || !labelled)) {
       this.removePropsAll(item);
     }
   }
@@ -1308,45 +1400,12 @@ export class ClientFormConfigVisitor extends FormConfigVisitor {
   }
 
   protected isAllowedByUserRoles(): boolean {
-    const currentUserRoles = Array.from(new Set(this.userRoles.filter(i => !!i)));
-    const constraints = this.constraintPath;
-    const requiredRoles = Array.from(
-      new Set(constraints?.map(b => b?.authorization?.allowRoles ?? [])?.filter(i => i.length > 0) ?? [])
-    );
-    const deniedRoles = Array.from(
-      new Set(constraints?.map(b => b?.authorization?.denyRoles ?? [])?.filter(i => i.length > 0) ?? [])
-    );
-
-    const isDenied = deniedRoles?.some(roles => {
-      return Array.isArray(roles) && roles.length > 0 && currentUserRoles.some(c => roles.includes(c));
-    });
-    if (isDenied) {
-      return false;
-    }
-
-    // The current user must have at least one of the roles required by each component.
-    return requiredRoles?.every(i => {
-      const isArray = Array.isArray(i);
-      const hasElements = i.length > 0;
-      const hasAtLeastOneUserRole = hasElements && currentUserRoles.some(c => i.includes(c));
-      return (isArray && hasElements && hasAtLeastOneUserRole) || !isArray || !hasElements;
-    });
+    const access = this.constraintPath.reduce((parent, constraints) => formRoleAccess(constraints, parent), formRoleAccess(undefined));
+    return allowsFormRoles(access, this.userRoles.filter(Boolean));
   }
 
   protected isAllowedByFormMode(): boolean {
-    const currentContextMode = this.formMode;
-    const constraints = this.constraintPath;
-    const requiredModes = Array.from(
-      new Set(constraints?.map(b => b?.allowModes ?? [])?.filter(i => i.length > 0) ?? [])
-    );
-
-    // The allowed modes must include the form mode.
-    return requiredModes?.every(i => {
-      const isArray = Array.isArray(i);
-      const hasElements = i.length > 0;
-      const hasMode = hasElements && currentContextMode && i.includes(currentContextMode);
-      return (isArray && hasElements && hasMode) || !isArray || !hasElements;
-    });
+    return this.constraintPath.every(constraints => allowsFormMode(constraints, this.formMode));
   }
 
   protected async acceptCheckConstraintsCurrentPath(item: AvailableFormComponentDefinitionOutlines) {
@@ -1439,12 +1498,15 @@ export class ClientFormConfigVisitor extends FormConfigVisitor {
       }
 
       const componentConfig = componentDefinition.component?.config as Record<string, unknown> | undefined;
-      if (
-        componentDefinition.component?.class === CheckboxInputComponentName &&
-        componentConfig?.multipleValues === true
-      ) {
-        schemaProperties[componentName] = { elements: { type: 'string' } };
-        return;
+      if (componentDefinition.component?.class === CheckboxInputComponentName) {
+        if (componentConfig?.booleanMode === true) {
+          schemaProperties[componentName] = { type: 'boolean' };
+          return;
+        }
+        if (componentConfig?.multipleValues === true) {
+          schemaProperties[componentName] = { elements: { type: 'string' } };
+          return;
+        }
       }
 
       if (isTypeWithComponentDefinitions(componentConfig)) {

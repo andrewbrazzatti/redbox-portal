@@ -135,7 +135,7 @@ export async function createFormAndWaitForReady(
     {
       oid: `oid-generated-${Date.now()}`,
       recordType: 'rdmp',
-      editMode: false,
+      editMode: true,
       formName: 'default-1.0-draft',
       downloadAndCreateOnInit: false,
     },

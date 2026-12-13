@@ -1,5 +1,6 @@
 {
   "existingKey": "existing value",
   "sharedKey": "hook value",
-  "newKey": "new value"
+  "newKey": "new value",
+  "menu-form-config": "Form Configuration"
 }

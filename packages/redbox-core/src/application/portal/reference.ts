@@ -42,6 +42,7 @@ import { Services as Queries } from '../../queries/NamedQueries.js';
 import { Services as Reports } from '../../queries/Reports.js';
 import { namedQueryTarget, executeNamedQuery } from '../../persistence/reference/NamedQueryExecution.js';
 import { Forms } from '../../forms/Forms.js';
+import { FormConfigEditor, type FormConfigEditorInput } from '../../forms/FormConfigEditor.js';
 import { RecordValidation } from '../../forms/RecordValidation.js';
 import { Services as Sanitizer } from '../../forms/DomSanitizer.js';
 import { Services as Schema } from '../../recordSchema/RecordSchema.js';
@@ -202,7 +203,7 @@ export function portalReferencePlan(
   const validation: PortalDomainPlan<ConstructorParameters<typeof RecordValidation>[0], RecordValidation> =
     portalDomain(
       'recordValidation',
-      ['domSanitizer'],
+      ['domSanitizer', 'vocabulary'],
       (input: ConstructorParameters<typeof RecordValidation>[0]) => new RecordValidation(input),
       noDomainResources,
       (value): value is RecordValidation => value instanceof RecordValidation,
@@ -221,11 +222,12 @@ export function portalReferencePlan(
           sanitizeWithProfile: (html, profile) => sanitizer.get().sanitizeWithProfile(html, profile),
           htmlSanitizationMode: () => config.record.form?.htmlSanitizationMode ?? 'sanitize',
         },
+        isDisabledVocabularyChoice: (brand, reference, value) => vocabulary.get().isHistoricalChoice(brand, reference, value),
       })
     );
   const forms: PortalDomainPlan<ConstructorParameters<typeof Forms>[0], Forms> = portalDomain(
     'forms',
-    ['recordTypes', 'workflowSteps', 'recordValidation', 'vocabulary'],
+    ['recordTypes', 'workflowSteps', 'recordValidation', 'vocabulary', 'translation'],
     (input: ConstructorParameters<typeof Forms>[0]) => new Forms(input),
     noDomainResources,
     (value): value is Forms => value instanceof Forms,
@@ -248,7 +250,7 @@ export function portalReferencePlan(
       },
       formRegistry: () => ({ ...ports.formRegistry }),
       defaultBrand: () => branding.get().getDefault(),
-      translate: (key, brand) => translation.get().t(key, undefined, 'en', brand),
+      translate: (key, brand) => translation.get().formDefault(key, brand),
     })
   );
   const registry = new RecordContractContributorRegistry([
@@ -380,6 +382,37 @@ export function portalReferencePlan(
       reloadResources: id => translation.get().reloadResources(id),
     })
   );
+  const formConfig = portalDomain(
+    'formConfigEditor',
+    ['forms', 'recordValidation', 'translation', 'vocabulary'],
+    (input: FormConfigEditorInput) => new FormConfigEditor(input),
+    noDomainResources,
+    (value): value is FormConfigEditor => value instanceof FormConfigEditor,
+    () => ({
+      repository: refs(),
+      forms: forms.get(),
+      validation: validation.get(),
+      reusableFormDefinitions: config.reusableFormDefinitions,
+      lookupConfig: config.vocab,
+      validators: validators.definitions,
+      vocabulary: {
+        getEntries: (...args) => vocabulary.get().getEntries(...args),
+        defaultBrand: () => branding.get().getDefault().name,
+        list: async (brandId, includeCounts) => {
+          const repository = getVocabularyRepositories(owner);
+          const rows = await repository.listVocabularies({ branding: brandId }, { sort: 'name ASC' });
+          return Promise.all(rows.map(async ({ id, name, slug }) => ({
+            id, name, slug,
+            ...(includeCounts ? { count: await repository.countEntries({ vocabulary: id, historical: false }) } : {}),
+          })));
+        },
+      },
+      translationExists: (key, locale, brand) => translation.get().exists(key, locale, brand),
+      translate: (key, locale, brand, parameters) =>
+        translation.get().t(key, { ...parameters, nsSeparator: false }, locale, brand),
+      log,
+    })
+  );
   const queries = portalDomain(
     'namedQueries',
     [],
@@ -429,6 +462,7 @@ export function portalReferencePlan(
     vocabulary,
     validation,
     forms,
+    formConfig,
     schema,
     dashboardConfig,
     dashboards,
@@ -586,6 +620,7 @@ export function portalReferencePlan(
     types,
     workflows,
     forms,
+    formConfig,
     validation,
     sanitizer,
     vocabulary,

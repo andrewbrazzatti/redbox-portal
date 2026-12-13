@@ -19,7 +19,10 @@ export function clientConfiguration(
 ) {
   const i18NextOpts: Record<string, unknown> = _.cloneDeep({ ...config.i18n?.next?.init });
   delete i18NextOpts.backend;
-  i18NextOpts.supportedLngs = [language];
+  const fallback = i18NextOpts.fallbackLng;
+  const fallbackLanguages = typeof fallback === 'string' ? [fallback] : Array.isArray(fallback) ? fallback : [];
+  if (!fallbackLanguages.includes('en')) i18NextOpts.fallbackLng = [...fallbackLanguages, 'en'];
+  i18NextOpts.supportedLngs = [...new Set([language, ...fallbackLanguages, 'en'])];
   i18NextOpts.preload = [language];
   return _.merge(
     {

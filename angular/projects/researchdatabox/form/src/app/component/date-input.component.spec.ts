@@ -9,6 +9,7 @@ import { By } from '@angular/platform-browser';
 import { FormComponentEventBus, FormComponentEventType } from '../form-state';
 import { firstValueFrom } from 'rxjs';
 import { ApplicationRef } from '@angular/core';
+import { DateTime } from 'luxon';
 
 describe('parseFreeTextDate', () => {
   it('should parse exact match for configured format', () => {
@@ -72,6 +73,323 @@ describe('DateInputComponent', () => {
     const fixture = TestBed.createComponent(DateInputComponent);
     const component = fixture.componentInstance;
     expect(component).toBeDefined();
+  });
+
+  it('names the required date, describes its error and offers a focusable calendar button', async () => {
+    const { fixture } = await createFormAndWaitForReady({
+      name: 'required-date',
+      componentDefinitions: [{
+        name: 'date',
+        model: { class: 'DateInputModel', config: { validators: [{ class: 'required' }] } },
+        component: { class: 'DateInputComponent' },
+        layout: { class: 'DefaultLayout', config: { label: 'Start date' } },
+      }],
+    });
+    const root: HTMLElement = fixture.nativeElement;
+    const input = root.querySelector('input[type="text"]')!;
+    expect(document.getElementById(input.getAttribute('aria-labelledby')!)?.textContent).toBe('Start date');
+    expect(input.getAttribute('aria-required')).toBe('true');
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(document.getElementById(input.getAttribute('aria-describedby')!)?.textContent?.trim()).toBeTruthy();
+    const toggle = root.querySelector<HTMLButtonElement>('button.date-input-addon')!;
+    expect(toggle.getAttribute('aria-label')).toBeTruthy();
+    expect(toggle.tabIndex).toBe(0);
+    toggle.focus();
+    expect(document.activeElement).toBe(toggle);
+  });
+
+  const mode = (editMode: boolean) => ({
+    editMode, oid: 'date-input-spec', recordType: 'rdmp', formName: 'default-1.0-draft', downloadAndCreateOnInit: false,
+  });
+
+  for (const dateOnly of [true, false]) {
+    it('keeps a read-only date accessible and in the save data, dateOnly=' + dateOnly, async () => {
+      const value = dateOnly ? '2026-02-25' : '2026-02-25T09:30:00+10:30';
+      const { fixture, formComponent } = await createFormAndWaitForReady({
+        name: 'readonly-date',
+        componentDefinitions: [{
+          name: 'date',
+          model: { class: 'DateInputModel', config: { dateOnly, value } },
+          component: { class: 'DateInputComponent', config: { readonly: true, enableTimePicker: !dateOnly } },
+          layout: { class: 'DefaultLayout', config: { label: 'Start date' } },
+        }],
+      }, mode(true));
+      const root = fixture.nativeElement as HTMLElement;
+      const field = fixture.debugElement.query(By.directive(DateInputComponent)).componentInstance as DateInputComponent;
+      const input = root.querySelector<HTMLInputElement>('redbox-date-input input[type=text]')!;
+      const toggle = root.querySelector<HTMLButtonElement>('button.date-input-addon')!;
+      const expected = dateOnly ? value : DateTime.fromISO(value).toJSDate().toISOString();
+      expect(input.readOnly).toBeTrue();
+      expect(input.disabled).toBeFalse();
+      expect(input.value).toBeTruthy();
+      expect(document.getElementById(input.getAttribute('aria-labelledby')!)?.textContent).toBe('Start date');
+      expect(toggle.disabled).toBeTrue();
+      input.focus();
+      input.click();
+      toggle.click();
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+      input.dispatchEvent(new Event('paste', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+      input.dispatchEvent(new FocusEvent('blur'));
+      fixture.detectChanges();
+      expect(root.querySelector('bs-datepicker-container')).toBeNull();
+      expect(field.formControl.enabled).toBeTrue();
+      expect(field.formControl.pristine).toBeTrue();
+      expect(JSON.parse(JSON.stringify(formComponent.form?.value)).date).toBe(expected);
+      const time = root.querySelector<HTMLInputElement>('redbox-date-input input[type=time]');
+      if (!dateOnly) {
+        expect(time?.readOnly).toBeTrue();
+        expect(time?.value).toBe(DateTime.fromISO(value).toFormat('HH:mm'));
+        time!.value = '12:34';
+        time!.dispatchEvent(new Event('change', { bubbles: true }));
+        expect(JSON.parse(JSON.stringify(formComponent.form?.value)).date).toBe(expected);
+      }
+    });
+  }
+
+  for (const editMode of [true, false]) {
+    it('displays and refreshes offset date-time answers, editMode=' + editMode, async () => {
+      const authored = '2026-02-25T09:30:00+10:30';
+      const { fixture } = await createFormAndWaitForReady({
+        name: 'time-default',
+        componentDefinitions: [{
+          name: 'date',
+          model: { class: 'DateInputModel', config: { value: authored } },
+          component: { class: 'DateInputComponent', config: { enableTimePicker: true } },
+        }],
+      }, mode(editMode));
+      const root = fixture.nativeElement as HTMLElement;
+      const field = fixture.debugElement.query(By.directive(DateInputComponent)).componentInstance as DateInputComponent;
+      const input = root.querySelector<HTMLInputElement>('redbox-date-input input[type=text]')!;
+      const time = root.querySelector<HTMLInputElement>('redbox-date-input input[type=time]')!;
+      expect(input.value).toBe(DateTime.fromISO(authored).toFormat('yyyy/MM/dd'));
+      expect(time.value).toBe(DateTime.fromISO(authored).toFormat('HH:mm'));
+      const sample = '2026-03-06T16:45:00+10:30';
+      setControlValue(field.formControl, sample);
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(input.value).toBe(DateTime.fromISO(sample).toFormat('yyyy/MM/dd'));
+      expect(time.value).toBe(DateTime.fromISO(sample).toFormat('HH:mm'));
+
+      if (editMode) {
+        time.value = '14:12';
+        time.dispatchEvent(new Event('change', { bubbles: true }));
+        expect(field.formControl.value).toEqual(DateTime.fromISO(sample).set({ hour: 14, minute: 12 }).toJSDate());
+      }
+    });
+  }
+
+  it('uses the configured UTC clock for display and keeps the timestamp when selecting a date or changing time', async () => {
+    const authored = '2026-02-25T09:30:00+10:30';
+    const { fixture, formComponent } = await createFormAndWaitForReady({
+      name: 'time-default-utc',
+      componentDefinitions: [{
+        name: 'date',
+        model: { class: 'DateInputModel', config: { value: authored } },
+        component: { class: 'DateInputComponent', config: {
+          enableTimePicker: true, bsFullConfig: { useUtc: true, dateInputFormat: 'YYYY/MM/DD' },
+        } },
+      }],
+    }, mode(true));
+    const root = fixture.nativeElement as HTMLElement;
+    const field = fixture.debugElement.query(By.directive(DateInputComponent)).componentInstance as DateInputComponent;
+    const date = root.querySelector<HTMLInputElement>('redbox-date-input input[type=text]')!;
+    const time = root.querySelector<HTMLInputElement>('redbox-date-input input[type=time]')!;
+    expect(date.value).toBe('2026/02/24');
+    expect(time.value).toBe('23:00');
+    expect(field.formControl.value).toEqual(new Date(authored));
+    time.value = '08:45';
+    time.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(JSON.parse(JSON.stringify(formComponent.form?.value)).date).toBe('2026-02-24T08:45:00.000Z');
+    await clickCalendarDay(fixture, 26);
+    expect(date.value).toBe('2026/02/26');
+    expect(time.value).toBe('08:45');
+    expect(JSON.parse(JSON.stringify(formComponent.form?.value)).date).toBe('2026-02-26T08:45:00.000Z');
+  });
+
+  it('opens the focused date, supports keyboard selection and consumes Escape before the frame', async () => {
+    const { fixture } = await createFormAndWaitForReady({
+      name: 'calendar-keyboard',
+      componentDefinitions: [{
+        name: 'date',
+        model: { class: 'DateInputModel', config: { value: '2026-10-03T00:00:00.000Z' } },
+        component: { class: 'DateInputComponent' },
+        layout: { class: 'DefaultLayout', config: { label: 'Start date' } },
+      }],
+    });
+    const root: HTMLElement = fixture.nativeElement;
+    const component = fixture.debugElement.query(By.directive(DateInputComponent)).componentInstance as DateInputComponent;
+    const toggle = root.querySelector<HTMLButtonElement>('.date-input-addon')!;
+    const calendar = document.getElementById(toggle.getAttribute('aria-controls')!)!;
+    const press = (key: string) => document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    const open = async () => {
+      toggle.focus();
+      toggle.click();
+      fixture.debugElement.injector.get(ApplicationRef).tick();
+      await fixture.whenStable();
+      expect(toggle.getAttribute('aria-expanded')).toBe('true');
+      expect(calendar.contains(document.activeElement)).toBeTrue();
+    };
+
+    await open();
+    expect(document.activeElement?.textContent?.trim()).toBe('3');
+    expect(calendar.querySelector('button.previous')?.getAttribute('aria-label')).toBeTruthy();
+    expect(calendar.querySelector('th[aria-label="weekday"]')).toBeNull();
+    press('ArrowRight');
+    expect(document.activeElement?.textContent?.trim()).toBe('4');
+    press('Enter');
+    await fixture.whenStable();
+    expect((component.formControl.value as Date).getUTCDate()).toBe(4);
+    expect(calendar.querySelector('bs-datepicker-container')).toBeNull();
+    expect(document.activeElement).toBe(toggle);
+
+    await open();
+    const frameEscape = spyOn(fixture.componentInstance, 'returnFromPreview');
+    press('Escape');
+    await fixture.whenStable();
+    expect(frameEscape).not.toHaveBeenCalled();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(toggle);
+  });
+
+  for (const [direction, key] of [['previous', 'PageUp'], ['next', 'PageDown']]) {
+    it(`keeps focus in the calendar after ${direction} month and ${key}, then restores the toggle on Escape`, async () => {
+      const { fixture } = await createFormAndWaitForReady({
+        name: 'calendar-month-navigation',
+        componentDefinitions: [{
+          name: 'date',
+          model: { class: 'DateInputModel', config: { value: '2026-10-31T00:00:00.000Z' } },
+          component: { class: 'DateInputComponent' },
+          layout: { class: 'DefaultLayout', config: { label: 'Start date' } },
+        }],
+      });
+      const toggle = fixture.nativeElement.querySelector('.date-input-addon') as HTMLButtonElement;
+      const calendar = document.getElementById(toggle.getAttribute('aria-controls')!)!;
+      const frameEscape = spyOn(fixture.componentInstance, 'returnFromPreview');
+      const appRef = fixture.debugElement.injector.get(ApplicationRef);
+      const render = async () => {
+        appRef.tick();
+        // Let the calendar's MutationObserver handle the replacement nodes.
+        await new Promise<void>(resolve => setTimeout(resolve, 0));
+      };
+      const press = (key: string) =>
+        document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      const monthLabel = () => calendar.querySelector('button.current')?.textContent;
+      const closeWithEscape = async () => {
+        press('Escape');
+        await render();
+        expect(calendar.querySelector('bs-datepicker-container')).toBeNull();
+        expect(document.activeElement).toBe(toggle);
+        expect(frameEscape).not.toHaveBeenCalled();
+      };
+
+      const open = async () => {
+        toggle.focus();
+        toggle.click();
+        await render();
+        expect(calendar.querySelector('td [role="button"]:focus')).toBeTruthy();
+      };
+
+      await open();
+      const initialMonth = monthLabel();
+      expect(initialMonth).toBeTruthy();
+      const nav = calendar.querySelector<HTMLButtonElement>('button.' + direction)!;
+      nav.focus();
+      expect(document.activeElement).toBe(nav);
+      nav.click();
+      await render();
+      expect(monthLabel()).not.toBe(initialMonth);
+      expect(document.activeElement).toBe(calendar.querySelector('button.' + direction));
+      await closeWithEscape();
+
+      await open();
+      const reopenedMonth = monthLabel();
+      press(key);
+      await render();
+      expect(monthLabel()).not.toBe(reopenedMonth);
+      expect(calendar.querySelector('td [role="button"]:focus')).toBeTruthy();
+      await closeWithEscape();
+    });
+  }
+
+  describe('calendar month and year choosers', () => {
+    let fixture: ComponentFixture<FormComponent>;
+    let toggle: HTMLButtonElement;
+    let calendar: HTMLElement;
+
+    async function renderCalendar(): Promise<void> {
+      fixture.debugElement.injector.get(ApplicationRef).tick();
+      // Let the calendar's MutationObserver handle the replacement nodes.
+      await new Promise<void>(resolve => setTimeout(resolve, 0));
+    }
+
+    function press(key: string): void {
+      document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    }
+
+    async function openChooser(headerIndex: number, view: string, selected: string): Promise<void> {
+      const header = calendar.querySelectorAll<HTMLButtonElement>('button.current')[headerIndex];
+      header.focus();
+      header.click();
+      await renderCalendar();
+      expect(document.activeElement).toBe(calendar.querySelector(`${view} span.selected`));
+      expect(document.activeElement?.textContent?.trim()).toBe(selected);
+    }
+
+    beforeEach(async () => {
+      ({ fixture } = await createFormAndWaitForReady({
+        name: 'calendar-choosers',
+        componentDefinitions: [{
+          name: 'date',
+          model: { class: 'DateInputModel', config: { value: '2026-10-31T00:00:00.000Z' } },
+          component: { class: 'DateInputComponent' },
+          layout: { class: 'DefaultLayout', config: { label: 'Start date' } },
+        }],
+      }));
+      toggle = fixture.nativeElement.querySelector('.date-input-addon');
+      calendar = document.getElementById(toggle.getAttribute('aria-controls')!)!;
+      toggle.focus();
+      toggle.click();
+      await renderCalendar();
+      expect(document.activeElement?.textContent?.trim()).toBe('31');
+    });
+
+    for (const [index, view, selected] of [
+      [0, 'bs-month-calendar-view', 'October'],
+      [1, 'bs-years-calendar-view', '2026'],
+    ] as const) {
+      it(`focuses the selected ${selected} choice and returns to the toggle on Escape`, async () => {
+        const frameEscape = spyOn(fixture.componentInstance, 'returnFromPreview');
+        await openChooser(index, view, selected);
+        press('Escape');
+        await renderCalendar();
+        expect(calendar.querySelector('bs-datepicker-container')).toBeNull();
+        expect(toggle.getAttribute('aria-expanded')).toBe('false');
+        expect(document.activeElement).toBe(toggle);
+        expect(frameEscape).not.toHaveBeenCalled();
+      });
+    }
+
+    it('focuses the selected month and day when drilling down from the year chooser', async () => {
+      await openChooser(1, 'bs-years-calendar-view', '2026');
+      press('Enter');
+      await renderCalendar();
+      expect(document.activeElement).toBe(calendar.querySelector('bs-month-calendar-view span.selected'));
+      press('Enter');
+      await renderCalendar();
+      expect(document.activeElement).toBe(calendar.querySelector('bs-days-calendar-view span.selected'));
+      expect(document.activeElement?.textContent?.trim()).toBe('31');
+    });
+
+    it('focuses the nearest valid day when the chosen month is shorter', async () => {
+      await openChooser(0, 'bs-month-calendar-view', 'October');
+      const november = [...calendar.querySelectorAll<HTMLElement>('bs-month-calendar-view td[role="gridcell"]')]
+        .find(cell => cell.textContent?.trim() === 'November')!;
+      november.click();
+      await renderCalendar();
+      expect(calendar.querySelector('button.current')?.textContent?.trim()).toBe('November');
+      expect(calendar.querySelector('bs-days-calendar-view span[role="button"]:focus')?.textContent?.trim()).toBe('30');
+    });
   });
 
   async function clickCalendarDay(fixture: ComponentFixture<FormComponent>, day: number): Promise<void> {
@@ -714,11 +1032,7 @@ describe('DateInputComponent', () => {
 
     inputElement.focus();
     spyOnProperty(dateInputComp.datepicker, 'isOpen').and.returnValue(true);
-    dateInputComp.onDocumentMouseDown({
-      target: {
-        closest: (selector: string) => (selector === 'bs-datepicker-container, .bs-datepicker' ? {} : null),
-      },
-    } as unknown as MouseEvent);
+    dateInputComp.onCalendarMouseDown();
     inputElement.dispatchEvent(new FocusEvent('blur', { bubbles: true }));
     dateInputComp.onDatepickerValueChange(new Date(Date.UTC(2026, 5, 10)));
     fixture.detectChanges();
@@ -765,11 +1079,7 @@ describe('DateInputComponent', () => {
     expect(dateInputComp.model?.formControl?.dirty).toBeFalse();
 
     spyOnProperty(dateInputComp.datepicker, 'isOpen').and.returnValue(true);
-    dateInputComp.onDocumentMouseDown({
-      target: {
-        closest: (selector: string) => (selector === 'bs-datepicker-container, .bs-datepicker' ? {} : null),
-      },
-    } as unknown as MouseEvent);
+    dateInputComp.onCalendarMouseDown();
     dateInputComp.onDatepickerValueChange(new Date(Date.UTC(2026, 5, 10)));
     fixture.detectChanges();
     await fixture.whenStable();
@@ -818,11 +1128,7 @@ describe('DateInputComponent', () => {
 
     // Simulate the icon-opened flow: the input blurs before the datepicker opens,
     // so when the user later clicks a date the input is already unfocused.
-    dateInputComp.onDocumentMouseDown({
-      target: {
-        closest: (selector: string) => (selector === 'bs-datepicker-container, .bs-datepicker' ? {} : null),
-      },
-    } as unknown as MouseEvent);
+    dateInputComp.onCalendarMouseDown();
 
     dateInputComp.onDatepickerValueChange(new Date(Date.UTC(2026, 5, 10)));
     expect(dateInputComp.model?.formControl?.value).toEqual(new Date(Date.UTC(2026, 5, 10)));

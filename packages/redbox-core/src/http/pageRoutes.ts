@@ -14,6 +14,8 @@ const definitions = [
   ['/admin/users', 'AdminController', 'usersIndex', 'admin/users'],
   ['/admin/api-docs', 'RenderViewController', 'render', 'admin/api-docs'],
   ['/admin/branding', 'RenderViewController', 'render', 'admin/branding'],
+  ['/admin/form-config', 'RenderViewController', 'render', 'admin/form-config', 'menu-form-config'],
+  ['/admin/form-config/preview', 'RenderViewController', 'render', 'admin/form-config-preview'],
   ['/admin/dashboard-config', 'DashboardConfigController', 'editor', 'admin/dashboard-config'],
   ['/admin/deletedRecords', 'RecordController', 'renderDeletedRecords', 'admin/deletedRecords'],
   ['/admin/export', 'ExportController', 'index', 'export/index'],

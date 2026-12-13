@@ -736,6 +736,26 @@ profiles.service = {
   },
   tests: [test('fastify/FastifyClose.test.ts'), test('fastify/RawShutdownMongo.test.ts')],
 };
+profiles.postgresql = {
+  ...profiles.service,
+  owner: 'Application persistence owner shares PostgreSQL pools by URL',
+  restoration: {
+    ...profiles.service.restoration,
+    hooks: 'PostgreSQL queries run through the persistence owner beneath ordinary HTTP hooks or maintenance and job entry points.',
+    session: 'The native session store uses the shared pool. Fastify still owns session admission and cookie publication.',
+    observation: 'The pool logs idle connection errors. Query results and failures return to the calling repository, session store, job or maintenance operation.',
+    drain: 'Persistence cleanup closes the Prisma client before ending the shared pool. HTTP and queue work settle at their existing owners.',
+  },
+  tests: [
+    base + 'test/integration/PostgresqlPrismaPersistence.test.ts',
+    base + 'test/integration/PostgresqlNativePersistence.test.ts',
+  ],
+};
+profiles.formConfig = {
+  ...profiles.native,
+  owner: 'FormConfigController delegates validation and output to the native reference action',
+  tests: [test('fastify/formConfig.test.ts'), test('fastify/FastifyHost.test.ts')],
+};
 profiles.cli = {
   owner: 'Portal CLI process and stdout destination',
   bypassed: [],
@@ -823,6 +843,7 @@ for (const file of [
   'CoreService.ts',
   'branding/BrandingLogo.ts',
   'configuration/AppConfigSecrets.ts',
+  'forms/FormConfigEditor.ts',
   'forms/RecordValidation.ts',
   'integrations/figshare/admin.ts',
   'integrations/figshare/assets.ts',
@@ -861,6 +882,7 @@ const serviceProofs = {
     'packages/redbox-core/test/services/BrandingLogoGridFS.test.ts',
   ],
   'configuration/AppConfigSecrets.ts': ['packages/redbox-core/test/services/AppConfigSecrets.test.ts'],
+  'forms/FormConfigEditor.ts': [base + 'test/services/FormConfigEditor.test.ts'],
   'forms/RecordValidation.ts': ['packages/redbox-core/test/services/RecordValidationService.test.ts'],
   'integrations/figshare/admin.ts': ['packages/redbox-core/test/services/figshare-queued.test.ts'],
   'integrations/figshare/assets.ts': ['packages/redbox-core/test/services/figshare-managed-assets.test.ts'],
@@ -952,6 +974,12 @@ for (const file of [
 Object.assign(assignments, {
   'application/portal/cli.ts': 'cli',
   'application/portal/rawHttp.ts': 'host',
+  'http/controllers/FormConfigController.ts': 'formConfig',
+  'persistence/postgresqlRuntime.ts': 'postgresql',
+  'persistence/prisma/postgresqlIndexes.ts': 'postgresql',
+  'persistence/sessions/postgresql.ts': 'postgresql',
+  'persistence/storage/postgresqlRecords.ts': 'postgresql',
+  'queues/postgresql.ts': 'postgresql',
   'storage/TusStorageManagerDataStore.ts': 'tus',
   'transformers/ExportJSONTransformer.ts': 'stream',
 });

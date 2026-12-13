@@ -77,6 +77,8 @@ export interface FormValidatorControl {
    * @see https://angular.dev/api/forms/AbstractControl#value
    */
   value: unknown;
+  /** Whether all selected answers are retired choices. */
+  readonly isChoiceDisabled?: boolean;
   /**
    * Get the descendant control that matches the path.
    * @see https://angular.dev/api/forms/AbstractControl#get
@@ -93,17 +95,17 @@ export interface FormValidatorControl {
 export class SimpleServerFormValidatorControl implements FormValidatorControl {
   value: unknown;
 
-  constructor(value: unknown) {
+  constructor(value: unknown, readonly isChoiceDisabled = false) {
     this.value = value;
   }
 
   get<P extends string | LineagePath>(path: P): FormValidatorControl | null {
-    const result = lodash.get(this.value, path) ?? null;
-
-    // For debugging:
-    // console.debug(`SimpleServerFormValidatorControl.get path ${JSON.stringify(path)} with result ${JSON.stringify(result)} from value ${JSON.stringify(this.value)}`);
-
-    return result;
+    const [key, ...rest] = lodash.toPath(path);
+    if (key === undefined) return null;
+    const value = lodash.get(this.value, [key]);
+    if (value === undefined) return null;
+    const child = value instanceof SimpleServerFormValidatorControl ? value : new SimpleServerFormValidatorControl(value);
+    return rest.length ? child.get(rest) : child;
   }
 }
 
@@ -188,6 +190,26 @@ export interface FormAsyncValidatorDefinition extends FormBaseValidatorDefinitio
  */
 export type FormValidatorDefinition = FormSyncValidatorDefinition | FormAsyncValidatorDefinition;
 
+/** A comparison against an authoritative stored answer path. */
+export type RequiredPredicate = { sourcePath: string[] } & (
+  | { operator: 'is'; valueKind: 'string'; value: string }
+  | { operator: 'is'; valueKind: 'number'; value: number }
+  | { operator: 'is'; valueKind: 'boolean'; value: boolean }
+  | { operator: 'includes'; valueKind: 'code-list' | 'tree-list'; value: string }
+);
+
+/** All predicates must match. The supported list length is one to three. */
+export type RequiredWhen = RequiredPredicate | {
+  all: [RequiredPredicate] | [RequiredPredicate, RequiredPredicate] | [RequiredPredicate, RequiredPredicate, RequiredPredicate]
+};
+
+export interface RequiredConditionResult {
+  lineagePaths: LineagePaths;
+  index: number;
+  pass: 'blocking' | 'advisory';
+  status: 'applies' | 'skipped' | 'invalid' | 'group-excluded';
+}
+
 /**
  * The configuration block for a validator for a form or a form control.
  */
@@ -197,6 +219,8 @@ export interface FormValidatorConfig {
    * The optional message and config will be applied to the validator definition with this class.
    */
   class: string;
+  /** Optional condition for a field-level Required validator. Invalid conditions leave Required active. */
+  requiredWhen?: RequiredWhen;
   /**
    * The optional message id to display when the validator fails.
    * This is only needed if the message to show is different to the validator definition.

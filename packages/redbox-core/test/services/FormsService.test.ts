@@ -127,7 +127,6 @@ describe('FormsService', function () {
       },
       formRegistry: () => fixture.config.form?.formConfigRegistry ?? {},
       defaultBrand: () => collaborators.BrandingService.getDefault(),
-      translate: (...args: any[]) => collaborators.TranslationService?.t(...args),
     });
   });
 

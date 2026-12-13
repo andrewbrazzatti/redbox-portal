@@ -45,9 +45,10 @@ import { FormService } from '../form.service';
     @if (componentDefinition) {
       <div class="rb-form-field-layout">
         @if ((getStringProperty('label') || hasHelpText) && isVisible) {
-          <label class="form-label rb-form-field-label">
+          <div class="form-label rb-form-field-label">
             @if (getStringProperty('label')) {
               <span
+                [attr.id]="layoutLabelId"
                 [innerHtml]="getStringProperty('label') | i18next"
                 [title]="tooltip | i18next"
                 [ngClass]="labelCssClasses"
@@ -62,13 +63,18 @@ import { FormService } from '../form.service';
                 class="btn btn-default"
                 (click)="toggleHelpTextVisibility()"
                 [attr.aria-label]="'help' | i18next"
+                [attr.aria-labelledby]="layoutLabelId && helpId ? helpId + '-caption ' + layoutLabelId : null"
+                [attr.aria-expanded]="helpTextVisible"
+                [attr.aria-controls]="helpId"
               >
                 <span class="glyphicon glyphicon-question-sign" aria-hidden="true"></span>
+                <span class="visually-hidden" [attr.id]="helpId ? helpId + '-caption' : null">{{ 'help' | i18next }}</span>
               </button>
             }
-          </label>
-          @if (helpTextVisible) {
-            <span class="help-block" [innerHtml]="getStringProperty('helpText') | i18next"></span>
+          </div>
+          @if (hasHelpText) {
+            <span class="help-block" [attr.id]="helpId" [hidden]="!helpTextVisible"
+              [innerHtml]="getStringProperty('helpText') | i18next"></span>
           }
         }
         <div class="rb-form-field-control">
@@ -83,6 +89,7 @@ import { FormService } from '../form.service';
           <redbox-field-error-summary
             [errors]="componentValidationList"
             [fieldName]="componentName"
+            [errorId]="layoutErrorId"
           ></redbox-field-error-summary>
         }
       </ng-template>
@@ -177,6 +184,11 @@ export class DefaultLayoutComponent<ValueType> extends FormFieldBaseComponent<Va
 
   override ngAfterViewInit() {
     this.status.set(FormFieldComponentStatus.INIT_VIEW_READY);
+  }
+
+  protected get helpId(): string | null {
+    const path = this.formFieldCompMapEntry?.lineagePaths?.angularComponentsJsonPointer;
+    return path ? 'rb-field-help-' + encodeURIComponent(path) : null;
   }
 
   public toggleHelpTextVisibility() {

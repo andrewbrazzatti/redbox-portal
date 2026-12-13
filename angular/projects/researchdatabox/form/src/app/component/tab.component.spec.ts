@@ -1,3 +1,4 @@
+import { PreviewSample } from '../preview-sample';
 import {
   FormConfigFrame,
   KeyValueStringNested,
@@ -6,9 +7,12 @@ import {
   TabFieldLayoutConfigFrame,
 } from '@researchdatabox/sails-ng-common';
 import { SimpleInputComponent } from './simple-input.component';
+import { ContentComponent } from './content.component';
+import { TabNavButtonComponent } from './tab-nav-button.component';
 import { createFormAndWaitForReady, createTestbedModule } from '../helpers.spec';
 import { TestBed } from '@angular/core/testing';
 import { TabComponent, TabContentComponent, TabSelectionErrorType } from './tab.component';
+import { FormService } from '../form.service';
 
 let formConfig: FormConfigFrame;
 let formConfigNoSelectedTab: FormConfigFrame;
@@ -19,7 +23,9 @@ describe('TabComponent', () => {
     await createTestbedModule({
       declarations: {
         'SimpleInputComponent,': SimpleInputComponent,
-        TabComponent: TabComponent,
+        TabComponent,
+        ContentComponent,
+        TabNavButtonComponent,
       },
     });
 
@@ -243,6 +249,45 @@ describe('TabComponent', () => {
     window.history.replaceState({}, '', url.toString());
   });
 
+  it('includes text entered inside the tab in the Preview sample', async () => {
+    const { fixture, formComponent } = await createFormAndWaitForReady(structuredClone(formConfig));
+    formComponent['previewAnswers'] = new PreviewSample({ untouched: 'Hidden for this role' });
+    const input = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>(
+      '[data-form-field="textfield_2"] input'
+    )!;
+    input.value = 'Answer from the tab';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+
+    expect(formComponent['readPreviewSample']()).toEqual(jasmine.objectContaining({
+      untouched: 'Hidden for this role',
+      textfield_2: 'Answer from the tab',
+    }));
+  });
+
+  it('retains an answer when a conditional tab field is enabled and then disabled again', async () => {
+    const config = structuredClone(formConfig);
+    const tab = (config.componentDefinitions![0].component!.config as TabFieldComponentConfigFrame).tabs![1];
+    const [field] = tab.component!.config!.componentDefinitions!;
+    field.model!.config!.disabled = true;
+    const { fixture, formComponent } = await createFormAndWaitForReady(config);
+    formComponent['previewAnswers'] = new PreviewSample({ textfield_2: 'Existing answer' });
+    const control = formComponent.form!.controls['textfield_2'];
+    control.disable();
+    expect(formComponent['readPreviewSample']()['textfield_2']).toBe('Existing answer');
+
+    control.enable();
+    const input = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>(
+      '[data-form-field="textfield_2"] input'
+    )!;
+    input.value = 'Entered while enabled';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    control.disable();
+    await fixture.whenStable();
+
+    expect(formComponent['readPreviewSample']()['textfield_2']).toBe('Entered while enabled');
+  });
+
   it('should create component', () => {
     let fixture = TestBed.createComponent(TabComponent);
     let component = fixture.componentInstance;
@@ -287,6 +332,14 @@ describe('TabComponent', () => {
         0,
       ],
     });
+  });
+
+  it('gives preview tab content a heading under the preview document title', async () => {
+    spyOnProperty(TestBed.inject(FormService), 'isDraftPreview').and.returnValue(true);
+    const { fixture } = await createFormAndWaitForReady(formConfig);
+    const root: HTMLElement = fixture.nativeElement;
+
+    expect(root.querySelector('#tab2-tab-content h2.visually-hidden')?.textContent).toBe('Tab 2');
   });
 
   // check if the tab component's css classes are applied correctly
@@ -528,6 +581,108 @@ describe('TabComponent', () => {
 
     // Verify it's the correct tab
     expect(activeTabButtons[0].getAttribute('id')).toBe('tab2-tab-button');
+  });
+
+  for (const orientation of ['vertical', 'horizontal'] as const) {
+    it(`moves focus in the ${orientation} tab list without selecting until activation`, async () => {
+      const config = structuredClone(formConfig);
+      const layout = config.componentDefinitions![0].layout!.config as TabFieldLayoutConfigFrame;
+      layout.buttonSectionAriaOrientation = orientation;
+      const { fixture } = await createFormAndWaitForReady(config);
+      const root: HTMLElement = fixture.nativeElement;
+      const list = root.querySelector('[role="tablist"]')!;
+      const [first, second] = list.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+      const press = (key: string) => document.activeElement!.dispatchEvent(
+        new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+      );
+
+      expect(list.getAttribute('aria-orientation')).toBe(orientation);
+      expect([first.tabIndex, second.tabIndex]).toEqual([-1, 0]);
+      second.focus();
+      expect(press(orientation === 'vertical' ? 'ArrowRight' : 'ArrowDown')).toBeTrue();
+      expect(document.activeElement).toBe(second);
+      expect(press(orientation === 'vertical' ? 'ArrowDown' : 'ArrowRight')).toBeFalse();
+      expect(document.activeElement).toBe(first);
+      expect(press(orientation === 'vertical' ? 'ArrowUp' : 'ArrowLeft')).toBeFalse();
+      expect(document.activeElement).toBe(second);
+      press('Home');
+      expect(document.activeElement).toBe(first);
+      press('End');
+      expect(document.activeElement).toBe(second);
+      press('Home');
+      expect([first.tabIndex, second.tabIndex]).toEqual([-1, 0]);
+      expect(second.getAttribute('aria-selected')).toBe('true');
+      expect(press('Tab')).toBeTrue();
+      expect(document.activeElement).toBe(second);
+
+      // A native button activates via click for Enter and Space as well as pointer input.
+      first.click();
+      fixture.detectChanges();
+      expect([first.tabIndex, second.tabIndex]).toEqual([0, -1]);
+      expect(first.getAttribute('aria-selected')).toBe('true');
+      expect(root.querySelector('#tab1-tab-content[role="tabpanel"]')?.getAttribute('aria-labelledby'))
+        .toBe(first.id);
+    });
+  }
+
+  for (const previousAvailable of [false, true]) {
+    it(`adds a Tab stop only to the selected content-only panel (Previous available: ${previousAvailable})`, async () => {
+      const config = structuredClone(formConfig);
+      const tabs = (config.componentDefinitions![0].component.config as TabFieldComponentConfigFrame).tabs!;
+      const contentOnly = tabs[previousAvailable ? 1 : 0];
+      tabs.forEach(tab => { tab.component.config!.selected = tab === contentOnly; });
+      contentOnly.component.config!.componentDefinitions = [{
+        name: 'instructions',
+        component: { class: 'ContentComponent', config: { content: 'Instructions for researchers' } },
+      }];
+      config.componentDefinitions!.push({
+        name: 'stepper',
+        component: { class: 'TabNavButtonComponent', config: {
+          targetTabContainerId: 'main_tab', endDisplayMode: 'hidden', prevLabel: 'Previous',
+        } },
+      });
+      const { fixture } = await createFormAndWaitForReady(config, {
+        oid: 'tab-focus-test', recordType: 'rdmp', editMode: true,
+        formName: config.name, downloadAndCreateOnInit: false,
+      });
+      const root: HTMLElement = fixture.nativeElement;
+      const panel = root.querySelector(`#${contentOnly.name}-tab-content`)!;
+      const interactive = root.querySelector(`#tab${previousAvailable ? 1 : 2}-tab-content`)!;
+      const navigation = root.querySelector('.rb-form-tab-nav-buttons');
+      expect(navigation).not.toBeNull();
+      expect(navigation?.textContent?.includes('Previous')).toBe(previousAvailable);
+      expect(panel.getAttribute('tabindex')).toBe('0');
+      expect(interactive.hasAttribute('tabindex')).toBeFalse();
+      const dynamicControl = panel.appendChild(document.createElement('button'));
+      dynamicControl.textContent = 'Read more';
+      await new Promise(resolve => setTimeout(resolve));
+      expect(panel.hasAttribute('tabindex')).toBeFalse();
+      dynamicControl.disabled = true;
+      await new Promise(resolve => setTimeout(resolve));
+      expect(panel.getAttribute('tabindex')).toBe('0');
+      root.querySelector<HTMLButtonElement>(`#tab${previousAvailable ? 1 : 2}-tab-button`)!.click();
+      fixture.detectChanges();
+      expect(interactive.hasAttribute('tabindex')).toBeFalse();
+      expect(panel.hasAttribute('tabindex')).toBeFalse();
+    });
+  }
+
+  it('preserves tab and panel associations when separate tab sets share local tab names', async () => {
+    const config = structuredClone(formConfig);
+    const another = structuredClone(config.componentDefinitions![0]);
+    another.name = 'another_tab';
+    const tabs = (another.component.config as TabFieldComponentConfigFrame).tabs!;
+    tabs.forEach(tab => { tab.component.config!.componentDefinitions![0].name += '_other'; });
+    config.componentDefinitions!.push(another);
+    const { fixture } = await createFormAndWaitForReady(config);
+    const root: HTMLElement = fixture.nativeElement;
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    expect(buttons.length).toBe(4);
+    expect(new Set(buttons.map(button => button.id)).size).toBe(buttons.length);
+    for (const button of buttons) {
+      const panel = document.getElementById(button.getAttribute('aria-controls')!);
+      expect(panel?.getAttribute('aria-labelledby')).toBe(button.id);
+    }
   });
 
   it('should allow tab switching', async () => {

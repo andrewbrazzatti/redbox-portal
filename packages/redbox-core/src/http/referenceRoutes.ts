@@ -1,3 +1,4 @@
+import { browserFormConfigRoutes, formConfigApiRoutes } from '../api-routes/groups/form-config.js';
 import { recordTypeApiRoutes } from '../api-routes/groups/recordtypes.js';
 import { dashboardConfigApiRoutes } from '../api-routes/groups/dashboard-config.js';
 import { getAppConfigByIdRoute } from '../api-routes/groups/appconfig.js';
@@ -30,6 +31,7 @@ export const metadataReadRoutes = [
     action,
   })),
   ...dashboardReads,
+  ...[...formConfigApiRoutes, ...browserFormConfigRoutes].filter(route => route.method === 'get'),
   ...dashboardReads
     .filter(route => route.action !== 'retiredOperation' && route.action !== 'migrationPreflight')
     .map(route => ({

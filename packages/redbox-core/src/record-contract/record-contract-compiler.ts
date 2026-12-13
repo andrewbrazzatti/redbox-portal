@@ -772,8 +772,8 @@ export class RecordContractCompiler {
   }
 
   private isAvailableInEditMode(component: FormComponentDefinitionFrame): boolean {
-    const allowModes = component.constraints?.allowModes;
-    return !Array.isArray(allowModes) || allowModes.length === 0 || allowModes.includes('edit');
+    const { allowModes, denyModes } = component.constraints ?? {};
+    return !denyModes?.includes('edit') && (!allowModes?.length || allowModes.includes('edit'));
   }
 
   /**

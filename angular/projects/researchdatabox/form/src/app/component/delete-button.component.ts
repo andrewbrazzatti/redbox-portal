@@ -12,10 +12,10 @@ import { ButtonBaseComponent } from './button-base.component';
     @if (isVisible) {
       <ng-container *ngTemplateOutlet="getTemplateRef('before')" />
       <div class="rb-form-delete-button">
-        <button
+        <button #actionButton data-preview-action
           type="button"
           [class]="buttonCssClasses"
-          (click)="delete()"
+          (click)="delete(actionButton)"
           [disabled]="disabled()"
           [innerHtml]="displayLabel"
         ></button>
@@ -33,8 +33,8 @@ export class DeleteButtonComponent extends ButtonBaseComponent {
   protected override fallbackVariantClass: string = 'btn-danger';
 
   protected readonly disabled = computed(() => {
-    const hasOid = !!this.getFormComponent.oid()?.trim();
-    return this.isDisabled || this.formStateFacade.isDeleting() || this.formStateFacade.isSaving() || !hasOid;
+    const canOpen = this.getFormComponent.previewMode || !!this.getFormComponent.oid()?.trim();
+    return this.isDisabled || this.formStateFacade.isDeleting() || this.formStateFacade.isSaving() || !canOpen;
   });
 
   get displayLabel(): string {
@@ -42,13 +42,10 @@ export class DeleteButtonComponent extends ButtonBaseComponent {
     return label.trim() || this.formService.translate('@form-delete-button');
   }
 
-  async delete(): Promise<void> {
-    if (this.disabled()) {
-      return;
-    }
-
-    const confirmed = await this.confirmDelete();
-    if (!confirmed) {
+  async delete(button?: HTMLButtonElement): Promise<void> {
+    if (this.disabled() || !(await this.confirmDelete())) return;
+    if (this.getFormComponent.previewMode) {
+      this.getFormComponent.showPreviewActionNotice(button);
       return;
     }
 

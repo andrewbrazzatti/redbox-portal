@@ -256,7 +256,7 @@ export class RecordSelectorComponent extends FormFieldBaseComponent<RecordSelect
   private readonly destroyRef = inject(DestroyRef);
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
   private readonly recordService = inject(RecordService);
-  private readonly formService = inject(FormService);
+  protected readonly formService = inject(FormService);
 
   @ViewChildren('recordOption') private optionButtons?: QueryList<ElementRef<HTMLButtonElement>>;
   @Input() public override model?: RecordSelectorModel;
@@ -296,8 +296,10 @@ export class RecordSelectorComponent extends FormFieldBaseComponent<RecordSelect
   }
 
   protected override async initData(): Promise<void> {
-    await this.recordService.waitForInit();
-    await this.applyRelationshipConfigDefaults();
+    if (!this.formService.isDraftPreview) {
+      await this.recordService.waitForInit();
+      await this.applyRelationshipConfigDefaults();
+    }
     this.records = [];
     this.filteredRecords = [];
     this.statusMessageKey = 'record-selector-status-idle';
@@ -359,6 +361,10 @@ export class RecordSelectorComponent extends FormFieldBaseComponent<RecordSelect
   private async onSearchTermChanged(rawValue: string): Promise<void> {
     const term = rawValue.trim();
     const requestId = ++this.latestSearchRequestId;
+    if (this.formService.isDraftPreview && term) {
+      await this.loadRecords(term, requestId);
+      return;
+    }
     if (this.filterMode === 'default') {
       if (!this.records.length && term) {
         await this.loadRecords(term, requestId);
@@ -448,6 +454,18 @@ export class RecordSelectorComponent extends FormFieldBaseComponent<RecordSelect
     this.statusMessageKey = 'record-selector-status-loading';
     this.changeDetectorRef.markForCheck();
     try {
+      if (this.formService.isDraftPreview) {
+        if (requestId !== this.latestSearchRequestId) return;
+        this.records = [1, 2].map(number => ({
+          oid: 'preview-record-' + number,
+          title: this.translate('form-preview-option-' + number),
+        }));
+        this.filteredRecords = this.records;
+        this.statusMessageKey = 'record-selector-status-results';
+        this.syncSelectedTitle();
+        this.focusedIndex = 0;
+        return;
+      }
       const response = await this.recordService.getRecords(
         this.recordType,
         this.workflowState,

@@ -22,15 +22,14 @@ import {
   PDFListFieldComponentConfigOutline,
   PDFListModelName,
   PDFListModelValueType,
+  pdfVersionAt,
   RecordAttachment,
 } from '@researchdatabox/sails-ng-common';
 import { FormComponent } from '../form.component';
 import { FormService } from '../form.service';
 import {
   escapeRegExp as _escapeRegExp,
-  isArray as _isArray,
   isEmpty as _isEmpty,
-  toNumber as _toNumber,
 } from 'lodash-es';
 import { DateTime } from 'luxon';
 
@@ -178,22 +177,8 @@ export class PDFListComponent extends FormFieldBaseComponent<PDFListModelValueTy
     }
 
     const versionValue = this.getFormComponent.form?.get(this.versionColumnValueField)?.value;
-    let version: unknown = null;
-    if (_isArray(versionValue)) {
-      version = versionValue[versionValue.length - (index + 1)];
-    } else if (versionValue !== null && versionValue !== undefined && versionValue !== '') {
-      const numericCandidate = _toNumber(versionValue);
-      if (!Number.isFinite(numericCandidate)) {
-        return '';
-      }
-      version = numericCandidate - index;
-    }
-
-    if (version === null || version === undefined || version === '') {
-      return '';
-    }
-
-    return `${this.translate(this.versionColumnLabelKey)}${version}`;
+    const version = pdfVersionAt(versionValue, index);
+    return version === undefined ? '' : `${this.translate(this.versionColumnLabelKey)}${version}`;
   }
 
   public getAttachmentSummary(attachment: RecordAttachment, index: number): string {

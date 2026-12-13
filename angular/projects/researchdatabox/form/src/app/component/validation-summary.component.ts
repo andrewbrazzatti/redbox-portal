@@ -112,6 +112,15 @@ import { FormService } from '../form.service';
       .validation-summary-item + .validation-summary-item {
         margin-top: 0.5rem;
       }
+      .validation-summary-item a {
+        color: #174c8c;
+        text-decoration: underline;
+      }
+      @media (forced-colors: active) {
+        .validation-summary-item a {
+          color: LinkText;
+        }
+      }
       .validation-summary-errors {
         margin-top: 0.25rem;
         margin-left: 2rem;
@@ -278,7 +287,7 @@ export class ValidationSummaryFieldComponent extends FormFieldBaseComponent<stri
     await new Promise(resolve => setTimeout(resolve, 0));
     const linkedElement = elementId ? this.doc.getElementById(elementId) : null;
     if (linkedElement instanceof HTMLElement) {
-      linkedElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      linkedElement.scrollIntoView({ behavior: this.formService.isDraftPreview ? 'instant' : 'smooth', block: 'center' });
       linkedElement.focus({ preventScroll: true });
     }
   }

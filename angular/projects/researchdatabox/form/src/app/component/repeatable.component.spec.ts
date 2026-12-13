@@ -10,6 +10,7 @@ import { FieldValueChangedEvent, FormComponentEventBus, FormComponentEventType }
 import { LoggerService } from '@researchdatabox/portal-ng-common';
 import { applyExpressionTarget } from '../form-state/apply-expression-target';
 import { resolveFieldByPointer } from '../form-state/behaviours/behaviour-field-resolver';
+import { FormService } from '../form.service';
 import { FormServerSyncService } from '../form-server-sync.service';
 
 function nestedCreatorsConfig(allowZeroRows = true): FormConfigFrame {
@@ -73,6 +74,82 @@ describe('RepeatableComponent', () => {
     let fixture = TestBed.createComponent(RepeatableComponent);
     let component = fixture.componentInstance;
     expect(component).toBeDefined();
+  });
+
+  for (const editMode of [false, true]) {
+    it(`renders a Required repeatable answer in ${editMode ? 'Edit' : 'View'} mode`, async () => {
+      const { fixture } = await createFormAndWaitForReady({
+        name: 'repeatable-required',
+        componentDefinitions: [{
+          name: 'answers',
+          model: { class: 'RepeatableModel', config: { value: [''] } },
+          component: { class: 'RepeatableComponent', config: {
+            elementTemplate: {
+              name: '',
+              constraints: { allowModes: ['edit', 'view'] },
+              layout: { class: 'RepeatableElementLayout', config: { label: 'Repeatable answer' } },
+              component: { class: 'SimpleInputComponent' },
+              model: { class: 'SimpleInputModel', config: { validators: [{ class: 'required' }] } },
+            },
+          } },
+        }],
+      }, { oid: 'repeatable-fixture', recordType: 'rdmp', editMode, formName: 'repeatable-required',
+        downloadAndCreateOnInit: false });
+      const root = fixture.nativeElement as HTMLElement;
+      const input = root.querySelector('input[type=text]') as HTMLInputElement;
+      expect(input.readOnly).toBe(!editMode);
+      expect(input.getAttribute('aria-label')).toBe('Repeatable answer');
+      expect(input.hasAttribute('aria-labelledby')).toBeFalse();
+      expect(input.hasAttribute('aria-required')).toBe(editMode);
+      expect(input.hasAttribute('aria-invalid')).toBe(editMode);
+      expect(input.hasAttribute('aria-describedby')).toBe(editMode);
+      expect(!!root.querySelector('redbox-field-error-summary [data-validation-error-message]')).toBe(editMode);
+    });
+  }
+
+  it('locks repeatable rows and nested answers while preserving the save payload', async () => {
+    const config: FormConfigFrame = {
+      name: 'readonly-repeatable',
+      componentDefinitions: [{
+        name: 'sources',
+        model: { class: 'RepeatableModel', config: { value: [{ title: 'Alpha' }, { title: 'Beta' }] } },
+        expressions: [{
+          name: 'converted-lock',
+          config: { target: 'field.readonly', initialReadonly: true, template: 'true',
+            condition: '/toggle::field.value.changed', runOnFormReady: false },
+        }],
+        component: { class: 'RepeatableComponent', config: {
+          canSort: true, allowZeroRows: true, elementTemplate: {
+            name: '', model: { class: 'GroupModel' },
+            component: { class: 'GroupComponent', config: { componentDefinitions: [{
+              name: 'title', model: { class: 'SimpleInputModel' }, component: { class: 'SimpleInputComponent' },
+            }] } },
+          },
+        } },
+      }],
+    };
+    const { fixture, formComponent } = await createFormAndWaitForReady(config);
+    const root = fixture.nativeElement as HTMLElement;
+    const entries = formComponent.formDefMap!.completeGroupMap!;
+    const repeatable = entries['sources'].component!;
+    const payload = () => TestBed.inject(FormService).recordFormPayload(formComponent.form, entries);
+    const inputs = () => Array.from(root.querySelectorAll<HTMLInputElement>('redbox-form-repeatable input[type=text]'));
+    const buttons = () => Array.from(root.querySelectorAll<HTMLButtonElement>('redbox-form-repeatable button'));
+    expect(inputs().map(input => input.value)).toEqual(['Alpha', 'Beta']);
+    expect(inputs().every(input => input.readOnly && !input.disabled)).toBeTrue();
+    expect(buttons().length).toBeGreaterThan(2);
+    expect(buttons().every(button => button.disabled)).toBeTrue();
+    expect(payload()).toEqual({ sources: [{ title: 'Alpha' }, { title: 'Beta' }] });
+
+    repeatable.setProperty('readonly', true);
+    repeatable.setRuntimeReadonly(false);
+    fixture.detectChanges();
+    expect(inputs().every(input => input.readOnly)).toBeTrue();
+    repeatable.setProperty('readonly', false);
+    fixture.detectChanges();
+    expect(inputs().every(input => !input.readOnly)).toBeTrue();
+    expect(root.querySelector<HTMLButtonElement>('.rb-form-repeatable__add')!.disabled).toBeFalse();
+    expect(payload()).toEqual({ sources: [{ title: 'Alpha' }, { title: 'Beta' }] });
   });
 
   it('updates descendant paths and emitted field identity after removing a preceding group row', async () => {
@@ -232,6 +309,22 @@ describe('RepeatableComponent', () => {
         { fieldName: 'contributors' },
       ])
     ).toBeTrue();
+  });
+
+  it('gives each row its own compiled rules and preserves the template mode', () => {
+    const fixture = TestBed.createComponent(RepeatableComponent);
+    const component = fixture.componentInstance as any;
+    spyOnProperty(component, 'getFormComponent', 'get').and.returnValue({
+      enabledValidationGroups: [], validationGroups: [],
+    });
+    const expressions = [{ name: 'show-field', config: { target: 'field.visible', template: 'false' } }];
+    const template = { compConfigJson: { name: '', expressions }, expressions, viewMode: true };
+    const first = component.createFieldNewMapEntry(template, undefined).defEntry;
+    const second = component.createFieldNewMapEntry(template, undefined).defEntry;
+    expect(first.expressions).toEqual(expressions);
+    expect(first.expressions).toBe(first.compConfigJson.expressions);
+    expect(first.expressions).not.toBe(second.expressions);
+    expect(first.viewMode).toBeTrue();
   });
 
   for (const [description, value] of [

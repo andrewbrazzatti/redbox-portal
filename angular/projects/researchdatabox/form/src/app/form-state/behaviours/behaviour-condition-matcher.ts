@@ -4,7 +4,7 @@ import {
   FormBehaviourConfigFrame,
   getObjectWithJsonPointer,
 } from '@researchdatabox/sails-ng-common';
-import { FormComponentEvent } from '../events/form-component-event.types';
+import { FormComponentEvent, FormComponentEventType } from '../events/form-component-event.types';
 import {
   FormComponentEventQuerySource,
   getEventJSONPointerCondition,
@@ -25,6 +25,12 @@ export interface BehaviourConditionMatchContext {
   behaviourIndex: number;
   formValue: Record<string, unknown>;
   requestParams: Record<string, unknown>;
+}
+
+export function isCanonicalReadyBehaviour(behaviour: FormBehaviourConfigFrame): boolean {
+  return behaviour.runOnFormReady === true &&
+    (behaviour.conditionKind === undefined || behaviour.conditionKind === ExpressionsConditionKind.JSONPointer) &&
+    behaviour.condition === '::form.definition.ready';
 }
 
 export async function matchBehaviourCondition(
@@ -60,6 +66,9 @@ function matchJSONPointerCondition(
   behaviourConfig: FormBehaviourConfigFrame,
   querySource: FormComponentEventQuerySource | undefined
 ): boolean {
+  if (isCanonicalReadyBehaviour(behaviourConfig)) {
+    return event.type === FormComponentEventType.FORM_DEFINITION_READY;
+  }
   if (!querySource) {
     return false;
   }

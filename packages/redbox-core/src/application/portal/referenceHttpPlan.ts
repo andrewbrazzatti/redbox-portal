@@ -2,6 +2,7 @@ import type { PortalApplicationContext } from './application.js';
 import { recordTypeRoutePlugin } from '../../api-routes/groups/recordtypes.js';
 import { bindControllerFactory } from '../../http/controllers.js';
 import * as controllers from '../../http/controllers/ReferenceControllers.js';
+import { browserFormConfigController, formConfigController, type FormConfigControllerInput } from '../../http/controllers/FormConfigController.js';
 import type { ConfigurationReadInput } from '../../http/actions/configurationReads.js';
 import type { MetadataReadInput } from '../../http/actions/metadataReads.js';
 import type { RecordTypeReadInput } from '../../http/actions/recordTypeReads.js';
@@ -11,7 +12,10 @@ import { Services as Prehydrate } from '../../forms/FormPayloadPrehydrate.js';
 
 /** Shared production selection for the two adapters. All domain getters borrow
  * initialized application modules; offline planning acquires no resources. */
-export function portalReferenceHttpInputs(portal: PortalApplicationContext) {
+export function portalReferenceHttpInputs(
+  portal: PortalApplicationContext,
+  renderDraftTemplates?: FormConfigControllerInput['renderDraftTemplates']
+) {
   const { data, config, log } = portal;
   const ref = data.reference;
   const recordTypes: RecordTypeReadInput = {
@@ -93,11 +97,21 @@ export function portalReferenceHttpInputs(portal: PortalApplicationContext) {
       reusableFormDefinitions: config.reusableFormDefinitions,
     },
   };
-  return { recordTypes, metadata, configuration, form };
+  const formConfig = {
+    get formConfig() {
+      return ref.formConfig.get();
+    },
+    renderDraftTemplates,
+  };
+  return { recordTypes, metadata, configuration, form, formConfig };
 }
 
-export function portalReferenceControllers(portal: PortalApplicationContext, selected: ReadonlySet<string>) {
-  const inputs = portalReferenceHttpInputs(portal);
+export function portalReferenceControllers(
+  portal: PortalApplicationContext,
+  selected: ReadonlySet<string>,
+  renderDraftTemplates?: FormConfigControllerInput['renderDraftTemplates']
+) {
+  const inputs = portalReferenceHttpInputs(portal, renderDraftTemplates);
   const dashboard: controllers.DashboardConfigControllerInput = {
     get dashboardConfig() {
       return inputs.metadata.dashboardConfig;
@@ -114,6 +128,8 @@ export function portalReferenceControllers(portal: PortalApplicationContext, sel
     },
   };
   const bindings = [
+    bindControllerFactory(formConfigController, inputs.formConfig),
+    bindControllerFactory(browserFormConfigController, inputs.formConfig),
     bindControllerFactory(recordTypeRoutePlugin.controller, inputs.recordTypes),
     bindControllerFactory(controllers.appConfigController, appConfig),
     bindControllerFactory(controllers.appConfigFormController, appConfig),

@@ -1,16 +1,27 @@
 import { FormFieldBaseComponent } from '@researchdatabox/portal-ng-common';
-import { FieldDefinitionFrame, isTypeFieldDefinitionName } from '@researchdatabox/sails-ng-common';
+import { FormControl } from '@angular/forms';
+import { FieldDefinitionFrame, hasOnlyDisabledChoices, isTypeFieldDefinitionName } from '@researchdatabox/sails-ng-common';
 import { get as _get } from 'lodash-es';
 
-type OptionInputConfig<TOption extends { value: string; disabled?: boolean }> = {
+type OptionInputConfig<TOption extends { value: string | number | boolean; disabled?: boolean }> = {
   options?: TOption[];
   tooltip?: string;
   placeholder?: string;
 };
 
+export function trackRetiredChoices(
+  control: FormControl<unknown>, options: () => unknown, tree = false
+): void {
+  Object.defineProperty(control, 'isChoiceDisabled', {
+    configurable: true,
+    get: () => hasOnlyDisabledChoices(control.value, options(), tree),
+  });
+  control.updateValueAndValidity({ emitEvent: false });
+}
+
 export abstract class OptionInputBaseComponent<
   TValue,
-  TOption extends { value: string; disabled?: boolean },
+  TOption extends { value: string | number | boolean; disabled?: boolean },
   TConfig extends OptionInputConfig<TOption> | undefined,
   TFieldComponent extends FieldDefinitionFrame & { config?: TConfig },
 > extends FormFieldBaseComponent<TValue> {
@@ -26,6 +37,15 @@ export abstract class OptionInputBaseComponent<
 
   public set options(value: TOption[]) {
     this.setProperty('options', value);
+  }
+
+  protected trackDisabledChoices(options: () => unknown = () => this.options): void {
+    trackRetiredChoices(this.formControl, options);
+  }
+
+  public override setProperty(name: string, value: unknown): void {
+    super.setProperty(name, value);
+    if (name === 'options') this.formControl?.updateValueAndValidity();
   }
 
   public get tooltip(): string {

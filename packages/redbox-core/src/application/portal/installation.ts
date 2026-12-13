@@ -14,6 +14,8 @@ import { integrationDeclarations } from '../../http/integrationRoutes.js';
 import { portalIntegrationControllers } from './integrationHttpPlan.js';
 import { mutationDeclarations } from '../../http/mutationRoutes.js';
 import { portalMutationControllers } from './mutationHttpPlan.js';
+import { renderCompiledItems } from '../../pages/dynamicAssets.js';
+import type { FormConfigControllerInput } from '../../http/controllers/FormConfigController.js';
 import { portalReadControllers } from './readHttpPlan.js';
 import { portalIdentityControllers } from './identityHttpPlan.js';
 import { identityAdministrationDeclarations } from '../../http/identityRoutes.js';
@@ -112,6 +114,9 @@ export async function resolvePortalInstallation(
   // Bind the module offline, but select its resources only after route replacement.
   let raw: PortalRawHttp | undefined;
   let pages: PortalPages | undefined;
+  const renderDraftTemplates: FormConfigControllerInput['renderDraftTemplates'] = input.pages
+    ? (brand, portal, entries) => renderCompiledItems(pages!.dynamic, brand, portal, entries)
+    : undefined;
   const pageDeclaration = input.pages
     ? {
         name: 'portal-pages',
@@ -241,7 +246,8 @@ export async function resolvePortalInstallation(
     input.actions ?? {},
     uploadInputs,
     browser,
-    tusUpload ? resumableInput : undefined
+    tusUpload ? resumableInput : undefined,
+    renderDraftTemplates
   );
   const assetCache = new BrandingDeliveryCache();
   const identities = portalIdentityControllers(
@@ -280,7 +286,8 @@ export async function resolvePortalInstallation(
       input.declarations
         .map(route => route.controller)
         .filter(name => !readTargets.has(name) && !mutationTargets.has(name) && !integrationTargets.has(name))
-    )
+    ),
+    renderDraftTemplates
   );
   const recordFactory = upload ? datastreamController : recordController;
   const metadataOnly =

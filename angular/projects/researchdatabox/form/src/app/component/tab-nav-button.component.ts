@@ -112,7 +112,7 @@ export class TabNavButtonComponent extends FormFieldBaseComponent<undefined> imp
           const nativeElement = this.tabComponent?.formFieldCompMapEntry?.componentRef?.location.nativeElement;
           if (nativeElement) {
             nativeElement.scrollIntoView({
-              behavior: 'smooth',
+              behavior: this.formService.isDraftPreview ? 'instant' : 'smooth',
               block: 'start',
             });
           }

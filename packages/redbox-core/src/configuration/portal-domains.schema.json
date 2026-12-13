@@ -32,6 +32,9 @@
             { "$ref": "#/definitions/SaveStatusFormComponentDefinitionFrame" },
             { "$ref": "#/definitions/IntegrationStatusFormComponentDefinitionFrame" },
             { "$ref": "#/definitions/WorkspaceFormComponentDefinitionFrame" },
+            { "$ref": "#/definitions/CancelButtonFormComponentDefinitionFrame" },
+            { "$ref": "#/definitions/DeleteButtonFormComponentDefinitionFrame" },
+            { "$ref": "#/definitions/TabNavButtonFormComponentDefinitionFrame" },
             { "$ref": "#/definitions/TextAreaFormComponentDefinitionFrame" },
             { "$ref": "#/definitions/ContentFormComponentDefinitionFrame" },
             { "$ref": "#/definitions/RelatedObjectDataFormComponentDefinitionFrame" },
@@ -56,9 +59,6 @@
             { "$ref": "#/definitions/PDFListFormComponentDefinitionFrame" },
             { "$ref": "#/definitions/RecordMetadataRetrieverFormComponentDefinitionFrame" },
             { "$ref": "#/definitions/DataLocationFormComponentDefinitionFrame" },
-            { "$ref": "#/definitions/CancelButtonFormComponentDefinitionFrame" },
-            { "$ref": "#/definitions/TabNavButtonFormComponentDefinitionFrame" },
-            { "$ref": "#/definitions/DeleteButtonFormComponentDefinitionFrame" },
             { "$ref": "#/definitions/PublishDataLocationRefreshFormComponentDefinitionFrame" },
             { "$ref": "#/definitions/PublishDataLocationSelectorFormComponentDefinitionFrame" },
             { "$ref": "#/definitions/SimpleInputFormComponentDefinitionFrame" },
@@ -2006,7 +2006,10 @@
             { "$ref": "#/definitions/RepeatableElementFieldLayoutDefinitionFrame" }
           ]
         },
-        "name": { "description": "top-level field name, applies to field and the component, etc.", "type": "string" },
+        "name": {
+          "description": "Stored field name. Anonymous components, including repeatable group templates, can use null.",
+          "type": ["null", "string"]
+        },
         "expressions": {
           "description": "A record with string keys and expression template values for defining expressions.",
           "type": "array",
@@ -2054,6 +2057,9 @@
               { "$ref": "#/definitions/SaveStatusFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/IntegrationStatusFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/WorkspaceFormComponentDefinitionFrame" },
+              { "$ref": "#/definitions/CancelButtonFormComponentDefinitionFrame" },
+              { "$ref": "#/definitions/DeleteButtonFormComponentDefinitionFrame" },
+              { "$ref": "#/definitions/TabNavButtonFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/TextAreaFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/ContentFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/RelatedObjectDataFormComponentDefinitionFrame" },
@@ -2078,9 +2084,6 @@
               { "$ref": "#/definitions/PDFListFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/RecordMetadataRetrieverFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/DataLocationFormComponentDefinitionFrame" },
-              { "$ref": "#/definitions/CancelButtonFormComponentDefinitionFrame" },
-              { "$ref": "#/definitions/TabNavButtonFormComponentDefinitionFrame" },
-              { "$ref": "#/definitions/DeleteButtonFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/PublishDataLocationRefreshFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/PublishDataLocationSelectorFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/SimpleInputFormComponentDefinitionFrame" },
@@ -2157,7 +2160,10 @@
             { "$ref": "#/definitions/RepeatableElementFieldLayoutDefinitionFrame" }
           ]
         },
-        "name": { "description": "top-level field name, applies to field and the component, etc.", "type": "string" },
+        "name": {
+          "description": "Stored field name. Anonymous components, including repeatable group templates, can use null.",
+          "type": ["null", "string"]
+        },
         "expressions": {
           "description": "A record with string keys and expression template values for defining expressions.",
           "type": "array",
@@ -2922,7 +2928,19 @@
         { "$ref": "#/definitions/FormExpressionsOperationFieldDisabledConfigFrame" },
         { "$ref": "#/definitions/FormExpressionsTemplateFieldDisabledConfigFrame" },
         { "$ref": "#/definitions/FormExpressionsOperationValidationGroupsConfigFrame" },
-        { "$ref": "#/definitions/FormExpressionsTemplateValidationGroupsConfigFrame" }
+        { "$ref": "#/definitions/FormExpressionsTemplateValidationGroupsConfigFrame" },
+        {
+          "allOf": [
+            { "$ref": "#/definitions/FormExpressionsOperationNoTargetConfigFrame" },
+            { "$ref": "#/definitions/FormExpressionsTargetFieldReadonlyConfigFrame" }
+          ]
+        },
+        {
+          "allOf": [
+            { "$ref": "#/definitions/FormExpressionsTemplateNoTargetConfigFrame" },
+            { "$ref": "#/definitions/FormExpressionsTargetFieldReadonlyConfigFrame" }
+          ]
+        }
       ]
     },
     "FormExpressionsOperationNoTargetConfigFrame": {
@@ -2943,6 +2961,10 @@
         },
         "runOnFormReady": {
           "description": "Optional flag to indicate whether the expression will run when the form is ready. Defaults to true.",
+          "type": "boolean"
+        },
+        "runInView": {
+          "description": "When false, the expression is omitted from the View projection.",
           "type": "boolean"
         },
         "operation": {
@@ -2976,6 +2998,10 @@
           "description": "Optional flag to indicate whether the expression will run when the form is ready. Defaults to true.",
           "type": "boolean"
         },
+        "runInView": {
+          "description": "When false, the expression is omitted from the View projection.",
+          "type": "boolean"
+        },
         "template": {
           "description": "The JSONata template for the expression. This only is populated in the server-side, the client side will retrieve the template from the pre-compiled dictionary.\nMust be provided.",
           "type": "string"
@@ -3005,6 +3031,10 @@
         },
         "runOnFormReady": {
           "description": "Optional flag to indicate whether the expression will run when the form is ready. Defaults to true.",
+          "type": "boolean"
+        },
+        "runInView": {
+          "description": "When false, the expression is omitted from the View projection.",
           "type": "boolean"
         },
         "operation": {
@@ -3043,6 +3073,10 @@
           "description": "Optional flag to indicate whether the expression will run when the form is ready. Defaults to true.",
           "type": "boolean"
         },
+        "runInView": {
+          "description": "When false, the expression is omitted from the View projection.",
+          "type": "boolean"
+        },
         "template": {
           "description": "The JSONata template for the expression. This only is populated in the server-side, the client side will retrieve the template from the pre-compiled dictionary.\nMust be provided.",
           "type": "string"
@@ -3077,6 +3111,10 @@
         },
         "runOnFormReady": {
           "description": "Optional flag to indicate whether the expression will run when the form is ready. Defaults to true.",
+          "type": "boolean"
+        },
+        "runInView": {
+          "description": "When false, the expression is omitted from the View projection.",
           "type": "boolean"
         },
         "operation": {
@@ -3115,6 +3153,10 @@
           "description": "Optional flag to indicate whether the expression will run when the form is ready. Defaults to true.",
           "type": "boolean"
         },
+        "runInView": {
+          "description": "When false, the expression is omitted from the View projection.",
+          "type": "boolean"
+        },
         "template": {
           "description": "The JSONata template for the expression. This only is populated in the server-side, the client side will retrieve the template from the pre-compiled dictionary.\nMust be provided.",
           "type": "string"
@@ -3149,6 +3191,10 @@
         },
         "runOnFormReady": {
           "description": "Optional flag to indicate whether the expression will run when the form is ready. Defaults to true.",
+          "type": "boolean"
+        },
+        "runInView": {
+          "description": "When false, the expression is omitted from the View projection.",
           "type": "boolean"
         },
         "operation": {
@@ -3187,6 +3233,10 @@
           "description": "Optional flag to indicate whether the expression will run when the form is ready. Defaults to true.",
           "type": "boolean"
         },
+        "runInView": {
+          "description": "When false, the expression is omitted from the View projection.",
+          "type": "boolean"
+        },
         "template": {
           "description": "The JSONata template for the expression. This only is populated in the server-side, the client side will retrieve the template from the pre-compiled dictionary.\nMust be provided.",
           "type": "string"
@@ -3221,6 +3271,10 @@
         },
         "runOnFormReady": {
           "description": "Optional flag to indicate whether the expression will run when the form is ready. Defaults to true.",
+          "type": "boolean"
+        },
+        "runInView": {
+          "description": "When false, the expression is omitted from the View projection.",
           "type": "boolean"
         },
         "operation": {
@@ -3259,6 +3313,10 @@
           "description": "Optional flag to indicate whether the expression will run when the form is ready. Defaults to true.",
           "type": "boolean"
         },
+        "runInView": {
+          "description": "When false, the expression is omitted from the View projection.",
+          "type": "boolean"
+        },
         "template": {
           "description": "The JSONata template for the expression. This only is populated in the server-side, the client side will retrieve the template from the pre-compiled dictionary.\nMust be provided.",
           "type": "string"
@@ -3293,6 +3351,10 @@
         },
         "runOnFormReady": {
           "description": "Optional flag to indicate whether the expression will run when the form is ready. Defaults to true.",
+          "type": "boolean"
+        },
+        "runInView": {
+          "description": "When false, the expression is omitted from the View projection.",
           "type": "boolean"
         },
         "operation": {
@@ -3331,6 +3393,10 @@
           "description": "Optional flag to indicate whether the expression will run when the form is ready. Defaults to true.",
           "type": "boolean"
         },
+        "runInView": {
+          "description": "When false, the expression is omitted from the View projection.",
+          "type": "boolean"
+        },
         "template": {
           "description": "The JSONata template for the expression. This only is populated in the server-side, the client side will retrieve the template from the pre-compiled dictionary.\nMust be provided.",
           "type": "string"
@@ -3365,6 +3431,10 @@
         },
         "runOnFormReady": {
           "description": "Optional flag to indicate whether the expression will run when the form is ready. Defaults to true.",
+          "type": "boolean"
+        },
+        "runInView": {
+          "description": "When false, the expression is omitted from the View projection.",
           "type": "boolean"
         },
         "operation": {
@@ -3403,6 +3473,10 @@
           "description": "Optional flag to indicate whether the expression will run when the form is ready. Defaults to true.",
           "type": "boolean"
         },
+        "runInView": {
+          "description": "When false, the expression is omitted from the View projection.",
+          "type": "boolean"
+        },
         "template": {
           "description": "The JSONata template for the expression. This only is populated in the server-side, the client side will retrieve the template from the pre-compiled dictionary.\nMust be provided.",
           "type": "string"
@@ -3437,6 +3511,10 @@
         },
         "runOnFormReady": {
           "description": "Optional flag to indicate whether the expression will run when the form is ready. Defaults to true.",
+          "type": "boolean"
+        },
+        "runInView": {
+          "description": "When false, the expression is omitted from the View projection.",
           "type": "boolean"
         },
         "operation": {
@@ -3475,6 +3553,10 @@
           "description": "Optional flag to indicate whether the expression will run when the form is ready. Defaults to true.",
           "type": "boolean"
         },
+        "runInView": {
+          "description": "When false, the expression is omitted from the View projection.",
+          "type": "boolean"
+        },
         "template": {
           "description": "The JSONata template for the expression. This only is populated in the server-side, the client side will retrieve the template from the pre-compiled dictionary.\nMust be provided.",
           "type": "string"
@@ -3491,6 +3573,17 @@
       },
       "required": ["target", "template"]
     },
+    "FormExpressionsTargetFieldReadonlyConfigFrame": {
+      "type": "object",
+      "properties": {
+        "target": { "type": "string", "const": "field.readonly" },
+        "initialReadonly": {
+          "description": "Lock the field until this expression or another converted writer produces its first result.",
+          "type": "boolean"
+        }
+      },
+      "required": ["target"]
+    },
     "FormConstraintConfigFrame": {
       "type": "object",
       "properties": {
@@ -3500,6 +3593,11 @@
         },
         "allowModes": {
           "description": "This form field is included when the displayed form is in one of these modes.\nIf this is not specified, the form field will be included in all modes.",
+          "type": "array",
+          "items": { "enum": ["edit", "view"], "type": "string" }
+        },
+        "denyModes": {
+          "description": "Exclude these modes even when allowModes includes them. This lets two\nmode-specific definitions share a display restriction without changing\nwhich definition belongs to each mode.",
           "type": "array",
           "items": { "enum": ["edit", "view"], "type": "string" }
         }
@@ -3735,7 +3833,10 @@
             { "$ref": "#/definitions/RepeatableElementFieldLayoutDefinitionFrame" }
           ]
         },
-        "name": { "description": "top-level field name, applies to field and the component, etc.", "type": "string" },
+        "name": {
+          "description": "Stored field name. Anonymous components, including repeatable group templates, can use null.",
+          "type": ["null", "string"]
+        },
         "expressions": {
           "description": "A record with string keys and expression template values for defining expressions.",
           "type": "array",
@@ -3863,7 +3964,10 @@
             { "$ref": "#/definitions/RepeatableElementFieldLayoutDefinitionFrame" }
           ]
         },
-        "name": { "description": "top-level field name, applies to field and the component, etc.", "type": "string" },
+        "name": {
+          "description": "Stored field name. Anonymous components, including repeatable group templates, can use null.",
+          "type": ["null", "string"]
+        },
         "expressions": {
           "description": "A record with string keys and expression template values for defining expressions.",
           "type": "array",
@@ -3979,7 +4083,10 @@
             { "$ref": "#/definitions/RepeatableElementFieldLayoutDefinitionFrame" }
           ]
         },
-        "name": { "description": "top-level field name, applies to field and the component, etc.", "type": "string" },
+        "name": {
+          "description": "Stored field name. Anonymous components, including repeatable group templates, can use null.",
+          "type": ["null", "string"]
+        },
         "expressions": {
           "description": "A record with string keys and expression template values for defining expressions.",
           "type": "array",
@@ -4086,6 +4193,400 @@
       },
       "required": ["name"]
     },
+    "CancelButtonFormComponentDefinitionFrame": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "$ref": "#/definitions/CancelButtonFieldComponentDefinitionFrame",
+          "description": "The definition of the client-side component for the form field."
+        },
+        "layout": {
+          "description": "The definition of the client-side layout for this form field.",
+          "anyOf": [
+            { "$ref": "#/definitions/DefaultFieldLayoutDefinitionFrame" },
+            { "$ref": "#/definitions/ActionRowFieldLayoutDefinitionFrame" },
+            { "$ref": "#/definitions/InlineFieldLayoutDefinitionFrame" },
+            { "$ref": "#/definitions/TabContentFieldLayoutDefinitionFrame" },
+            { "$ref": "#/definitions/TabFieldLayoutDefinitionFrame" },
+            { "$ref": "#/definitions/AccordionFieldLayoutDefinitionFrame" },
+            { "$ref": "#/definitions/AccordionPanelFieldLayoutDefinitionFrame" },
+            { "$ref": "#/definitions/RepeatableElementFieldLayoutDefinitionFrame" }
+          ]
+        },
+        "name": {
+          "description": "Stored field name. Anonymous components, including repeatable group templates, can use null.",
+          "type": ["null", "string"]
+        },
+        "expressions": {
+          "description": "A record with string keys and expression template values for defining expressions.",
+          "type": "array",
+          "items": { "$ref": "#/definitions/FormExpressionsConfigFrame" }
+        },
+        "module": {
+          "description": "For a custom form component definition, module defines where to find the definition.",
+          "type": "string"
+        },
+        "constraints": {
+          "description": "Constraints / prerequisites for this component to be included in the form definition.",
+          "$ref": "#/definitions/FormConstraintConfigFrame"
+        },
+        "overrides": {
+          "description": "Optional ways to extend or replace parts of the form config.",
+          "$ref": "#/definitions/FormOverrideConfigFrame"
+        }
+      },
+      "required": ["component", "name"]
+    },
+    "CancelButtonFieldComponentDefinitionFrame": {
+      "type": "object",
+      "properties": {
+        "class": {
+          "description": "The class name as a string.\n\nUses typescript discriminated unions to help enforce types.\nRef: https://www.typescriptlang.org/docs/handbook/2/narrowing.html#discriminated-unions",
+          "type": "string",
+          "const": "CancelButtonComponent"
+        },
+        "config": {
+          "description": "The configuration specific to the class of this form field.",
+          "$ref": "#/definitions/CancelButtonFieldComponentConfigFrame"
+        }
+      },
+      "required": ["class"]
+    },
+    "CancelButtonFieldComponentConfigFrame": {
+      "type": "object",
+      "properties": {
+        "confirmationMessage": {
+          "description": "An optional confirmation message shown to the user before cancelling.\nIf not set, the cancel action proceeds without confirmation.",
+          "type": "string"
+        },
+        "confirmationTitle": { "description": "The title of the confirmation dialog.", "type": "string" },
+        "cancelButtonMessage": {
+          "description": "The label for the cancel button in the confirmation dialog.",
+          "type": "string"
+        },
+        "confirmButtonMessage": {
+          "description": "The label for the confirm button in the confirmation dialog.",
+          "type": "string"
+        },
+        "buttonCssClasses": {
+          "description": "CSS classes to apply to the main cancel button element.\nExample: 'btn-warning' or 'btn btn-warning'.",
+          "type": "string"
+        },
+        "redirectLocation": {
+          "description": "The relative url to redirect to.\nLeave empty to use the browser's location.back.",
+          "type": "string"
+        },
+        "redirectDelaySeconds": {
+          "description": "The delay before redirecting.\nDefault is 3 seconds delay.",
+          "type": "number"
+        },
+        "onItemSelect": {
+          "type": "object",
+          "properties": {
+            "rawPath": {
+              "description": "Dot-path into selectedItem.raw (or selectedItem) to extract this field's value",
+              "type": "string"
+            },
+            "clearValue": {
+              "description": "Value to set when selection is cleared. Defaults to null.\nShould be type-compatible with the target control (e.g. string for text inputs, null for optional fields)."
+            }
+          },
+          "required": ["rawPath"]
+        },
+        "readonly": {
+          "description": "Whether the component is read-only or not.\n\nNote that readonly affects only the component's interactivity.\nReadonly is separate from disabled, they can be set independently.",
+          "type": "boolean"
+        },
+        "visible": { "description": "Whether the component is visible or not.", "type": "boolean" },
+        "editMode": { "description": "Whether the component is in edit mode or not.", "type": "boolean" },
+        "label": { "description": "The label text translation message id.", "type": "string" },
+        "defaultComponentCssClasses": {
+          "$ref": "#/definitions/KeyValueStringProperty",
+          "description": "The form-supplied css classes"
+        },
+        "hostCssClasses": {
+          "$ref": "#/definitions/KeyValueStringProperty",
+          "description": "The css classes to bind to host"
+        },
+        "wrapperCssClasses": {
+          "$ref": "#/definitions/KeyValueStringProperty",
+          "description": "The wrapper css classes to bind to host"
+        },
+        "disabled": {
+          "description": "Whether the component is disabled or not.\n\nNote that disabled affects only the component's interactivity.\nDisabled is separate from readonly, they can be set independently.",
+          "type": "boolean"
+        },
+        "autofocus": { "description": "Whether the component has autofocus or not.", "type": "boolean" },
+        "tooltip": { "description": "The tooltip text translation message id.", "type": "string" },
+        "showValidIndicator": {
+          "description": "Whether to show a visual valid indicator (e.g. Bootstrap is-valid style) when the field has no errors.\nDefaults to false.",
+          "type": "boolean"
+        },
+        "syncSources": {
+          "description": "Declares source fields for one-way additive sync.",
+          "type": "array",
+          "items": { "$ref": "#/definitions/SyncSourceEntry" }
+        }
+      }
+    },
+    "DeleteButtonFormComponentDefinitionFrame": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "$ref": "#/definitions/DeleteButtonFieldComponentDefinitionFrame",
+          "description": "The definition of the client-side component for the form field."
+        },
+        "layout": {
+          "description": "The definition of the client-side layout for this form field.",
+          "anyOf": [
+            { "$ref": "#/definitions/DefaultFieldLayoutDefinitionFrame" },
+            { "$ref": "#/definitions/ActionRowFieldLayoutDefinitionFrame" },
+            { "$ref": "#/definitions/InlineFieldLayoutDefinitionFrame" },
+            { "$ref": "#/definitions/TabContentFieldLayoutDefinitionFrame" },
+            { "$ref": "#/definitions/TabFieldLayoutDefinitionFrame" },
+            { "$ref": "#/definitions/AccordionFieldLayoutDefinitionFrame" },
+            { "$ref": "#/definitions/AccordionPanelFieldLayoutDefinitionFrame" },
+            { "$ref": "#/definitions/RepeatableElementFieldLayoutDefinitionFrame" }
+          ]
+        },
+        "name": {
+          "description": "Stored field name. Anonymous components, including repeatable group templates, can use null.",
+          "type": ["null", "string"]
+        },
+        "expressions": {
+          "description": "A record with string keys and expression template values for defining expressions.",
+          "type": "array",
+          "items": { "$ref": "#/definitions/FormExpressionsConfigFrame" }
+        },
+        "module": {
+          "description": "For a custom form component definition, module defines where to find the definition.",
+          "type": "string"
+        },
+        "constraints": {
+          "description": "Constraints / prerequisites for this component to be included in the form definition.",
+          "$ref": "#/definitions/FormConstraintConfigFrame"
+        },
+        "overrides": {
+          "description": "Optional ways to extend or replace parts of the form config.",
+          "$ref": "#/definitions/FormOverrideConfigFrame"
+        }
+      },
+      "required": ["component", "name"]
+    },
+    "DeleteButtonFieldComponentDefinitionFrame": {
+      "type": "object",
+      "properties": {
+        "class": {
+          "description": "The class name as a string.\n\nUses typescript discriminated unions to help enforce types.\nRef: https://www.typescriptlang.org/docs/handbook/2/narrowing.html#discriminated-unions",
+          "type": "string",
+          "const": "DeleteButtonComponent"
+        },
+        "config": {
+          "description": "The configuration specific to the class of this form field.",
+          "$ref": "#/definitions/DeleteButtonFieldComponentConfigFrame"
+        }
+      },
+      "required": ["class"]
+    },
+    "DeleteButtonFieldComponentConfigFrame": {
+      "type": "object",
+      "properties": {
+        "confirmationMessage": {
+          "description": "An optional confirmation message shown to the user before cancelling.\nIf not set, the cancel action proceeds without confirmation.",
+          "type": "string"
+        },
+        "confirmationTitle": { "description": "The title of the confirmation dialog.", "type": "string" },
+        "cancelButtonMessage": {
+          "description": "The label for the cancel button in the confirmation dialog.",
+          "type": "string"
+        },
+        "confirmButtonMessage": {
+          "description": "The label for the confirm button in the confirmation dialog.",
+          "type": "string"
+        },
+        "buttonCssClasses": {
+          "description": "CSS classes to apply to the main cancel button element.\nExample: 'btn-warning' or 'btn btn-warning'.",
+          "type": "string"
+        },
+        "closeOnDelete": {
+          "description": "Whether to 'close' the form by redirecting on a successful delete. Default false.",
+          "type": "boolean"
+        },
+        "redirectLocation": {
+          "description": "The relative url to redirect to on a successful delete if closeOnDelete is true.\nLeave empty to use the browser's location.back.",
+          "type": "string"
+        },
+        "redirectDelaySeconds": {
+          "description": "The delay before redirecting on a successful delete if closeOnDelete is true.\nDefault is 3 seconds delay.",
+          "type": "number"
+        },
+        "onItemSelect": {
+          "type": "object",
+          "properties": {
+            "rawPath": {
+              "description": "Dot-path into selectedItem.raw (or selectedItem) to extract this field's value",
+              "type": "string"
+            },
+            "clearValue": {
+              "description": "Value to set when selection is cleared. Defaults to null.\nShould be type-compatible with the target control (e.g. string for text inputs, null for optional fields)."
+            }
+          },
+          "required": ["rawPath"]
+        },
+        "readonly": {
+          "description": "Whether the component is read-only or not.\n\nNote that readonly affects only the component's interactivity.\nReadonly is separate from disabled, they can be set independently.",
+          "type": "boolean"
+        },
+        "visible": { "description": "Whether the component is visible or not.", "type": "boolean" },
+        "editMode": { "description": "Whether the component is in edit mode or not.", "type": "boolean" },
+        "label": { "description": "The label text translation message id.", "type": "string" },
+        "defaultComponentCssClasses": {
+          "$ref": "#/definitions/KeyValueStringProperty",
+          "description": "The form-supplied css classes"
+        },
+        "hostCssClasses": {
+          "$ref": "#/definitions/KeyValueStringProperty",
+          "description": "The css classes to bind to host"
+        },
+        "wrapperCssClasses": {
+          "$ref": "#/definitions/KeyValueStringProperty",
+          "description": "The wrapper css classes to bind to host"
+        },
+        "disabled": {
+          "description": "Whether the component is disabled or not.\n\nNote that disabled affects only the component's interactivity.\nDisabled is separate from readonly, they can be set independently.",
+          "type": "boolean"
+        },
+        "autofocus": { "description": "Whether the component has autofocus or not.", "type": "boolean" },
+        "tooltip": { "description": "The tooltip text translation message id.", "type": "string" },
+        "showValidIndicator": {
+          "description": "Whether to show a visual valid indicator (e.g. Bootstrap is-valid style) when the field has no errors.\nDefaults to false.",
+          "type": "boolean"
+        },
+        "syncSources": {
+          "description": "Declares source fields for one-way additive sync.",
+          "type": "array",
+          "items": { "$ref": "#/definitions/SyncSourceEntry" }
+        }
+      }
+    },
+    "TabNavButtonFormComponentDefinitionFrame": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "$ref": "#/definitions/TabNavButtonFieldComponentDefinitionFrame",
+          "description": "The definition of the client-side component for the form field."
+        },
+        "layout": {
+          "description": "The definition of the client-side layout for this form field.",
+          "anyOf": [
+            { "$ref": "#/definitions/DefaultFieldLayoutDefinitionFrame" },
+            { "$ref": "#/definitions/ActionRowFieldLayoutDefinitionFrame" },
+            { "$ref": "#/definitions/InlineFieldLayoutDefinitionFrame" },
+            { "$ref": "#/definitions/TabContentFieldLayoutDefinitionFrame" },
+            { "$ref": "#/definitions/TabFieldLayoutDefinitionFrame" },
+            { "$ref": "#/definitions/AccordionFieldLayoutDefinitionFrame" },
+            { "$ref": "#/definitions/AccordionPanelFieldLayoutDefinitionFrame" },
+            { "$ref": "#/definitions/RepeatableElementFieldLayoutDefinitionFrame" }
+          ]
+        },
+        "name": {
+          "description": "Stored field name. Anonymous components, including repeatable group templates, can use null.",
+          "type": ["null", "string"]
+        },
+        "expressions": {
+          "description": "A record with string keys and expression template values for defining expressions.",
+          "type": "array",
+          "items": { "$ref": "#/definitions/FormExpressionsConfigFrame" }
+        },
+        "module": {
+          "description": "For a custom form component definition, module defines where to find the definition.",
+          "type": "string"
+        },
+        "constraints": {
+          "description": "Constraints / prerequisites for this component to be included in the form definition.",
+          "$ref": "#/definitions/FormConstraintConfigFrame"
+        },
+        "overrides": {
+          "description": "Optional ways to extend or replace parts of the form config.",
+          "$ref": "#/definitions/FormOverrideConfigFrame"
+        }
+      },
+      "required": ["component", "name"]
+    },
+    "TabNavButtonFieldComponentDefinitionFrame": {
+      "type": "object",
+      "properties": {
+        "class": {
+          "description": "The class name as a string.\n\nUses typescript discriminated unions to help enforce types.\nRef: https://www.typescriptlang.org/docs/handbook/2/narrowing.html#discriminated-unions",
+          "type": "string",
+          "const": "TabNavButtonComponent"
+        },
+        "config": {
+          "description": "The configuration specific to the class of this form field.",
+          "$ref": "#/definitions/TabNavButtonFieldComponentConfigFrame"
+        }
+      },
+      "required": ["class"]
+    },
+    "TabNavButtonFieldComponentConfigFrame": {
+      "type": "object",
+      "properties": {
+        "prevLabel": { "description": "The label for the previous button.", "type": "string" },
+        "nextLabel": { "description": "The label for the next button.", "type": "string" },
+        "targetTabContainerId": { "description": "The name of the target TabComponent to navigate.", "type": "string" },
+        "endDisplayMode": {
+          "description": "How to handle the button at the start/end of tabs.\n'hidden' hides the button, 'disabled' disables it.",
+          "type": "string"
+        },
+        "onItemSelect": {
+          "type": "object",
+          "properties": {
+            "rawPath": {
+              "description": "Dot-path into selectedItem.raw (or selectedItem) to extract this field's value",
+              "type": "string"
+            },
+            "clearValue": {
+              "description": "Value to set when selection is cleared. Defaults to null.\nShould be type-compatible with the target control (e.g. string for text inputs, null for optional fields)."
+            }
+          },
+          "required": ["rawPath"]
+        },
+        "readonly": {
+          "description": "Whether the component is read-only or not.\n\nNote that readonly affects only the component's interactivity.\nReadonly is separate from disabled, they can be set independently.",
+          "type": "boolean"
+        },
+        "visible": { "description": "Whether the component is visible or not.", "type": "boolean" },
+        "editMode": { "description": "Whether the component is in edit mode or not.", "type": "boolean" },
+        "label": { "description": "The label text translation message id.", "type": "string" },
+        "defaultComponentCssClasses": {
+          "$ref": "#/definitions/KeyValueStringProperty",
+          "description": "The form-supplied css classes"
+        },
+        "hostCssClasses": {
+          "$ref": "#/definitions/KeyValueStringProperty",
+          "description": "The css classes to bind to host"
+        },
+        "wrapperCssClasses": {
+          "$ref": "#/definitions/KeyValueStringProperty",
+          "description": "The wrapper css classes to bind to host"
+        },
+        "disabled": {
+          "description": "Whether the component is disabled or not.\n\nNote that disabled affects only the component's interactivity.\nDisabled is separate from readonly, they can be set independently.",
+          "type": "boolean"
+        },
+        "autofocus": { "description": "Whether the component has autofocus or not.", "type": "boolean" },
+        "tooltip": { "description": "The tooltip text translation message id.", "type": "string" },
+        "showValidIndicator": {
+          "description": "Whether to show a visual valid indicator (e.g. Bootstrap is-valid style) when the field has no errors.\nDefaults to false.",
+          "type": "boolean"
+        },
+        "syncSources": {
+          "description": "Declares source fields for one-way additive sync.",
+          "type": "array",
+          "items": { "$ref": "#/definitions/SyncSourceEntry" }
+        }
+      }
+    },
     "TextAreaFormComponentDefinitionFrame": {
       "type": "object",
       "properties": {
@@ -4110,7 +4611,10 @@
             { "$ref": "#/definitions/RepeatableElementFieldLayoutDefinitionFrame" }
           ]
         },
-        "name": { "description": "top-level field name, applies to field and the component, etc.", "type": "string" },
+        "name": {
+          "description": "Stored field name. Anonymous components, including repeatable group templates, can use null.",
+          "type": ["null", "string"]
+        },
         "expressions": {
           "description": "A record with string keys and expression template values for defining expressions.",
           "type": "array",
@@ -4149,8 +4653,8 @@
     "TextAreaFieldComponentConfigFrame": {
       "type": "object",
       "properties": {
-        "rows": { "type": "number" },
-        "cols": { "type": "number" },
+        "rows": { "type": ["string", "number"] },
+        "cols": { "type": ["string", "number"] },
         "placeholder": { "type": "string" },
         "onItemSelect": {
           "type": "object",
@@ -4221,15 +4725,24 @@
       "properties": {
         "value": {
           "description": "The current value of this model.\n\nThe 'value' is only available after the form config has been processed,\nand the default values or the existing record values have been populated.",
-          "type": "string"
+          "anyOf": [
+            { "type": "array", "items": { "type": ["string", "number"] } },
+            { "type": ["null", "string", "number"] }
+          ]
         },
         "defaultValue": {
           "description": "The default value for this model.\n\nThe server-side processing uses this as the default for the field.\nDefaults from ancestor fields will be combined to form the default value for a new record.",
-          "type": "string"
+          "anyOf": [
+            { "type": "array", "items": { "type": ["string", "number"] } },
+            { "type": ["null", "string", "number"] }
+          ]
         },
         "newEntryValue": {
           "description": "The value to use when creating new entries in the repeatable.\n\nOnly available in a repeatable's elementTemplate in 'model.config.newEntryValue'.\n\nThe default value for a repeatable is specified in 'model.config.defaultValue'.\nThe value for a repeatable is in 'model.config.value'.",
-          "type": "string"
+          "anyOf": [
+            { "type": "array", "items": { "type": ["string", "number"] } },
+            { "type": ["null", "string", "number"] }
+          ]
         },
         "validators": {
           "description": "The validators that are configured at the field level that look at only this model.",
@@ -4258,6 +4771,118 @@
           "description": "The 'class' key used to reference one validator definition.\nThe optional message and config will be applied to the validator definition with this class.",
           "type": "string"
         },
+        "requiredWhen": {
+          "description": "Optional condition for a field-level Required validator. Invalid conditions leave Required active.",
+          "anyOf": [
+            {
+              "allOf": [
+                {
+                  "type": "object",
+                  "properties": { "sourcePath": { "type": "array", "items": { "type": "string" } } },
+                  "required": ["sourcePath"]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "operator": { "type": "string", "const": "is" },
+                    "valueKind": { "type": "string", "const": "string" },
+                    "value": { "type": "string" }
+                  },
+                  "required": ["operator", "value", "valueKind"]
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "type": "object",
+                  "properties": { "sourcePath": { "type": "array", "items": { "type": "string" } } },
+                  "required": ["sourcePath"]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "operator": { "type": "string", "const": "is" },
+                    "valueKind": { "type": "string", "const": "number" },
+                    "value": { "type": "number" }
+                  },
+                  "required": ["operator", "value", "valueKind"]
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "type": "object",
+                  "properties": { "sourcePath": { "type": "array", "items": { "type": "string" } } },
+                  "required": ["sourcePath"]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "operator": { "type": "string", "const": "is" },
+                    "valueKind": { "type": "string", "const": "boolean" },
+                    "value": { "type": "boolean" }
+                  },
+                  "required": ["operator", "value", "valueKind"]
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "type": "object",
+                  "properties": { "sourcePath": { "type": "array", "items": { "type": "string" } } },
+                  "required": ["sourcePath"]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "operator": { "type": "string", "const": "includes" },
+                    "valueKind": { "enum": ["code-list", "tree-list"], "type": "string" },
+                    "value": { "type": "string" }
+                  },
+                  "required": ["operator", "value", "valueKind"]
+                }
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "all": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": [{ "$ref": "#/definitions/RequiredPredicate" }],
+                      "minItems": 1,
+                      "maxItems": 1
+                    },
+                    {
+                      "type": "array",
+                      "items": [
+                        { "$ref": "#/definitions/RequiredPredicate" },
+                        { "$ref": "#/definitions/RequiredPredicate" }
+                      ],
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    {
+                      "type": "array",
+                      "items": [
+                        { "$ref": "#/definitions/RequiredPredicate" },
+                        { "$ref": "#/definitions/RequiredPredicate" },
+                        { "$ref": "#/definitions/RequiredPredicate" }
+                      ],
+                      "minItems": 3,
+                      "maxItems": 3
+                    }
+                  ]
+                }
+              },
+              "required": ["all"]
+            }
+          ]
+        },
         "message": {
           "description": "The optional message id to display when the validator fails.\nThis is only needed if the message to show is different to the validator definition.",
           "type": "string"
@@ -4272,6 +4897,83 @@
         }
       },
       "required": ["class"]
+    },
+    "RequiredPredicate": {
+      "description": "A comparison against an authoritative stored answer path.",
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": "object",
+              "properties": { "sourcePath": { "type": "array", "items": { "type": "string" } } },
+              "required": ["sourcePath"]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "operator": { "type": "string", "const": "is" },
+                "valueKind": { "type": "string", "const": "string" },
+                "value": { "type": "string" }
+              },
+              "required": ["operator", "value", "valueKind"]
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "type": "object",
+              "properties": { "sourcePath": { "type": "array", "items": { "type": "string" } } },
+              "required": ["sourcePath"]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "operator": { "type": "string", "const": "is" },
+                "valueKind": { "type": "string", "const": "number" },
+                "value": { "type": "number" }
+              },
+              "required": ["operator", "value", "valueKind"]
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "type": "object",
+              "properties": { "sourcePath": { "type": "array", "items": { "type": "string" } } },
+              "required": ["sourcePath"]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "operator": { "type": "string", "const": "is" },
+                "valueKind": { "type": "string", "const": "boolean" },
+                "value": { "type": "boolean" }
+              },
+              "required": ["operator", "value", "valueKind"]
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "type": "object",
+              "properties": { "sourcePath": { "type": "array", "items": { "type": "string" } } },
+              "required": ["sourcePath"]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "operator": { "type": "string", "const": "includes" },
+                "valueKind": { "enum": ["code-list", "tree-list"], "type": "string" },
+                "value": { "type": "string" }
+              },
+              "required": ["operator", "value", "valueKind"]
+            }
+          ]
+        }
+      ]
     },
     "FormValidatorCreateConfig": {
       "description": "The map of validator config.\nThe config is different for each validator.",
@@ -4363,7 +5065,10 @@
             { "$ref": "#/definitions/RepeatableElementFieldLayoutDefinitionFrame" }
           ]
         },
-        "name": { "description": "top-level field name, applies to field and the component, etc.", "type": "string" },
+        "name": {
+          "description": "Stored field name. Anonymous components, including repeatable group templates, can use null.",
+          "type": ["null", "string"]
+        },
         "expressions": {
           "description": "A record with string keys and expression template values for defining expressions.",
           "type": "array",
@@ -4491,7 +5196,10 @@
             { "$ref": "#/definitions/RepeatableElementFieldLayoutDefinitionFrame" }
           ]
         },
-        "name": { "description": "top-level field name, applies to field and the component, etc.", "type": "string" },
+        "name": {
+          "description": "Stored field name. Anonymous components, including repeatable group templates, can use null.",
+          "type": ["null", "string"]
+        },
         "expressions": {
           "description": "A record with string keys and expression template values for defining expressions.",
           "type": "array",
@@ -4634,7 +5342,10 @@
             { "$ref": "#/definitions/RepeatableElementFieldLayoutDefinitionFrame" }
           ]
         },
-        "name": { "description": "top-level field name, applies to field and the component, etc.", "type": "string" },
+        "name": {
+          "description": "Stored field name. Anonymous components, including repeatable group templates, can use null.",
+          "type": ["null", "string"]
+        },
         "expressions": {
           "description": "A record with string keys and expression template values for defining expressions.",
           "type": "array",
@@ -4750,7 +5461,10 @@
             { "$ref": "#/definitions/RepeatableElementFieldLayoutDefinitionFrame" }
           ]
         },
-        "name": { "description": "top-level field name, applies to field and the component, etc.", "type": "string" },
+        "name": {
+          "description": "Stored field name. Anonymous components, including repeatable group templates, can use null.",
+          "type": ["null", "string"]
+        },
         "expressions": {
           "description": "A record with string keys and expression template values for defining expressions.",
           "type": "array",
@@ -4853,7 +5567,10 @@
           "description": "The definition of the client-side layout for this form field.",
           "$ref": "#/definitions/TabContentFieldLayoutDefinitionFrame"
         },
-        "name": { "description": "top-level field name, applies to field and the component, etc.", "type": "string" },
+        "name": {
+          "description": "Stored field name. Anonymous components, including repeatable group templates, can use null.",
+          "type": ["null", "string"]
+        },
         "expressions": {
           "description": "A record with string keys and expression template values for defining expressions.",
           "type": "array",
@@ -4902,6 +5619,9 @@
               { "$ref": "#/definitions/SaveStatusFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/IntegrationStatusFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/WorkspaceFormComponentDefinitionFrame" },
+              { "$ref": "#/definitions/CancelButtonFormComponentDefinitionFrame" },
+              { "$ref": "#/definitions/DeleteButtonFormComponentDefinitionFrame" },
+              { "$ref": "#/definitions/TabNavButtonFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/TextAreaFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/ContentFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/RelatedObjectDataFormComponentDefinitionFrame" },
@@ -4926,9 +5646,6 @@
               { "$ref": "#/definitions/PDFListFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/RecordMetadataRetrieverFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/DataLocationFormComponentDefinitionFrame" },
-              { "$ref": "#/definitions/CancelButtonFormComponentDefinitionFrame" },
-              { "$ref": "#/definitions/TabNavButtonFormComponentDefinitionFrame" },
-              { "$ref": "#/definitions/DeleteButtonFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/PublishDataLocationRefreshFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/PublishDataLocationSelectorFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/SimpleInputFormComponentDefinitionFrame" },
@@ -4997,7 +5714,10 @@
           "description": "The definition of the client-side layout for this form field.",
           "$ref": "#/definitions/TabFieldLayoutDefinitionFrame"
         },
-        "name": { "description": "top-level field name, applies to field and the component, etc.", "type": "string" },
+        "name": {
+          "description": "Stored field name. Anonymous components, including repeatable group templates, can use null.",
+          "type": ["null", "string"]
+        },
         "expressions": {
           "description": "A record with string keys and expression template values for defining expressions.",
           "type": "array",
@@ -5097,7 +5817,10 @@
           "description": "The definition of the client-side layout for this form field.",
           "$ref": "#/definitions/AccordionFieldLayoutDefinitionFrame"
         },
-        "name": { "description": "top-level field name, applies to field and the component, etc.", "type": "string" },
+        "name": {
+          "description": "Stored field name. Anonymous components, including repeatable group templates, can use null.",
+          "type": ["null", "string"]
+        },
         "expressions": {
           "description": "A record with string keys and expression template values for defining expressions.",
           "type": "array",
@@ -5198,7 +5921,10 @@
           "description": "The definition of the client-side layout for this form field.",
           "$ref": "#/definitions/AccordionPanelFieldLayoutDefinitionFrame"
         },
-        "name": { "description": "top-level field name, applies to field and the component, etc.", "type": "string" },
+        "name": {
+          "description": "Stored field name. Anonymous components, including repeatable group templates, can use null.",
+          "type": ["null", "string"]
+        },
         "expressions": {
           "description": "A record with string keys and expression template values for defining expressions.",
           "type": "array",
@@ -5246,6 +5972,9 @@
               { "$ref": "#/definitions/SaveStatusFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/IntegrationStatusFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/WorkspaceFormComponentDefinitionFrame" },
+              { "$ref": "#/definitions/CancelButtonFormComponentDefinitionFrame" },
+              { "$ref": "#/definitions/DeleteButtonFormComponentDefinitionFrame" },
+              { "$ref": "#/definitions/TabNavButtonFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/TextAreaFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/ContentFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/RelatedObjectDataFormComponentDefinitionFrame" },
@@ -5270,9 +5999,6 @@
               { "$ref": "#/definitions/PDFListFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/RecordMetadataRetrieverFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/DataLocationFormComponentDefinitionFrame" },
-              { "$ref": "#/definitions/CancelButtonFormComponentDefinitionFrame" },
-              { "$ref": "#/definitions/TabNavButtonFormComponentDefinitionFrame" },
-              { "$ref": "#/definitions/DeleteButtonFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/PublishDataLocationRefreshFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/PublishDataLocationSelectorFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/SimpleInputFormComponentDefinitionFrame" },
@@ -5353,7 +6079,10 @@
             { "$ref": "#/definitions/RepeatableElementFieldLayoutDefinitionFrame" }
           ]
         },
-        "name": { "description": "top-level field name, applies to field and the component, etc.", "type": "string" },
+        "name": {
+          "description": "Stored field name. Anonymous components, including repeatable group templates, can use null.",
+          "type": ["null", "string"]
+        },
         "expressions": {
           "description": "A record with string keys and expression template values for defining expressions.",
           "type": "array",
@@ -5448,7 +6177,11 @@
     },
     "DropdownOption": {
       "type": "object",
-      "properties": { "label": { "type": "string" }, "value": { "type": "string" }, "disabled": { "type": "boolean" } },
+      "properties": {
+        "label": { "type": "string" },
+        "value": { "type": ["string", "number", "boolean"] },
+        "disabled": { "type": "boolean" }
+      },
       "required": ["label", "value"]
     },
     "DropdownInputFieldModelDefinitionFrame": {
@@ -5471,15 +6204,24 @@
       "properties": {
         "value": {
           "description": "The current value of this model.\n\nThe 'value' is only available after the form config has been processed,\nand the default values or the existing record values have been populated.",
-          "anyOf": [{ "type": "array", "items": { "type": "string" } }, { "type": ["null", "string"] }]
+          "anyOf": [
+            { "type": "array", "items": { "type": ["string", "number", "boolean"] } },
+            { "type": ["null", "string", "number", "boolean"] }
+          ]
         },
         "defaultValue": {
           "description": "The default value for this model.\n\nThe server-side processing uses this as the default for the field.\nDefaults from ancestor fields will be combined to form the default value for a new record.",
-          "anyOf": [{ "type": "array", "items": { "type": "string" } }, { "type": ["null", "string"] }]
+          "anyOf": [
+            { "type": "array", "items": { "type": ["string", "number", "boolean"] } },
+            { "type": ["null", "string", "number", "boolean"] }
+          ]
         },
         "newEntryValue": {
           "description": "The value to use when creating new entries in the repeatable.\n\nOnly available in a repeatable's elementTemplate in 'model.config.newEntryValue'.\n\nThe default value for a repeatable is specified in 'model.config.defaultValue'.\nThe value for a repeatable is in 'model.config.value'.",
-          "anyOf": [{ "type": "array", "items": { "type": "string" } }, { "type": ["null", "string"] }]
+          "anyOf": [
+            { "type": "array", "items": { "type": ["string", "number", "boolean"] } },
+            { "type": ["null", "string", "number", "boolean"] }
+          ]
         },
         "validators": {
           "description": "The validators that are configured at the field level that look at only this model.",
@@ -5524,7 +6266,10 @@
             { "$ref": "#/definitions/RepeatableElementFieldLayoutDefinitionFrame" }
           ]
         },
-        "name": { "description": "top-level field name, applies to field and the component, etc.", "type": "string" },
+        "name": {
+          "description": "Stored field name. Anonymous components, including repeatable group templates, can use null.",
+          "type": ["null", "string"]
+        },
         "expressions": {
           "description": "A record with string keys and expression template values for defining expressions.",
           "type": "array",
@@ -5621,7 +6366,11 @@
     },
     "CheckboxOption": {
       "type": "object",
-      "properties": { "label": { "type": "string" }, "value": { "type": "string" }, "disabled": { "type": "boolean" } },
+      "properties": {
+        "label": { "type": "string" },
+        "value": { "type": ["string", "number", "boolean"] },
+        "disabled": { "type": "boolean" }
+      },
       "required": ["label", "value"]
     },
     "CheckboxInputFieldModelDefinitionFrame": {
@@ -5644,15 +6393,24 @@
       "properties": {
         "value": {
           "description": "The current value of this model.\n\nThe 'value' is only available after the form config has been processed,\nand the default values or the existing record values have been populated.",
-          "anyOf": [{ "type": "array", "items": { "type": "string" } }, { "type": ["null", "string", "boolean"] }]
+          "anyOf": [
+            { "type": "array", "items": { "type": ["string", "number", "boolean"] } },
+            { "type": ["null", "string", "number", "boolean"] }
+          ]
         },
         "defaultValue": {
           "description": "The default value for this model.\n\nThe server-side processing uses this as the default for the field.\nDefaults from ancestor fields will be combined to form the default value for a new record.",
-          "anyOf": [{ "type": "array", "items": { "type": "string" } }, { "type": ["null", "string", "boolean"] }]
+          "anyOf": [
+            { "type": "array", "items": { "type": ["string", "number", "boolean"] } },
+            { "type": ["null", "string", "number", "boolean"] }
+          ]
         },
         "newEntryValue": {
           "description": "The value to use when creating new entries in the repeatable.\n\nOnly available in a repeatable's elementTemplate in 'model.config.newEntryValue'.\n\nThe default value for a repeatable is specified in 'model.config.defaultValue'.\nThe value for a repeatable is in 'model.config.value'.",
-          "anyOf": [{ "type": "array", "items": { "type": "string" } }, { "type": ["null", "string", "boolean"] }]
+          "anyOf": [
+            { "type": "array", "items": { "type": ["string", "number", "boolean"] } },
+            { "type": ["null", "string", "number", "boolean"] }
+          ]
         },
         "validators": {
           "description": "The validators that are configured at the field level that look at only this model.",
@@ -5697,7 +6455,10 @@
             { "$ref": "#/definitions/RepeatableElementFieldLayoutDefinitionFrame" }
           ]
         },
-        "name": { "description": "top-level field name, applies to field and the component, etc.", "type": "string" },
+        "name": {
+          "description": "Stored field name. Anonymous components, including repeatable group templates, can use null.",
+          "type": ["null", "string"]
+        },
         "expressions": {
           "description": "A record with string keys and expression template values for defining expressions.",
           "type": "array",
@@ -5791,7 +6552,11 @@
     },
     "RadioOption": {
       "type": "object",
-      "properties": { "label": { "type": "string" }, "value": { "type": "string" }, "disabled": { "type": "boolean" } },
+      "properties": {
+        "label": { "type": "string" },
+        "value": { "type": ["string", "number", "boolean"] },
+        "disabled": { "type": "boolean" }
+      },
       "required": ["label", "value"]
     },
     "RadioInputFieldModelDefinitionFrame": {
@@ -5814,15 +6579,15 @@
       "properties": {
         "value": {
           "description": "The current value of this model.\n\nThe 'value' is only available after the form config has been processed,\nand the default values or the existing record values have been populated.",
-          "type": ["null", "string"]
+          "type": ["null", "string", "number", "boolean"]
         },
         "defaultValue": {
           "description": "The default value for this model.\n\nThe server-side processing uses this as the default for the field.\nDefaults from ancestor fields will be combined to form the default value for a new record.",
-          "type": ["null", "string"]
+          "type": ["null", "string", "number", "boolean"]
         },
         "newEntryValue": {
           "description": "The value to use when creating new entries in the repeatable.\n\nOnly available in a repeatable's elementTemplate in 'model.config.newEntryValue'.\n\nThe default value for a repeatable is specified in 'model.config.defaultValue'.\nThe value for a repeatable is in 'model.config.value'.",
-          "type": ["null", "string"]
+          "type": ["null", "string", "number", "boolean"]
         },
         "validators": {
           "description": "The validators that are configured at the field level that look at only this model.",
@@ -5867,7 +6632,10 @@
             { "$ref": "#/definitions/RepeatableElementFieldLayoutDefinitionFrame" }
           ]
         },
-        "name": { "description": "top-level field name, applies to field and the component, etc.", "type": "string" },
+        "name": {
+          "description": "Stored field name. Anonymous components, including repeatable group templates, can use null.",
+          "type": ["null", "string"]
+        },
         "expressions": {
           "description": "A record with string keys and expression template values for defining expressions.",
           "type": "array",
@@ -5912,7 +6680,7 @@
         "containerClass": { "type": "string" },
         "enableTimePicker": { "type": "boolean" },
         "robustParsing": { "type": "boolean" },
-        "bsFullConfig": {},
+        "bsFullConfig": { "anyOf": [{ "$ref": "#/definitions/DateInputPickerConfig" }, { "type": "null" }] },
         "onItemSelect": {
           "type": "object",
           "properties": {
@@ -5960,6 +6728,19 @@
           "type": "array",
           "items": { "$ref": "#/definitions/SyncSourceEntry" }
         }
+      }
+    },
+    "DateInputPickerConfig": {
+      "description": "Serializable picker options used by the Date input, with room for other picker settings.",
+      "type": "object",
+      "properties": {
+        "dateInputFormat": { "type": "string" },
+        "showWeekNumbers": { "type": "boolean" },
+        "containerClass": { "type": "string" },
+        "customTodayClass": { "type": "string" },
+        "useUtc": { "type": "boolean" },
+        "withTimepicker": { "type": "boolean" },
+        "initCurrentTime": { "type": "boolean" }
       }
     },
     "DateInputFieldModelDefinitionFrame": {
@@ -6022,7 +6803,10 @@
           "$ref": "#/definitions/ReusableFieldComponentDefinitionFrame",
           "description": "The definition of the client-side component for the form field."
         },
-        "name": { "description": "top-level field name, applies to field and the component, etc.", "type": "string" },
+        "name": {
+          "description": "Stored field name. Anonymous components, including repeatable group templates, can use null.",
+          "type": ["null", "string"]
+        },
         "expressions": {
           "description": "A record with string keys and expression template values for defining expressions.",
           "type": "array",
@@ -6070,6 +6854,9 @@
               { "$ref": "#/definitions/SaveStatusFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/IntegrationStatusFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/WorkspaceFormComponentDefinitionFrame" },
+              { "$ref": "#/definitions/CancelButtonFormComponentDefinitionFrame" },
+              { "$ref": "#/definitions/DeleteButtonFormComponentDefinitionFrame" },
+              { "$ref": "#/definitions/TabNavButtonFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/TextAreaFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/ContentFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/RelatedObjectDataFormComponentDefinitionFrame" },
@@ -6094,9 +6881,6 @@
               { "$ref": "#/definitions/PDFListFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/RecordMetadataRetrieverFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/DataLocationFormComponentDefinitionFrame" },
-              { "$ref": "#/definitions/CancelButtonFormComponentDefinitionFrame" },
-              { "$ref": "#/definitions/TabNavButtonFormComponentDefinitionFrame" },
-              { "$ref": "#/definitions/DeleteButtonFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/PublishDataLocationRefreshFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/PublishDataLocationSelectorFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/SimpleInputFormComponentDefinitionFrame" },
@@ -6177,7 +6961,10 @@
             { "$ref": "#/definitions/RepeatableElementFieldLayoutDefinitionFrame" }
           ]
         },
-        "name": { "description": "top-level field name, applies to field and the component, etc.", "type": "string" },
+        "name": {
+          "description": "Stored field name. Anonymous components, including repeatable group templates, can use null.",
+          "type": ["null", "string"]
+        },
         "expressions": {
           "description": "A record with string keys and expression template values for defining expressions.",
           "type": "array",
@@ -6239,6 +7026,9 @@
               { "$ref": "#/definitions/SaveStatusFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/IntegrationStatusFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/WorkspaceFormComponentDefinitionFrame" },
+              { "$ref": "#/definitions/CancelButtonFormComponentDefinitionFrame" },
+              { "$ref": "#/definitions/DeleteButtonFormComponentDefinitionFrame" },
+              { "$ref": "#/definitions/TabNavButtonFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/TextAreaFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/ContentFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/RelatedObjectDataFormComponentDefinitionFrame" },
@@ -6263,9 +7053,6 @@
               { "$ref": "#/definitions/PDFListFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/RecordMetadataRetrieverFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/DataLocationFormComponentDefinitionFrame" },
-              { "$ref": "#/definitions/CancelButtonFormComponentDefinitionFrame" },
-              { "$ref": "#/definitions/TabNavButtonFormComponentDefinitionFrame" },
-              { "$ref": "#/definitions/DeleteButtonFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/PublishDataLocationRefreshFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/PublishDataLocationSelectorFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/SimpleInputFormComponentDefinitionFrame" },
@@ -6351,6 +7138,12 @@
           "description": "Optional question label.\nWhen set, this value is used directly for the rendered question label.",
           "type": "string"
         },
+        "labelKey": {
+          "description": "Translation keys retained independently of the question ID and inline overrides.",
+          "type": "string"
+        },
+        "helpKey": { "type": "string" },
+        "help": { "description": "Inline help text override.", "type": "string" },
         "answersMin": {
           "description": "The minimum number of answers that can be supplied.\nMust be at least 1, up to the maximum or the number of answers.",
           "type": "number"
@@ -6379,6 +7172,10 @@
         "label": {
           "description": "The optional translation message to use as the label, or the actual label text.\nLeave out or set 'falsy' to use a translation message id of\n`${question-tree-name}-item-${question-id}-${answer-id}-label`.",
           "type": ["null", "string"]
+        },
+        "labelKey": {
+          "description": "Translation key to retain when the stored value changes or a label override is used.",
+          "type": "string"
         },
         "outcome": {
           "description": "The optional outcome applied when this answer is selected.\n\nThe 'outcomes' object specifies the valid keys and values that can be used here.\nSetting an outcome may not finish the question tree, as it is possible to have multiple outcomes.",
@@ -6518,7 +7315,10 @@
             { "$ref": "#/definitions/RepeatableElementFieldLayoutDefinitionFrame" }
           ]
         },
-        "name": { "description": "top-level field name, applies to field and the component, etc.", "type": "string" },
+        "name": {
+          "description": "Stored field name. Anonymous components, including repeatable group templates, can use null.",
+          "type": ["null", "string"]
+        },
         "expressions": {
           "description": "A record with string keys and expression template values for defining expressions.",
           "type": "array",
@@ -6713,7 +7513,10 @@
             { "$ref": "#/definitions/RepeatableElementFieldLayoutDefinitionFrame" }
           ]
         },
-        "name": { "description": "top-level field name, applies to field and the component, etc.", "type": "string" },
+        "name": {
+          "description": "Stored field name. Anonymous components, including repeatable group templates, can use null.",
+          "type": ["null", "string"]
+        },
         "expressions": {
           "description": "A record with string keys and expression template values for defining expressions.",
           "type": "array",
@@ -6885,7 +7688,10 @@
             { "$ref": "#/definitions/RepeatableElementFieldLayoutDefinitionFrame" }
           ]
         },
-        "name": { "description": "top-level field name, applies to field and the component, etc.", "type": "string" },
+        "name": {
+          "description": "Stored field name. Anonymous components, including repeatable group templates, can use null.",
+          "type": ["null", "string"]
+        },
         "expressions": {
           "description": "A record with string keys and expression template values for defining expressions.",
           "type": "array",
@@ -7465,7 +8271,10 @@
             { "$ref": "#/definitions/RepeatableElementFieldLayoutDefinitionFrame" }
           ]
         },
-        "name": { "description": "top-level field name, applies to field and the component, etc.", "type": "string" },
+        "name": {
+          "description": "Stored field name. Anonymous components, including repeatable group templates, can use null.",
+          "type": ["null", "string"]
+        },
         "expressions": {
           "description": "A record with string keys and expression template values for defining expressions.",
           "type": "array",
@@ -7631,7 +8440,10 @@
             { "$ref": "#/definitions/RepeatableElementFieldLayoutDefinitionFrame" }
           ]
         },
-        "name": { "description": "top-level field name, applies to field and the component, etc.", "type": "string" },
+        "name": {
+          "description": "Stored field name. Anonymous components, including repeatable group templates, can use null.",
+          "type": ["null", "string"]
+        },
         "expressions": {
           "description": "A record with string keys and expression template values for defining expressions.",
           "type": "array",
@@ -7841,7 +8653,10 @@
             { "$ref": "#/definitions/RepeatableElementFieldLayoutDefinitionFrame" }
           ]
         },
-        "name": { "description": "top-level field name, applies to field and the component, etc.", "type": "string" },
+        "name": {
+          "description": "Stored field name. Anonymous components, including repeatable group templates, can use null.",
+          "type": ["null", "string"]
+        },
         "expressions": {
           "description": "A record with string keys and expression template values for defining expressions.",
           "type": "array",
@@ -7880,7 +8695,7 @@
     "FileUploadFieldComponentConfigFrame": {
       "type": "object",
       "properties": {
-        "restrictions": { "$ref": "#/definitions/Record%3Cstring%2Cunknown%3E" },
+        "restrictions": { "$ref": "#/definitions/FileUploadRestrictions" },
         "enabledSources": { "type": "array", "items": { "$ref": "#/definitions/FileUploadSourceType" } },
         "companionUrl": { "type": "string" },
         "allowUploadWithoutSave": { "type": "boolean" },
@@ -7933,6 +8748,18 @@
           "type": "array",
           "items": { "$ref": "#/definitions/SyncSourceEntry" }
         }
+      }
+    },
+    "FileUploadRestrictions": {
+      "type": "object",
+      "properties": {
+        "minFileSize": { "type": ["null", "number"] },
+        "maxFileSize": { "type": ["null", "number"] },
+        "maxTotalFileSize": { "type": ["null", "number"] },
+        "minNumberOfFiles": { "type": ["null", "number"] },
+        "maxNumberOfFiles": { "type": ["null", "number"] },
+        "allowedFileTypes": { "anyOf": [{ "type": "array", "items": { "type": "string" } }, { "type": "null" }] },
+        "requiredMetaFields": { "type": "array", "items": { "type": "string" } }
       }
     },
     "FileUploadSourceType": { "enum": ["dropbox", "googleDrive", "onedrive"], "type": "string" },
@@ -8031,7 +8858,10 @@
             { "$ref": "#/definitions/RepeatableElementFieldLayoutDefinitionFrame" }
           ]
         },
-        "name": { "description": "top-level field name, applies to field and the component, etc.", "type": "string" },
+        "name": {
+          "description": "Stored field name. Anonymous components, including repeatable group templates, can use null.",
+          "type": ["null", "string"]
+        },
         "expressions": {
           "description": "A record with string keys and expression template values for defining expressions.",
           "type": "array",
@@ -8208,7 +9038,10 @@
             { "$ref": "#/definitions/RepeatableElementFieldLayoutDefinitionFrame" }
           ]
         },
-        "name": { "description": "top-level field name, applies to field and the component, etc.", "type": "string" },
+        "name": {
+          "description": "Stored field name. Anonymous components, including repeatable group templates, can use null.",
+          "type": ["null", "string"]
+        },
         "expressions": {
           "description": "A record with string keys and expression template values for defining expressions.",
           "type": "array",
@@ -8320,7 +9153,10 @@
             { "$ref": "#/definitions/RepeatableElementFieldLayoutDefinitionFrame" }
           ]
         },
-        "name": { "description": "top-level field name, applies to field and the component, etc.", "type": "string" },
+        "name": {
+          "description": "Stored field name. Anonymous components, including repeatable group templates, can use null.",
+          "type": ["null", "string"]
+        },
         "expressions": {
           "description": "A record with string keys and expression template values for defining expressions.",
           "type": "array",
@@ -8383,7 +9219,7 @@
         "dataTypePlaceholder": { "type": "string" },
         "dataTypeLookup": { "$ref": "#/definitions/Record%3Cstring%2Cstring%3E" },
         "hideNotesForLocationTypes": { "type": "array", "items": { "type": "string" } },
-        "restrictions": { "$ref": "#/definitions/Record%3Cstring%2Cunknown%3E" },
+        "restrictions": { "$ref": "#/definitions/FileUploadRestrictions" },
         "enabledSources": { "type": "array", "items": { "$ref": "#/definitions/FileUploadSourceType" } },
         "companionUrl": { "type": "string" },
         "allowUploadWithoutSave": { "type": "boolean" },
@@ -8556,391 +9392,6 @@
       },
       "required": ["fileId", "location", "name", "type", "uploadUrl"]
     },
-    "CancelButtonFormComponentDefinitionFrame": {
-      "type": "object",
-      "properties": {
-        "component": {
-          "$ref": "#/definitions/CancelButtonFieldComponentDefinitionFrame",
-          "description": "The definition of the client-side component for the form field."
-        },
-        "layout": {
-          "description": "The definition of the client-side layout for this form field.",
-          "anyOf": [
-            { "$ref": "#/definitions/DefaultFieldLayoutDefinitionFrame" },
-            { "$ref": "#/definitions/ActionRowFieldLayoutDefinitionFrame" },
-            { "$ref": "#/definitions/InlineFieldLayoutDefinitionFrame" },
-            { "$ref": "#/definitions/TabContentFieldLayoutDefinitionFrame" },
-            { "$ref": "#/definitions/TabFieldLayoutDefinitionFrame" },
-            { "$ref": "#/definitions/AccordionFieldLayoutDefinitionFrame" },
-            { "$ref": "#/definitions/AccordionPanelFieldLayoutDefinitionFrame" },
-            { "$ref": "#/definitions/RepeatableElementFieldLayoutDefinitionFrame" }
-          ]
-        },
-        "name": { "description": "top-level field name, applies to field and the component, etc.", "type": "string" },
-        "expressions": {
-          "description": "A record with string keys and expression template values for defining expressions.",
-          "type": "array",
-          "items": { "$ref": "#/definitions/FormExpressionsConfigFrame" }
-        },
-        "module": {
-          "description": "For a custom form component definition, module defines where to find the definition.",
-          "type": "string"
-        },
-        "constraints": {
-          "description": "Constraints / prerequisites for this component to be included in the form definition.",
-          "$ref": "#/definitions/FormConstraintConfigFrame"
-        },
-        "overrides": {
-          "description": "Optional ways to extend or replace parts of the form config.",
-          "$ref": "#/definitions/FormOverrideConfigFrame"
-        }
-      },
-      "required": ["component", "name"]
-    },
-    "CancelButtonFieldComponentDefinitionFrame": {
-      "type": "object",
-      "properties": {
-        "class": {
-          "description": "The class name as a string.\n\nUses typescript discriminated unions to help enforce types.\nRef: https://www.typescriptlang.org/docs/handbook/2/narrowing.html#discriminated-unions",
-          "type": "string",
-          "const": "CancelButtonComponent"
-        },
-        "config": {
-          "description": "The configuration specific to the class of this form field.",
-          "$ref": "#/definitions/CancelButtonFieldComponentConfigFrame"
-        }
-      },
-      "required": ["class"]
-    },
-    "CancelButtonFieldComponentConfigFrame": {
-      "type": "object",
-      "properties": {
-        "confirmationMessage": {
-          "description": "An optional confirmation message shown to the user before cancelling.\nIf not set, the cancel action proceeds without confirmation.",
-          "type": "string"
-        },
-        "confirmationTitle": { "description": "The title of the confirmation dialog.", "type": "string" },
-        "cancelButtonMessage": {
-          "description": "The label for the cancel button in the confirmation dialog.",
-          "type": "string"
-        },
-        "confirmButtonMessage": {
-          "description": "The label for the confirm button in the confirmation dialog.",
-          "type": "string"
-        },
-        "buttonCssClasses": {
-          "description": "CSS classes to apply to the main cancel button element.\nExample: 'btn-warning' or 'btn btn-warning'.",
-          "type": "string"
-        },
-        "redirectLocation": {
-          "description": "The relative url to redirect to.\nLeave empty to use the browser's location.back.",
-          "type": "string"
-        },
-        "redirectDelaySeconds": {
-          "description": "The delay before redirecting.\nDefault is 3 seconds delay.",
-          "type": "number"
-        },
-        "onItemSelect": {
-          "type": "object",
-          "properties": {
-            "rawPath": {
-              "description": "Dot-path into selectedItem.raw (or selectedItem) to extract this field's value",
-              "type": "string"
-            },
-            "clearValue": {
-              "description": "Value to set when selection is cleared. Defaults to null.\nShould be type-compatible with the target control (e.g. string for text inputs, null for optional fields)."
-            }
-          },
-          "required": ["rawPath"]
-        },
-        "readonly": {
-          "description": "Whether the component is read-only or not.\n\nNote that readonly affects only the component's interactivity.\nReadonly is separate from disabled, they can be set independently.",
-          "type": "boolean"
-        },
-        "visible": { "description": "Whether the component is visible or not.", "type": "boolean" },
-        "editMode": { "description": "Whether the component is in edit mode or not.", "type": "boolean" },
-        "label": { "description": "The label text translation message id.", "type": "string" },
-        "defaultComponentCssClasses": {
-          "$ref": "#/definitions/KeyValueStringProperty",
-          "description": "The form-supplied css classes"
-        },
-        "hostCssClasses": {
-          "$ref": "#/definitions/KeyValueStringProperty",
-          "description": "The css classes to bind to host"
-        },
-        "wrapperCssClasses": {
-          "$ref": "#/definitions/KeyValueStringProperty",
-          "description": "The wrapper css classes to bind to host"
-        },
-        "disabled": {
-          "description": "Whether the component is disabled or not.\n\nNote that disabled affects only the component's interactivity.\nDisabled is separate from readonly, they can be set independently.",
-          "type": "boolean"
-        },
-        "autofocus": { "description": "Whether the component has autofocus or not.", "type": "boolean" },
-        "tooltip": { "description": "The tooltip text translation message id.", "type": "string" },
-        "showValidIndicator": {
-          "description": "Whether to show a visual valid indicator (e.g. Bootstrap is-valid style) when the field has no errors.\nDefaults to false.",
-          "type": "boolean"
-        },
-        "syncSources": {
-          "description": "Declares source fields for one-way additive sync.",
-          "type": "array",
-          "items": { "$ref": "#/definitions/SyncSourceEntry" }
-        }
-      }
-    },
-    "TabNavButtonFormComponentDefinitionFrame": {
-      "type": "object",
-      "properties": {
-        "component": {
-          "$ref": "#/definitions/TabNavButtonFieldComponentDefinitionFrame",
-          "description": "The definition of the client-side component for the form field."
-        },
-        "layout": {
-          "description": "The definition of the client-side layout for this form field.",
-          "anyOf": [
-            { "$ref": "#/definitions/DefaultFieldLayoutDefinitionFrame" },
-            { "$ref": "#/definitions/ActionRowFieldLayoutDefinitionFrame" },
-            { "$ref": "#/definitions/InlineFieldLayoutDefinitionFrame" },
-            { "$ref": "#/definitions/TabContentFieldLayoutDefinitionFrame" },
-            { "$ref": "#/definitions/TabFieldLayoutDefinitionFrame" },
-            { "$ref": "#/definitions/AccordionFieldLayoutDefinitionFrame" },
-            { "$ref": "#/definitions/AccordionPanelFieldLayoutDefinitionFrame" },
-            { "$ref": "#/definitions/RepeatableElementFieldLayoutDefinitionFrame" }
-          ]
-        },
-        "name": { "description": "top-level field name, applies to field and the component, etc.", "type": "string" },
-        "expressions": {
-          "description": "A record with string keys and expression template values for defining expressions.",
-          "type": "array",
-          "items": { "$ref": "#/definitions/FormExpressionsConfigFrame" }
-        },
-        "module": {
-          "description": "For a custom form component definition, module defines where to find the definition.",
-          "type": "string"
-        },
-        "constraints": {
-          "description": "Constraints / prerequisites for this component to be included in the form definition.",
-          "$ref": "#/definitions/FormConstraintConfigFrame"
-        },
-        "overrides": {
-          "description": "Optional ways to extend or replace parts of the form config.",
-          "$ref": "#/definitions/FormOverrideConfigFrame"
-        }
-      },
-      "required": ["component", "name"]
-    },
-    "TabNavButtonFieldComponentDefinitionFrame": {
-      "type": "object",
-      "properties": {
-        "class": {
-          "description": "The class name as a string.\n\nUses typescript discriminated unions to help enforce types.\nRef: https://www.typescriptlang.org/docs/handbook/2/narrowing.html#discriminated-unions",
-          "type": "string",
-          "const": "TabNavButtonComponent"
-        },
-        "config": {
-          "description": "The configuration specific to the class of this form field.",
-          "$ref": "#/definitions/TabNavButtonFieldComponentConfigFrame"
-        }
-      },
-      "required": ["class"]
-    },
-    "TabNavButtonFieldComponentConfigFrame": {
-      "type": "object",
-      "properties": {
-        "prevLabel": { "description": "The label for the previous button.", "type": "string" },
-        "nextLabel": { "description": "The label for the next button.", "type": "string" },
-        "targetTabContainerId": { "description": "The name of the target TabComponent to navigate.", "type": "string" },
-        "endDisplayMode": {
-          "description": "How to handle the button at the start/end of tabs.\n'hidden' hides the button, 'disabled' disables it.",
-          "type": "string"
-        },
-        "onItemSelect": {
-          "type": "object",
-          "properties": {
-            "rawPath": {
-              "description": "Dot-path into selectedItem.raw (or selectedItem) to extract this field's value",
-              "type": "string"
-            },
-            "clearValue": {
-              "description": "Value to set when selection is cleared. Defaults to null.\nShould be type-compatible with the target control (e.g. string for text inputs, null for optional fields)."
-            }
-          },
-          "required": ["rawPath"]
-        },
-        "readonly": {
-          "description": "Whether the component is read-only or not.\n\nNote that readonly affects only the component's interactivity.\nReadonly is separate from disabled, they can be set independently.",
-          "type": "boolean"
-        },
-        "visible": { "description": "Whether the component is visible or not.", "type": "boolean" },
-        "editMode": { "description": "Whether the component is in edit mode or not.", "type": "boolean" },
-        "label": { "description": "The label text translation message id.", "type": "string" },
-        "defaultComponentCssClasses": {
-          "$ref": "#/definitions/KeyValueStringProperty",
-          "description": "The form-supplied css classes"
-        },
-        "hostCssClasses": {
-          "$ref": "#/definitions/KeyValueStringProperty",
-          "description": "The css classes to bind to host"
-        },
-        "wrapperCssClasses": {
-          "$ref": "#/definitions/KeyValueStringProperty",
-          "description": "The wrapper css classes to bind to host"
-        },
-        "disabled": {
-          "description": "Whether the component is disabled or not.\n\nNote that disabled affects only the component's interactivity.\nDisabled is separate from readonly, they can be set independently.",
-          "type": "boolean"
-        },
-        "autofocus": { "description": "Whether the component has autofocus or not.", "type": "boolean" },
-        "tooltip": { "description": "The tooltip text translation message id.", "type": "string" },
-        "showValidIndicator": {
-          "description": "Whether to show a visual valid indicator (e.g. Bootstrap is-valid style) when the field has no errors.\nDefaults to false.",
-          "type": "boolean"
-        },
-        "syncSources": {
-          "description": "Declares source fields for one-way additive sync.",
-          "type": "array",
-          "items": { "$ref": "#/definitions/SyncSourceEntry" }
-        }
-      }
-    },
-    "DeleteButtonFormComponentDefinitionFrame": {
-      "type": "object",
-      "properties": {
-        "component": {
-          "$ref": "#/definitions/DeleteButtonFieldComponentDefinitionFrame",
-          "description": "The definition of the client-side component for the form field."
-        },
-        "layout": {
-          "description": "The definition of the client-side layout for this form field.",
-          "anyOf": [
-            { "$ref": "#/definitions/DefaultFieldLayoutDefinitionFrame" },
-            { "$ref": "#/definitions/ActionRowFieldLayoutDefinitionFrame" },
-            { "$ref": "#/definitions/InlineFieldLayoutDefinitionFrame" },
-            { "$ref": "#/definitions/TabContentFieldLayoutDefinitionFrame" },
-            { "$ref": "#/definitions/TabFieldLayoutDefinitionFrame" },
-            { "$ref": "#/definitions/AccordionFieldLayoutDefinitionFrame" },
-            { "$ref": "#/definitions/AccordionPanelFieldLayoutDefinitionFrame" },
-            { "$ref": "#/definitions/RepeatableElementFieldLayoutDefinitionFrame" }
-          ]
-        },
-        "name": { "description": "top-level field name, applies to field and the component, etc.", "type": "string" },
-        "expressions": {
-          "description": "A record with string keys and expression template values for defining expressions.",
-          "type": "array",
-          "items": { "$ref": "#/definitions/FormExpressionsConfigFrame" }
-        },
-        "module": {
-          "description": "For a custom form component definition, module defines where to find the definition.",
-          "type": "string"
-        },
-        "constraints": {
-          "description": "Constraints / prerequisites for this component to be included in the form definition.",
-          "$ref": "#/definitions/FormConstraintConfigFrame"
-        },
-        "overrides": {
-          "description": "Optional ways to extend or replace parts of the form config.",
-          "$ref": "#/definitions/FormOverrideConfigFrame"
-        }
-      },
-      "required": ["component", "name"]
-    },
-    "DeleteButtonFieldComponentDefinitionFrame": {
-      "type": "object",
-      "properties": {
-        "class": {
-          "description": "The class name as a string.\n\nUses typescript discriminated unions to help enforce types.\nRef: https://www.typescriptlang.org/docs/handbook/2/narrowing.html#discriminated-unions",
-          "type": "string",
-          "const": "DeleteButtonComponent"
-        },
-        "config": {
-          "description": "The configuration specific to the class of this form field.",
-          "$ref": "#/definitions/DeleteButtonFieldComponentConfigFrame"
-        }
-      },
-      "required": ["class"]
-    },
-    "DeleteButtonFieldComponentConfigFrame": {
-      "type": "object",
-      "properties": {
-        "confirmationMessage": {
-          "description": "An optional confirmation message shown to the user before cancelling.\nIf not set, the cancel action proceeds without confirmation.",
-          "type": "string"
-        },
-        "confirmationTitle": { "description": "The title of the confirmation dialog.", "type": "string" },
-        "cancelButtonMessage": {
-          "description": "The label for the cancel button in the confirmation dialog.",
-          "type": "string"
-        },
-        "confirmButtonMessage": {
-          "description": "The label for the confirm button in the confirmation dialog.",
-          "type": "string"
-        },
-        "buttonCssClasses": {
-          "description": "CSS classes to apply to the main cancel button element.\nExample: 'btn-warning' or 'btn btn-warning'.",
-          "type": "string"
-        },
-        "closeOnDelete": {
-          "description": "Whether to 'close' the form by redirecting on a successful delete. Default false.",
-          "type": "boolean"
-        },
-        "redirectLocation": {
-          "description": "The relative url to redirect to on a successful delete if closeOnDelete is true.\nLeave empty to use the browser's location.back.",
-          "type": "string"
-        },
-        "redirectDelaySeconds": {
-          "description": "The delay before redirecting on a successful delete if closeOnDelete is true.\nDefault is 3 seconds delay.",
-          "type": "number"
-        },
-        "onItemSelect": {
-          "type": "object",
-          "properties": {
-            "rawPath": {
-              "description": "Dot-path into selectedItem.raw (or selectedItem) to extract this field's value",
-              "type": "string"
-            },
-            "clearValue": {
-              "description": "Value to set when selection is cleared. Defaults to null.\nShould be type-compatible with the target control (e.g. string for text inputs, null for optional fields)."
-            }
-          },
-          "required": ["rawPath"]
-        },
-        "readonly": {
-          "description": "Whether the component is read-only or not.\n\nNote that readonly affects only the component's interactivity.\nReadonly is separate from disabled, they can be set independently.",
-          "type": "boolean"
-        },
-        "visible": { "description": "Whether the component is visible or not.", "type": "boolean" },
-        "editMode": { "description": "Whether the component is in edit mode or not.", "type": "boolean" },
-        "label": { "description": "The label text translation message id.", "type": "string" },
-        "defaultComponentCssClasses": {
-          "$ref": "#/definitions/KeyValueStringProperty",
-          "description": "The form-supplied css classes"
-        },
-        "hostCssClasses": {
-          "$ref": "#/definitions/KeyValueStringProperty",
-          "description": "The css classes to bind to host"
-        },
-        "wrapperCssClasses": {
-          "$ref": "#/definitions/KeyValueStringProperty",
-          "description": "The wrapper css classes to bind to host"
-        },
-        "disabled": {
-          "description": "Whether the component is disabled or not.\n\nNote that disabled affects only the component's interactivity.\nDisabled is separate from readonly, they can be set independently.",
-          "type": "boolean"
-        },
-        "autofocus": { "description": "Whether the component has autofocus or not.", "type": "boolean" },
-        "tooltip": { "description": "The tooltip text translation message id.", "type": "string" },
-        "showValidIndicator": {
-          "description": "Whether to show a visual valid indicator (e.g. Bootstrap is-valid style) when the field has no errors.\nDefaults to false.",
-          "type": "boolean"
-        },
-        "syncSources": {
-          "description": "Declares source fields for one-way additive sync.",
-          "type": "array",
-          "items": { "$ref": "#/definitions/SyncSourceEntry" }
-        }
-      }
-    },
     "PublishDataLocationRefreshFormComponentDefinitionFrame": {
       "type": "object",
       "properties": {
@@ -8961,7 +9412,10 @@
             { "$ref": "#/definitions/RepeatableElementFieldLayoutDefinitionFrame" }
           ]
         },
-        "name": { "description": "top-level field name, applies to field and the component, etc.", "type": "string" },
+        "name": {
+          "description": "Stored field name. Anonymous components, including repeatable group templates, can use null.",
+          "type": ["null", "string"]
+        },
         "expressions": {
           "description": "A record with string keys and expression template values for defining expressions.",
           "type": "array",
@@ -9077,7 +9531,10 @@
             { "$ref": "#/definitions/RepeatableElementFieldLayoutDefinitionFrame" }
           ]
         },
-        "name": { "description": "top-level field name, applies to field and the component, etc.", "type": "string" },
+        "name": {
+          "description": "Stored field name. Anonymous components, including repeatable group templates, can use null.",
+          "type": ["null", "string"]
+        },
         "expressions": {
           "description": "A record with string keys and expression template values for defining expressions.",
           "type": "array",
@@ -9147,6 +9604,9 @@
               { "$ref": "#/definitions/SaveStatusFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/IntegrationStatusFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/WorkspaceFormComponentDefinitionFrame" },
+              { "$ref": "#/definitions/CancelButtonFormComponentDefinitionFrame" },
+              { "$ref": "#/definitions/DeleteButtonFormComponentDefinitionFrame" },
+              { "$ref": "#/definitions/TabNavButtonFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/TextAreaFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/ContentFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/RelatedObjectDataFormComponentDefinitionFrame" },
@@ -9171,9 +9631,6 @@
               { "$ref": "#/definitions/PDFListFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/RecordMetadataRetrieverFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/DataLocationFormComponentDefinitionFrame" },
-              { "$ref": "#/definitions/CancelButtonFormComponentDefinitionFrame" },
-              { "$ref": "#/definitions/TabNavButtonFormComponentDefinitionFrame" },
-              { "$ref": "#/definitions/DeleteButtonFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/PublishDataLocationRefreshFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/PublishDataLocationSelectorFormComponentDefinitionFrame" },
               { "$ref": "#/definitions/SimpleInputFormComponentDefinitionFrame" },
@@ -9261,7 +9718,10 @@
             { "$ref": "#/definitions/RepeatableElementFieldLayoutDefinitionFrame" }
           ]
         },
-        "name": { "description": "top-level field name, applies to field and the component, etc.", "type": "string" },
+        "name": {
+          "description": "Stored field name. Anonymous components, including repeatable group templates, can use null.",
+          "type": ["null", "string"]
+        },
         "expressions": {
           "description": "A record with string keys and expression template values for defining expressions.",
           "type": "array",
@@ -9371,15 +9831,24 @@
       "properties": {
         "value": {
           "description": "The current value of this model.\n\nThe 'value' is only available after the form config has been processed,\nand the default values or the existing record values have been populated.",
-          "type": "string"
+          "anyOf": [
+            { "type": "array", "items": { "type": ["string", "number"] } },
+            { "type": ["null", "string", "number"] }
+          ]
         },
         "defaultValue": {
           "description": "The default value for this model.\n\nThe server-side processing uses this as the default for the field.\nDefaults from ancestor fields will be combined to form the default value for a new record.",
-          "type": "string"
+          "anyOf": [
+            { "type": "array", "items": { "type": ["string", "number"] } },
+            { "type": ["null", "string", "number"] }
+          ]
         },
         "newEntryValue": {
           "description": "The value to use when creating new entries in the repeatable.\n\nOnly available in a repeatable's elementTemplate in 'model.config.newEntryValue'.\n\nThe default value for a repeatable is specified in 'model.config.defaultValue'.\nThe value for a repeatable is in 'model.config.value'.",
-          "type": "string"
+          "anyOf": [
+            { "type": "array", "items": { "type": ["string", "number"] } },
+            { "type": ["null", "string", "number"] }
+          ]
         },
         "validators": {
           "description": "The validators that are configured at the field level that look at only this model.",
@@ -9424,7 +9893,10 @@
             { "$ref": "#/definitions/RepeatableElementFieldLayoutDefinitionFrame" }
           ]
         },
-        "name": { "description": "top-level field name, applies to field and the component, etc.", "type": "string" },
+        "name": {
+          "description": "Stored field name. Anonymous components, including repeatable group templates, can use null.",
+          "type": ["null", "string"]
+        },
         "expressions": {
           "description": "A record with string keys and expression template values for defining expressions.",
           "type": "array",
@@ -9471,6 +9943,9 @@
             { "$ref": "#/definitions/SaveStatusFormComponentDefinitionFrame" },
             { "$ref": "#/definitions/IntegrationStatusFormComponentDefinitionFrame" },
             { "$ref": "#/definitions/WorkspaceFormComponentDefinitionFrame" },
+            { "$ref": "#/definitions/CancelButtonFormComponentDefinitionFrame" },
+            { "$ref": "#/definitions/DeleteButtonFormComponentDefinitionFrame" },
+            { "$ref": "#/definitions/TabNavButtonFormComponentDefinitionFrame" },
             { "$ref": "#/definitions/TextAreaFormComponentDefinitionFrame" },
             { "$ref": "#/definitions/ContentFormComponentDefinitionFrame" },
             { "$ref": "#/definitions/RelatedObjectDataFormComponentDefinitionFrame" },
@@ -9495,9 +9970,6 @@
             { "$ref": "#/definitions/PDFListFormComponentDefinitionFrame" },
             { "$ref": "#/definitions/RecordMetadataRetrieverFormComponentDefinitionFrame" },
             { "$ref": "#/definitions/DataLocationFormComponentDefinitionFrame" },
-            { "$ref": "#/definitions/CancelButtonFormComponentDefinitionFrame" },
-            { "$ref": "#/definitions/TabNavButtonFormComponentDefinitionFrame" },
-            { "$ref": "#/definitions/DeleteButtonFormComponentDefinitionFrame" },
             { "$ref": "#/definitions/PublishDataLocationRefreshFormComponentDefinitionFrame" },
             { "$ref": "#/definitions/PublishDataLocationSelectorFormComponentDefinitionFrame" },
             { "$ref": "#/definitions/SimpleInputFormComponentDefinitionFrame" },

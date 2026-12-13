@@ -17,6 +17,7 @@
 // with this program; if not, write to the Free Software Foundation, Inc.,
 // 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 import {
+  afterNextRender,
   Component,
   DestroyRef,
   PendingTasks,
@@ -27,7 +28,9 @@ import {
   HostListener,
   Inject,
   inject,
+  Injector,
   model,
+  NgZone,
   OnDestroy,
   signal,
   untracked,
@@ -50,6 +53,7 @@ import {
   take,
   timeout,
 } from 'rxjs';
+import { PreviewSample } from './preview-sample';
 import { DOCUMENT, Location, LocationStrategy, PathLocationStrategy } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
@@ -83,6 +87,7 @@ import {
 import {
   DynamicScriptResponse,
   FormConfigFrame,
+  FormConstructionError,
   FormRequestParamsMap,
   FormRequestParamValue,
   FormStatus,
@@ -196,6 +201,21 @@ interface FormValueGenerationSnapshot {
 export class FormComponent extends BaseComponent implements OnDestroy {
   private static readonly adoptableConflictStatuses: ReadonlySet<FormConflictStatus> = new Set(['stale', 'reviewing']);
   private logName = 'FormComponent';
+  readonly previewMode: boolean;
+  private readonly previewToken: string;
+  private previewSample: Record<string, unknown> = {};
+  private previewAnswers?: PreviewSample;
+  @ViewChild('previewActionStatus') private previewActionStatus?: ElementRef<HTMLElement>;
+  readonly previewActionNotice = signal<string | null>(null);
+  private previewActionAnnouncementTimer?: ReturnType<typeof setTimeout>;
+  private readonly previewActionInjector = inject(Injector);
+  private readonly previewActionZone = inject(NgZone);
+  private previewActionDismissTimer?: ReturnType<typeof setTimeout>;
+  private previewFieldSelectionTimer?: ReturnType<typeof setTimeout>;
+  private previewPointerInput = false;
+  private previewFocusRequest = 0;
+  private previewFocusTarget?: HTMLElement;
+  private previewPointerScrollCleanup?: () => void;
   /**
    * App name for logging and diagnostics
    */
@@ -412,6 +432,10 @@ export class FormComponent extends BaseComponent implements OnDestroy {
     super();
     this.initDependencies = [this.translationService, this.configService, this.formService, this.recordService];
     this.window = this.document.defaultView;
+    this.previewMode = elementRef.nativeElement.hasAttribute('preview-mode');
+    this.previewToken = this.previewMode
+      ? new URLSearchParams(this.window?.location.hash.slice(1)).get('draft') ?? ''
+      : '';
     this.debugState.refreshFromUrl();
     // Params can be injected via HTML if the app is used outside of Angular
     if (_isEmpty(this.trimmedParams.oid())) {
@@ -483,7 +507,21 @@ export class FormComponent extends BaseComponent implements OnDestroy {
     this.loggerService.info(
       `${this.logName}: Loading form with OID: ${this.trimmedParams.oid()}, on edit mode:${this.editMode()}, Record Type: ${this.trimmedParams.recordType()}, formName: ${this.trimmedParams.formName()}`
     );
+    let previewModuleMissing = false;
     try {
+      if (this.previewMode) {
+        if (!/^[a-f0-9-]{36}$/.test(this.previewToken)) throw new Error('The draft preview link is invalid.');
+        this.formService.setDraftPreviewToken(this.previewToken);
+        this.previewSample = await this.formService.getModelData();
+        try {
+          await this.getRecordCompiledItems();
+        } catch (error) {
+          // Dynamic module failures do not expose an HTTP status. A replica can
+          // serve the sample above while a different replica misses the module.
+          previewModuleMissing = true;
+          throw error;
+        }
+      }
       this.refreshRequestParamsFromUrl();
       this.configObj = await this.configService.getConfig();
       const viewAuditRolesVal = this.configObj?.['viewAuditRoles'];
@@ -492,12 +530,21 @@ export class FormComponent extends BaseComponent implements OnDestroy {
       }
       if (this.downloadAndCreateOnInit()) {
         await this.downloadAndCreateFormComponents();
+        if (this.previewMode && !this.previewFailed) {
+          if (this.editMode()) this.previewAnswers = new PreviewSample(this.previewSample);
+          this.postPreviewMessage('ready', { data: this.readPreviewSample() });
+        }
       } else {
         this.loggerService.warn(
           `${this.logName}: downloadAndCreateOnInit is set to false. Form will not be loaded automatically. Call downloadAndCreateFormComponents() manually to load the form.`
         );
       }
     } catch (error) {
+      this.postPreviewMessage('error', {
+        snapshotMissing: previewModuleMissing || (error instanceof HttpErrorResponse && error.status === 404 &&
+          /\/admin\/form-config\/draft-preview\//.test(error.url ?? '')),
+        ...(error instanceof FormConstructionError && { pointer: error.pointer }),
+      });
       this.loggerService.error(`${this.logName}: Error loading form`, error);
       // Dispatch load failure action instead of direct mutation
       const missingRecord =
@@ -510,6 +557,7 @@ export class FormComponent extends BaseComponent implements OnDestroy {
   }
 
   public async downloadAndCreateFormComponents(formConfig?: FormConfigFrame): Promise<void> {
+    this.subMaps['requiredConditions']?.unsubscribe();
     if (!formConfig) {
       this.loggerService.info(`${this.logName}: creating form definition by downloading config`);
       this.formDefMap = await this.formService.downloadFormComponents(
@@ -531,7 +579,9 @@ export class FormComponent extends BaseComponent implements OnDestroy {
         formConfig: ['componentDefinitions'],
         layout: [],
       });
-      this.formDefMap = await this.formService.createFormComponentsMap(formConfig, parentLineagePaths);
+      this.formDefMap = await this.formService.createFormComponentsMap(
+        formConfig, parentLineagePaths, undefined, this.editMode() ? 'edit' : 'view'
+      );
     }
     this.componentDefArr = this.formDefMap.components;
     // Host styling depends on the downloaded definition before nested fields finish initialising.
@@ -555,6 +605,13 @@ export class FormComponent extends BaseComponent implements OnDestroy {
     }
     // Moved the creation of the FormGroup to after all components are created, allows for components that have custom management of their children components.
     await this.createFormGroup();
+    if (this.form) {
+      const binding = await this.formService.bindRequiredConditions(
+        this.form, this.componentDefArr, () => this.enabledValidationGroups, this.validationGroups,
+        () => this.broadcastFormStatus()
+      );
+      if (binding) this.subMaps['requiredConditions'] = binding;
+    }
     this.captureLoadedRecordBaseline();
     // Dispatch load success action (R16.2, AC53)
     this.store.dispatch(FormActions.loadInitialDataSuccess({ data: this.form?.value || {} }));
@@ -565,7 +622,10 @@ export class FormComponent extends BaseComponent implements OnDestroy {
     this.initSubscriptions();
     // Behaviours subscribe before the ready event is published. This ordering is
     // deliberate and is the key runtime contract for form-level automation in v1.
-    this.behaviourManager.bind(this);
+    this.behaviourManager.bind(this, {
+      preserveAnswers: !this.editMode(),
+      actionsFinished: this.previewMode ? () => this.publishPreviewSample() : undefined,
+    });
     // Publish the form definition ready event
     this.eventBus.publish(createFormDefinitionReadyEvent({}));
     // Finally set the flag indicating components are loaded
@@ -816,6 +876,7 @@ export class FormComponent extends BaseComponent implements OnDestroy {
       this.subMaps['formValueChangesSub']?.unsubscribe();
       this.subMaps['formValueChangesSub'] = this.form.valueChanges.subscribe(() => {
         this.formValueGeneration += 1;
+        this.publishPreviewSample();
         if (this.resetTemporaryValidationGroupsOnNextChange) {
           this.resetTemporaryValidationGroups();
         }
@@ -1052,15 +1113,7 @@ export class FormComponent extends BaseComponent implements OnDestroy {
   }
 
   private getPersistedFormValue(): Record<string, unknown> {
-    const formValue = structuredClone((this.form?.value ?? {}) as Record<string, unknown>);
-    const groupMap = this.formDefMap?.completeGroupMap ?? {};
-    for (const [name, compEntry] of Object.entries(groupMap)) {
-      const includeByConfig = this.formService.shouldIncludeInFormControlMap(compEntry);
-      if (!includeByConfig) {
-        delete formValue[name];
-      }
-    }
-    return formValue;
+    return this.formService.recordFormPayload(this.form, this.formDefMap?.completeGroupMap);
   }
 
   private getComponentDebugInfo(
@@ -1276,6 +1329,7 @@ export class FormComponent extends BaseComponent implements OnDestroy {
     options?: SaveOperationEventConfig & SaveRedirectEventConfig,
     preparedResolution?: PreparedConflictResolution
   ) {
+    if (this.previewMode) return;
     const forceSave = options?.force ?? false;
     const operation = options?.operation;
     const targetStep = options?.targetStep ?? '';
@@ -2237,6 +2291,7 @@ export class FormComponent extends BaseComponent implements OnDestroy {
   /** Native navigation warning for unsaved edits and unresolved conflict work. */
   @HostListener('window:beforeunload', ['$event'])
   public protectUnresolvedConflictNavigation(event: BeforeUnloadEvent): string | undefined {
+    if (this.previewMode) return undefined;
     if (this.allowConflictNavigationOnce) {
       this.allowConflictNavigationOnce = false;
       return undefined;
@@ -2627,6 +2682,7 @@ export class FormComponent extends BaseComponent implements OnDestroy {
   }
 
   public async deleteRecord(options?: DeleteEventConfig) {
+    if (this.previewMode) return;
     const oid = this.trimmedParams.oid();
     if (_isEmpty(oid)) {
       this.eventBus.publish(
@@ -2694,6 +2750,7 @@ export class FormComponent extends BaseComponent implements OnDestroy {
    * @param options.redirectDelaySeconds Wait this many seconds before the redirect. Default is 3 seconds delay.
    */
   public doRedirect(options?: { historyDelta?: number; redirectLocation?: string; redirectDelaySeconds?: number }) {
+    if (this.previewMode) return;
     const historyDelta = options?.historyDelta;
     const redirectLocation = options?.redirectLocation;
     const redirectDelayMs = Math.max(0, options?.redirectDelaySeconds ?? 3) * 1000;
@@ -2727,6 +2784,281 @@ export class FormComponent extends BaseComponent implements OnDestroy {
     if (this.window?.location) {
       this.window.location.href = redirectLocation;
     }
+  }
+
+  private publishPreviewSample(): void {
+    if (this.previewAnswers) this.postPreviewMessage('sampleChanged', { data: this.readPreviewSample() });
+  }
+
+  private readPreviewSample(): Record<string, unknown> {
+    const form = this.form;
+    if (!this.previewAnswers || !form) return this.previewSample;
+    const editableControls = new Set<AbstractControl>();
+    const visit = (entries: readonly FormFieldCompMapEntry[]): void => {
+      for (const entry of entries) {
+        const control = entry.model?.formControl;
+        if (control) {
+          // Expressions can enable a configured-disabled field, then hide it
+          // again. Preserve any answer entered while the field was enabled.
+          if (control.enabled || control.dirty || this.formService.shouldIncludeInFormControlMap(entry)) {
+            editableControls.add(control);
+          }
+        } else {
+          // Tabs, accordions and other containers without a model expose their
+          // children's controls at the same level in the reactive form.
+          visit(entry.component?.formFieldCompMapEntries ?? []);
+        }
+      }
+    };
+    visit(this.componentDefArr);
+    return this.previewAnswers.read(form, name => editableControls.has(form.controls[name]));
+  }
+
+  showPreviewActionNotice(target?: HTMLElement, validationAction = false): void {
+    const status = this.previewActionStatus?.nativeElement;
+    const actionBar = target?.closest<HTMLElement>('.rb-form-action-row, redbox-form-action-row-layout > div')
+      ?? target?.closest<HTMLElement>('.rb-form-save-button, .rb-form-delete-button, .rb-form-cancel-button');
+    const anchor = actionBar ?? target;
+    if (status) anchor?.after(status);
+    const actionGroup = actionBar?.parentElement;
+    const message = validationAction ? 'form-preview-validation-action-blocked' : 'form-preview-action-blocked';
+    const announce = () => {
+      this.previewActionNotice.set(message);
+      if (status && anchor) {
+        afterNextRender(() => {
+          if (status.isConnected && status.previousElementSibling === anchor) {
+            (actionGroup ?? status).scrollIntoView({ block: 'nearest', behavior: 'instant' });
+          }
+        }, { injector: this.previewActionInjector });
+      }
+    };
+    clearTimeout(this.previewActionAnnouncementTimer);
+    clearTimeout(this.previewActionDismissTimer);
+    this.previewActionZone.runOutsideAngular(() => {
+      if (this.previewActionNotice() === message) {
+        this.previewActionNotice.set(null);
+        this.previewActionAnnouncementTimer = setTimeout(announce, 75);
+      } else {
+        announce();
+      }
+      this.previewActionDismissTimer = setTimeout(() => this.previewActionNotice.set(null), 10000);
+    });
+  }
+
+  private postPreviewMessage(type: string, details: Record<string, unknown> = {}): void {
+    const view = this.window;
+    if (!this.previewMode || !view || view.parent === view) return;
+    view.parent.postMessage({
+      channel: 'redbox-form-preview', token: this.previewToken, type, ...details,
+    }, view.location.origin);
+  }
+
+  private previewFailed = false;
+
+  reportPreviewFailure(pointer: string, template = false): void {
+    if (!this.previewMode || this.previewFailed) return;
+    this.previewFailed = true;
+    this.postPreviewMessage('error', { snapshotMissing: false, pointer, template });
+  }
+
+  @HostListener('window:message', ['$event'])
+  async receivePreviewMessage(event: MessageEvent): Promise<void> {
+    const view = this.window;
+    const message = event.data;
+    if (!this.previewMode || !view || event.source !== view.parent || event.origin !== view.location.origin ||
+        !message || typeof message !== 'object' || Array.isArray(message) ||
+        message.channel !== 'redbox-form-preview' || message.token !== this.previewToken) return;
+    if (message.type === 'focusForm') {
+      this.previewFocusRequest = message.request;
+      this.previewPointerInput = false;
+      const entry = this.document.querySelector<HTMLElement>('.rb-preview-return');
+      if (entry) {
+        entry.focus();
+        this.queuePreviewFieldSelection(entry);
+      }
+      return;
+    }
+    if (message.type === 'confirmFieldFocus') {
+      // Reentering the frame can leave its active element unchanged, with no new focusin event.
+      const target = this.previewFocusTarget;
+      if (target && message.request === this.previewFocusRequest && this.document.activeElement === target) {
+        this.queuePreviewFieldSelection(target, true);
+      }
+      return;
+    }
+    const reveal = message.type === 'revealField';
+    if ((!reveal && message.type !== 'focusField') || typeof message.name !== 'string' || !message.name ||
+        !Number.isSafeInteger(message.request)) return;
+    this.previewFocusRequest = message.request;
+    const candidates = [...this.document.querySelectorAll<HTMLElement>('[data-form-field], [class*="rb-preview-definition-"]')];
+    const matching = candidates.filter(item => {
+      if (typeof message.pointer !== 'string') return item.dataset['formField'] === message.name;
+      const pointer = this.previewDefinitionPointer(item);
+      return pointer === message.pointer || message.shared === true && pointer?.startsWith(message.pointer + '/');
+    });
+    const dataPath: string | undefined = typeof message.dataPath === 'string' ? message.dataPath : undefined;
+    const exact = dataPath ? matching.find(item => item.dataset['formDataPath'] === dataPath) : undefined;
+    const visible = (field: HTMLElement) => field.getClientRects().length > 0 &&
+      view.getComputedStyle(field).visibility === 'visible';
+    const field = exact || matching.find(visible) || matching[0];
+    const lineage = field?.closest<HTMLElement>('[data-form-field-path]')?.dataset['formFieldPath'];
+    if (field && !visible(field) && lineage) {
+      await this.focusRequestCoordinator.revealFieldParents(JSON.parse(lineage));
+    }
+    if (message.request !== this.previewFocusRequest) return;
+    const found = !!field && visible(field);
+    this.previewFocusTarget?.removeAttribute('data-preview-focus-target');
+    this.previewFocusTarget = undefined;
+    if (reveal) {
+      if (found) this.postPreviewMessage('fieldSelected', { pointer: this.previewDefinitionPointer(field) });
+      else this.postPreviewMessage('fieldFocus', { name: message.name, request: message.request, found, reveal });
+      return;
+    }
+    if (found) {
+      const answers = 'input:not([type=hidden]):enabled, select:enabled, textarea:enabled, [data-preview-read-only-value]';
+      const control = [...field.querySelectorAll<HTMLElement>(answers)].find(visible)
+        ?? [...field.querySelectorAll<HTMLElement>('button:enabled, a[href], [tabindex="0"]')].find(visible);
+      if (!control && !field.hasAttribute('tabindex')) field.tabIndex = -1;
+      this.previewFocusTarget = control ?? field;
+      this.previewFocusTarget.dataset['previewFocusTarget'] = String(message.request);
+    }
+    this.postPreviewMessage('fieldFocus', { name: message.name, pointer: message.pointer, request: message.request, found });
+  }
+
+  private previewDefinitionPointer(element: HTMLElement): string | undefined {
+    const pointer = element.dataset['formDefinitionPointer'];
+    if (pointer) return pointer;
+    const marker = [...element.classList].find(name => name.startsWith('rb-preview-definition-'));
+    if (!marker) return undefined;
+    try {
+      return decodeURIComponent(marker.slice('rb-preview-definition-'.length));
+    } catch {
+      return undefined;
+    }
+  }
+
+  private previewSelectionPointer(target: Element): string | undefined {
+    const field = target.closest<HTMLElement>('[data-form-definition-pointer], [class*="rb-preview-definition-"]');
+    return field && !target.closest('[data-preview-action], [data-preview-tab]')
+      ? this.previewDefinitionPointer(field) : undefined;
+  }
+
+  @HostListener('focusin', ['$event'])
+  previewFieldFocused(event: FocusEvent): void {
+    if (this.previewMode && event.target instanceof Element) this.queuePreviewFieldSelection(event.target);
+  }
+
+  private queuePreviewFieldSelection(target: Element, revealFocus = !this.previewPointerInput): void {
+    clearTimeout(this.previewFieldSelectionTimer);
+    const pointer = this.previewSelectionPointer(target);
+    if (pointer || revealFocus) {
+      this.previewFieldSelectionTimer = this.previewActionZone.runOutsideAngular(() =>
+        setTimeout(() => {
+          if (target !== this.document.activeElement) return;
+          this.postPreviewMessage(revealFocus ? 'focusSettled' : 'fieldSelected', { pointer });
+        }, 120)
+      );
+    }
+  }
+
+  @HostListener('keydown')
+  trackPreviewKeyboardInput(): void {
+    if (this.previewMode) this.previewPointerInput = false;
+  }
+
+  @HostListener('pointerdown', ['$event'])
+  preserveVisiblePreviewFieldPosition(event: PointerEvent): void {
+    if (!this.previewMode) return;
+    this.previewPointerInput = true;
+    clearTimeout(this.previewFieldSelectionTimer);
+    this.previewPointerScrollCleanup?.();
+    if (event.button !== 0 || !(event.target instanceof HTMLElement) ||
+        !this.previewSelectionPointer(event.target)) return;
+    const view = this.window;
+    const frame = view?.frameElement;
+    const parent = frame?.ownerDocument.defaultView;
+    if (!view || !frame || !parent) return;
+    const selector = 'input:not([type=hidden]):enabled, textarea:enabled, select:enabled, button:enabled, a[href], [tabindex="0"]';
+    const target = event.target.closest<HTMLElement>(selector) ?? event.target.closest('label')?.control;
+    if (!target?.matches(selector)) return;
+
+    const bounds = target.getBoundingClientRect();
+    const frameBounds = frame.getBoundingClientRect();
+    const top = frameBounds.top + frame.clientTop;
+    const left = frameBounds.left + frame.clientLeft;
+    const inner = this.document.documentElement;
+    const outer = frame.ownerDocument.documentElement;
+    if (bounds.width > 0 && bounds.height > 0 &&
+        bounds.top >= Math.max(0, -top) && bounds.bottom <= Math.min(inner.clientHeight, outer.clientHeight - top) &&
+        bounds.left >= Math.max(0, -left) && bounds.right <= Math.min(inner.clientWidth, outer.clientWidth - left)) {
+      const { scrollX, scrollY } = view;
+      if (this.document.activeElement !== target) target.focus({ preventScroll: true });
+      if (!target.matches('input:not([type=checkbox], [type=radio]), textarea')) return;
+
+      // The browser can still reveal the caret after the native click. Keep its
+      // selection behavior and undo only scrolling during that focus handoff.
+      const stop = () => {
+        view.removeEventListener('scroll', restore);
+        parent.removeEventListener('scroll', restore);
+        view.removeEventListener('pointerup', finish);
+        view.removeEventListener('pointercancel', stop);
+        view.removeEventListener('pointermove', stop);
+        view.removeEventListener('blur', stop);
+        if (this.previewPointerScrollCleanup === stop) this.previewPointerScrollCleanup = undefined;
+      };
+      const finish = () => view.requestAnimationFrame(() => view.requestAnimationFrame(stop));
+      const restore = () => {
+        if (this.document.activeElement !== target) return;
+        const position = frame.getBoundingClientRect();
+        const deltaY = position.top - frameBounds.top;
+        const deltaX = position.left - frameBounds.left;
+        if (!deltaY && !deltaX && view.scrollY === scrollY && view.scrollX === scrollX) return;
+        stop();
+        if (view.scrollY !== scrollY || view.scrollX !== scrollX) {
+          view.scrollTo({ left: scrollX, top: scrollY, behavior: 'instant' });
+        }
+        if (deltaY || deltaX) parent.scrollBy({ top: deltaY, left: deltaX, behavior: 'instant' });
+      };
+      this.previewPointerScrollCleanup = stop;
+      this.previewActionZone.runOutsideAngular(() => {
+        view.addEventListener('scroll', restore);
+        parent.addEventListener('scroll', restore);
+        // The native click can follow pointerdown by more than two frames.
+        view.addEventListener('pointerup', finish, { once: true });
+        view.addEventListener('pointercancel', stop, { once: true });
+        view.addEventListener('pointermove', stop, { once: true });
+        view.addEventListener('blur', stop, { once: true });
+      });
+    }
+  }
+
+  @HostListener('click', ['$event'])
+  @HostListener('auxclick', ['$event'])
+  previewFieldClicked(event: MouseEvent): void {
+    if (!this.previewMode || !(event.target instanceof Element)) return;
+    const link = event.target.closest<HTMLElement>('a[href]');
+    if (link) {
+      event.preventDefault();
+      this.showPreviewActionNotice(link);
+      return;
+    }
+    if (event.type !== 'click' || event.target.closest('[data-preview-action]')) return;
+    const tab = event.target.closest<HTMLElement>('[data-preview-tab]')?.dataset['previewTab'];
+    if (tab) {
+      this.postPreviewMessage('tabSelected', { name: tab });
+      return;
+    }
+    const pointer = this.previewSelectionPointer(event.target);
+    if (pointer) {
+      if (event.detail > 0) clearTimeout(this.previewFieldSelectionTimer);
+      this.postPreviewMessage('fieldSelected', { pointer });
+    }
+  }
+
+  @HostListener('keydown.escape')
+  returnFromPreview(): void {
+    clearTimeout(this.previewFieldSelectionTimer);
+    this.postPreviewMessage('exit');
   }
 
   /**
@@ -2801,6 +3133,10 @@ export class FormComponent extends BaseComponent implements OnDestroy {
   }
 
   override ngOnDestroy(): void {
+    this.previewPointerScrollCleanup?.();
+    clearTimeout(this.previewFieldSelectionTimer);
+    clearTimeout(this.previewActionAnnouncementTimer);
+    clearTimeout(this.previewActionDismissTimer);
     super.ngOnDestroy();
     this.isDestroyed = true;
     this.destroy$.next();

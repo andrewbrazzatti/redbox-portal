@@ -199,16 +199,18 @@ following configuration enables every group on native Prisma PostgreSQL. The
 repository, session, and Agenda URLs may point to the same PostgreSQL database.
 
 ```ts
-datastores: {
-  postgresql: {
-    url: process.env.PG_APPLICATION_URL,
-    groups: [
-      'cache', 'migration', 'record', 'reference', 'configuration', 'counter',
-      'progress', 'recordMetadata', 'branding', 'identity', 'attachment',
-      'vocabulary', 'harvest', 'siem', 'figshare',
-    ],
+const config = {
+  datastores: {
+    postgresql: {
+      url: process.env.PG_APPLICATION_URL,
+      groups: [
+        'cache', 'migration', 'record', 'reference', 'configuration', 'counter',
+        'progress', 'recordMetadata', 'branding', 'identity', 'attachment',
+        'vocabulary', 'harvest', 'siem', 'figshare',
+      ],
+    },
   },
-}
+};
 ```
 
 Apply the Prisma schema migrations in order to a fresh PostgreSQL 15 or later

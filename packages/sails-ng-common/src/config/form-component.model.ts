@@ -23,6 +23,7 @@ export class FormExpressionsConfig implements FormExpressionsConfigOutline {
 export class FormConstraintConfig implements FormConstraintConfigOutline {
   authorization?: FormConstraintAuthorizationConfig;
   allowModes?: FormModesConfig[];
+  declare denyModes?: FormModesConfig[];
 }
 
 /**
@@ -37,7 +38,7 @@ export class FormConstraintAuthorizationConfig implements FormConstraintAuthoriz
  * The form component abstract class is the base for each real component definition class.
  */
 export abstract class FormComponentDefinition implements FormComponentDefinitionOutline {
-  public name: string = '';
+  public name: string | null = '';
   public abstract component: FieldComponentDefinitionOutline;
   public abstract model?: FieldModelDefinitionOutline<unknown>;
   public abstract layout?: FieldLayoutDefinitionOutline;

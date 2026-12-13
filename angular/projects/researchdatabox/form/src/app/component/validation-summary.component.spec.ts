@@ -1148,7 +1148,7 @@ describe('ValidationSummaryFieldComponent', () => {
         errors: [
           {
             class: 'different-values',
-            message: '@validator-error-different-values',
+            message: '@validator-error-different-field-values',
             params: {
               controlNames: ['text_1_event', 'text_2_event'],
               controlCount: 2,
@@ -1173,9 +1173,9 @@ describe('ValidationSummaryFieldComponent', () => {
     const summaryItems = nativeEl.querySelectorAll('.validation-summary-item');
     expect(summaryItems.length).toEqual(3);
     expect(Array.from(summaryItems).map(l => l.textContent?.trim())).toEqual([
-      '@validator-error-form-level@validator-error-pattern',
-      'form-item-id-text-2-event@validator-error-required',
-      'form-item-id-text-1-event@validator-error-different-values',
+      '@validator-error-form-level @validator-error-pattern',
+      'form-item-id-text-2-event @validator-error-required',
+      'form-item-id-text-1-event @validator-error-different-field-values',
     ]);
   });
 });

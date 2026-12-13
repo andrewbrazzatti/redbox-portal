@@ -1,3 +1,5 @@
+import { evaluateRequiredWhen, isActiveRequiredRule, type RequiredConditionResult } from '@researchdatabox/sails-ng-common';
+import { requiredConditionSources } from './RequiredConditionSources.js';
 import {
   FormConfigVisitor,
   type FormValidatorConfig,
@@ -5,12 +7,12 @@ import {
   type FormValidatorDefinition,
   type FormValidatorSummaryErrors,
   SimpleServerFormValidatorControl,
+  choiceSelectionCodes, disabledChoiceCodes, checkboxTreeSelectionKeys,
   type FormConfigOutline,
   type ILogger,
   type SimpleInputFieldComponentDefinitionOutline,
   type SimpleInputFieldModelDefinitionOutline,
   type SimpleInputFormComponentDefinitionOutline,
-  guessType,
   type FormComponentDefinitionOutline,
   ValidatorsSupport,
   type ContentFieldComponentDefinitionOutline,
@@ -110,7 +112,9 @@ import {
   FormConfig,
   buildLineagePaths,
   jsonataEvaluateFunc,
+  currentFormValidatorExpression,
   type JSONataEvaluate,
+  isAdvisoryOnlyValidator,
 } from '@researchdatabox/sails-ng-common';
 import { DataValueFormConfigVisitor } from '../visitor/data-value.visitor.js';
 import lodash from 'lodash';
@@ -130,6 +134,7 @@ export type FormValueTransformation = RichHtmlSanitizedTransformation;
 export interface ValidatorFormConfigResult {
   readonly summaries: readonly FormValidatorSummaryErrors[];
   readonly transformations: readonly FormValueTransformation[];
+  readonly requiredConditions?: readonly Omit<RequiredConditionResult, 'pass'>[];
 }
 
 type ValidatorFormConfigOptions = {
@@ -144,6 +149,8 @@ type ValidatorFormConfigOptions = {
   checkDeadline?: () => void;
   /** Traverse schema-owned values for transformations without executing validators. */
   transformationOnly?: boolean;
+  requiredConditionContext?: { roles: ReadonlySet<string>; metadata: Readonly<Record<string, unknown>> };
+  isDisabledVocabularyChoice?: (reference: string, value: string) => Promise<boolean>;
 };
 
 export interface HtmlValidationInput {
@@ -161,6 +168,7 @@ export interface HtmlValidationInput {
  * Specify which validators are run by providing enabledValidationGroups.
  */
 export class ValidatorFormConfigVisitor extends FormConfigVisitor {
+  private isDisabledVocabularyChoice?: ValidatorFormConfigOptions['isDisabledVocabularyChoice'];
   private validatorSupport: ValidatorsSupport;
 
   private form: FormConfigOutline;
@@ -175,6 +183,9 @@ export class ValidatorFormConfigVisitor extends FormConfigVisitor {
   private transformations: FormValueTransformation[];
 
   private formPathHelper: FormPathHelper;
+  private requiredConditions: Omit<RequiredConditionResult, 'pass'>[] = [];
+  private conditionSources?: ReturnType<typeof requiredConditionSources>;
+  private conditionContext?: ValidatorFormConfigOptions['requiredConditionContext'];
 
   constructor(
     logger: ILogger,
@@ -221,6 +232,9 @@ export class ValidatorFormConfigVisitor extends FormConfigVisitor {
     this.formPathHelper.reset();
 
     this.form = options.form;
+    this.requiredConditions = [];
+    this.conditionSources = undefined;
+    this.conditionContext = options.requiredConditionContext;
 
     // use the first non-null, non-undefined value - empty array is a valid value
     this.enabledValidationGroups = options.enabledValidationGroups ?? this.form.enabledValidationGroups ?? ['all'];
@@ -231,6 +245,7 @@ export class ValidatorFormConfigVisitor extends FormConfigVisitor {
     this.jsonataEvaluatorFactory = options.jsonataEvaluatorFactory ?? jsonataEvaluateFunc;
     this.checkDeadline = options.checkDeadline ?? (() => undefined);
     this.transformationOnly = options.transformationOnly === true;
+    this.isDisabledVocabularyChoice = options.isDisabledVocabularyChoice;
 
     this.validationErrors = [];
     this.transformations = [];
@@ -239,6 +254,7 @@ export class ValidatorFormConfigVisitor extends FormConfigVisitor {
 
     return {
       summaries: [...this.validationErrors],
+      ...(this.requiredConditions.length ? { requiredConditions: this.requiredConditions } : {}),
       transformations: this.transformations.map(transformation => ({
         ...transformation,
         dataModelPath: [...transformation.dataModelPath],
@@ -585,7 +601,9 @@ export class ValidatorFormConfigVisitor extends FormConfigVisitor {
   override async visitCheckboxInputFormComponentDefinition(
     item: CheckboxInputFormComponentDefinitionOutline
   ): Promise<void> {
-    await this.acceptFormComponentDefinition(item);
+    const config = item.component?.config;
+    await this.acceptFormComponentDefinition(item, config?.booleanMode !== true &&
+      await this.onlyRetiredChoices(item, config, config?.options));
   }
 
   /* Question Tree */
@@ -620,7 +638,8 @@ export class ValidatorFormConfigVisitor extends FormConfigVisitor {
   override async visitCheckboxTreeFormComponentDefinition(
     item: CheckboxTreeFormComponentDefinitionOutline
   ): Promise<void> {
-    await this.acceptFormComponentDefinition(item);
+    const config = item.component?.config;
+    await this.acceptFormComponentDefinition(item, await this.onlyRetiredChoices(item, config, config?.treeData, true));
   }
 
   override async visitRecordSelectorFieldComponentDefinition(
@@ -650,7 +669,8 @@ export class ValidatorFormConfigVisitor extends FormConfigVisitor {
   override async visitDropdownInputFormComponentDefinition(
     item: DropdownInputFormComponentDefinitionOutline
   ): Promise<void> {
-    await this.acceptFormComponentDefinition(item);
+    const config = item.component?.config;
+    await this.acceptFormComponentDefinition(item, await this.onlyRetiredChoices(item, config, config?.options));
   }
 
   /* Typeahead Input */
@@ -932,7 +952,35 @@ export class ValidatorFormConfigVisitor extends FormConfigVisitor {
   override async visitRadioInputFieldModelDefinition(_item: RadioInputFieldModelDefinitionOutline): Promise<void> {}
 
   override async visitRadioInputFormComponentDefinition(item: RadioInputFormComponentDefinitionOutline): Promise<void> {
-    await this.acceptFormComponentDefinition(item);
+    const config = item.component?.config;
+    await this.acceptFormComponentDefinition(item, await this.onlyRetiredChoices(item, config, config?.options));
+  }
+
+  private async onlyRetiredChoices(
+    item: FormComponentDefinitionOutline,
+    config: { inlineVocab?: boolean; vocabRef?: string; historicalVocabMode?: string } | undefined,
+    options: unknown,
+    tree = false
+  ): Promise<boolean> {
+    if (this.transformationOnly || !item.model?.config?.validators?.length) return false;
+    const selected = choiceSelectionCodes(item.model.config.value, tree);
+    if (!selected.length) return false;
+    const retired = disabledChoiceCodes(options, tree);
+    const vocab = config?.historicalVocabMode === 'disable' && (config.inlineVocab || tree) ? config.vocabRef : undefined;
+    for (const code of new Set(selected)) {
+      const keys = tree ? checkboxTreeSelectionKeys(code) : [code];
+      if (keys.some(key => retired.includes(key))) continue;
+      if (!vocab || !this.isDisabledVocabularyChoice) return false;
+      let historical = false;
+      for (const key of keys) {
+        if (typeof key === 'string' && await this.isDisabledVocabularyChoice(vocab, key)) {
+          historical = true;
+          break;
+        }
+      }
+      if (!historical) return false;
+    }
+    return true;
   }
 
   /* Date Input */
@@ -950,34 +998,19 @@ export class ValidatorFormConfigVisitor extends FormConfigVisitor {
   /* Shared */
 
   protected createFormControlFromRecordValue(recordValue: unknown): FormValidatorControl {
-    const guessedType = guessType(recordValue);
-    let result;
-    if (guessedType === 'object') {
-      result = new SimpleServerFormValidatorControl(
-        Object.fromEntries(
-          Object.entries(recordValue as Record<string, unknown>).map(([key, value]) => [
-            key,
-            this.createFormControlFromRecordValue(value),
-          ])
-        )
-      );
-    } else if (guessedType === 'array') {
-      result = new SimpleServerFormValidatorControl(
-        (recordValue as Array<unknown>).map(i => this.createFormControlFromRecordValue(i))
-      );
-    } else {
-      result = new SimpleServerFormValidatorControl(recordValue);
-    }
-    return result;
+    // Validators see the same raw object or array shape as Angular's AbstractControl.value.
+    return new SimpleServerFormValidatorControl(recordValue);
   }
 
-  protected async acceptFormComponentDefinition(item: FormComponentDefinitionOutline) {
+  protected async acceptFormComponentDefinition(item: FormComponentDefinitionOutline, isChoiceDisabled = false) {
     if (!this.transformationOnly) {
       const validationErrors = await this.validateFormComponent(
-        item?.name,
+        item?.name ?? '',
         item?.model?.config?.value,
         item?.model?.config?.validators,
-        item?.layout?.config?.label
+        item?.layout?.config?.label,
+        isChoiceDisabled,
+        item
       );
       this.validationErrors.push(...validationErrors);
     }
@@ -988,7 +1021,9 @@ export class ValidatorFormConfigVisitor extends FormConfigVisitor {
     itemName: string,
     value: unknown,
     validators?: FormValidatorConfig[],
-    message?: string
+    message?: string,
+    isChoiceDisabled = false,
+    item?: FormComponentDefinitionOutline
   ): Promise<FormValidatorSummaryErrors[]> {
     const createFormValidatorFns = this.validatorSupport.createFormValidatorInstancesFromMapping;
 
@@ -998,18 +1033,42 @@ export class ValidatorFormConfigVisitor extends FormConfigVisitor {
       // Select the validators for this pass before preparing executable
       // configuration. In particular, an advisory-only JSONata expression
       // must not compile or execute during the blocking pass.
-      const filteredValidators = this.validatorSupport
+      let filteredValidators = this.validatorSupport
         .enabledValidators(availableValidatorGroups, this.enabledValidationGroups, validators)
         .filter(validator => !this.isValidatorExclusiveToGroups(availableValidatorGroups, validator));
+
+      if (item && validators.some(rule => Object.hasOwn(rule, 'requiredWhen') && rule.class === 'required')) {
+        const active = new Set(filteredValidators);
+        const skipped = new Set<FormValidatorConfig>();
+        const lineagePaths = buildLineagePaths(this.formPathHelper.formPath);
+        const target = JSON.stringify(lineagePaths.dataModel);
+        const supportedTarget = lineagePaths.dataModel.length > 0 && !lineagePaths.formConfig.includes('elementTemplate');
+        validators.forEach((rule, index) => {
+          if (rule.class !== 'required' || !isActiveRequiredRule(rule) || !Object.hasOwn(rule, 'requiredWhen')) return;
+          const status = !active.has(rule) ? 'group-excluded' : evaluateRequiredWhen(rule.requiredWhen, path => {
+            if (!supportedTarget) return undefined;
+            this.conditionSources ??= requiredConditionSources(
+              this.form, this.conditionContext?.roles ?? new Set(), this.conditionContext?.metadata
+            );
+            const key = JSON.stringify(path);
+            return key === target ? undefined : this.conditionSources.get(key);
+          });
+          this.requiredConditions.push({ lineagePaths, index, status });
+          if (status === 'skipped') skipped.add(rule);
+        });
+        filteredValidators = filteredValidators.filter(rule => !skipped.has(rule));
+      }
 
       // ensure jsonata-expression validators can be evaluated
       this.validatorSupport.assignJsonataEvaluators(filteredValidators, (validator: FormValidatorConfig): unknown => {
         const expr = validator?.config?.['expression']?.toString() ?? '';
-        return this.jsonataEvaluatorFactory(expr);
+        return this.jsonataEvaluatorFactory(currentFormValidatorExpression(expr));
       });
 
       const formValidatorFns = createFormValidatorFns(this.validatorDefinitionsMap, filteredValidators);
-      const recordFormControl = this.createFormControlFromRecordValue(value);
+      const recordFormControl = isChoiceDisabled
+        ? new SimpleServerFormValidatorControl(value, true)
+        : this.createFormControlFromRecordValue(value);
       const summaryErrors: FormValidatorSummaryErrors = {
         id: typeof itemName === 'string' && itemName.length > 0 ? itemName : null,
         message: typeof message === 'string' && message.length > 0 ? message : null,
@@ -1049,22 +1108,9 @@ export class ValidatorFormConfigVisitor extends FormConfigVisitor {
     validator: FormValidatorConfig
   ): boolean {
     if (this.excludedOnlyValidationGroups.length === 0) return false;
-    // An initial-all group includes ordinary validators by default and can
-    // therefore never prove that a validator is advisory-only.
-    const excluded = new Set(
-      this.excludedOnlyValidationGroups.filter(groupName => availableGroups[groupName]?.initialMembership !== 'all')
-    );
-    if (excluded.size === 0) return false;
-    const includes = validator?.groups?.include ?? [];
-    const excludes = validator?.groups?.exclude ?? [];
-    this.validatorSupport.checkValidationGroups(availableGroups, includes);
-    this.validatorSupport.checkValidationGroups(availableGroups, excludes);
-    const memberships = Object.entries(availableGroups).flatMap(([groupName, groupConfig]) => {
-      const membership = groupConfig?.initialMembership ?? 'none';
-      const belongs = membership === 'all' ? !excludes.includes(groupName) : includes.includes(groupName);
-      return belongs ? [groupName] : [];
-    });
-    return memberships.length > 0 && memberships.every(groupName => excluded.has(groupName));
+    this.validatorSupport.checkValidationGroups(availableGroups, validator.groups?.include ?? []);
+    this.validatorSupport.checkValidationGroups(availableGroups, validator.groups?.exclude ?? []);
+    return isAdvisoryOnlyValidator(availableGroups, validator, this.excludedOnlyValidationGroups);
   }
 
   private normalizeHtmlForComparison(value: string): string {

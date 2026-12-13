@@ -13,6 +13,7 @@ import {
   ExpressionsConditionKind,
   FormExpressionsConfigFrame,
   RecordMetadataRetrieverComponentName,
+  RecordMetadataFetchExpressionOperation,
 } from '@researchdatabox/sails-ng-common';
 import { FormComponent } from '../form.component';
 import { FormComponentEventBus } from '../form-state/events/form-component-event-bus.service';
@@ -161,7 +162,7 @@ export class RecordMetadataRetrieverComponent extends FormFieldBaseComponent<nev
   }
 
   private async handleExpression(event: FormComponentEvent, expression: FormExpressionsConfigFrame): Promise<void> {
-    if (expression.config.operation !== 'fetchMetadata') {
+    if (expression.config.operation !== RecordMetadataFetchExpressionOperation) {
       this.loggerService.warn(
         `${this.logName}: Unsupported operation '${expression.config.operation ?? ''}'.`,
         expression

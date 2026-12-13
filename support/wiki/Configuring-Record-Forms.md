@@ -142,6 +142,8 @@ Where <> are property labels that are variables.
 
 ## Form/view configuration
 
+Administrators can edit installed form definitions in the [Form Configuration Editor](Admin-Form-Configuration-Editor.md).
+
 Declare form layouts by logical name in `registerRedboxExtension().forms`.
 The startup `form` section contains prehydration settings only; it does not
 accept the v5 `forms`, `formConfigRegistry` or `defaultForm` registry.

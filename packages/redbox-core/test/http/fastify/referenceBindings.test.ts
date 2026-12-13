@@ -11,9 +11,12 @@ import { portalHttpPolicies } from '../../../src/application/portal/httpPolicies
 import { nativePolicyNames } from '../../../src/http/fastify/policies.js';
 import { coreRouteName } from '../../../src/http/fastify/routes.js';
 
+// The FM-002 snapshot predates the form configuration editor.
+const historicalDeclarations = referenceReadDeclarations.filter(route => !route.path.includes('/form-config/'));
+
 describe('FM-023 declaration-derived reference bindings', () => {
   it('binds precisely the 43 FM-002 routes to one named action, preserving policy and implicit HEAD', async () => {
-    assert.equal(referenceReadDeclarations.length, 43);
+    assert.equal(historicalDeclarations.length, 43);
     const inventory = JSON.parse(
       readFileSync(
         path.resolve(
@@ -36,7 +39,7 @@ describe('FM-023 declaration-derived reference bindings', () => {
       .filter(value => typeof value === 'object' && 'actions' in value)
       .filter(factory => factory !== controllers.recordTypeController);
     const registrations = apiRouteRegistrations({
-      declarations: referenceReadDeclarations,
+      declarations: historicalDeclarations,
       configuration: portalHttpPolicies(),
       provider: 'core',
     });
@@ -48,7 +51,7 @@ describe('FM-023 declaration-derived reference bindings', () => {
       precedence: coreRoutePrecedence.filter(item => selected.has(item.winner) && selected.has(item.over)),
     });
     assert.equal(plan.routes.length, 43);
-    for (const route of referenceReadDeclarations) {
+    for (const route of historicalDeclarations) {
       const bound = plan.routes.filter(item => item.declaration.name === coreRouteName(route.method, route.path));
       assert.equal(bound.length, 1, route.path);
       const factory = factories.filter(

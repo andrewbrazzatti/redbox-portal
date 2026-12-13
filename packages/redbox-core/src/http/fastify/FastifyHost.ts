@@ -13,6 +13,8 @@ import { sealPreparation, type FastifyPreparation } from './preparation.js';
 import { HttpRouteRegistry } from './registry.js';
 import { normalizeHttpError, HttpFailure, writeHttpError } from './errorBoundary.js';
 import { drainHttpLogger, httpLogStats, ownerHttpLogger, type HttpLogTarget } from './logging.js';
+import { isFormPreviewBlockedRead, isFormPreviewWrite } from '../formPreviewContext.js';
+import type { RouteBinding } from './routes.js';
 
 export interface FastifyHostOptions {
   readonly hostname: string;
@@ -140,6 +142,11 @@ export class FastifyHost {
         if (request.method === 'GET' && path === this.routeRegistry.probe('readyz'))
           return reply.code(ready ? 200 : 503).send({ ready });
         if (!ready) return reply.code(503).send({ error: 'application-not-ready' });
+        if (isFormPreviewWrite(request.method, request.headers))
+          return reply.header('Cache-Control', 'no-store').code(403).send({ error: 'form-preview-read-only' });
+        const binding = (request.routeOptions.config as { redboxRoute?: RouteBinding }).redboxRoute;
+        if (isFormPreviewBlockedRead(request.method, path ?? '', binding?.route.declaration, request.headers))
+          return reply.header('Cache-Control', 'no-store').code(403).send({ error: 'form-preview-lookups-disabled' });
       } catch (error) {
         throw normalizeHttpError(error);
       }

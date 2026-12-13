@@ -10,7 +10,7 @@ import {
   QuestionTreeFieldComponentConfigFrame,
   QuestionTreeOutcomeInfoKey,
   QuestionTreeOutcomeInfo,
-  QuestionTreeOutcome,
+  calculateQuestionTreeOutcomeInfo,
   isQuestionTreeQuestionActivated,
 } from '@researchdatabox/sails-ng-common';
 import { Component, DestroyRef, inject, ViewChild, ViewContainerRef, ChangeDetectionStrategy } from '@angular/core';
@@ -140,6 +140,7 @@ export class QuestionTreeComponent extends FormFieldBaseComponent<QuestionTreeMo
       formConfig: ['component', 'config', 'componentDefinitions'],
     });
     this.formComponentsMap = await this.formService.createFormComponentsMap(elementFormConfig, parentLineagePaths);
+    this.inheritReadonly(this.formComponentsMap.components);
 
     if (_isEmpty(this.formComponentsMap)) {
       throw new Error(`${this.logName}: No components found in the formComponentsMap.`);
@@ -227,7 +228,7 @@ export class QuestionTreeComponent extends FormFieldBaseComponent<QuestionTreeMo
     // For each event, see if the model data and the visibility of each component match.
     for (const formFieldCompMapEntry of this.formFieldCompMapEntries) {
       const questionId = formFieldCompMapEntry?.compConfigJson?.name;
-      const shouldBeActivated = isQuestionTreeQuestionActivated(questionId, questions, currentModelData);
+      const shouldBeActivated = isQuestionTreeQuestionActivated(questionId ?? '', questions, currentModelData);
 
       const isLayoutVisible = formFieldCompMapEntry?.layout?.isVisible;
       const isLayoutChanged = shouldBeActivated !== isLayoutVisible;
@@ -309,78 +310,10 @@ export class QuestionTreeComponent extends FormFieldBaseComponent<QuestionTreeMo
     return outcomeInfo;
   }
 
-  /**
-   * Provide the question tree data model to calculate the outcome and metadata structure.
-   * @param config The question tree component config that contains the available outcome and meta settings.
-   * @param data The question tree data model.
-   */
   public calculateOutcomeInfo(
     config: QuestionTreeFieldComponentConfigFrame,
     data: QuestionTreeModelValueType
   ): QuestionTreeOutcomeInfo | null {
-    const availableOutcomes = Object.fromEntries((config.availableOutcomes ?? []).map(o => [o.value, o]));
-    const availableMeta = config.availableMeta ?? {};
-
-    const availableOutcomeIndexes = Object.fromEntries(
-      (config.availableOutcomes ?? []).map((a, index) => [a.value, index])
-    );
-    const questions = config.questions ?? [];
-
-    const collectedOutcomes = new Set<string>();
-    const collectedMeta: { outcome: QuestionTreeOutcome; [key: string]: QuestionTreeOutcome }[] = [];
-
-    const outcomeKeys: string[] = [QuestionTreeOutcomeInfoKey];
-
-    // Collect the outcomes and meta.
-    for (const [key, value] of Object.entries(data ?? {})) {
-      if (outcomeKeys.includes(key)) {
-        // ignore the outcome data model keys
-        continue;
-      }
-      const question = questions.find(q => q.id === key);
-      if (question === undefined) {
-        throw new Error(`${this.logName}: Unknown question id '${key}'.`);
-      }
-      const answers = question.answers.filter(a => {
-        if (Array.isArray(value)) {
-          return value.includes(a.value);
-        } else {
-          return value === a.value;
-        }
-      });
-      for (const answer of answers) {
-        if (answer.outcome) {
-          collectedOutcomes.add(answer.outcome);
-          collectedMeta.push({
-            outcome: availableOutcomes[answer.outcome],
-            ...Object.fromEntries(
-              Object.entries(answer.meta ?? {}).map(([metaKey, metaValue]) => [
-                metaKey,
-                { value: metaValue, label: availableMeta?.[metaKey]?.[metaValue] ?? null },
-              ])
-            ),
-          });
-        }
-      }
-    }
-
-    // Calculate the most sensitive outcome (0 = least, length - 1 = most).
-    let outcome: QuestionTreeOutcome | null = null;
-    for (const current of collectedOutcomes) {
-      if (outcome === null) {
-        outcome = availableOutcomes[current];
-      } else {
-        const prevIndex = availableOutcomeIndexes[outcome.value];
-        const currentIndex = availableOutcomeIndexes[current];
-        if (currentIndex > prevIndex) {
-          outcome = availableOutcomes[current];
-        }
-      }
-    }
-
-    if (!outcome) {
-      return null;
-    }
-    return { outcome: outcome, meta: collectedMeta };
+    return calculateQuestionTreeOutcomeInfo(config, data);
   }
 }

@@ -60,9 +60,14 @@
     <%- include('analytics', { position: 'head' }) %>
 </head>
 
-<body>
+<body><%
+  const isFormConfigPage = /\/admin\/form-config\/?$/.test((req.originalUrl || req.url || '').split('?')[0]);
+  if (isFormConfigPage) {
+%>
+  <a class="form-config-skip" href="<%= page.base %>/admin/form-config#form-configuration">Skip to form configuration</a><% } %>
   <!-- Branding-aware web analytics (noscript fallback) -->
-  <%- include('analytics', { position: 'body' }) %>
+  <%- include('analytics', { position: 'body' }) %><% if (isFormConfigPage) { %>
+  <header><% } %>
   <div class="header-area">
     <div class="container">
       <div class="row">
@@ -137,7 +142,8 @@
       </div>
     </div>
   </div>
-  <!-- End site branding area -->
+  <!-- End site branding area --><% if (isFormConfigPage) { %>
+  </header><% } %>
   <% if(typeof branding !== 'undefined' && branding != null && typeof portal !== 'undefined' && portal != null) { %>
   <%- superPartial("/layout/menu.ejs", branding, portal, true) %>
     <% } else { %>
@@ -191,7 +197,7 @@
 
 
 
-  <div class="footer-bottom-area navbar-bottom">
+  <div class="footer-bottom-area navbar-bottom"<% if (isFormConfigPage) { %> role="contentinfo"<% } %>>
     <% if(typeof branding !== 'undefined' && branding != null && typeof portal !== 'undefined' && portal != null) { %>
       <%- superPartial("/layout/footer.ejs", branding, portal, true) %>
       <% } else { %>

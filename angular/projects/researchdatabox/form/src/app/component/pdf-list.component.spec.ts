@@ -1,4 +1,4 @@
-import { LOCALE_ID } from '@angular/core';
+import { ChangeDetectorRef, LOCALE_ID } from '@angular/core';
 import { Settings } from 'luxon';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -6,6 +6,7 @@ import { FormControl } from '@angular/forms';
 import { FormConfigFrame } from '@researchdatabox/sails-ng-common';
 import { createFormAndWaitForReady, createTestbedModule } from '../helpers.spec';
 import { PDFListComponent } from './pdf-list.component';
+import { SimpleInputComponent } from './simple-input.component';
 import { RecordService } from '@researchdatabox/portal-ng-common';
 
 describe('PDFListComponent', () => {
@@ -19,6 +20,7 @@ describe('PDFListComponent', () => {
     await createTestbedModule({
       declarations: {
         PDFListComponent,
+        SimpleInputComponent,
       },
       providers: {
         RecordService: { provide: RecordService, useValue: recordService },
@@ -581,7 +583,7 @@ describe('PDFListComponent', () => {
     expect(host.querySelector('.btn-group .badge.badge-light')?.textContent).toContain('2');
   });
 
-  it('renders the latest badge after the date label in the dropdown row', async () => {
+  it('uses numeric and ordered saved versions and omits unusable values from the PDF history and download link', async () => {
     recordService.getAttachments.and.resolveTo([
       { label: 'rdmp-pdf-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-1.pdf', dateUpdated: '2024-03-01T09:00:00Z' },
       { label: 'rdmp-pdf-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-2.pdf', dateUpdated: '2024-02-01T09:00:00Z' },
@@ -590,6 +592,12 @@ describe('PDFListComponent', () => {
     const formConfig: FormConfigFrame = {
       name: 'testing',
       componentDefinitions: [
+        {
+          name: 'planVersion',
+          component: { class: 'SimpleInputComponent', config: { type: 'number', visible: false } },
+          model: { class: 'SimpleInputModel', config: { defaultValue: 4 } },
+          layout: { class: 'DefaultLayout', config: { label: 'Plan version', visible: false } },
+        },
         {
           name: 'planPdf',
           component: {
@@ -614,8 +622,9 @@ describe('PDFListComponent', () => {
       oid: 'oid-dropdown-layout',
       editMode: false,
     } as any);
-    (formComponent as any).form.addControl('planVersion', new FormControl('4'));
+    formComponent.form!.get('planVersion')!.setValue(4);
     await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('input[type="number"]')).toBeNull();
 
     const component = fixture.debugElement.query(By.directive(PDFListComponent)).componentInstance as PDFListComponent;
     component.toggleHistoryMenu();
@@ -630,8 +639,38 @@ describe('PDFListComponent', () => {
     const labelText = firstDropdownLabelParts?.[0]?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
     expect(labelText).toContain('March 1, 2024');
     expect(labelText).toContain('v4');
+    expect(fixture.nativeElement.querySelectorAll('.dropdown-menu.show .dropdown-item')[1].textContent).toContain('v3');
     expect(firstDropdownLabelParts?.[1]?.classList.contains('badge-primary')).toBeTrue();
     expect(firstDropdownItem?.querySelector('.d-inline-flex.align-items-center.pl-4 .fa-download')).not.toBeNull();
+
+    component.openHistoryModal();
+    fixture.detectChanges();
+    const versions = fixture.nativeElement.querySelectorAll('#rbPdfListHistoryModal tbody td:first-child');
+    expect(Array.from(versions, (cell: Element) => cell.textContent?.trim())).toEqual(['v4', 'v3']);
+    component.hideHistoryModal();
+    component.toggleHistoryMenu();
+    fixture.detectChanges();
+
+    const source = formComponent.form!.get('planVersion')!;
+    const pdfView = fixture.debugElement.query(By.directive(PDFListComponent)).injector.get(ChangeDetectorRef);
+    source.setValue(['revision-a', 6]);
+    pdfView.markForCheck();
+    fixture.detectChanges();
+    const rows = () => Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLAnchorElement>('.dropdown-menu.show a.dropdown-item'));
+    expect(rows().map(row => row.textContent)).toEqual([jasmine.stringContaining('v6'), jasmine.stringContaining('vrevision-a')]);
+
+    for (const invalid of [{ project: 'Coastal monitoring' }, 'Coastal monitoring', '  ', false, [{ name: 'Contributor' }, ' ']]) {
+      source.setValue(invalid);
+      pdfView.markForCheck();
+      fixture.detectChanges();
+      for (const row of rows()) {
+        expect(row.textContent).not.toContain('[object Object]');
+        expect(row.getAttribute('aria-label')).not.toContain('[object Object]');
+        expect(new URL(row.href).searchParams.get('fileName')).toBe('rdmp.pdf');
+      }
+      expect(component.getVersionLabel({ label: 'latest.pdf', dateUpdated: '' }, 0)).toBe('');
+      expect(component.getVersionLabel({ label: 'earlier.pdf', dateUpdated: '' }, 1)).toBe('');
+    }
   });
 
   it('uses the previous-download label for non-latest attachment accessibility text', async () => {

@@ -1,4 +1,4 @@
-import { FormValidationGroups, FormValidatorConfig } from '../validation/form.model.js';
+import { FormValidationGroups, FormValidatorTargetFieldConfig } from '../validation/form.model.js';
 import { AvailableFormComponentDefinitionOutlines } from './dictionary.outline.js';
 import { FormConfigOutline } from './form-config.outline.js';
 import { FormConfigVisitorOutline } from './visitor/base.outline.js';
@@ -20,7 +20,7 @@ export class FormConfig implements FormConfigOutline {
   public defaultComponentConfig?: KeyValueStringNested;
   public defaultLayoutComponent?: string;
   public enabledValidationGroups?: string[] = ['all'];
-  public validators: FormValidatorConfig[] = [];
+  public validators: FormValidatorTargetFieldConfig[] = [];
   public validationGroups?: FormValidationGroups = {
     all: { description: 'Validate all fields with validators.', initialMembership: 'all' },
     none: { description: 'Validate none of the fields.', initialMembership: 'none' },

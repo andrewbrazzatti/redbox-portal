@@ -30,6 +30,17 @@ import { AvailableFieldLayoutDefinitionFrames, AvailableFieldLayoutDefinitionOut
 export const DateInputComponentName = 'DateInputComponent' as const;
 export type DateInputComponentNameType = typeof DateInputComponentName;
 
+/** Serializable picker options used by the Date input, with room for other picker settings. */
+export interface DateInputPickerConfig extends Record<string, unknown> {
+  dateInputFormat?: string;
+  showWeekNumbers?: boolean;
+  containerClass?: string;
+  customTodayClass?: string;
+  useUtc?: boolean;
+  withTimepicker?: boolean;
+  initCurrentTime?: boolean;
+}
+
 export interface DateInputFieldComponentConfigFrame extends FieldComponentConfigFrame {
   placeholder?: string;
   dateFormat?: string;
@@ -37,7 +48,7 @@ export interface DateInputFieldComponentConfigFrame extends FieldComponentConfig
   containerClass?: string;
   enableTimePicker?: boolean;
   robustParsing?: boolean;
-  bsFullConfig?: any;
+  bsFullConfig?: DateInputPickerConfig | null;
 }
 
 export interface DateInputFieldComponentConfigOutline

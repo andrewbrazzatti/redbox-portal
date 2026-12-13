@@ -9,6 +9,7 @@ import {
   TypeaheadOption,
 } from '@researchdatabox/sails-ng-common';
 import { createFormAndWaitForReady, createTestbedModule, DynamicAssetOptions } from '../helpers.spec';
+import { FormService } from '../form.service';
 import { TypeaheadDataService } from '../service/typeahead-data.service';
 import { TypeaheadInputComponent } from './typeahead-input.component';
 import type { TypeaheadMatch } from 'ngx-bootstrap/typeahead';
@@ -60,6 +61,102 @@ describe('TypeaheadInputComponent', () => {
     const fixture = TestBed.createComponent(TypeaheadInputComponent);
     const component = fixture.componentInstance;
     expect(component).toBeDefined();
+  });
+
+  it('shows local samples for a preview lookup without calling the lookup service', async () => {
+    await registerTranslations({
+      'form-preview-sample-results': 'Sample results — lookups are not run in Preview.',
+      'form-preview-option-1': 'Sample result 1',
+    });
+    const search = spyOn(TestBed.inject(TypeaheadDataService), 'searchNamedQuery');
+    const { fixture } = await createFormAndWaitForReady({
+      name: 'preview_lookup_test',
+      componentDefinitions: [{
+        name: 'lookup',
+        component: { class: 'TypeaheadInputComponent', config: {
+          label: 'Lookup', sourceType: 'namedQuery', queryId: 'example', minChars: 1, maxResults: 1,
+        } },
+        model: { class: 'TypeaheadInputModel', config: {} },
+      }],
+    });
+    TestBed.inject(FormService).setDraftPreviewToken('fixture');
+    const component = fixture.debugElement.query(By.directive(TypeaheadInputComponent))
+      .componentInstance as TypeaheadInputComponent;
+    component.displayControl.setValue('project');
+    const options = await firstValueFrom(component.suggestions$);
+    component.requestRender();
+    fixture.detectChanges();
+    expect(search).not.toHaveBeenCalled();
+    expect(options.map(option => option.value)).toEqual(['preview-option-1']);
+    expect(fixture.nativeElement.textContent).toContain('Sample results — lookups are not run in Preview.');
+    component.onSelect({ item: options[0] } as TypeaheadMatch);
+    expect(component.model?.getValue()).toBe('preview-option-1');
+    expect(component.displayControl.value).toBe('Sample result 1');
+  });
+
+  it('keeps Required unsatisfied after an empty converted answer or unresolved mapping is selected', async () => {
+    const fixtures = [
+      { staticOptions: [{ label: 'Alpha', value: [] as unknown as string }] },
+      { staticOptions: [{ label: 'Alpha', value: 'a' }], valueMode: 'optionObject' as const, optionObjectFields: { code: 'vale' } },
+    ];
+    const definitions: FormConfigFrame['componentDefinitions'] = fixtures.map((config, i) => ({
+      name: 'lookup' + i,
+      component: { class: 'TypeaheadInputComponent',
+        config: { sourceType: 'static', minChars: 1, requireSelection: true, ...config } },
+      model: { class: 'TypeaheadInputModel', config: { validators: [{ class: 'required' }] } },
+    }));
+    const { fixture } = await createFormAndWaitForReady({ name: 'required_lookup_test', componentDefinitions: definitions });
+    for (const field of fixture.debugElement.queryAll(By.directive(TypeaheadInputComponent))) {
+      const component: TypeaheadInputComponent = field.componentInstance;
+      component.displayControl.setValue('Alpha');
+      const options = await firstValueFrom(component.suggestions$);
+      expect(options.length).toBe(1);
+      component.onSelect({ item: options[0] } as TypeaheadMatch);
+      component.onBlur();
+      expect(component.displayControl.value).toBe('');
+      expect(component.formControl.invalid).toBeTrue();
+    }
+  });
+
+  it('enforces the minimum against both labels and stored codes', async () => {
+    const { fixture } = await createFormAndWaitForReady({
+      name: 'required_lookup_test',
+      componentDefinitions: [{
+        name: 'lookup', component: { class: 'TypeaheadInputComponent', config: {
+          sourceType: 'static', minChars: 7, requireSelection: true,
+          staticOptions: [{ label: 'Alpha', value: 'a' }, { label: 'Alpine', value: 'b' }],
+        } },
+        model: { class: 'TypeaheadInputModel', config: { validators: [{ class: 'required' }] } },
+      }],
+    });
+    const component = fixture.debugElement.query(By.directive(TypeaheadInputComponent)).componentInstance as TypeaheadInputComponent;
+    for (const text of ['Alpha', 'Alpine', 'Alpines']) {
+      component.displayControl.setValue(text);
+      expect(await firstValueFrom(component.suggestions$)).toEqual([]);
+      component.onBlur();
+      expect(component.formControl.invalid).toBeTrue();
+    }
+  });
+
+  it('shows the fixed suggestion label while saving its code', async () => {
+    const { fixture } = await createFormAndWaitForReady({
+      name: 'fixed_lookup_label',
+      componentDefinitions: [{
+        name: 'lookup', component: { class: 'TypeaheadInputComponent', config: {
+          sourceType: 'static', minChars: 1, requireSelection: true, staticOptions: [{ label: 'Alpha', value: 'a' }],
+        } },
+        model: { class: 'TypeaheadInputModel', config: { value: 'a', validators: [{ class: 'required' }] } },
+      }],
+    });
+    const component = fixture.debugElement.query(By.directive(TypeaheadInputComponent)).componentInstance as TypeaheadInputComponent;
+    expect(component.displayControl.value).toBe('Alpha');
+    component.displayControl.setValue('Al');
+    const options = await firstValueFrom(component.suggestions$);
+    component.onSelect({ item: options[0] } as TypeaheadMatch);
+    component.onBlur();
+    expect(component.model?.getValue()).toBe('a');
+    expect(component.displayControl.value).toBe('Alpha');
+    expect(component.formControl.valid).toBeTrue();
   });
 
   it('renders pre-populated optionObject label', async () => {
@@ -609,6 +706,7 @@ describe('TypeaheadInputComponent', () => {
 
     expect(component.searchState).toBe('no-results');
     expect(String((fixture.nativeElement as HTMLElement).textContent ?? '')).toContain('No matches found');
+    expect(input.getAttribute('aria-expanded')).toBe('false');
 
     input.dispatchEvent(new Event('blur'));
     fixture.detectChanges();
@@ -1121,7 +1219,7 @@ describe('TypeaheadInputComponent', () => {
 
     const { fixture } = await createFormAndWaitForReady(formConfig);
     const text = String((fixture.nativeElement as HTMLElement).textContent ?? '');
-    expect(text).toContain('@form-typeahead-missing-service-id');
+    expect(text).toContain('@form-typeahead-no-lookup-service');
   });
 
   it('renders named query suggestions with labelTemplate from query response fields', async () => {

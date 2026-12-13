@@ -23,6 +23,21 @@ export interface DynamicPageAssetsInput extends Pick<BrowserPageInput, 'loadReco
   reports: Pick<Reports.Reports, 'extractReportTemplates'>;
   templates: Templates.Template;
 }
+
+export function renderCompiledItems(
+  input: Pick<DynamicPageAssetsInput, 'artifacts' | 'templates'>,
+  brand: string,
+  portal: string,
+  entries: TemplateCompileInput[]
+): string {
+  const file = input.artifacts.view('dynamicScriptAsset', brand, portal);
+  if (!file) throw new Error('Required script artifact missing.');
+  return input.artifacts.render(file, {
+    entries: input.templates
+      .buildClientMapping(entries)
+      .map(entry => ({ key: buildKeyString(entry.key), value: entry.value })),
+  });
+}
 export async function deliverDynamicAsset(
   req: FastifyRequest,
   res: FastifyReply,
@@ -114,15 +129,9 @@ export async function deliverDynamicAsset(
       throw error;
     }
   }
-  const file = input.artifacts.view('dynamicScriptAsset', brand.name!, portal);
-  if (!file) throw new Error('Required script artifact missing.');
   sendAssetBytes(
     req,
     assetMediaType(res, 'text/javascript'),
-    input.artifacts.render(file, {
-      entries: input.templates
-        .buildClientMapping(entries)
-        .map(entry => ({ key: buildKeyString(entry.key), value: entry.value })),
-    })
+    renderCompiledItems(input, brand.name!, portal, entries)
   );
 }

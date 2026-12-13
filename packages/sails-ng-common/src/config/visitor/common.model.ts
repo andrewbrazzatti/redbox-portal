@@ -1,3 +1,4 @@
+import { formAnswerSegment } from '../form-arrangement.js';
 import { ILogger } from '../../logger.model.js';
 import { FieldLayoutConfigFrame } from '../field-layout.outline.js';
 import { FieldComponentConfigFrame } from '../field-component.outline.js';
@@ -79,6 +80,9 @@ export class PropertiesHelper {
     // Set the constraints
     item.constraints = new FormConstraintConfig();
     item.constraints.allowModes = currentData?.constraints?.allowModes ?? [];
+    if (currentData?.constraints?.denyModes !== undefined) {
+      item.constraints.denyModes = currentData.constraints.denyModes;
+    }
 
     item.constraints.authorization = new FormConstraintAuthorizationConfig();
     item.constraints.authorization.allowRoles = currentData?.constraints?.authorization?.allowRoles ?? [];
@@ -305,6 +309,12 @@ export class PropertiesHelper {
   }
 }
 
+export class FormConstructionError extends Error {
+  constructor(readonly pointer: string, cause: unknown, readonly explanation?: string) {
+    super(cause instanceof Error ? cause.message : 'Could not construct the form.', { cause });
+  }
+}
+
 export class FormPathHelper {
   protected logName = 'FormPathHelper';
 
@@ -313,7 +323,11 @@ export class FormPathHelper {
 
   private _formPath: LineagePaths;
 
-  constructor(logger: ILogger, visitor: FormConfigVisitorOutline) {
+  constructor(
+    logger: ILogger,
+    visitor: FormConfigVisitorOutline,
+    private readonly locateError?: (path: LineagePath) => string,
+  ) {
     this.logger = logger;
     this.visitor = visitor;
 
@@ -366,6 +380,8 @@ export class FormPathHelper {
       this._formPath = buildLineagePaths(original, more);
       await item.accept(this.visitor);
     } catch (error) {
+      if (this.locateError && !(error instanceof FormConstructionError))
+        throw new FormConstructionError(this.locateError(this._formPath.formConfig), error);
       throw error;
     } finally {
       this._formPath = original;
@@ -492,21 +508,7 @@ export class FormPathHelper {
   }
 
   private getFormPathDataModel(item: FormComponentDefinitionOutline): string[] {
-    const itemName = item?.name ?? '';
-    const className = item?.component?.class ?? '';
-
-    // NOTE: The repeatable elementTemplate should not be part of the data model path.
-    // This is done by also checking the name - it has a model, but it must have a 'falsy' name.
-
-    // TODO: does this need to cater for components that have no model but need the model data, like content component?
-
-    const dataModel = [];
-    const isGroupWithoutModel = className === 'GroupComponent' && (item.model === undefined || item.model === null);
-    if (itemName && ((item.model !== undefined && item.model !== null) || isGroupWithoutModel)) {
-      dataModel.push(itemName);
-    }
-
-    return dataModel;
+    return formAnswerSegment(item);
   }
 
   private getFormPathAngularComponents(item: FormComponentDefinitionOutline) {

@@ -125,6 +125,7 @@ export interface VocabularyLookup {
   rvaSourceKey?: string;
 }
 export interface VocabularyFilter {
+  branding?: string;
   type?: string;
   source?: string;
   search?: string;

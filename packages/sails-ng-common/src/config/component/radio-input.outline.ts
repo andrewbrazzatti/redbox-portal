@@ -33,7 +33,7 @@ export type RadioInputComponentNameType = typeof RadioInputComponentName;
 
 export interface RadioOption {
   label: string;
-  value: string;
+  value: string | number | boolean;
   disabled?: boolean;
 }
 
@@ -61,7 +61,7 @@ export interface RadioInputFieldComponentDefinitionOutline
 /* Radio Input Model */
 export const RadioInputModelName = 'RadioInputModel' as const;
 export type RadioInputModelNameType = typeof RadioInputModelName;
-export type RadioInputModelValueType = string | null;
+export type RadioInputModelValueType = string | number | boolean | null;
 
 export interface RadioInputFieldModelConfigFrame extends FieldModelConfigFrame<RadioInputModelValueType> {}
 

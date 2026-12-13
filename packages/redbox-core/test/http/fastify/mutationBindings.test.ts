@@ -9,6 +9,9 @@ import { coreRoutePrecedence } from '../../../src/http/fastify/precedence.js';
 import { portalHttpPolicies } from '../../../src/application/portal/httpPolicies.js';
 import { nativePolicyNames } from '../../../src/http/fastify/policies.js';
 
+// The FM-002 snapshot predates the form configuration editor.
+const historicalDeclarations = mutationDeclarations.filter(route => !route.path.includes('/form-config/'));
+
 describe('FM-026 production mutation scope and bindings', () => {
   it('binds the 55 inventory declarations once, excludes other tasks, and preserves request metadata', async () => {
     const inventory = JSON.parse(
@@ -24,9 +27,9 @@ describe('FM-026 production mutation scope and bindings', () => {
       (row: { ownerTask: string; controller: string; action: string }) => row.ownerTask === 'FM-026'
     );
     assert.equal(rows.length, 55);
-    assert.equal(mutationDeclarations.length, 55);
+    assert.equal(historicalDeclarations.length, 55);
     const registrations = apiRouteRegistrations({
-        declarations: mutationDeclarations,
+        declarations: historicalDeclarations,
         configuration: portalHttpPolicies(),
         provider: 'core',
       }),
@@ -50,7 +53,7 @@ describe('FM-026 production mutation scope and bindings', () => {
       assert.equal(factory.length, 1, row.path);
       assert.equal(binding[0].declaration.action, row.action);
     }
-    for (const route of mutationDeclarations) {
+    for (const route of historicalDeclarations) {
       const binding = plan.routes.find(item => item.declaration.name === coreRouteName(route.method, route.path))!;
       assert.strictEqual(binding.declaration.api, route);
     }

@@ -35,6 +35,8 @@ import {
  * per-action context object would be lost.
  */
 export interface BehaviourActionExecutionContext {
+  /** View keeps the loaded answers while still applying presentation settings. */
+  preserveAnswers?: boolean;
   behaviourIndex: number;
   behaviourChain: readonly number[];
   /** Expressions that caused the triggering event, carried into this behaviour's writes. */
@@ -72,9 +74,11 @@ export async function executeBehaviourAction(
 ): Promise<void> {
   switch (action.type) {
     case FormBehaviourActionType.SetValue:
+      if (ctx.preserveAnswers) return;
       await executeSetValueEntry(action.config, ACTION_CONFIG_KEY_PATH, undefined, pipelineContext, ctx);
       return;
     case FormBehaviourActionType.SetValues:
+      if (ctx.preserveAnswers) return;
       await executeSetValuesAction(action, pipelineContext, ctx);
       return;
     case FormBehaviourActionType.EmitEvent:
@@ -249,6 +253,7 @@ async function applyRunTemplateInstructions(
     const instruction = (typeof candidate === 'object' && candidate !== null ? candidate : undefined) as
       FormBehaviourFieldAssignmentInstruction | undefined;
     const target = instruction?.target ?? FormExpressionsTargetModelValue;
+    if (ctx.preserveAnswers && target === FormExpressionsTargetModelValue) continue;
     const warnContext = {
       behaviourIndex: ctx.behaviourIndex,
       actionIndex: ctx.actionIndex,
@@ -349,6 +354,7 @@ async function applySingleUIProperty(
   pipelineContext: BehaviourPipelineContext,
   ctx: BehaviourActionExecutionContext
 ): Promise<void> {
+  if (ctx.preserveAnswers && entry.target === FormExpressionsTargetModelValue) return;
   let host: ExpressionTargetHost = {};
   if (entry.target !== FormExpressionsTargetValidationGroups) {
     const fieldPathKind = fieldPathConfig.fieldPathKind ?? FieldPathKind.ComponentJsonPointer;

@@ -58,6 +58,22 @@ describe('SaveButtonComponent', () => {
     };
   });
 
+  it('ignores Save and transition in a draft preview', async () => {
+    const { fixture, formComponent } = await createFormAndWaitForReady(formConfig);
+    Object.defineProperty(formComponent, 'previewMode', { value: true });
+    const notice = spyOn(formComponent, 'showPreviewActionNotice').and.callThrough();
+    const publish = spyOn(TestBed.inject(FormComponentEventBus), 'publish');
+    const button = fixture.nativeElement.querySelector('redbox-form-save-button button') as HTMLButtonElement;
+    expect(button).toBeTruthy();
+    button.focus();
+    button.click();
+    await fixture.whenStable();
+    expect(publish).not.toHaveBeenCalled();
+    expect(formComponent.previewActionNotice()).toBe('form-preview-validation-action-blocked');
+    expect(notice).toHaveBeenCalledOnceWith(button, true);
+    expect(document.activeElement).toBe(button);
+  });
+
   for (const scenario of ['server action', 'local form', 'server field']) {
     it(`permits a different save after an action rejection, but keeps ${scenario} validation scoped`, async () => {
       const { fixture, formComponent } = await createFormAndWaitForReady(formConfig);
